@@ -267,9 +267,10 @@ public class LaserDeskTests
         });
         var saved = store.Create(desk.ToOrder());
 
+        // Far enough up to pass the minimum job, which hides small changes.
         var dearer = Prices with
         {
-            CutRates = [.. Prices.CutRates.Select(rate => rate with { PerMeterVnd = rate.PerMeterVnd * 2 })],
+            CutRates = [.. Prices.CutRates.Select(rate => rate with { PerMeterVnd = rate.PerMeterVnd * 50 })],
         };
         var again = new LaserDesk(dearer);
         var loaded = store.Load(saved.Number);
