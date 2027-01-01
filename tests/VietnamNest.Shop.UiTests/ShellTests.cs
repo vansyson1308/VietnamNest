@@ -4,7 +4,7 @@ namespace VietnamNest.Shop.UiTests;
 
 public sealed class ShellTests
 {
-    public static TheoryData<string> Pages => [.. ShopPages.All.Select(page => page.Id.ToString())];
+    public static IEnumerable<object[]> Pages => ShopPages.All.Select(page => new object[] { page.Id.ToString() });
 
     [Theory]
     [MemberData(nameof(Pages))]
