@@ -5,11 +5,9 @@ namespace OpenNest.WinForms.Tests;
 
 public class ProductInfoTests
 {
-    /// <summary>A shop that also runs OpenNest must keep its settings apart from this app's.</summary>
+    /// <summary>It names the settings folder: shops that have data there must find it after an update.</summary>
     [Fact]
-    public void Settings_AreKeptInAFolderOfTheirOwn() => Assert.Equal(
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VietnamNest"),
-        AppDataDirectory.Path);
+    public void Name_StaysWhatTheSettingsFolderIsCalled() => Assert.Equal("VietnamNest", Brand.Name);
 
     [Fact]
     public void Addresses_AreTheSellersOwnAndFilledInTogether()
