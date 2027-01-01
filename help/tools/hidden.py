@@ -205,7 +205,9 @@ def launch(exe=None, server_url=None, appdata=None, settings=None, width=1280, h
     if nest:
         settings = dict(settings or {}, CreateNewNestOnOpen="False")
     appdata = seed_appdata(appdata or tempfile.mkdtemp(prefix="opennest-capture-"), server_url, settings, files)
-    env = dict(os.environ, OPENNEST_APPDATA=str(appdata), OPENNEST_HELP_DIR=str(HELP / "site"))
+    # The app opens its shop window by default; the flows drive the nesting window.
+    env = dict(os.environ, OPENNEST_APPDATA=str(appdata), OPENNEST_HELP_DIR=str(HELP / "site"),
+               OPENNEST_START="nest")
     process = subprocess.Popen([str(exe)], env=env, cwd=str(exe.parent))
     app = App(process, None, appdata)
     # atexit runs last-registered first: close the app before removing its settings.

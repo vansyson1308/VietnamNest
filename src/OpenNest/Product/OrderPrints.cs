@@ -84,7 +84,9 @@ internal sealed class OrderPrints(ShopSession session)
     private static int IndexOf(Order order, SignBuild sign) =>
         Enumerable.Range(0, order.Signs.Count).FirstOrDefault(i => order.Signs[i] == sign.Spec);
 
-    /// <summary>A paper still open in a PDF reader cannot be replaced, so the new one gets the next free name.</summary>
+    /// <summary>
+    /// A paper still open in a PDF reader cannot be replaced, so the new one gets the next free name.
+    /// </summary>
     private string WriteFile(string group, string name, Action<string> write)
     {
         var folder = Path.Combine(session.Folder.Root, FolderName, group);

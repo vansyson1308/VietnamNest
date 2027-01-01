@@ -3,7 +3,9 @@ using System.Windows.Forms;
 
 namespace OpenNest.Product.Controls;
 
-/// <summary>A card with its name at the top, something small at the right of it, and one control filling the rest.</summary>
+/// <summary>
+/// A card with its name at the top, something small at the right of it, and one control filling the rest.
+/// </summary>
 internal sealed class SectionCard : Card
 {
     private readonly Label heading;

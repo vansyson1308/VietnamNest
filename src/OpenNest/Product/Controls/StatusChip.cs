@@ -10,7 +10,8 @@ internal static class StatusChip
 {
     private const int ChipHeight = 26;
 
-    public static int WidthOf(OrderStatus status) => Painting.Measure(StatusText.Of(status), Theme.SmallBold).Width + 18;
+    public static int WidthOf(OrderStatus status) => Painting.Measure(StatusText.Of(status), Theme.SmallBold)
+        .Width + 18;
 
     public static void Draw(Graphics graphics, Rectangle box, OrderStatus status)
     {

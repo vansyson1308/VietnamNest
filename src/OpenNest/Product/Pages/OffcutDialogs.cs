@@ -29,7 +29,8 @@ internal sealed class AddOffcutDialog : ShopDialog
         material.SetItems(prices.Materials.Select(item => item.Id), id => prices.Material(id)!.Name);
         material.Select(materialId);
         kind.SetNames(["Hình chữ nhật", "Hình chữ L"]);
-        notch = Ui.Columns(Theme.Space, [1, 1], Ui.Field("Góc khuyết, dài", notchLength), Ui.Field("Góc khuyết, rộng", notchWidth));
+        notch = Ui.Columns(Theme.Space, [1, 1], Ui.Field("Góc khuyết, dài", notchLength),
+            Ui.Field("Góc khuyết, rộng", notchWidth));
         problem.Visible = false;
         SetContent(Ui.Stack(Theme.Space,
             Ui.Field("Vật liệu", material),
@@ -53,7 +54,8 @@ internal sealed class AddOffcutDialog : ShopDialog
     {
         problem.Text = material.SelectedValue is null ? "Chọn vật liệu của tấm."
             : Shape is not null ? ""
-            : kind.SelectedIndex == 1 ? "Gõ đủ bốn cỡ. Góc khuyết phải nhỏ hơn tấm." : "Gõ chiều dài và chiều rộng tấm.";
+            : kind.SelectedIndex == 1 ? "Gõ đủ bốn cỡ. Góc khuyết phải nhỏ hơn tấm."
+                : "Gõ chiều dài và chiều rộng tấm.";
         problem.Visible = problem.Text.Length > 0;
         return problem.Text.Length == 0;
     }
@@ -64,7 +66,8 @@ internal sealed class AddOffcutDialog : ShopDialog
         notch.Visible = isL;
         problem.Visible = false;
         Shape = ShelfList.ShapeOf(length.Value, width.Value, isL, notchLength.Value, notchWidth.Value);
-        preview.Show(Shape is null ? [] : [new ViewShape { Area = Shape, Fill = Theme.AccentSoft, Line = Theme.Accent }], false);
+        preview.Show(Shape is null ? []
+            : [new ViewShape { Area = Shape, Fill = Theme.AccentSoft, Line = Theme.Accent }], false);
     }
 }
 

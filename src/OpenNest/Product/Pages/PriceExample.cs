@@ -15,13 +15,16 @@ namespace OpenNest.Product.Pages;
 /// <summary>What a usual job costs with the prices as saved and with the ones being typed.</summary>
 internal sealed class PriceExample(ShopSession session)
 {
+    public const string CostName = "Giá vốn";
+
     private const string Text = "CÀ PHÊ AN";
     private const double LetterHeight = 300;
     private const string SheetId = "thep-3";
 
     private static readonly LaserJob Job = new()
     {
-        Items = [new LaserItem { Name = "Mặt bích 200 × 200, 4 lỗ", Shape = Flange(), MaterialId = SheetId, Quantity = 20 }],
+        Items = [new LaserItem { Name = "Mặt bích 200 × 200, 4 lỗ", Shape = Flange(), MaterialId = SheetId,
+            Quantity = 20 }],
         SheetCharge = SheetCharge.UsedArea,
     };
 
@@ -44,7 +47,8 @@ internal sealed class PriceExample(ShopSession session)
         {
             Color = price.Verdict == PriceVerdict.Loss ? Theme.Problem : Theme.Text,
         });
-        return [.. rows, new AmountRow("Giá vốn", Change(before.Cost.TotalVnd, after.Cost.TotalVnd)) { StartsGroup = true, Color = Theme.Muted }];
+        return [.. rows, new AmountRow(CostName,
+            Change(before.Cost.TotalVnd, after.Cost.TotalVnd)) { StartsGroup = true, Color = Theme.Muted }];
     }
 
     public IReadOnlyList<AmountRow> ForCutting(PriceBook edited)
@@ -55,7 +59,8 @@ internal sealed class PriceExample(ShopSession session)
         [
             .. after.Lines.Select((line, i) => new AmountRow(line.Description,
                 Change(before.Lines.ElementAtOrDefault(i)?.AmountVnd, line.AmountVnd))),
-            new AmountRow("Trước thuế", Change(before.BeforeTaxVnd, after.BeforeTaxVnd)) { IsTotal = true, StartsGroup = true },
+            new AmountRow("Trước thuế", Change(before.BeforeTaxVnd, after.BeforeTaxVnd)) { IsTotal = true,
+                StartsGroup = true },
         ];
     }
 
@@ -87,10 +92,13 @@ internal sealed class PriceExample(ShopSession session)
     private FontChoice? FindFont()
     {
         var fonts = session.Fonts.List().Where(item => item.Vietnamese == VietnameseSupport.FullUnicode).ToList();
-        var usual = fonts.Where(item => item.Family == "Arial" && !item.IsItalic).OrderByDescending(item => item.Weight);
-        return (usual.FirstOrDefault() ?? fonts.FirstOrDefault(item => item.Weight >= 700) ?? fonts.FirstOrDefault())?.ToChoice();
+        var usual = fonts.Where(item => item.Family == "Arial" && !item.IsItalic)
+            .OrderByDescending(item => item.Weight);
+        return (usual.FirstOrDefault() ?? fonts.FirstOrDefault(item => item.Weight >= 700)
+            ?? fonts.FirstOrDefault())?.ToChoice();
     }
 
     private static Region Flange() => new[] { (40.0, 40.0), (160.0, 40.0), (160.0, 160.0), (40.0, 160.0) }
-        .Aggregate(Region.Rectangle(0, 0, 200, 200), (plate, at) => plate.Subtract(Region.Circle(at.Item1, at.Item2, 7)));
+        .Aggregate(Region.Rectangle(0, 0, 200, 200),
+            (plate, at) => plate.Subtract(Region.Circle(at.Item1, at.Item2, 7)));
 }

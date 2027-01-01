@@ -24,7 +24,9 @@ internal sealed class NumberBox : InputBox
         Input.KeyDown += StepWithArrows;
     }
 
-    /// <summary>Raised when the person's typing gives another value, valid or not; never for values set in code.</summary>
+    /// <summary>
+    /// Raised when the person's typing gives another value, valid or not; never for values set in code.
+    /// </summary>
     public event EventHandler? ValueChanged;
 
     public double Minimum { get; set; }

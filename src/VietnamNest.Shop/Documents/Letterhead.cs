@@ -14,13 +14,12 @@ internal static class Letterhead
     public static void Draw(PaperFlow flow, ShopProfile shop, string title, params string[] lines)
     {
         var top = flow.Y;
-        var left = flow.Left;
-        if (DrawLogo(flow.Page, shop.LogoPath, new Box(left, top, LogoWidth, LogoHeight)) is { } logo)
-            left += logo.Width + 5;
+        var logo = DrawLogo(flow.Page, shop.LogoPath, new Box(flow.Left, top, LogoWidth, LogoHeight));
+        var left = logo is { } drawn ? drawn.Right + 5 : flow.Left;
         var width = flow.Right - TitleWidth - 4 - left;
         var bottom = DrawShop(flow.Page, shop, left, top, width);
         var end = DrawTitle(flow.Page, title, lines, flow.Right - TitleWidth, top);
-        flow.Y = Math.Max(Math.Max(bottom, end), left > flow.Left ? top + LogoHeight : top) + 2.5;
+        flow.Y = Math.Max(Math.Max(bottom, end), logo?.Bottom ?? top) + 2.5;
         flow.Page.Line(flow.Left, flow.Y, flow.Right, flow.Y, Ink.Accent, 0.6);
         flow.Gap(4.5);
     }

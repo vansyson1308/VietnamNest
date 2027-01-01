@@ -17,7 +17,10 @@ internal sealed class HomePage : ShopPage
     private readonly BackgroundRead read;
     private readonly Card setup = new() { Visible = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
     private readonly TabStrip filter = new();
-    private readonly ShopGrid orders = new() { EmptyText = "Chưa có đơn nào. Bấm Làm biển chữ nổi để báo giá đơn đầu tiên." };
+    private readonly ShopGrid orders = new()
+    {
+        EmptyText = "Chưa có đơn nào. Bấm Làm biển chữ nổi để báo giá đơn đầu tiên.",
+    };
     private readonly ShopGrid due = NewList("Không có đơn nào phải giao trong 7 ngày tới.");
     private readonly ShopGrid offcuts = NewList("Kho chưa có tấm thừa nào còn trống.");
 
@@ -70,13 +73,15 @@ internal sealed class HomePage : ShopPage
         all.Click += (_, _) => Host.GoTo(PageId.Orders);
         var shelf = new LinkButton("Mở kho", IconKind.Right);
         shelf.Click += (_, _) => Host.GoTo(PageId.Offcuts);
-        var side = Halves(new SectionCard("Sắp đến hạn giao", due), new SectionCard("Tấm thừa đáng dùng", offcuts, shelf));
+        var side = Halves(new SectionCard("Sắp đến hạn giao", due),
+            new SectionCard("Tấm thừa đáng dùng", offcuts, shelf));
 
         var lower = new LayoutGrid { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
         lower.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65));
         lower.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35));
         lower.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        lower.Controls.Add(Filled(new SectionCard("Đơn gần đây", OrdersWithFilter(), all), new Padding(0, 0, Theme.Space, 0)), 0, 0);
+        lower.Controls.Add(Filled(new SectionCard("Đơn gần đây", OrdersWithFilter(), all),
+            new Padding(0, 0, Theme.Space, 0)), 0, 0);
         lower.Controls.Add(side, 1, 0);
 
         var page = new LayoutGrid { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
@@ -172,10 +177,12 @@ internal sealed class HomePage : ShopPage
     {
         var rows = new List<Control>();
         if (news.NeedsProfile)
-            rows.Add(SetupRow("Điền tên, địa chỉ và số điện thoại xưởng để in lên báo giá.", "Điền thông tin", PageId.Shop));
+            rows.Add(SetupRow("Điền tên, địa chỉ và số điện thoại xưởng để in lên báo giá.", "Điền thông tin",
+                PageId.Shop));
         if (news.HasSamplePrices)
         {
-            rows.Add(SetupRow("Đang dùng giá mẫu. Xem lại và sửa theo giá của xưởng trước khi báo khách.", "Xem bảng giá",
+            rows.Add(SetupRow("Đang dùng giá mẫu. Xem lại và sửa theo giá của xưởng trước khi báo khách.",
+                "Xem bảng giá",
                 PageId.Prices));
         }
         rows.AddRange(news.Problems.Select(problem => Ui.Text(problem)));

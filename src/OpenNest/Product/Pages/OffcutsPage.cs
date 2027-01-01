@@ -174,7 +174,8 @@ internal sealed class OffcutsPage : ShopPage
             return;
         var (materialId, shape, place) = (dialog.MaterialId, dialog.Shape!, dialog.Place);
         Change(() => Session.Offcuts.Add(materialId, shape, place),
-            added => Host.Toast($"Đã thêm tấm {added.Code}. Ghi mã này lên tấm.", "In tem", () => PrintLabels([added])));
+            added =>
+                Host.Toast($"Đã thêm tấm {added.Code}. Ghi mã này lên tấm.", "In tem", () => PrintLabels([added])));
     }
 
     private void ChangeShelf()

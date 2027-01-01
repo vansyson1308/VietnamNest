@@ -53,7 +53,8 @@ internal sealed class TemplateDialog : ShopDialog
         try
         {
             var size = ShopDocuments.MeasureInstallTemplate(Sign, Settings);
-            count.Text = size.SheetCount == 1 ? "In ra 1 tờ." : $"In ra {size.SheetCount} tờ, dán ghép theo mã trên góc tờ.";
+            count.Text = size.SheetCount == 1 ? "In ra 1 tờ."
+                : $"In ra {size.SheetCount} tờ, dán ghép theo mã trên góc tờ.";
             print.Enabled = true;
         }
         catch (ArgumentException error)

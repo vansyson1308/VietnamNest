@@ -78,7 +78,9 @@ internal class ShopGrid : DataGridView
         }
     }
 
-    /// <summary>A column with its own width, or sharing what is left when <paramref name="fill"/> is above zero.</summary>
+    /// <summary>
+    /// A column with its own width, or sharing what is left when <paramref name="fill"/> is above zero.
+    /// </summary>
     public DataGridViewTextBoxColumn AddText(string name, string header, int width, int fill = 0, bool isRight = false)
     {
         var column = new DataGridViewTextBoxColumn();

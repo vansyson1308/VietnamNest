@@ -9,7 +9,8 @@ internal static class TwoLines
 {
     private const int LineHeight = 22;
 
-    public static void Draw(Graphics graphics, Rectangle box, string text, string detail, string right, Color rightColor)
+    public static void Draw(Graphics graphics, Rectangle box, string text, string detail, string right,
+        Color rightColor)
     {
         var rightWidth = right.Length == 0 ? 0 : Painting.Measure(right, Theme.BodyBold).Width + Theme.Gap;
         var width = box.Width - rightWidth;
@@ -20,7 +21,8 @@ internal static class TwoLines
             Theme.Muted, Painting.OneLine);
         if (rightWidth > 0)
         {
-            TextRenderer.DrawText(graphics, right, Theme.BodyBold, new Rectangle(box.X + width, box.Y, rightWidth, box.Height),
+            TextRenderer.DrawText(graphics, right, Theme.BodyBold,
+                new Rectangle(box.X + width, box.Y, rightWidth, box.Height),
                 rightColor, Painting.OneLine | TextFormatFlags.Right);
         }
     }
