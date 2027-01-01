@@ -94,6 +94,23 @@ class RewriteTests(unittest.TestCase):
         source = 'enum E { [D("Hello")] A, [D("Hello")] B } class C { object x = F(1, ["Hello"]); }'
         self.assertEqual(rewrite(source, {"Hello": "Chào"}).count("Tr.S"), 1)
 
+    def test_plural_ending_wins_over_a_unit_of_the_same_letter(self):
+        texts = {"A.cs": {"s": "gi"}}
+        self.assertIn('Plural("s")', rewrite('y = n == 1 ? "" : "s";', {}, texts))
+        self.assertIn('Tr.S("s", "A.cs")', rewrite('Box(pierce, "s");', {}, texts))
+
+    def test_commands_in_sentences_carry_the_menu_names(self):
+        labels = {"Nest": {"Bản xếp"}, "Edit": {"Sửa"}, "Edit Plate": {"Sửa tấm"}}
+        good = {"Use Nest > Edit to unlock it.": "Chọn Bản xếp > Sửa để mở khóa."}
+        self.assertFalse(list(localize.command_problems(good, labels)))
+        renamed = {"Use Nest > Edit Plate to unlock it.": "Chọn Bản xếp > Chỉnh tấm để mở khóa."}
+        self.assertEqual(len(list(localize.command_problems(renamed, labels))), 1)
+        self.assertFalse(list(localize.command_problems({"a > b": "a > b"}, labels)))
+
+    def test_menu_label_is_the_one_with_an_access_key(self):
+        labels = localize.command_labels(catalog({"File": "File", "&File": "&Tệp", "Open...": "Mở..."}))
+        self.assertEqual(labels, {"File": {"Tệp"}, "Open": {"Mở"}})
+
 
 if __name__ == "__main__":
     unittest.main()

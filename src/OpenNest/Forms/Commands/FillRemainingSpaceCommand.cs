@@ -111,6 +111,7 @@ namespace OpenNest.Forms.Commands
             var engine = EngineSelection.EngineName;
             var options = fill.RenestOptions;
             var solve = Solve ?? ((items, stock) => NestPipeline.Run(
+                MillimeterNesting.Engine(engine, target.Nest.Units), engine,
                 new NestPipelineRequest(engine, items, new[] { stock }, options),
                 JobEngineNest.CreateProgress(engine, progress), stop.Token));
             var search = RunThenCloseAsync(progressForm,

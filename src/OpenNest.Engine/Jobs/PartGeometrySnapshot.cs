@@ -124,6 +124,15 @@ public sealed class PartGeometrySnapshot
         public int GetHashCode(PartGeometrySnapshot snapshot) => snapshot.ContentHash;
     }
 
+    /// <summary>The same part <paramref name="factor"/> times as large.</summary>
+    internal PartGeometrySnapshot Scaled(double factor) => new(Mode, Motions.Select(motion => motion with
+    {
+        X = motion.X * factor,
+        Y = motion.Y * factor,
+        CenterX = motion.CenterX * factor,
+        CenterY = motion.CenterY * factor,
+    }));
+
     /// <summary>Copies supported motion geometry immediately; later program edits cannot affect this snapshot.</summary>
     public static PartGeometrySnapshot FromProgram(Program program)
     {

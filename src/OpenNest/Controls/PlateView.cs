@@ -15,6 +15,7 @@ using OpenNest.CutOffs;
 using OpenNest.Desktop.Rendering;
 using OpenNest.Diagnostics;
 using OpenNest.Engine;
+using OpenNest.Engine.BestFit;
 using OpenNest.Engine.Fill;
 using OpenNest.Engine.Jobs.Placement;
 using OpenNest.Forms;
@@ -1348,6 +1349,7 @@ namespace OpenNest.Controls
                     progressForm.Show(FindForm());
                     var strategy = EngineSelection.FillStrategy;
                     var spacing = Plate.PartSpacing;
+                    using var search = BestFitCache.SearchIn((FindForm() as EditNestForm)?.Nest.Units ?? Units.Inches);
                     var proposal = await Task.Run(() => PlateFillService.FillGroup(
                         strategy,
                         Plate,
