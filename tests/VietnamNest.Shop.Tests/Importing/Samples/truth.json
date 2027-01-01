@@ -1,0 +1,110 @@
+{
+ "blocks.dxf": {
+  "area": 3056.6370614359175,
+  "holes": 0,
+  "length": 769.2705038935708,
+  "pieces": 11
+ },
+ "broken.dxf": {
+  "area": 6081.873367952954,
+  "duplicate": 308.53981633974485,
+  "fixed_gap": 0.1,
+  "holes": 0,
+  "open_gap": 1.5,
+  "pieces": 7
+ },
+ "curves.dxf": {
+  "area": 4918.672285550551,
+  "holes": 0,
+  "length": 574.5213232063078,
+  "pieces": 4
+ },
+ "dimensions.dxf": {
+  "suggested": 10
+ },
+ "hatches.dxf": {
+  "area": 3327.875959474386,
+  "holes": 0,
+  "length": 377.07963267948963,
+  "pieces": 3
+ },
+ "inch.dxf": {
+  "suggested": 25.4
+ },
+ "layers.dxf": {
+  "area": 19685.84073464102,
+  "holes": 1,
+  "length": 662.8318530717959,
+  "marks": 1,
+  "pieces": 1
+ },
+ "mặt bích inox304 3mm x10.dxf": {
+  "area": 5006.238988471529,
+  "height": 60,
+  "holes": 5,
+  "length": 497.61059759436307,
+  "pieces": 1,
+  "width": 100
+ },
+ "old.dxf": {
+  "area": 3065.4424808105123,
+  "holes": 1,
+  "length": 269.11503837897544,
+  "pieces": 1
+ },
+ "packed.pdf": {
+  "area": 5785.75276678611,
+  "holes": 2,
+  "length": 827.5620274703628,
+  "pieces": 6,
+  "texts": [
+   "QUAN CAPHE"
+  ]
+ },
+ "pixels.svg": {
+  "area": 1290.32,
+  "holes": 0,
+  "length": 152.39999999999998,
+  "pieces": 1,
+  "texts": [
+   "Quán Phở"
+  ]
+ },
+ "plain.pdf": {
+  "area": 5785.75276678611,
+  "holes": 2,
+  "length": 827.5620274703628,
+  "pieces": 6,
+  "texts": [
+   "QUAN CAPHE"
+  ]
+ },
+ "points.dxf": {
+  "suggested": 0.35277777777777775
+ },
+ "r12.dxf": {
+  "area": 2748.6725877128165,
+  "holes": 2,
+  "length": 435.398223686155,
+  "pieces": 2
+ },
+ "repeats.dxf": {
+  "area": 671.7256661176918
+ },
+ "scale.dxf": {
+  "suggested": 10,
+  "texts": [
+   "TỈ LỆ 1:10",
+   "CÀ PHÊ AN"
+  ]
+ },
+ "shapes.svg": {
+  "area": 8495.206483009746,
+  "holes": 2,
+  "length": 1084.679699304103,
+  "pieces": 7
+ },
+ "template.dxf": {
+  "suggested": null
+ }
+}
