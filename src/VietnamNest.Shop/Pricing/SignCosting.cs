@@ -1,0 +1,179 @@
+using VietnamNest.Shop.Cutting;
+using VietnamNest.Shop.Signs;
+
+namespace VietnamNest.Shop.Pricing;
+
+/// <summary>Takes a sign apart into what the shop has to buy and do. Plans cover every copy of the sign.</summary>
+internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans, PriceBook prices, SheetCharge charge)
+{
+    private const double SameHeightMm = 0.5;
+
+    private readonly int copies = Math.Max(1, build.Spec.Quantity);
+    private readonly List<CostLine> lines = [];
+    private readonly List<Notice> notices = [];
+
+    public SignCost Run()
+    {
+        AddSheets();
+        AddReturns();
+        AddLeds();
+        AddWork();
+        return new SignCost { Lines = lines, Notices = notices, OverheadPercent = prices.OverheadPercent };
+    }
+
+    private void AddSheets()
+    {
+        if (charge == SheetCharge.CustomerSupplied)
+            return;
+        foreach (var group in build.Parts.GroupBy(part => part.MaterialId))
+        {
+            if (prices.Material(group.Key) is not { } material)
+            {
+                Warn($"Bảng giá chưa có vật liệu {group.Key}. Thêm vật liệu này rồi tính lại.");
+                continue;
+            }
+            var area = group.Sum(part => part.Shape.Area * part.Quantity) * copies;
+            AddSheets(material, area);
+        }
+    }
+
+    private void AddSheets(SheetMaterial material, double areaMm2)
+    {
+        var plan = plans.FirstOrDefault(plan => plan.MaterialId == material.Id);
+        if (SheetPricing.PerSquareMeter(material, plan) <= 0)
+        {
+            Warn($"Chưa có giá tấm {material.Name}. Nhập giá ở Bảng giá.");
+            return;
+        }
+        if (charge == SheetCharge.WholeSheets && plan is { Sheets.Count: > 0 })
+        {
+            foreach (var opened in SheetPricing.Opened(material, plan))
+                lines.Add(new CostLine(CostGroup.Sheet, opened.Name, "tấm", opened.Count, opened.PriceVnd));
+            if (!plan.IsComplete)
+                Warn($"Còn chi tiết {material.Name} chưa xếp được lên tấm, tiền tấm đang thiếu.");
+            return;
+        }
+        if (charge == SheetCharge.WholeSheets)
+            notices.Add(new Notice(NoticeLevel.Info, $"{material.Name} chưa xếp tấm, tạm tính theo phần dùng."));
+        AddUsedArea(CostGroup.Sheet, material, areaMm2, plan);
+    }
+
+    private void AddUsedArea(CostGroup group, SheetMaterial material, double areaMm2, CutPlan? plan = null)
+    {
+        var withWaste = SheetPricing.ToSquareMeters(areaMm2) * (1 + prices.WastePercent / 100);
+        var name = prices.WastePercent > 0
+            ? $"{material.Name}, cộng {PriceText.Number(prices.WastePercent)}% hao hụt"
+            : material.Name;
+        lines.Add(new CostLine(group, name, "m²", withWaste,
+            SheetPricing.Round(SheetPricing.PerSquareMeter(material, plan))));
+    }
+
+    private void AddReturns()
+    {
+        if (build.Returns.Count == 0 || build.Spec.Construction.ReturnMaterialId is not { } id)
+            return;
+        if (prices.Returns.FirstOrDefault(item => item.Id == id) is not { } sides)
+            Warn($"Bảng giá chưa có loại thành {id}. Thêm loại thành này rồi tính lại.");
+        else if (sides.SheetMaterialId is { } sheetId)
+            AddReturnsFromSheet(sheetId);
+        else
+            AddReturnsFromCoil(sides);
+    }
+
+    /// <summary>Strips cut from a sheet are paid for with the sheets when the build lists them as parts.</summary>
+    private void AddReturnsFromSheet(string sheetId)
+    {
+        var area = build.Returns.Sum(strip => strip.LengthMm * strip.HeightMm);
+        var stripParts = build.Parts.Where(part => part.MaterialId == sheetId && IsStrip(part));
+        if (charge == SheetCharge.CustomerSupplied
+            || stripParts.Sum(part => part.Shape.Area * part.Quantity) >= area / 2)
+            return;
+        if (prices.Material(sheetId) is { } material && SheetPricing.PerSquareMeter(material) > 0)
+            AddUsedArea(CostGroup.Return, material with { Name = $"Thành cắt từ {material.Name}" }, area * copies);
+        else
+            Warn($"Chưa có giá tấm {sheetId} để cắt thành chữ. Nhập giá ở Bảng giá.");
+    }
+
+    private bool IsStrip(CutPart part) => part.Shape.Paths is [{ Count: 4 }]
+        && build.Returns.Any(strip => Math.Abs(part.Shape.Height - strip.HeightMm) < SameHeightMm
+            || Math.Abs(part.Shape.Width - strip.HeightMm) < SameHeightMm);
+
+    private void AddReturnsFromCoil(ReturnMaterial sides)
+    {
+        foreach (var group in build.Returns.GroupBy(strip => strip.HeightMm))
+        {
+            var coil = sides.Heights.OrderBy(height => height.HeightMm)
+                .FirstOrDefault(height => height.HeightMm >= group.Key - SameHeightMm);
+            if (coil is null)
+            {
+                Warn($"{sides.Name} chưa có giá cho thành cao {PriceText.Number(group.Key)} mm.");
+                continue;
+            }
+            lines.Add(new CostLine(CostGroup.Return, $"{sides.Name}, cao {PriceText.Number(coil.HeightMm)} mm", "m",
+                group.Sum(strip => strip.LengthMm) / 1000 * copies, coil.PricePerMeterVnd));
+        }
+    }
+
+    private void AddLeds()
+    {
+        if (build.Leds is not { } leds)
+            return;
+        if (prices.LedModules.FirstOrDefault(module => module.Id == leds.ModuleId) is { } module)
+            lines.Add(new CostLine(CostGroup.Led, module.Name, "cái", leds.Positions.Count * copies, module.PriceVnd));
+        else
+            Warn($"Bảng giá chưa có module LED {leds.ModuleId}.");
+        foreach (var (id, count) in leds.PowerSupplies)
+        {
+            if (prices.PowerSupplies.FirstOrDefault(supply => supply.Id == id) is { } supply)
+                lines.Add(new CostLine(CostGroup.Power, supply.Name, "bộ", count * copies, supply.PriceVnd));
+            else
+                Warn($"Bảng giá chưa có bộ nguồn {id}.");
+        }
+    }
+
+    private void AddWork()
+    {
+        foreach (var rate in prices.Work)
+        {
+            var quantity = QuantityOf(rate.Unit);
+            if (quantity > 0)
+                lines.Add(new CostLine(CostGroup.Work, rate.Name, PriceText.Name(rate.Unit), quantity, rate.CostVnd));
+        }
+    }
+
+    private double QuantityOf(RateUnit unit) => copies * unit switch
+    {
+        RateUnit.PerLetter => SignLetters.Count(build.Artwork),
+        RateUnit.PerMeterOfCut => build.Parts.Sum(part => part.Shape.Perimeter * part.Quantity) / 1000,
+        RateUnit.PerMeterOfReturn => build.ReturnLengthMm / 1000,
+        RateUnit.PerSquareMeter => SheetPricing.ToSquareMeters(build.Artwork.WidthMm * build.Artwork.HeightMm),
+        RateUnit.PerLedModule => build.Leds?.Positions.Count ?? 0,
+        RateUnit.PerSign => 1,
+        RateUnit.PerHour => MachineHours(),
+        _ => 0,
+    };
+
+    private double MachineHours()
+    {
+        var seconds = 0.0;
+        foreach (var group in build.Parts.GroupBy(part => part.MaterialId))
+        {
+            if (prices.Material(group.Key) is not { } material)
+                continue;
+            var meters = group.Sum(part => part.Shape.Perimeter * part.Quantity) / 1000;
+            var pierces = group.Sum(part => part.Shape.Paths.Count * part.Quantity);
+            var match = CutRateTable.Find(prices, material.Family, material.ThicknessMm);
+            if (match is not null && CutRateTable.Seconds(match.Rate, meters, pierces) is { } time)
+                seconds += time;
+            else
+                Warn($"Chưa có tốc độ cắt {material.Name}, giờ máy đang thiếu. Nhập ở Bảng giá, trang Giá cắt.");
+        }
+        return seconds / 3600 * prices.MachineTimeFactor;
+    }
+
+    private void Warn(string text)
+    {
+        if (notices.All(notice => notice.Text != text))
+            notices.Add(new Notice(NoticeLevel.Warning, text));
+    }
+}

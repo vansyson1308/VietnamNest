@@ -118,7 +118,16 @@ public sealed record SignPrices
     /// <summary>Per centimeter of height per letter. Zero when the shop does not sell this way.</summary>
     public long PerCentimeterVnd { get; init; }
 
+    /// <summary>
+    /// Per square meter of face plus sides, LEDs and power charged on top: how very large letters are sold.
+    /// Zero when the shop does not sell this way.
+    /// </summary>
+    public long PerDevelopedSquareMeterVnd { get; init; }
+
     public IReadOnlyList<LetterTier> PerLetter { get; init; } = [];
+
+    /// <summary>True when <see cref="PerLetter"/> leaves out the power supplies, which are then added.</summary>
+    public bool LettersExcludePower { get; init; }
 }
 
 public enum CustomerKind
@@ -182,7 +191,17 @@ public sealed record PriceBook
 
     public IReadOnlyList<SignPrices> RetailSigns { get; init; } = [];
     public IReadOnlyList<SignPrices> TradeSigns { get; init; } = [];
+
+    /// <summary>A background panel with its frame, per square meter, for end customers. Zero when not priced.</summary>
+    public long RetailPanelPerSquareMeterVnd { get; init; }
+
+    /// <summary>The same panel for other shops.</summary>
+    public long TradePanelPerSquareMeterVnd { get; init; }
+
     public IReadOnlyList<CutRate> CutRates { get; init; } = [];
+
+    /// <summary>Real machine time over steady cutting time: rapids, corners and slow starts.</summary>
+    public double MachineTimeFactor { get; init; } = 1.3;
     public IReadOnlyList<DiscountTier> Discounts { get; init; } = [];
 
     /// <summary>The least a job costs, whatever its size.</summary>
@@ -192,6 +211,12 @@ public sealed record PriceBook
 
     /// <summary>Added to used area when the customer pays for <see cref="SheetCharge.UsedArea"/>.</summary>
     public double WastePercent { get; init; }
+
+    /// <summary>Added to the price of sheets sold with a cutting job.</summary>
+    public double MaterialMarkupPercent { get; init; }
+
+    /// <summary>Selling prices of signs are rounded to this many dong.</summary>
+    public long RoundToVnd { get; init; } = 1000;
 
     /// <summary>Rent, power and wear, as a share of direct cost.</summary>
     public double OverheadPercent { get; init; }
