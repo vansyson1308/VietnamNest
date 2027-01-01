@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The seller's own tool: makes the key pair and the license keys. Never shipped to shops. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>CapKhoa</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The same files the app reads keys with, so the two can never disagree. -->
+    <Compile Include="..\..\src\VietnamNest.Shop\Licensing\CodeText.cs" Link="Licensing\CodeText.cs" />
+    <Compile Include="..\..\src\VietnamNest.Shop\Licensing\ComputerCode.cs" Link="Licensing\ComputerCode.cs" />
+    <Compile Include="..\..\src\VietnamNest.Shop\Licensing\LicenseException.cs" Link="Licensing\LicenseException.cs" />
+    <Compile Include="..\..\src\VietnamNest.Shop\Licensing\LicenseKey.cs" Link="Licensing\LicenseKey.cs" />
+  </ItemGroup>
+</Project>
