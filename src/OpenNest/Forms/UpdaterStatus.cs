@@ -113,8 +113,7 @@ namespace OpenNest.Forms
 
         public void ShowAbout()
         {
-            using var about = new AboutForm();
-            about.ShowDialog(owner);
+            AboutDialog.Show(owner, AppDataDirectory.Path);
         }
 
         public void Dispose()

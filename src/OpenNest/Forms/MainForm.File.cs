@@ -9,7 +9,9 @@ using OpenNest.Desktop;
 using OpenNest.Engine.BestFit;
 using OpenNest.Forms.Commands;
 using OpenNest.IO;
+using OpenNest.Product;
 using OpenNest.Reporting;
+using VietnamNest.Shop.Licensing;
 
 namespace OpenNest.Forms
 {
@@ -347,7 +349,11 @@ namespace OpenNest.Forms
             }
         }
 
-        private void Export_Click(object sender, EventArgs e) => WithActive(f => f.Export());
+        private void Export_Click(object sender, EventArgs e) => WithActive(f =>
+        {
+            if (ProductLicense.Allows(this, LicensedAction.ExportMachineFiles))
+                f.Export();
+        });
 
         private void ExportAll_Click(object sender, EventArgs e) => WithActive(form =>
         {
@@ -357,6 +363,8 @@ namespace OpenNest.Forms
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            if (!ProductLicense.Allows(this, LicensedAction.ExportMachineFiles))
+                return;
             if (form.ExportAll() is { } summary)
                 statusLabel1.Text = summary;
         });
@@ -559,6 +567,8 @@ namespace OpenNest.Forms
                 PackageFailure("Finish or cancel the current nesting first.");
                 return;
             }
+            if (!ProductLicense.Allows(this, LicensedAction.ExportMachineFiles))
+                return;
 
             var folder = Properties.Settings.Default.PackageFolder;
             if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))

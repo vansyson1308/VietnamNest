@@ -1,87 +1,51 @@
-# Windows releases
+# Building and releasing the Windows app
 
-GitHub (`ajisaacs/OpenNest`) is the primary repository: push branches and tags
-there. The Gitea mirror is a read-only backup that pulls from GitHub every
-hour; it refuses pushes.
+`scripts/Publish-Windows.ps1` builds the installer, and the **Installer** workflow
+(`.github/workflows/build-installer.yml`) runs it on a GitHub-hosted Windows computer. Neither publishes
+anything: the installer stays a workflow artifact until the owner gives it to someone.
 
-## Build a candidate
+## Build
 
-1. Choose a committed source revision; never include uncommitted work implicitly.
-2. Push a `release/vX.Y.Z` branch containing the release workflow to GitHub.
-   The pushing credential needs **Contents: read/write**, plus
-   **Workflows: read/write** to introduce or update `.github/workflows` files.
-   Do not change credentials or broaden permissions without the owner's approval.
-3. The `Windows release build` workflow uses a GitHub-hosted `windows-2022`
-   runner. It builds the solution, runs all seven test projects in Release and
-   the main test project in Debug, then packages and smoke-tests the desktop app.
-   A test that is silent for five minutes is killed and named in the log, with a
-   mini dump in the uploaded `windows-test-results` artifact. The release job
-   installs a SHA-256-pinned Poppler Windows binary for PDF text/column tests;
-   the runner's older `pdftotext` lacks the required `-bbox` option.
-   Optional local/proprietary fixture and opt-in measurement tests may skip;
-   inspect the uploaded TRX files rather than treating skips as passes.
-4. Download the `OpenNest-X.Y.Z-win-x64` artifact and verify its `.sha256`.
-   It contains `OpenNest.vX.Y.Z.win-x64.zip`, with the .NET runtime, native
-   dependencies, shipped configurations, the ready-made `Machines`,
-   every shipped post-processor, license,
-   the `Help` folder built from `help/` (see [desktop help](desktop-help.md)), and
-   `build-info.json` identifying the exact source commit and help commit. The nesting engines
-   are built into `OpenNest.Engine.dll`; no external engine repository or plug-in
-   DLL is packaged. Its `velopack/` folder holds the self-updating packages built
-   from the same folder; see [desktop auto-update](auto-update.md#release-packages). `scripts/ReleaseSmoke` loads the packaged engine assembly and
-   checks that every built-in engine instantiates from it, that the renamed
-   `Opus55NestingEngine` and `Fill` selections resolve to Irregular and Lattice,
-   and that an unknown engine name is rejected.
-
-The workflow has read-only repository permissions and does **not** publish
-releases. The separate [development build](auto-update.md#development-builds)
-workflow does replace the rolling `dev-build` pre-release after each green master
-push; it is not a release and never touches `vX.Y.Z` tags. The `Windows release build`
-workflow, once present on the default branch, can also be dispatched manually with an
-`X.Y.Z` version. Running/dispatching via a PAT needs suitable Actions
-permissions; public run metadata alone does not prove dispatch access.
-
-For a local Windows build with PowerShell 7 and the .NET 8 SDK:
+On GitHub, run the **Installer** workflow from the Actions tab and download `VietnamNest-bo-cai`. On a Windows PC
+with PowerShell 7, the .NET 8 SDK and Python 3:
 
 ```powershell
-./scripts/Publish-Windows.ps1 -Version X.Y.Z
+./scripts/Publish-Windows.ps1                     # the <Version> in src/OpenNest/OpenNest.csproj
+./scripts/Publish-Windows.ps1 -Version 1.0.0 -LicensePublicKey (Get-Content khoa-cong-khai.txt)
 ```
 
-Run the test suites separately before local packaging. The script refuses an
-existing output directory; use a fresh `-OutputDirectory` rather than deleting
-previous packages. CI also exercises this refusal and verifies the ZIP is unchanged.
+Without a public key the result is a test copy with no limits; [ban-hang.md](ban-hang.md) explains keys and
+selling. The script refuses an existing output folder and stops when:
 
-## Publish
+- a text was not turned into Vietnamese (`RequireLocalizedTexts`);
+- a library has no license that `scripts/third_party_notices.py` can show, or is a version that may not be sold
+  (`PINNED` there: PDFsharp 6.5 and later, SixLabors.Fonts 2 and later);
+- one of the app's own files holds an address of OpenNest's author;
+- a writer for the American machines (`OpenNest.Posts.*`) got in, or a nesting engine does not load.
 
-Review release notes, breaking API changes, and known limitations with the owner.
-After the candidate passes, integrate the release tooling into the chosen branch,
-create an annotated `vX.Y.Z` tag on the exact release commit and push it to
-GitHub. Use the successful **tag build's** artifacts
-for the GitHub Release; do not substitute packages built from another commit.
-Upload the plain ZIP, its `.sha256`, `OpenNest.vX.Y.Z.velopack.sha256` and all five
-files in `velopack/` as release assets, keeping their names. Installed copies update
-only from the newest full (non-pre-release) Release that carries
-`releases.win.json` and its `-full.nupkg`; a full Release without them leaves every
-installation on its current version.
-Verify the public asset names, sizes, download/checksum, and release status after
-upload. Do not overwrite an existing release/tag or asset silently.
+The package is self-contained. It leaves out `onnxruntime.dll`: the angle model it would run is not shipped, and
+`AnglePredictor` checks for the model before it touches the runtime. Vietnamese help is packed from `help/vi`
+once that folder holds a built site (`index.html` and `topics.json`); the English help in `help/docs` describes
+OpenNest and is never shipped.
 
-The automated desktop smoke test proves the extracted app opens its main window
-and discovers posts. It does not replace interactive CAD/nesting acceptance,
-physical CNC/serial verification, GPU execution, or real-model ONNX accuracy.
-Packages are unsigned; code signing and a fuller packaged-post execution test
-remain follow-up hardening.
+## What is checked
 
-## Server image (separate from Windows candidates)
+The workflow installs the result on a second, fresh computer with `scripts/Test-Installer.ps1`: silent install, both
+windows open, the app runs on its own .NET and opens no connection for 80 seconds, `--tu-kiem` makes a sign's cut
+files, removal leaves no program files, and the shop's data and an OpenNest installed beside it stay as they
+were. Its screen pictures are in the `installer-shots` artifact. Run the script only on a throwaway computer.
+
+It does not show that files cut right on a real machine, or how the app looks on a shop's own PC.
+The installer is not signed, so Windows warns before running it.
+
+## Server image
 
 `Server image` validates relevant PRs without registry login,
 package-write permissions, or registry upload; `master` pushes run the same gates
 and then publish a development image (below). It builds/tests with .NET 8, records pinned
 SDK/runtime base digests, builds a single-platform `linux/amd64` image without cache
 or attestations (`--provenance=false --sbom=false`), and runs the real-client
-container persistence/backup/restore smoke. A Windows `v*` tag build alone never
-publishes a server image.
-
+container persistence/backup/restore smoke. 
 Publication requires an explicit, owner-approved `Server image` dispatch **from
 `master`**, naming an existing strict `vX.Y.Z` tag (no prerelease suffix, leading
 zero, or extra suffix). Publishing a GitHub Release, stable or pre-release, starts
@@ -102,8 +66,7 @@ Every `master` push in `ajisaacs/OpenNest` that touches server paths runs
 smoke, then the same fail-closed package preflight and exact registry readback as a
 release. It pushes `dev-<first 8 characters of the commit>`, which must be absent
 and never moves, and moves the rolling `dev` tag to it. The image version is
-`X.Y.Z-dev.N` (the minor after the newest `vX.Y.Z` tag, N the commit count), as
-the desktop's `dev-build` uses, so a development image never takes a release's
+`X.Y.Z-dev.N` (the minor after the newest `vX.Y.Z` tag, N the commit count), so a development image never takes a release's
 `X.Y.Z` or `sha-<commit>` tags and a later release of the same commit still
 publishes. Runs queue in push order and are never cancelled mid-upload. A rerun of
 the same commit stops at the existing `dev-<commit>` tag. Only server tests gate it,

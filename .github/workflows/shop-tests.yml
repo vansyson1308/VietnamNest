@@ -3,7 +3,7 @@ name: Shop tests
 # The shop features on their own: signs, quotes, offcuts and machine files.
 on:
   push:
-    branches: ['lab/shop**', master]
+    branches: ['lab/shop**', 'lab/release', 'lab/net10', master]
     paths: ['src/VietnamNest.Shop/**', 'tests/VietnamNest.Shop.Tests/**', 'src/OpenNest.Reporting/**', '.github/workflows/shop-tests.yml']
   pull_request:
     paths: ['src/VietnamNest.Shop/**', 'tests/VietnamNest.Shop.Tests/**', 'src/OpenNest.Reporting/**', '.github/workflows/shop-tests.yml']

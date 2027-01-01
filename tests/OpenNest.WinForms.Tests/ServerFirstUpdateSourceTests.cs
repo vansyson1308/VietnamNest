@@ -6,20 +6,33 @@ namespace OpenNest.WinForms.Tests;
 
 public class ServerFirstUpdateSourceTests
 {
+    private const string ProductFeed = "https://updates.example/app";
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(null)]
+    public void WithoutAProductFeedNoAddressIsEverAsked(string? productFeed) => Assert.Null(UpdaterService.CreateSource(
+        productFeed, "http://feed.example:8080", includeDevBuilds: true, serverUrl: "http://nests.example:8090"));
+
     [Fact]
     public void FeedUrlWinsOverTheNestServer()
     {
-        var source = Assert.IsType<SimpleWebSource>(
-            UpdaterService.CreateSource("http://feed.example:8080", includeDevBuilds: true, serverUrl: "http://nests.example:8090"));
+        var source = Assert.IsType<SimpleWebSource>(UpdaterService.CreateSource(
+            ProductFeed, "http://feed.example:8080", includeDevBuilds: true, serverUrl: "http://nests.example:8090"));
 
         Assert.Equal("http://feed.example:8080/", source.BaseUri.ToString());
     }
 
     [Fact]
-    public void WithoutANestServerUpdatesComeFromGitHub()
+    public void WithoutANestServerUpdatesComeFromTheProductsOwnFeed()
     {
-        Assert.IsType<GithubSource>(UpdaterService.CreateSource(null, includeDevBuilds: false, serverUrl: null));
-        Assert.IsType<GithubSource>(UpdaterService.CreateSource("", includeDevBuilds: false, serverUrl: " "));
+        foreach (var serverUrl in new[] { null, " " })
+        {
+            var source = Assert.IsType<SimpleWebSource>(
+                UpdaterService.CreateSource(ProductFeed, "", includeDevBuilds: false, serverUrl));
+            Assert.StartsWith(ProductFeed, source.BaseUri.ToString());
+        }
     }
 
     [Theory]
@@ -28,7 +41,7 @@ public class ServerFirstUpdateSourceTests
     public void DatabaseModeReadsTheServersChannelFirst(bool includeDevBuilds, string expected)
     {
         Assert.IsType<ServerFirstUpdateSource>(
-            UpdaterService.CreateSource(null, includeDevBuilds, "http://nests.example:8090/"));
+            UpdaterService.CreateSource(ProductFeed, null, includeDevBuilds, "http://nests.example:8090/"));
 
         Assert.Equal(expected, ServerChannelUrl(includeDevBuilds, "http://nests.example:8090/"));
     }
@@ -65,7 +78,7 @@ public class ServerFirstUpdateSourceTests
 
     private static string ServerChannelUrl(bool includeDevBuilds, string serverUrl)
     {
-        var source = (ServerFirstUpdateSource)UpdaterService.CreateSource(null, includeDevBuilds, serverUrl);
+        var source = (ServerFirstUpdateSource)UpdaterService.CreateSource(ProductFeed, null, includeDevBuilds, serverUrl);
         var field = typeof(ServerFirstUpdateSource).GetField("_server", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         return ((SimpleWebSource)field.GetValue(source)!).BaseUri.ToString().TrimEnd('/');
     }
