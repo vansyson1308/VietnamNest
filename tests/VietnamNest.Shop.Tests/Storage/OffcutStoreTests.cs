@@ -109,4 +109,16 @@ public sealed class OffcutStoreTests : IDisposable
         var plan = new CutPlan(Material, [sheet], []);
         return store.MarkCut(orderNumber, [plan], OffcutPlanner.Propose(plan, Prices));
     }
+
+    [Fact]
+    public void PutBack_ReturnsAPieceUnlessAnOrderCutIt()
+    {
+        var loose = store.Add(Material, Region.Rectangle(0, 0, 500, 400));
+        store.MarkUsed(loose.Id);
+        store.PutBack(loose.Id);
+        Assert.Single(store.Available(Material));
+
+        CutOn(loose, First);
+        Assert.Contains(First, Assert.Throws<ShopDataException>(() => store.PutBack(loose.Id)).Message);
+    }
 }
