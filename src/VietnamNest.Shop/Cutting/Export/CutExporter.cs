@@ -2,6 +2,9 @@ using VietnamNest.Shop.Signs;
 
 namespace VietnamNest.Shop.Cutting.Export;
 
+/// <summary>Sheets that go to one machine.</summary>
+public sealed record SheetExport(IReadOnlyList<CutSheet> Sheets, MachineFormat Format, ExportSettings Settings);
+
 /// <summary>Writes layouts to machine files: a file per sheet, or a file per piece.</summary>
 public static class CutExporter
 {
@@ -17,14 +20,18 @@ public static class CutExporter
         ArgumentNullException.ThrowIfNull(sheets);
         ArgumentNullException.ThrowIfNull(format);
         ArgumentNullException.ThrowIfNull(settings);
-        var ownNumbers = sheets.Select(sheet => sheet.Number).Distinct().Count() == sheets.Count;
-        var pages = sheets.Where(sheet => sheet.Parts.Count > 0).Select((sheet, i) =>
-        {
-            var number = ownNumbers ? sheet.Number : i + 1;
-            return CutPage.OfSheet(FileNames.Numbered(settings.FileCode, 'T', number),
-                $"Tấm {number}: {sheet.Stock.Name}", sheet, settings.LongSideAlongY);
-        }).ToList();
-        return Export(pages, format, settings, folder);
+        return Save([Render(PagesOf(sheets, settings), format, settings)], folder, settings.Overwrite);
+    }
+
+    /// <summary>
+    /// Writes the sheets of several machines to one folder: every file, or none when anything is wrong.
+    /// Each needs a <see cref="ExportSettings.FileCode"/> of its own.
+    /// </summary>
+    public static ExportResult ExportAll(IReadOnlyList<SheetExport> jobs, string folder, bool overwrite)
+    {
+        ArgumentNullException.ThrowIfNull(jobs);
+        return Save(jobs.Select(job => Render(PagesOf(job.Sheets, job.Settings), job.Format, job.Settings)).ToList(),
+            folder, overwrite);
     }
 
     /// <summary>One file per kind of piece ("D12C01.dxf"), for bending machines or cutting a piece again.</summary>
@@ -38,47 +45,63 @@ public static class CutExporter
         var pages = parts.Where(part => !part.Shape.IsEmpty)
             .Select((part, i) => CutPage.OfPart(FileNames.Numbered(settings.FileCode, 'C', i + 1), part, margin))
             .ToList();
-        return Export(pages, format, settings, folder);
+        return Save([Render(pages, format, settings)], folder, settings.Overwrite);
     }
 
-    private static ExportResult Export(List<CutPage> pages, MachineFormat format, ExportSettings settings,
-        string folder)
+    private static List<CutPage> PagesOf(IReadOnlyList<CutSheet> sheets, ExportSettings settings)
+    {
+        var ownNumbers = sheets.Select(sheet => sheet.Number).Distinct().Count() == sheets.Count;
+        return sheets.Where(sheet => sheet.Parts.Count > 0).Select((sheet, i) =>
+        {
+            var number = ownNumbers ? sheet.Number : i + 1;
+            return CutPage.OfSheet(FileNames.Numbered(settings.FileCode, 'T', number),
+                $"Tấm {number}: {sheet.Stock.Name}", sheet, settings.LongSideAlongY);
+        }).ToList();
+    }
+
+    /// <summary>The files as text, by name, with what to tell the worker.</summary>
+    private sealed record Rendering(IReadOnlyList<(string Name, string Title, string Text)> Files,
+        IReadOnlyList<Notice> Notices);
+
+    private static Rendering Render(List<CutPage> pages, MachineFormat format, ExportSettings settings)
     {
         if (pages.Count == 0)
-            return Failed([new Notice(NoticeLevel.Problem, "Chưa có chi tiết nào để xuất. Xếp tấm trước.")]);
+            return new Rendering([], []);
         if (pages.Find(page => LayoutCheck.SmallestGap(page.Sheet, TouchingMm) < TouchingMm) is { } overlapping)
         {
-            return Failed([new Notice(NoticeLevel.Problem,
+            return new Rendering([], [new Notice(NoticeLevel.Problem,
                 $"{overlapping.Title}: có chi tiết chồng nhau. Xếp lại tấm này trước khi xuất.")]);
         }
         var rendered = pages.SelectMany(page => format.Render(page, settings).Select(file => (
-            Path: Path.Combine(folder, page.FileName + file.Suffix + format.Extension),
+            Name: page.FileName + file.Suffix + format.Extension,
             Title: file.Suffix.Length == 0 ? page.Title : $"{page.Title} (khắc dấu)",
             File: file))).ToList();
-        var notices = rendered.SelectMany(item => item.File.Notices).DistinctBy(notice => notice.Text).ToList();
-        if (notices.Any(notice => notice.Level == NoticeLevel.Problem))
-            return Failed(notices);
-        var existing = rendered.Where(item => File.Exists(item.Path))
-            .Select(item => Path.GetFileName(item.Path)).ToList();
-        if (existing.Count > 0 && !settings.Overwrite)
-            return Failed([Existing(existing)]) with { ExistingFiles = existing };
+        var notices = rendered.SelectMany(item => item.File.Notices).ToList();
         if (!format.FieldTested)
         {
             notices.Insert(0, new Notice(NoticeLevel.Info,
                 $"{format.Name}: chưa thử trên máy thật. Xem lại hình trong phần mềm máy rồi cắt thử một chi tiết."));
         }
         notices.Add(new Notice(NoticeLevel.Info, format.Instructions));
-        return Save(rendered.Select(item => (item.Path, item.Title, item.File.Text)).ToList(), notices, settings,
-            folder);
+        return new Rendering(rendered.Select(item => (item.Name, item.Title, item.File.Text)).ToList(), notices);
     }
 
-    private static ExportResult Save(List<(string Path, string Title, string Text)> files, List<Notice> notices,
-        ExportSettings settings, string folder)
+    private static ExportResult Save(IReadOnlyList<Rendering> renderings, string folder, bool overwrite)
     {
+        var notices = renderings.SelectMany(rendering => rendering.Notices).DistinctBy(notice => notice.Text).ToList();
+        if (notices.Any(notice => notice.Level == NoticeLevel.Problem))
+            return Failed(notices.Where(notice => notice.Level != NoticeLevel.Info).ToList());
+        var files = renderings.SelectMany(rendering => rendering.Files).ToList();
+        if (files.Count == 0)
+            return Failed([new Notice(NoticeLevel.Problem, "Chưa có chi tiết nào để xuất. Xếp tấm trước.")]);
+        var existing = files.Select(file => file.Name).Where(name => File.Exists(Path.Combine(folder, name))).ToList();
+        if (existing.Count > 0 && !overwrite)
+            return Failed([Existing(existing)]) with { ExistingFiles = existing };
+        var placed = files.Select(file => file with { Name = Path.Combine(folder, file.Name) }).ToList();
         try
         {
             Directory.CreateDirectory(folder);
-            AtomicFiles.Write(files.Select(file => (file.Path, file.Text)).ToList(), settings.Overwrite);
+            AtomicFiles.Write(placed.Select(file => (file.Name, file.Text)).ToList(), overwrite);
         }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException
             or NotSupportedException)
@@ -86,7 +109,7 @@ public static class CutExporter
             return Failed([new Notice(NoticeLevel.Problem, $"Không ghi được file vào \"{folder}\". Kiểm tra USB còn "
                 + "chỗ, thư mục cho phép ghi và file không đang mở ở phần mềm khác.")]);
         }
-        return new ExportResult(files.Select(file => new ExportedFile(file.Path, file.Title)).ToList(), notices);
+        return new ExportResult(placed.Select(file => new ExportedFile(file.Name, file.Title)).ToList(), notices);
     }
 
     private static Notice Existing(List<string> names) => new(NoticeLevel.Problem,

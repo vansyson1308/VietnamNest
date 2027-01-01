@@ -1,0 +1,139 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+using OpenNest.Product.Controls;
+using VietnamNest.Shop.Storage;
+
+namespace OpenNest.Product;
+
+/// <summary>Short ways to build the same few layouts, so pages read as what they show.</summary>
+internal static class Ui
+{
+    private static readonly ToolTip Tips = new() { InitialDelay = 400, AutoPopDelay = 15_000 };
+
+    /// <summary>A label that takes the width it gets and as many lines as it needs.</summary>
+    public static Label Text(string text, Font? font = null, Color? color = null) => new()
+    {
+        Text = text,
+        Font = font ?? Theme.Body,
+        ForeColor = color ?? Theme.Text,
+        AutoSize = true,
+        UseMnemonic = false,
+        Margin = new Padding(0),
+        Anchor = AnchorStyles.Left | AnchorStyles.Right,
+    };
+
+    public static Label Muted(string text) => Text(text, Theme.Small, Theme.Muted);
+
+    public static Label Section(string text) => Text(text, Theme.Section);
+
+    /// <summary>A label above its field.</summary>
+    public static Control Field(string label, Control field)
+    {
+        field.AccessibleName ??= label;
+        var stack = Stack(4, Text(label, Theme.Small, Theme.Muted), field);
+        stack.Margin = new Padding(0);
+        return stack;
+    }
+
+    /// <summary>Controls one under another, each as wide as the stack and as high as it needs.</summary>
+    public static TableLayoutPanel Stack(int gap, params Control[] controls)
+    {
+        var stack = new LayoutGrid { ColumnCount = 1, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+        stack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (var i = 0; i < controls.Length; i++)
+            AddRow(stack, controls[i], i == controls.Length - 1 ? 0 : gap);
+        return stack;
+    }
+
+    /// <summary>Adds one more control at the bottom of a <see cref="Stack"/>.</summary>
+    public static void AddRow(TableLayoutPanel stack, Control control, int gapBelow = 0)
+    {
+        control.Anchor = control is ShopButton ? AnchorStyles.Left : AnchorStyles.Left | AnchorStyles.Right;
+        control.Margin = new Padding(0, 0, 0, gapBelow);
+        stack.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        stack.RowCount = stack.RowStyles.Count;
+        stack.Controls.Add(control, 0, stack.RowCount - 1);
+    }
+
+    /// <summary>Controls side by side, each keeping its own width, centered on one line.</summary>
+    public static TableLayoutPanel Row(int gap, params Control[] controls) => Columns(gap, [], controls);
+
+    /// <summary>
+    /// Controls side by side. A width above zero shares the free space in that proportion, zero keeps the
+    /// control's own width; missing widths count as zero.
+    /// </summary>
+    public static TableLayoutPanel Columns(int gap, IReadOnlyList<int> shares, params Control[] controls)
+    {
+        var row = new LayoutGrid
+        {
+            ColumnCount = controls.Length,
+            RowCount = 1,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+        };
+        row.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        for (var i = 0; i < controls.Length; i++)
+        {
+            var share = i < shares.Count ? shares[i] : 0;
+            row.ColumnStyles.Add(share > 0
+                ? new ColumnStyle(SizeType.Percent, share)
+                : new ColumnStyle(SizeType.AutoSize));
+            var control = controls[i];
+            control.Anchor = share > 0 ? AnchorStyles.Left | AnchorStyles.Right : AnchorStyles.Left;
+            // Labeled fields line up by their labels, also when one of them grows an error line.
+            if (control is TableLayoutPanel)
+                control.Anchor |= AnchorStyles.Top;
+            control.Margin = new Padding(0, 0, i == controls.Length - 1 ? 0 : gap, 0);
+            row.Controls.Add(control, i, 0);
+        }
+        return row;
+    }
+
+    public static void Tip(Control control, string text) => Tips.SetToolTip(control, text);
+
+    public static string TipOf(Control control) => Tips.GetToolTip(control) ?? "";
+
+    /// <summary>A yes or no question whose button says what will happen. Esc is always "no".</summary>
+    public static bool Ask(Control owner, string question, string yes, string no = "Không")
+    {
+        using var dialog = new MessageDialog(question, yes, no);
+        return dialog.ShowDialog(owner.FindForm()) == DialogResult.OK;
+    }
+
+    public static void Tell(Control owner, string message)
+    {
+        using var dialog = new MessageDialog(message, "Đã hiểu", null);
+        dialog.ShowDialog(owner.FindForm());
+    }
+
+    /// <summary>
+    /// Runs something that reads or writes the shop's data and shows what went wrong, if anything did.
+    /// Returns false when it failed.
+    /// </summary>
+    public static bool Try(Control owner, Action action)
+    {
+        try
+        {
+            action();
+            return true;
+        }
+        catch (ShopDataException error)
+        {
+            Tell(owner, error.Message);
+            return false;
+        }
+    }
+}
+
+/// <summary>A table layout that does not flicker.</summary>
+internal sealed class LayoutGrid : TableLayoutPanel
+{
+    public LayoutGrid()
+    {
+        DoubleBuffered = true;
+        Margin = new Padding(0);
+    }
+}

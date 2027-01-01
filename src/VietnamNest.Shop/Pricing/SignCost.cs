@@ -9,6 +9,9 @@ public enum CostGroup
     Led,
     Power,
     Work,
+
+    /// <summary>A negative amount: leftovers of the sheets that go back on the shelf.</summary>
+    Offcut,
 }
 
 /// <summary>One thing the shop pays for.</summary>

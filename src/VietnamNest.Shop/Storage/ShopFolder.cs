@@ -37,6 +37,7 @@ public sealed class ShopFolder
     public string Orders => Path.Combine(Root, OrdersName);
     public string PriceBookFile => Path.Combine(Root, "bang-gia.json");
     public string ProfileFile => Path.Combine(Root, "xuong.json");
+    public string MachineFile => Path.Combine(Root, "may-cat.json");
     public string OffcutFile => Path.Combine(Root, "tam-thua.json");
 
     /// <summary>Copies the app makes by itself before it replaces everything.</summary>
