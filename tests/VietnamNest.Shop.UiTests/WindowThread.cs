@@ -13,6 +13,7 @@ internal static class WindowThread
         ExceptionDispatchInfo? failure = null;
         var thread = new Thread(() =>
         {
+            Application.EnableVisualStyles();
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             OpenNest.Product.ProductLanguage.Apply();
             try

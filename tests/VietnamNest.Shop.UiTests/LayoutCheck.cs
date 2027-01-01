@@ -62,6 +62,9 @@ internal static class LayoutCheck
                     problems.Add($"{PathOf(button)} has no text and no tooltip");
                 CheckSize(button, button.GetPreferredSize(Size.Empty), problems);
                 break;
+            case TabStrip tabs:
+                CheckSize(tabs, tabs.GetPreferredSize(Size.Empty), problems);
+                break;
             case NavButton button:
                 CheckSize(button, button.GetPreferredSize(Size.Empty), problems);
                 break;
