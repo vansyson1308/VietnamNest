@@ -33,8 +33,11 @@ public sealed class ShopSurvey
         Directory.CreateDirectory(Folder);
         using var floor = new ShopFloor();
         foreach (var item in Cases())
+        {
             await Run(floor, item);
-        File.WriteAllText(Path.Combine(Folder, "bang.txt"), table.ToString());
+            // Written each time, so that a crash leaves what came before it.
+            File.WriteAllText(Path.Combine(Folder, "bang.txt"), table.ToString());
+        }
         Assert.True(faults.Count == 0, string.Join("\n", faults));
     }
 
