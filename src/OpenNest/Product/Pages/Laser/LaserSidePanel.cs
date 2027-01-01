@@ -1,0 +1,264 @@
+#nullable enable
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using OpenNest.Product.Controls;
+using VietnamNest.Shop.LaserQuotes;
+using VietnamNest.Shop.Orders;
+using VietnamNest.Shop.Pricing;
+
+namespace OpenNest.Product.Pages.Laser;
+
+/// <summary>
+/// The column at the right: who it is for, how it is charged, what it comes to, and the one button that
+/// does the next step.
+/// </summary>
+internal sealed class LaserSidePanel : Panel
+{
+    private static readonly (SheetCharge Charge, string Name)[] Charges =
+    [
+        (SheetCharge.WholeSheets, "Khách trả nguyên tấm"),
+        (SheetCharge.UsedArea, "Khách trả phần dùng"),
+        (SheetCharge.CustomerSupplied, "Khách mang tấm đến"),
+    ];
+
+    private readonly LaserDesk desk;
+    private readonly TextField customer = new("Tên khách");
+    private readonly TextField phone = new("Số điện thoại");
+    private readonly TextField due = new("20/1");
+    private readonly ChoiceBox charge = new();
+    private readonly NumberBox discount = new("%", 0, 100) { MayBeEmpty = true };
+    private readonly CheckBox rush = new() { AutoSize = true, Margin = new Padding(0) };
+    private readonly LinkButton addExtra = new("Thêm việc khác", IconKind.Add);
+    private readonly TableLayoutPanel extras = Ui.Stack(0);
+    private readonly AmountList amounts = new();
+    private readonly LinkButton todaysPrices = new("Tính lại theo giá hôm nay");
+    private readonly Label total = Ui.Text("", Theme.Figure);
+    private readonly Label totalNote = Ui.Muted("");
+    private readonly Label profit = Ui.Muted("");
+    private readonly Label hint = Ui.Text("", Theme.Small, Theme.Muted);
+    private readonly PrimaryButton main = new("Xếp tấm");
+    private readonly LinkButton copy = new("Chép tin nhắn", IconKind.Copy);
+    private readonly LinkButton save = new("Chỉ lưu", IconKind.Save);
+    private readonly LinkButton undoCut = new("Hoàn tác Đã cắt", IconKind.Undo);
+    private bool hidesProfit;
+    private bool isBusy;
+    private bool isFilling;
+    private LaserDraft? shownDraft;
+
+    public LaserSidePanel(LaserDesk desk)
+    {
+        this.desk = desk;
+        charge.SetItems(Charges, item => item.Name);
+        main.ButtonHeight = 44;
+        var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(0, 0, 0, Theme.Gap) };
+        var cards = Ui.Stack(Theme.Gap + 4, Boxed(CustomerFields()), Boxed(ChargeFields()), Boxed(AmountFields()));
+        cards.Dock = DockStyle.Top;
+        scroll.Controls.Add(cards);
+        var bottom = TotalCard();
+        Controls.Add(scroll);
+        Controls.Add(bottom);
+        (scroll.TabIndex, bottom.TabIndex) = (0, 1);
+        Listen();
+    }
+
+    /// <summary>The main button was pressed: do <see cref="LaserDeskView.Next"/>.</summary>
+    public event EventHandler? NextRequested;
+    public event EventHandler? SaveRequested;
+    public event EventHandler? CopyRequested;
+    public event EventHandler? UndoCutRequested;
+
+    /// <summary>While something runs, nothing else may be started.</summary>
+    public bool IsBusy
+    {
+        get => isBusy;
+        set
+        {
+            isBusy = value;
+            ShowButtons();
+        }
+    }
+
+    /// <summary>True keeps cost and profit off the screen while a customer looks on.</summary>
+    public bool HidesProfit
+    {
+        get => hidesProfit;
+        set
+        {
+            hidesProfit = value;
+            ShowTotal();
+        }
+    }
+
+    public void ShowDesk()
+    {
+        isFilling = true;
+        var draft = desk.Draft;
+        var isOther = shownDraft is null || shownDraft.OrderNumber != draft.OrderNumber || draft.IsEmpty;
+        FillUnlessTyping(customer, draft.Customer.Name, isOther);
+        FillUnlessTyping(phone, draft.Customer.Phone, isOther);
+        FillUnlessTyping(due, DayText.Format(draft.DueOn), isOther);
+        charge.Select(Charges.First(item => item.Charge == draft.SheetCharge));
+        if (!discount.Input.Focused)
+            discount.Value = draft.DiscountPercent;
+        discount.Hint = PriceText.Number(desk.View.Quote.DiscountPercent);
+        rush.Checked = draft.Rush;
+        if (shownDraft?.Extras != draft.Extras)
+            ShowExtras();
+        shownDraft = draft;
+        isFilling = false;
+
+        var isOpen = !desk.View.IsLocked;
+        foreach (var field in new Control[] { customer, phone, due, charge, discount, rush, addExtra })
+            field.Enabled = isOpen;
+        amounts.Show(desk.View.Quote);
+        ShowTotal();
+        ShowButtons();
+    }
+
+    public void SetRushPercent(double percent) =>
+        rush.Text = percent > 0 ? $"Lấy gấp, thêm {PriceText.Number(percent)}%" : "Lấy gấp";
+
+    private static Card Boxed(Control content)
+    {
+        content.Dock = DockStyle.Top;
+        var card = new Card { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+        card.Controls.Add(content);
+        return card;
+    }
+
+    private Control CustomerFields() => Ui.Stack(Theme.Gap, Ui.Field("Khách", customer),
+        Ui.Columns(Theme.Gap, [3, 2], Ui.Field("Điện thoại", phone), Ui.Field("Hẹn giao", due)));
+
+    private Control ChargeFields() => Ui.Stack(Theme.Gap, Ui.Field("Tiền vật tư", charge),
+        Ui.Columns(Theme.Space, [2, 3], Ui.Field("Chiết khấu", discount), rush), extras, addExtra);
+
+    private Control AmountFields() => Ui.Stack(Theme.Gap, amounts, todaysPrices);
+
+    private Card TotalCard()
+    {
+        var links = Ui.Row(0, copy, save, undoCut);
+        var content = Ui.Stack(6, Ui.Columns(0, [1], Ui.Text("Tổng", Theme.BodyBold, Theme.Muted), total), totalNote, profit,
+            hint, main, links);
+        total.Anchor = AnchorStyles.Right;
+        main.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        var card = Boxed(content);
+        card.Dock = DockStyle.Bottom;
+        return card;
+    }
+
+    private void Listen()
+    {
+        customer.ValueChanged += (_, _) => EditCustomer(known => known with { Name = customer.Value });
+        phone.ValueChanged += (_, _) => EditCustomer(known => known with { Phone = phone.Value });
+        due.ValueChanged += (_, _) => EditDay();
+        due.Input.Leave += (_, _) => due.Fill(DayText.Format(desk.Draft.DueOn));
+        charge.Picked += (_, _) => desk.Edit(draft => draft with
+        {
+            SheetCharge = (((SheetCharge Charge, string Name))charge.SelectedValue!).Charge,
+        });
+        discount.ValueChanged += (_, _) =>
+        {
+            if (discount.IsValid)
+                desk.Edit(draft => draft with { DiscountPercent = discount.Value });
+        };
+        rush.CheckedChanged += (_, _) =>
+        {
+            if (!isFilling)
+                desk.Edit(draft => draft with { Rush = rush.Checked });
+        };
+        addExtra.Click += (_, _) => AddExtra();
+        todaysPrices.Click += (_, _) => desk.UseTodaysPrices();
+        main.Click += (_, _) => NextRequested?.Invoke(this, EventArgs.Empty);
+        save.Click += (_, _) => SaveRequested?.Invoke(this, EventArgs.Empty);
+        copy.Click += (_, _) => CopyRequested?.Invoke(this, EventArgs.Empty);
+        undoCut.Click += (_, _) => UndoCutRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static void FillUnlessTyping(TextField field, string text, bool isOther)
+    {
+        if (isOther || !field.Input.Focused)
+            field.Fill(text);
+    }
+
+    private void EditCustomer(Func<Customer, Customer> change) =>
+        desk.Edit(draft => draft with { Customer = change(draft.Customer) });
+
+    private void EditDay()
+    {
+        var day = DayText.Parse(due.Value, DateOnly.FromDateTime(DateTime.Today));
+        due.Error = day is null && due.Value.Length > 0 ? "Ví dụ 20/1" : null;
+        if (due.Error is null)
+            desk.Edit(draft => draft with { DueOn = day });
+    }
+
+    private void AddExtra()
+    {
+        using var dialog = new ExtraDialog();
+        if (dialog.ShowDialog(FindForm()) == DialogResult.OK && dialog.Line is { } line)
+            desk.Edit(draft => draft with { Extras = [.. draft.Extras, line] });
+    }
+
+    private void ShowExtras()
+    {
+        extras.SuspendLayout();
+        foreach (var old in extras.Controls.Cast<Control>().ToList())
+            old.Dispose();
+        extras.RowStyles.Clear();
+        extras.RowCount = 0;
+        foreach (var line in desk.Draft.Extras)
+            Ui.AddRow(extras, ExtraRow(line));
+        extras.Visible = desk.Draft.Extras.Count > 0;
+        extras.ResumeLayout();
+    }
+
+    private Control ExtraRow(QuoteLine line)
+    {
+        var remove = new IconButton(IconKind.Close, $"Bỏ {line.Description}");
+        remove.Click += (_, _) => desk.Edit(draft => draft with
+        {
+            Extras = draft.Extras.Where(kept => !ReferenceEquals(kept, line)).ToList(),
+        });
+        return Ui.Columns(Theme.Gap, [1], Ui.Text(line.Description, Theme.Small),
+            Ui.Text(MoneyText.Format(line.AmountVnd), Theme.SmallBold), remove);
+    }
+
+    private void ShowTotal()
+    {
+        var quote = desk.View.Quote;
+        total.Text = VietnameseMoney.Format(quote.TotalVnd);
+        totalNote.Text = quote.VatPercent is > 0 and var percent ? $"Đã gồm VAT {percent}%" : "Chưa tách VAT";
+        profit.Visible = !hidesProfit && quote.CostVnd > 0;
+        profit.Text = desk.View.Estimate.CostIsComplete || desk.View.ShowsSavedPrices
+            ? $"Lãi dự tính {VietnameseMoney.Format(quote.ProfitVnd)} ({PriceText.Number(quote.Margin * 100, 0)}%)"
+            : "Chưa tính được lãi, thiếu tốc độ cắt hoặc giá vốn.";
+        profit.ForeColor = quote.ProfitVnd < 0 ? Theme.Problem : Theme.Muted;
+        todaysPrices.Visible = desk.View is { ShowsSavedPrices: true, IsLocked: false };
+    }
+
+    private void ShowButtons()
+    {
+        var view = desk.View;
+        main.Text = NameOf(view.Next);
+        main.Enabled = view.CanDoNext && !isBusy;
+        hint.Text = view.NextHint;
+        copy.Enabled = view.Quote.TotalVnd > 0;
+        save.Visible = !view.IsLocked;
+        save.Enabled = view.CanSave && view.IsChanged && !isBusy;
+        undoCut.Visible = desk.Order?.Status == OrderStatus.Cut;
+        undoCut.Enabled = !isBusy;
+    }
+
+    private static string NameOf(LaserStep step) => step switch
+    {
+        LaserStep.AddFiles => "Chọn file",
+        LaserStep.ChooseMaterials => "Tới dòng còn thiếu",
+        LaserStep.ConfirmGuesses => "Đúng hết",
+        LaserStep.LayOut => "Xếp tấm",
+        LaserStep.SaveQuote => "Lưu và in báo giá",
+        LaserStep.ExportCutting => "Xuất file cắt",
+        LaserStep.MarkCut => "Đã cắt xong",
+        _ => "Làm báo giá mới",
+    };
+}
