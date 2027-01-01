@@ -152,7 +152,7 @@ internal sealed partial class SignPage : ShopPage
         if (leftFrame is null)
             return;
         var isWide = Width >= WideFrom;
-        leftFrame.Width = (isWide ? 372 : 314) + Theme.Gap;
+        leftFrame.Width = (isWide ? 372 : 326) + Theme.Gap;
         rightFrame.Width = (isWide ? 364 : 302) + Theme.Gap;
     }
 

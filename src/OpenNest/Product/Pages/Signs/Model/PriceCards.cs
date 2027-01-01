@@ -52,7 +52,7 @@ public static class PriceCards
             lines.Add(new TotalLine($"Giảm giá {PriceText.Number(quote.DiscountPercent)}%",
                 VietnameseMoney.Format(-quote.DiscountVnd)));
         }
-        if (quote.VatPercent is > 0 and var percent)
+        if (quote.VatVnd > 0 && quote.VatPercent is { } percent)
             lines.Add(new TotalLine($"VAT {percent}%", VietnameseMoney.Format(quote.VatVnd)));
         return lines;
     }

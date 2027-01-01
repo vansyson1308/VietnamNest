@@ -14,6 +14,9 @@ internal static class WindowThread
         var thread = new Thread(() =>
         {
             Application.EnableVisualStyles();
+            // A window that asks or reports something would wait for a click that never comes.
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, threadScope: true);
+            OpenNest.Product.Ui.Answer = text => throw new InvalidOperationException($"Nobody answers: {text}");
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             OpenNest.Product.ProductLanguage.Apply();
             try

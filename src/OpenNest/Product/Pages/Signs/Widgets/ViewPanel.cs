@@ -70,6 +70,9 @@ internal sealed class ViewPanel : Panel
         Controls.Add(tools);
         Controls.Add(views);
         Busy.Dock = DockStyle.Bottom;
+        Control[] order = [views, tools, canvas, strips, caption, Busy, below];
+        for (var i = 0; i < order.Length; i++)
+            order[i].TabIndex = i;
         Listen();
     }
 

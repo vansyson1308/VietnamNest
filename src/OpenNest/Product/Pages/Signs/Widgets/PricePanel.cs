@@ -29,10 +29,11 @@ internal sealed class PricePanel : Panel
     {
         (this.desk, this.session) = (desk, session);
         BackColor = Theme.Surface;
-        var ownRow = Ui.Columns(Theme.Gap, [1, 0], Ui.Text("Hoặc tự đặt giá 1 bộ"), own);
+        var title = Ui.Columns(Theme.Gap, [1, 0], Ui.Section("Giá bán"), hide);
+        var ownRow = Ui.Columns(Theme.Gap, [1, 0], Ui.Text("Tự đặt giá"), own);
         var addExtra = new LinkButton("Lắp đặt, khung sắt, khoản khác", IconKind.Add);
         var terms = new LinkButton("Giảm giá, VAT, hẹn giao", IconKind.Edit);
-        var top = Ui.Stack(Theme.Gap, Ui.Section("Giá bán biển này"), hide, sample, kept, options, ownRow,
+        var top = Ui.Stack(Theme.Gap, title, sample, kept, options, ownRow,
             costLink, Ui.Section("Cả đơn"), extras, addExtra, terms);
         top.Dock = DockStyle.Top;
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(Theme.Space) };
