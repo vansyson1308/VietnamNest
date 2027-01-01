@@ -331,9 +331,7 @@ namespace OpenNest.Translated
                 // Headers wrap between words, so a column must hold its longest word.
                 var word = column.HeaderText.Split(' ').Max(part => TextRenderer.MeasureText(part, font).Width);
                 var needed = word + (column.SortMode == DataGridViewColumnSortMode.Automatic ? 22 : 10);
-                if (column.AutoSizeMode is DataGridViewAutoSizeColumnMode.Fill)
-                    column.MinimumWidth = System.Math.Max(column.MinimumWidth, needed);
-                else if (column.Width < needed)
+                if (column.Width < needed)
                     column.Width = needed;
             }
             if (grid.ColumnHeadersHeightSizeMode != DataGridViewColumnHeadersHeightSizeMode.AutoSize)

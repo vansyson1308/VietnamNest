@@ -55,7 +55,7 @@ public class VietnameseScreenTests
         ["Sequence"] = () => new SequenceForm(),
         ["SequenceByPath"] = () => new SequenceByPathForm(),
         ["SetValue"] = () => new SetValueForm(),
-        ["ShapeLibrary"] = () => new ShapeLibraryForm(),
+        ["ShapeLibrary"] = () => new ShapeLibraryForm(units: Units.Millimeters),
         ["ShopRates"] = () => new ShopRatesForm(new ShopRates(), new[] { "Laser fiber 1530" }, Array.Empty<string>(), ("", false)),
         ["SplitDrawing"] = () => new SplitDrawingForm(Job().Drawings.First()),
         ["StorageMode"] = () => new StorageModeForm(),
@@ -124,7 +124,8 @@ public class VietnameseScreenTests
         {
             Application.DoEvents();
             ScreenWatch.Keep(form, page);
-            problems.AddRange(ScreenAudit.Problems(form));
+            // The shared test nest is named "undo".
+            problems.AddRange(ScreenAudit.Problems(form).Where(problem => !problem.EndsWith("undo")));
         }
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.Distinct()));
     }
@@ -141,6 +142,14 @@ public class VietnameseScreenTests
                 yield return $"{tabs.Name}{page + 1}";
             }
             tabs.SelectedIndex = 0;
+        }
+        foreach (var list in ScreenAudit.Self(form).OfType<ListBox>().Where(list => list.Name == "navList").ToList())
+        {
+            for (var page = 1; page < list.Items.Count; page++)
+            {
+                list.SelectedIndex = page;
+                yield return $"page{page + 1}";
+            }
         }
     }
 

@@ -166,7 +166,7 @@ def unshown(path, text):
         return text.key.endswith(".cs")  # the file whose wording is wanted
     # The app reads the attributes of its own settings; upstream's posts are not shipped.
     shown_attribute = text.skip == "attribute" and text.attribute in SHOWN_ATTRIBUTES and "Posts" not in path.parts
-    return name_target(text) or bool(text.skip) and not shown_attribute
+    return name_target(text) or bool(text.skip) and text.skip != "default value" and not shown_attribute
 
 
 def occurrences(projects=PROJECTS):
@@ -294,6 +294,9 @@ def command_check(_):
         if templated:
             problems += [f"{where}: {en!r}: {p}" for p in placeholder_problems(en, vi)]
         for path, text, _ in uses[en]:
+            if text.skip == "default value":
+                problems.append(f"{where}: {en!r} at {path.name}:{text.line} is a default value, which stays English; "
+                                "default to null and use ?? in the method")
             if text.skip == "comparison" and en not in catalog.by_file.get(path.name, {}):
                 problems.append(f"{where}: {en!r} is compared at {path.name}:{text.line}; "
                                 "translate neither side, or give that file its own entry")

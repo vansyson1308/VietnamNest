@@ -54,7 +54,8 @@ internal static partial class ScreenAudit
 
     private static IEnumerable<string> Cut(Control control)
     {
-        if (control.Width <= 1 || control.Height <= 1)
+        // A page not shown yet is laid out when it is.
+        if (!control.Visible || control.Width <= 1 || control.Height <= 1)
             return [];
         return control switch
         {
@@ -63,7 +64,7 @@ internal static partial class ScreenAudit
                 TooBig(control, control.ClientSize - new System.Drawing.Size(16, 0)),
             ButtonBase { AutoSize: false, AutoEllipsis: false } => TooBig(control, control.ClientSize - new System.Drawing.Size(4, 2)),
             Label or ButtonBase => Covered(control),
-            GroupBox => TooBig(control, new System.Drawing.Size(control.Width - 12, int.MaxValue)),
+            GroupBox => TooBig(control, new System.Drawing.Size(control.Width - 12, 10000)),
             DataGridView { ColumnHeadersVisible: true } grid => CutHeaders(grid),
             ListView { View: View.Details } list => list.Columns.Cast<ColumnHeader>()
                 .Where(column => column.Width > 0 && Measure(column.Text, list.Font, int.MaxValue).Width > column.Width)

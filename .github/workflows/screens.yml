@@ -64,6 +64,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
       - name: Install capture tools
         run: python -m pip install pywinauto pyyaml pillow
+      - name: Use a full HD screen
+        # The flows click at places measured on one.
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Warning "$_" }
+          Add-Type -AssemblyName System.Windows.Forms
+          [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
       - name: Capture
         env:
           FLOWS: ${{ inputs.flows }}

@@ -183,7 +183,7 @@ public class NestReportExportTests
     {
         var nest = CreateJob("failure job");
         // Outside the report's supported text contract: fails font validation before layout.
-        nest.Notes = "em\u2014dash";
+        nest.Notes = "\u4e2d";
         using var form = new EditNestForm(nest);
         form.PlateView.SetOverlapAutoCheck(null);
         var targets = form.CaptureReportTargets(() => false);
@@ -237,7 +237,7 @@ public class NestReportExportTests
         using var host = new TestMainForm();
         host.Show();
         var nest = CreateJob("view failure");
-        nest.Notes = "em—dash"; // Fails font validation before layout.
+        nest.Notes = "\u4e2d"; // Fails font validation before layout.
         using var form = new EditNestForm(nest) { MdiParent = host };
         form.PlateView.SetOverlapAutoCheck(null); // Background overlap workers are irrelevant here.
         form.Show();

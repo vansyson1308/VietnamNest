@@ -20,7 +20,7 @@ namespace OpenNest.Forms
         /// </summary>
         public static async Task<bool?> ConfirmAsync(
             Control owner, INestRepository repository, string name, Guid ownId,
-            string title = "Nest Info")
+            string title = null)
         {
             bool? taken;
             owner.UseWaitCursor = true;
@@ -38,7 +38,7 @@ namespace OpenNest.Forms
 
             return MessageBox.Show(owner,
                 $"A nest named \"{name}\" is already on the server. Use this name anyway?",
-                title, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                title ?? "Nest Info", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                 MessageBoxDefaultButton.Button2) == DialogResult.Yes;
         }
     }

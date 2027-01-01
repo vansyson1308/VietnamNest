@@ -37,6 +37,8 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter
 
+from app_language import Language
+
 HELP = Path(__file__).resolve().parent.parent
 REPO = HELP.parent
 RAW = HELP / "shots" / "raw"
@@ -222,7 +224,7 @@ def launch(exe=None, server_url=None, appdata=None, settings=None, width=1280, h
 
 def open_nest(app, path):
     """Opens a .nest file through File > Open and waits for its tab."""
-    menu(app.main, ["File", "Open"])
+    menu(app.main, [Language().label(item) for item in ("File", "Open")])
     dialog = window(r"^Open$", app.pid)
     set_text(control(dialog, cls=r"^Edit$"), str(Path(path).resolve()))
     press(dialog, "Open")

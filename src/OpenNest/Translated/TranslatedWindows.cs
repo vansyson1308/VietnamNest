@@ -70,6 +70,10 @@ namespace OpenNest.Translated
                 control.ControlAdded += (_, e) => PrepareOnLoad(e.Control);
             else
                 control.ControlAdded += (_, e) => PrepareLater(control, e.Control);
+            if (control is TabControl tabs)
+                tabs.SelectedIndexChanged += (_, _) => MakeRoom(tabs.SelectedTab);
+            if (control is DataGridView grid)
+                grid.ColumnAdded += (_, _) => MakeRoomLater(grid);
             if (control is ToolStrip strip)
             {
                 foreach (var box in strip.Items.OfType<ToolStripComboBox>())
@@ -87,14 +91,26 @@ namespace OpenNest.Translated
         private static void PrepareLater(Control parent, Control added)
         {
             Follow(added);
-            if (!parent.IsHandleCreated || !Waiting.TryAdd(parent, parent))
+            MakeRoomLater(parent);
+        }
+
+        // A page that was never shown has no window of its own yet, but its form has.
+        private static void MakeRoomLater(Control control)
+        {
+            var poster = control.IsHandleCreated ? control : control.FindForm();
+            if (poster is not { IsHandleCreated: true } || !Waiting.TryAdd(control, control))
                 return;
-            parent.BeginInvoke(() =>
+            poster.BeginInvoke(() =>
             {
-                Waiting.Remove(parent);
-                if (!parent.IsDisposed)
-                    TextRoom.Make(parent);
+                Waiting.Remove(control);
+                MakeRoom(control);
             });
+        }
+
+        private static void MakeRoom(Control control)
+        {
+            if (control is { IsDisposed: false })
+                TextRoom.Make(control);
         }
 
         /// <summary>

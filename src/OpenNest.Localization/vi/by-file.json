@@ -150,7 +150,9 @@
    "GRAIN": "THỚ"
   },
   "FilterPanel.cs": {
-   "None": "Không"
+   "None": "Bỏ hết",
+   "Tabbed Cutouts (0)": "Khoét cầu nối (0)",
+   "Tabbed Cutouts": "Khoét cầu nối"
   },
   "MachineConfigForm.cs": {
    "None": "Không",
