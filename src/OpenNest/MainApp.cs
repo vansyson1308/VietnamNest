@@ -1,6 +1,5 @@
 using System;
 using System.Windows.Forms;
-using OpenNest.Forms;
 using OpenNest.Product;
 using Velopack;
 
@@ -9,7 +8,7 @@ namespace OpenNest
     internal static class MainApp
     {
         [STAThread]
-        private static void Main()
+        private static void Main(string[] args)
         {
             // Must run before anything else: on first launch after an update,
             // Velopack re-invokes the new exe with hidden hook arguments and
@@ -19,7 +18,8 @@ namespace OpenNest
             ProductLanguage.Apply();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MainForm());
+            if (AppStart.CreateWindow(args) is { } window)
+                Application.Run(window);
         }
     }
 }

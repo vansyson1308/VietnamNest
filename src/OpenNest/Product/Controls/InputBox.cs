@@ -1,0 +1,163 @@
+#nullable enable
+using System;
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace OpenNest.Product.Controls;
+
+/// <summary>
+/// A text field with a rounded frame, an optional unit at the right and a red line under it that says
+/// what is wrong. It grows by that line, so nothing below is covered.
+/// </summary>
+internal class InputBox : UserControl
+{
+    private const int SidePadding = 10;
+    private const int ErrorGap = 4;
+
+    private readonly string unit;
+    private string? error;
+    private int fieldHeight = Theme.FieldHeight;
+
+    public InputBox(string unit = "")
+    {
+        this.unit = unit;
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.ResizeRedraw, true);
+        AutoScaleMode = AutoScaleMode.None;
+        Input = new TextBox
+        {
+            BorderStyle = BorderStyle.None,
+            Font = Theme.Body,
+            BackColor = Theme.Surface,
+            ForeColor = Theme.Text,
+        };
+        Input.GotFocus += (_, _) => Invalidate();
+        Input.LostFocus += (_, _) => Invalidate();
+        Input.EnabledChanged += (_, _) => Invalidate();
+        Controls.Add(Input);
+        Margin = new Padding(0);
+        Size = new Size(160, fieldHeight);
+    }
+
+    /// <summary>The text box inside, for its events and selection.</summary>
+    public TextBox Input { get; }
+
+    /// <summary>Gray text shown while the field is empty.</summary>
+    public string Hint
+    {
+        get => Input.PlaceholderText;
+        set => Input.PlaceholderText = value;
+    }
+
+    /// <summary>What is wrong with the value, or null. Setting it changes the control's height.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string? Error
+    {
+        get => error;
+        set
+        {
+            if (error == value)
+                return;
+            error = value;
+            Arrange();
+            Invalidate();
+        }
+    }
+
+    /// <summary>Several lines high, for addresses and notes.</summary>
+    public int Lines
+    {
+        set
+        {
+            Input.Multiline = value > 1;
+            Input.AcceptsReturn = value > 1;
+            Input.ScrollBars = value > 1 ? ScrollBars.Vertical : ScrollBars.None;
+            fieldHeight = value > 1 ? value * Theme.Body.Height + 16 : Theme.FieldHeight;
+            Arrange();
+        }
+    }
+
+    public override Size GetPreferredSize(Size proposedSize) => new(Width, HeightWithError(Width));
+
+    [AllowNull]
+    public override string Text
+    {
+        get => Input.Text;
+        set => Input.Text = value;
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        Input.AccessibleName = AccessibleName;
+    }
+
+    protected override void OnLayout(LayoutEventArgs e)
+    {
+        base.OnLayout(e);
+        PlaceInput();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        // A new width can wrap the error differently.
+        if (error is not null)
+            Arrange();
+    }
+
+    protected override void OnEnabledChanged(EventArgs e)
+    {
+        base.OnEnabledChanged(e);
+        Input.BackColor = Enabled ? Theme.Surface : Theme.Page;
+        Invalidate();
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        Input.Focus();
+        base.OnMouseDown(e);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var graphics = e.Graphics;
+        graphics.Clear(Painting.Behind(this));
+        var frame = new Rectangle(0, 0, Width, fieldHeight);
+        var border = error is not null ? Theme.Problem : Input.Focused ? Theme.Accent : Theme.FieldBorder;
+        Painting.Box(graphics, frame, Input.BackColor, border);
+        if (unit.Length > 0)
+        {
+            var box = new Rectangle(Width - UnitWidth() - SidePadding, 0, UnitWidth(), fieldHeight);
+            TextRenderer.DrawText(graphics, unit, Theme.Small, box, Theme.Muted, Painting.OneLine);
+        }
+        if (error is not null)
+        {
+            var box = new Rectangle(0, fieldHeight + ErrorGap, Width, Height - fieldHeight - ErrorGap);
+            TextRenderer.DrawText(graphics, error, Theme.Small, box, Theme.Problem, Painting.Wrapped);
+        }
+    }
+
+    private int UnitWidth() => unit.Length == 0 ? 0 : Painting.Measure(unit, Theme.Small).Width;
+
+    private int HeightWithError(int width) =>
+        error is null ? fieldHeight : fieldHeight + ErrorGap + Painting.Measure(error, Theme.Small, width).Height;
+
+    private void Arrange()
+    {
+        Height = HeightWithError(Width);
+        PlaceInput();
+    }
+
+    private void PlaceInput()
+    {
+        var right = unit.Length == 0 ? SidePadding : UnitWidth() + SidePadding + 4;
+        var width = System.Math.Max(10, Width - SidePadding - right);
+        if (Input.Multiline)
+            Input.SetBounds(SidePadding, 8, width, fieldHeight - 16);
+        else
+            Input.SetBounds(SidePadding, (fieldHeight - Input.PreferredHeight) / 2, width, Input.PreferredHeight);
+    }
+}
