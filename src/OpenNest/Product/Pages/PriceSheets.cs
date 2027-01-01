@@ -159,7 +159,7 @@ internal static class PriceSheets
             new("Tên", 220, 10, false), new("Dài (mm)", 90), new("Rộng (mm)", 96), new("Công suất (W)", 120),
             new("Tải cho phép (W)", 136), new("Số LED một nhánh", 140), new("Giá một cái", 120),
         ],
-        [.. book.LedModules.Select(LedLine), .. book.PowerSupplies.Select(SupplyLine)])
+        [.. book.LedModules.Select((led, at) => LedLine(led, at)), .. book.PowerSupplies.Select((supply, at) => SupplyLine(supply, at))])
     {
         Hint = "Tải cho phép là mức xưởng dám cho nguồn chạy lâu dài, thường 80% công suất ghi trên vỏ.",
         Additions = [new("Module LED", AddLed), new("Bộ nguồn", AddSupply)],
@@ -379,7 +379,7 @@ internal static class PriceSheets
                     { MayBeEmpty = true, Decimals = 0 },
                 new FixedCell("%, để trống là không tách thuế"),
             ]),
-            .. book.Discounts.Select(DiscountLine),
+            .. book.Discounts.Select((tier, at) => DiscountLine(tier, at)),
         ])
     {
         Hint = "Các mức dùng cho mọi đơn.",
