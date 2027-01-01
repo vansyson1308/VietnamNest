@@ -13,6 +13,12 @@ public sealed record ShapedText(SignArtwork Artwork, IReadOnlyList<Notice> Notic
     /// Strokes that overlap in the font are not merged here.
     /// </summary>
     public IReadOnlyList<GlyphOutline> Curves { get; init; } = [];
+
+    /// <summary>
+    /// The font that drew each glyph, in the same order: capitals of an old ".Vn" font come from its
+    /// "H" companion.
+    /// </summary>
+    public IReadOnlyList<FontFile> Fonts { get; init; } = [];
 }
 
 /// <summary>Turns typed lines into letters of the asked height. Keeps the fonts it has opened.</summary>
@@ -23,7 +29,7 @@ public sealed class TextShaper(InstalledFonts? installedFonts = null)
     private readonly Dictionary<(string Path, int Face), (DateTime Changed, FontFile Font)> open = new();
 
     /// <summary>A letter on its line: baseline at zero, X still counted from the line's own start.</summary>
-    private sealed record PlacedLetter(string Text, GlyphOutline Curves, Region Shape);
+    private sealed record PlacedLetter(string Text, GlyphOutline Curves, Region Shape, FontFile Font);
 
     private sealed record ShapedLine(int Index, SignLine Line, IReadOnlyList<PlacedLetter> Letters)
     {
@@ -73,7 +79,11 @@ public sealed class TextShaper(InstalledFonts? installedFonts = null)
                 curves.Add(letter.Curves.Place(1, dx, dy));
             }
         }
-        return new ShapedText(new SignArtwork(glyphs), notices) { Curves = curves };
+        return new ShapedText(new SignArtwork(glyphs), notices)
+        {
+            Curves = curves,
+            Fonts = lines.SelectMany(line => line.Letters).Select(letter => letter.Font).ToList(),
+        };
     }
 
     private static List<double> Baselines(List<ShapedLine> lines)
@@ -225,7 +235,7 @@ public sealed class TextShaper(InstalledFonts? installedFonts = null)
                 var curves = letter.Outline.Place(sourceScale, 0, 0);
                 drawn[cluster] = drawing = (curves, curves.ToRegion());
             }
-            letters.Add(new PlacedLetter(cluster, drawing.Curves.Place(1, pen, 0), drawing.Shape.Move(pen, 0)));
+            letters.Add(new PlacedLetter(cluster, drawing.Curves.Place(1, pen, 0), drawing.Shape.Move(pen, 0), source));
             pen += letter.Advance * sourceScale + line.LetterSpacingMm;
             lastGlyph = ReferenceEquals(source, font) ? letter.LastGlyph : 0;
         }

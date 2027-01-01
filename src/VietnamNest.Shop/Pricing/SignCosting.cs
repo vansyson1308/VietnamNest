@@ -4,7 +4,8 @@ using VietnamNest.Shop.Signs;
 namespace VietnamNest.Shop.Pricing;
 
 /// <summary>Takes a sign apart into what the shop has to buy and do. Plans cover every copy of the sign.</summary>
-internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans, PriceBook prices, SheetCharge charge)
+internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans, PriceBook prices, SheetCharge charge,
+    IReadOnlyDictionary<string, IReadOnlyList<CostLine>>? sheetLines = null)
 {
     private const double SameHeightMm = 0.5;
 
@@ -32,6 +33,12 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
                 Warn($"Bảng giá chưa có vật liệu {group.Key}. Thêm vật liệu này rồi tính lại.");
                 continue;
             }
+            if (sheetLines is not null && sheetLines.TryGetValue(material.Id, out var settled))
+            {
+                lines.AddRange(settled);
+                WarnWhenShort(material, plans.FirstOrDefault(plan => plan.MaterialId == material.Id));
+                continue;
+            }
             var area = group.Sum(part => part.Shape.Area * part.Quantity) * copies;
             AddSheets(material, area);
         }
@@ -49,13 +56,18 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
         {
             foreach (var opened in SheetPricing.Opened(material, plan))
                 lines.Add(new CostLine(CostGroup.Sheet, opened.Name, "tấm", opened.Count, opened.PriceVnd));
-            if (!plan.IsComplete)
-                Warn($"Còn chi tiết {material.Name} chưa xếp được lên tấm, tiền tấm đang thiếu.");
+            WarnWhenShort(material, plan);
             return;
         }
         if (charge == SheetCharge.WholeSheets)
             notices.Add(new Notice(NoticeLevel.Info, $"{material.Name} chưa xếp tấm, tạm tính theo phần dùng."));
         AddUsedArea(CostGroup.Sheet, material, areaMm2, plan);
+    }
+
+    private void WarnWhenShort(SheetMaterial material, CutPlan? plan)
+    {
+        if (plan is { IsComplete: false })
+            Warn($"Còn chi tiết {material.Name} chưa xếp được lên tấm, tiền tấm đang thiếu.");
     }
 
     private void AddUsedArea(CostGroup group, SheetMaterial material, double areaMm2, CutPlan? plan = null)

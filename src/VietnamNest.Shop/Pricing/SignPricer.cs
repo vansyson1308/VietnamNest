@@ -11,10 +11,13 @@ public static class SignPricer
     /// charged; without them the used area plus waste stands in.
     /// </summary>
     public static SignEstimate Estimate(SignBuild build, IReadOnlyList<CutPlan> plans, PriceBook prices,
-        CustomerKind customer, SheetCharge charge = SheetCharge.UsedArea)
-    {
-        return Reprice(build, Cost(build, plans, prices, charge), prices, customer);
-    }
+        CustomerKind customer, SheetCharge charge = SheetCharge.UsedArea) =>
+        Reprice(build, Cost(build, plans, prices, charge), prices, customer);
+
+    /// <summary>For a sign whose share of the sheets is already worked out, line by line for each material.</summary>
+    internal static SignEstimate Estimate(SignBuild build, IReadOnlyList<CutPlan> plans, PriceBook prices,
+        CustomerKind customer, IReadOnlyDictionary<string, IReadOnlyList<CostLine>> sheetLines) =>
+        Reprice(build, new SignCosting(build, plans, prices, SheetCharge.UsedArea, sheetLines).Run(), prices, customer);
 
     /// <summary>The prices another customer group pays for a sign whose cost is already known.</summary>
     public static SignEstimate Reprice(SignBuild build, SignCost cost, PriceBook prices, CustomerKind customer)
