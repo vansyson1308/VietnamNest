@@ -274,7 +274,7 @@ internal sealed partial class SignPage : ShopPage
     private void SetHidden(bool hides)
     {
         prices.HidesCost = view.HidesTrouble = hides;
-        prices.HideButton.Text = hides ? "Hiện giá vốn (F8)" : "Ẩn giá vốn (F8)";
+        prices.HideButton.Text = hides ? "Xem đủ (F8)" : "Ẩn giá vốn (F8)";
         Remember(preferences with { HidesCost = hides });
     }
 
