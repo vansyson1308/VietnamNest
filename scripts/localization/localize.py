@@ -37,6 +37,8 @@ SHOWN_ATTRIBUTES = {"DisplayName", "Description", "Category", "PostSetting", "Po
 PLURALS = {"s", "es"}
 # (call, argument) pairs that take a property or column name, not a shown text.
 NAME_ARGUMENTS = {("AddNumberColumn", 0), ("GetObject", 0), ("GetManifestResourceStream", 0)}
+# The "in" entry for choices the code stores in English and shows through Tr.Value.
+VALUES = "values"
 PLACEHOLDER = re.compile(r"(?<!\{)(?:\{\{)*\{(\d+)([^{}]*)\}")
 TR = "global::OpenNest.Localization.Tr"
 
@@ -104,10 +106,10 @@ def rewrite(source, catalog, file_name):
 
 
 def collect(source, text, catalog, file_name, edits):
-    found = None if text.skip or name_target(text) else catalog.find(text.key, file_name)
-    if not found and not text.skip and is_plural(text):
+    if not text.skip and is_plural(text):
         edits.append((text.start, text.end, f"{TR}.Plural({cs.literal(text.key)})"))
         return
+    found = None if text.skip or name_target(text) else catalog.find(text.key, file_name)
     if not found:
         for inner in text.inner:
             collect(source, inner, catalog, file_name, edits)
@@ -214,6 +216,38 @@ def placeholder_problems(en, vi):
         yield f"bad format text: {error}"
 
 
+def plain(text):
+    """A label without its access key and the dots of a command that asks for more."""
+    return re.sub(r"&(?=\w)", "", text).replace("&&", "&").removesuffix("...").removesuffix("…").strip()
+
+
+def command_labels(catalog):
+    """{English label: its Vietnamese labels}. A label with an access key is the one on the menu."""
+    marked, others = {}, {}
+    for en, vi in catalog.texts.items():
+        if len(en) < 60 and "\n" not in en:
+            (marked if re.search(r"&\w", en) else others).setdefault(plain(en), set()).add(plain(vi))
+    return {**others, **marked}
+
+
+def command_problems(texts, labels):
+    """Commands a sentence names as "Menu > Command" must carry the names the menus show."""
+    words = re.compile(r"(?<=\w)(?=\W|$)|(?<=\W)$")
+    for en, vi in texts.items():
+        for mark in re.finditer(" > ", en):
+            before, after = en[:mark.start()], en[mark.end():]
+            menu = next((before[i:] for i in range(len(before)) if before[i:] in labels
+                         and (i == 0 or not before[i - 1].isalnum())), None)
+            command = next((after[:m.start()] for m in reversed(list(words.finditer(after)))
+                            if after[:m.start()] in labels), None)
+            for side, label in (("menu", menu), ("command", command)):
+                if label is None:
+                    continue
+                shown = labels[label]
+                if not any((f"{name} > " if side == "menu" else f" > {name}") in vi for name in shown):
+                    yield f"{en[:90]!r} names the {side} {label!r}, shown as {' or '.join(sorted(shown))}: {vi[:140]!r}"
+
+
 class Loose:
     def __format__(self, _):
         return ""
@@ -225,6 +259,24 @@ def command_pseudo(_):
     texts = {key: f"«{key}»" for key in occurrences() if key not in keep}
     json.dump({"texts": texts}, sys.stdout, ensure_ascii=False)
     return 0
+
+
+def own_wording_problems(catalog):
+    """A wording for one file that the file no longer has."""
+    found = {}
+    for project in PROJECTS:
+        for path in source_files(project):
+            if path.name in catalog.by_file:
+                texts = cs.walk(cs.SourceTexts(read_source(path)).texts)
+                found.setdefault(path.name, set()).update(split_space(text.key)[1] for text in texts)
+    for name, texts in catalog.by_file.items():
+        if name == VALUES:
+            continue
+        if name not in found:
+            yield f"by-file.json: no source file is named {name}"
+        for en in texts:
+            if name in found and en not in found[name]:
+                yield f"by-file.json: {name} no longer has {en!r}"
 
 
 def command_check(_):
@@ -245,6 +297,8 @@ def command_check(_):
             if text.skip == "comparison" and en not in catalog.by_file.get(path.name, {}):
                 problems.append(f"{where}: {en!r} is compared at {path.name}:{text.line}; "
                                 "translate neither side, or give that file its own entry")
+    problems += list(command_problems(catalog.texts, command_labels(catalog)))
+    problems += own_wording_problems(catalog)
     missing = [key for key, found in uses.items() if key not in catalog.texts and key not in catalog.keep
                and not all(unshown(path, text) or key in catalog.by_file.get(path.name, {}) for path, text, _ in found)]
     for problem in problems:

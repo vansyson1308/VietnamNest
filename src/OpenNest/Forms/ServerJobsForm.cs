@@ -334,7 +334,7 @@ namespace OpenNest.Forms
         {
             var lines = new List<string> { $"{Title(job)}: {State(job)}" };
             if (job.Review != NestJobReview.None)
-                lines.Add($"{job.Review}{(string.IsNullOrWhiteSpace(job.ReviewedBy) ? "" : " by " + job.ReviewedBy)}"
+                lines.Add($"{Tr.Value(job.Review)}{(string.IsNullOrWhiteSpace(job.ReviewedBy) ? "" : " by " + job.ReviewedBy)}"
                     + (job.ReviewedAt is { } at ? $" on {Time(at)}" : ""));
             if (job.State == NestJobState.Failed && job.Error.Length > 0)
                 lines.Add(job.Error);

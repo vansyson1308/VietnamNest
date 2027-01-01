@@ -1570,8 +1570,10 @@ namespace OpenNest.Forms
             combo.Text = value;
             if (!allowCustom && !options.Contains(value) && options.Count > 0)
                 combo.SelectedItem = options[0];
-            combo.SelectedIndexChanged += (s, e) => setter(combo.Text);
-            combo.TextChanged += (s, e) => setter(combo.Text);
+            // The list may show an item under another name, so its item is read, not its text.
+            combo.SelectedIndexChanged += (s, e) => setter(combo.SelectedItem as string ?? combo.Text);
+            if (allowCustom)
+                combo.TextChanged += (s, e) => setter(combo.Text);
             return combo;
         }
 

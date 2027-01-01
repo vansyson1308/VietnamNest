@@ -52,7 +52,7 @@ public sealed class RemoteSharedSettings : NestServerClient
         Validate(kind, key, write);
         using var response = await _httpClient.PostAsync(Url(Path(kind, key)),
             JsonContent.Create(write, options: NestServerHttp.JsonOptions), cancellationToken);
-        return await ReadSaved(response, kind, key, $"save the shared {kind} settings", cancellationToken);
+        return await ReadSaved(response, kind, key, $"save the shared {Tr.Value(kind)} settings", cancellationToken);
     }
 
     /// <summary>
@@ -68,7 +68,7 @@ public sealed class RemoteSharedSettings : NestServerClient
         using var response = await _httpClient.SendAsync(request, cancellationToken);
         if (response.StatusCode == HttpStatusCode.NotFound)
             throw new SharedSettingMissingException(kind, key);
-        return await ReadSaved(response, kind, key, $"save the shared {kind} settings", cancellationToken);
+        return await ReadSaved(response, kind, key, $"save the shared {Tr.Value(kind)} settings", cancellationToken);
     }
 
     /// <summary>Deletes the document stored at <paramref name="expectedRevision"/>; one already gone is not an error.</summary>
@@ -84,7 +84,7 @@ public sealed class RemoteSharedSettings : NestServerClient
             return;
         if (response.StatusCode == HttpStatusCode.Conflict)
             throw new SharedSettingSaveConflictException(await ReadRecord(response, cancellationToken));
-        await NestServerHttp.EnsureSuccessAsync(response, $"delete the shared {kind} settings", cancellationToken);
+        await NestServerHttp.EnsureSuccessAsync(response, $"delete the shared {Tr.Value(kind)} settings", cancellationToken);
     }
 
     private static void Validate(string kind, string key, SharedSettingWrite write)

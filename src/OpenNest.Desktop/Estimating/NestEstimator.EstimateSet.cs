@@ -368,6 +368,6 @@ public static partial class NestEstimator
         var thickness = group.Thickness.ToString("0.####", CultureInfo.InvariantCulture)
             + (group.Units == Units.Millimeters ? " mm" : " in");
         return string.Join(" ", new[] { group.MaterialName, group.MaterialGrade, thickness }.Where(s => !string.IsNullOrWhiteSpace(s)))
-            + ", " + group.CutType.ToString().ToLowerInvariant();
+            + ", " + Tr.Value(group.CutType).ToLowerInvariant();
     }
 }

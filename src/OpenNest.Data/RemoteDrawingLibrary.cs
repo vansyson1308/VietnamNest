@@ -162,9 +162,9 @@ public sealed class RemoteDrawingLibrary : NestServerClient, IDrawingLibraryStor
         ValidateId(id);
         ValidateRevision(expectedRevision);
         using var request = Guarded(HttpMethod.Post, $"api/drawings/{id}/{action}", expectedRevision);
-        var changed = await SendGuarded(request, id, expectedRevision, $"{action} library drawing {id}", cancellationToken);
+        var changed = await SendGuarded(request, id, expectedRevision, $"{Tr.Value(action)} library drawing {id}", cancellationToken);
         if (changed.Archived != (action == "archive"))
-            throw new IOException($"Nest server did not {action} library drawing {id}. Reload the library.");
+            throw new IOException($"Nest server did not {Tr.Value(action)} library drawing {id}. Reload the library.");
         return changed;
     }
 

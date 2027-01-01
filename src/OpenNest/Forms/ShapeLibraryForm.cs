@@ -124,7 +124,7 @@ namespace OpenNest.Forms
             foreach (var type in shapeTypes)
             {
                 var entry = new ShapeEntry { ShapeType = type };
-                entry.DisplayName = FriendlyName(type.Name);
+                entry.DisplayName = Tr.Value(FriendlyName(type.Name));
 
                 var configPath = Path.Combine(configDir, type.Name + ".json");
                 if (File.Exists(configPath))
@@ -458,7 +458,7 @@ namespace OpenNest.Forms
                 _ => value.ToString(),
             };
             var enabled = prop.Name != nameof(PipeFlangeShape.PipeSize) || !Equals(values.GetValueOrDefault(nameof(PipeFlangeShape.Blind)), true);
-            var label = prop.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? FriendlyName(prop.Name);
+            var label = Tr.Value(prop.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? FriendlyName(prop.Name));
             return new ShapePreviewControl.Note(prop.Name, $"{label}: {text}", enabled);
         }
 

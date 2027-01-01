@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Threading;
 using OpenNest.Localization;
+using OpenNest.Translated;
 
 namespace OpenNest.Product
 {
@@ -29,6 +30,7 @@ namespace OpenNest.Product
             CultureInfo.DefaultThreadCurrentUICulture = culture;
             Thread.CurrentThread.CurrentCulture = culture;
             Thread.CurrentThread.CurrentUICulture = culture;
+            TranslatedWindows.Watch();
         }
 
         /// <summary>Saves the choice for the next start.</summary>

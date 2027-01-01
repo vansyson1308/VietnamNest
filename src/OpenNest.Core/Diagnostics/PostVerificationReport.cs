@@ -176,7 +176,7 @@ public sealed class PostVerificationReport
                 text.Append($", part {part}");
             if (finding.OtherPartNumber is { } other)
                 text.Append($", other part {other}");
-            text.AppendLine($": {finding.Kind}: {finding.Message}");
+            text.AppendLine($": {Tr.Value(finding.Kind)}: {finding.Message}");
         }
         text.AppendLine("These checks cover direct XY rapids in plate/program order; the post may " +
             "change order, routing or retracts. Inspect the posted machine program and machine setup " +

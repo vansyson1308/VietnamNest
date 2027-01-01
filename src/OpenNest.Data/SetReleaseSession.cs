@@ -396,8 +396,8 @@ public sealed class SetReleaseSession
                 || DrawingLibraryRules.NormalizeThickness(nest.Thickness) != group.Thickness)
                 return Refuse(result, $"Draft '{draft.Name}' is not {Describe(group)}.");
             if (nest.Drawings.FirstOrDefault(d => d.Library is { } link && link.CutType != group.CutType) is { } other)
-                return Refuse(result, $"Draft '{draft.Name}' holds '{other.Name}' for {other.Library!.CutType.ToString().ToLowerInvariant()} "
-                    + $"cutting, not {group.CutType.ToString().ToLowerInvariant()}.");
+                return Refuse(result, $"Draft '{draft.Name}' holds '{other.Name}' for {Tr.Value(other.Library!.CutType).ToLowerInvariant()} "
+                    + $"cutting, not {Tr.Value(group.CutType).ToLowerInvariant()}.");
 
             // M5: a merge renests the whole demand, so the draft's layout goes.
             nest.Plates.Clear();
@@ -588,8 +588,8 @@ public sealed class SetReleaseSession
 
     private static string Describe(SetReleaseGroup group) =>
         string.IsNullOrWhiteSpace(group.MaterialGrade)
-            ? $"{group.MaterialName} {group.Thickness:0.####} {group.CutType.ToString().ToLowerInvariant()}"
-            : $"{group.MaterialName} {group.MaterialGrade} {group.Thickness:0.####} {group.CutType.ToString().ToLowerInvariant()}";
+            ? $"{group.MaterialName} {group.Thickness:0.####} {Tr.Value(group.CutType).ToLowerInvariant()}"
+            : $"{group.MaterialName} {group.MaterialGrade} {group.Thickness:0.####} {Tr.Value(group.CutType).ToLowerInvariant()}";
 
-    private static string Name(Units units) => units.ToString().ToLowerInvariant();
+    private static string Name(Units units) => Tr.Value(units).ToLowerInvariant();
 }

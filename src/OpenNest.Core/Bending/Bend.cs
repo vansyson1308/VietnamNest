@@ -232,7 +232,7 @@ namespace OpenNest.Bending
 
         public override string ToString()
         {
-            var dir = Direction.ToString();
+            var dir = Tr.Value(Direction);
             var angle = Angle?.ToString("0.##") ?? "?";
             var radius = Radius?.ToString("0.###") ?? "?";
             return $"{dir} {angle}° R{radius}";

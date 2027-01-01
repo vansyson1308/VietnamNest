@@ -131,7 +131,7 @@ namespace OpenNest.Forms
                         member.Quantity,
                         drawing == null ? "" : string.Join(" ", new[] { drawing.MaterialName, drawing.MaterialGrade }.Where(s => !string.IsNullOrWhiteSpace(s))),
                         drawing == null ? "" : drawing.Thickness.ToString("0.####", CultureInfo.CurrentCulture),
-                        drawing?.CutType.ToString() ?? "");
+                        Tr.Value(drawing?.CutType));
                 }
 
                 membersGroup.Text = $"Drawings in revision {revision} ({record.Members.Count:N0})";

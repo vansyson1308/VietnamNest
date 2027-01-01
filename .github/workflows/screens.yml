@@ -103,3 +103,47 @@ jobs:
             help/shots/raw/*.png
             build.log
           retention-days: 14
+
+  # Every window the desktop tests open, in Vietnamese, with what is cut off or still English.
+  windows:
+    if: github.ref == 'refs/heads/lab/lang'
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      OPENNEST_LANGUAGE: vi
+      OPENNEST_SCREENS: ${{ github.workspace }}\screens
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build
+        run: dotnet build tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release -p:RequireLocalizedTexts=true -clp:ErrorsOnly
+      - name: Windows opened in Vietnamese
+        run: dotnet test tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release --no-build --filter VietnameseScreenTests --blame-hang-timeout 3m
+      - name: Windows the other tests open
+        # Their English assertions fail here; only the pictures count.
+        if: always()
+        continue-on-error: true
+        run: dotnet test tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~Tests.Forms" --blame-hang-timeout 3m --logger "console;verbosity=quiet"
+      - name: Show windows on the lab-windows branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force screens | Out-Null
+          Push-Location screens
+          git init -q -b lab-windows
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q --allow-empty -m "Windows of $env:GITHUB_SHA"
+          git push -q -f "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY" lab-windows
+          Pop-Location

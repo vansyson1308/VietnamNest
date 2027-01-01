@@ -4,7 +4,7 @@ on:
   pull_request:
     paths-ignore: ['docs/**', '**/*.md']
   push:
-    branches: [master]
+    branches: [master, 'lab/lang-ci']
     paths-ignore: ['docs/**', '**/*.md']
 
 permissions:
@@ -33,6 +33,11 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Test fail-closed final CI check
         run: python3 scripts/test_ci_results.py -v
+      - name: Check the Vietnamese texts
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/localization/test_localize.py
+          python3 scripts/localization/localize.py check
       # Each suite runs even when an earlier one fails, so one run reports them all.
       - name: Run OpenNest.Tests
         if: ${{ !cancelled() }}

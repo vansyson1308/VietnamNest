@@ -507,7 +507,7 @@
   "No nest is available to report.": "Không có bản xếp để lập báo cáo.",
   "The nest name '{0}' cannot be used as a report file name. Rename the nest first.": "Không dùng được tên bản xếp '{0}' làm tên file báo cáo. Đổi tên bản xếp trước.",
   "{0} was closed before it could be written. Open it again to save it.": "{0} đã bị đóng trước khi ghi xong. Mở lại để lưu.",
-  "{0} is this nest's own file. Use File > Save to save it there, or export the copy under another name.": "{0} là file của chính bản xếp này. Dùng File > Lưu để lưu vào đó, hoặc xuất bản sao với tên khác.",
+  "{0} is this nest's own file. Use File > Save to save it there, or export the copy under another name.": "{0} là file của chính bản xếp này. Dùng Tệp > Lưu để lưu vào đó, hoặc xuất bản sao với tên khác.",
   "{0} is open in the {1} tab. Close that tab first, or choose another file name.": "{0} đang mở ở thẻ {1}. Đóng thẻ đó trước, hoặc chọn tên file khác.",
   "The nest template could not be converted to the new defaults file:\n{0}\n\n{1}\n\nIt will no longer be loaded automatically. Set defaults under Tools > Nest Defaults.": "Không chuyển được mẫu bản xếp sang file mặc định mới:\n{0}\n\n{1}\n\nMẫu này sẽ không tự nạp nữa. Đặt mặc định trong Công cụ > Mặc định bản xếp.",
   "No drawing has a required quantity.": "Chưa bản vẽ nào có số lượng cần cắt.",
