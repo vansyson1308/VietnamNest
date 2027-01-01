@@ -109,7 +109,7 @@ with made-up parts, customers and sets (`tools/seed/catalog.py`). Don't invent p
 saved-by and made-by are `SAVED_BY` in that file, the initials of whoever takes the
 captures.
 
-Needs the .NET 8 SDK and `pip install ezdxf`.
+Needs the .NET 10 SDK and `pip install ezdxf`.
 
 1. `tools/seed-server.ps1 -Reset` builds this checkout's OpenNest.Server, runs it at
    `http://127.0.0.1:8095` with a new, empty database in `.seed/` (ignored), and adds 24

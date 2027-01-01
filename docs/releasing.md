@@ -7,7 +7,7 @@ anything: the installer stays a workflow artifact until the owner gives it to so
 ## Build
 
 On GitHub, run the **Installer** workflow from the Actions tab and download `VietnamNest-bo-cai`. On a Windows PC
-with PowerShell 7, the .NET 8 SDK and Python 3:
+with PowerShell 7, the .NET 10 SDK and Python 3:
 
 ```powershell
 ./scripts/Publish-Windows.ps1                     # the <Version> in src/OpenNest/OpenNest.csproj
@@ -43,7 +43,7 @@ The installer is not signed, so Windows warns before running it.
 
 `Server image` validates relevant PRs without registry login,
 package-write permissions, or registry upload; `master` pushes run the same gates
-and then publish a development image (below). It builds/tests with .NET 8, records pinned
+and then publish a development image (below). It builds/tests with .NET 10, records pinned
 SDK/runtime base digests, builds a single-platform `linux/amd64` image without cache
 or attestations (`--provenance=false --sbom=false`), and runs the real-client
 container persistence/backup/restore smoke. 

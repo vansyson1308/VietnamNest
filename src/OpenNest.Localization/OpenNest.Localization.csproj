@@ -2,7 +2,7 @@
   <!-- The app's language. Referenced by every project scripts/localization rewrites
        (see Directory.Build.targets), so it references nothing itself. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>$(NetVersion)</TargetFramework>
     <RootNamespace>OpenNest.Localization</RootNamespace>
     <AssemblyName>OpenNest.Localization</AssemblyName>
     <Nullable>enable</Nullable>

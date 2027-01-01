@@ -373,7 +373,7 @@ The PDF can be opened or printed through a normal PDF viewer.
 ## Backend, fonts and redistribution
 
 - Official `PDFsharp-MigraDoc` Core **6.2.4**, with `PDFsharp` **6.2.4**, targeting
-  net8.0. No GDI/WPF dependency or printer driver is used. MigraDoc owns flowing
+  net10.0. No GDI/WPF dependency or printer driver is used. MigraDoc owns flowing
   document layout; PDFsharp draws vectors into its measured reserved areas.
 - DejaVu Sans **2.37**, regular and bold, is bundled unmodified as assembly
   resources. Source: https://dejavu-fonts.github.io/ ; binary provenance:

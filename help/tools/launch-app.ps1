@@ -13,7 +13,7 @@ For the Database-mode screens, pass -ServerUrl with the throwaway server from
 tools/seed-server.ps1. Only a server on this PC is accepted.
 
 .EXAMPLE
-./tools/launch-app.ps1 -Exe ..\src\OpenNest\bin\Release\net8.0-windows\VietnamNest.exe
+./tools/launch-app.ps1 -Exe ..\src\OpenNest\bin\Release\net10.0-windows\VietnamNest.exe
 .EXAMPLE
 ./tools/launch-app.ps1 -Exe <VietnamNest.exe> -ServerUrl http://127.0.0.1:8095
 #>

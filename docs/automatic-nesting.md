@@ -157,7 +157,7 @@ Response archive schema 5 adds `Unplaced`; earlier archives load it empty (not r
 
 ## Verification
 
-`dotnet test tests/OpenNest.FrontEnd.Tests/OpenNest.FrontEnd.Tests.csproj` exercises Console, MCP and API rejection/override, cancellation, physical-sheet settings, response IDs and archive round-trips. It targets `net8.0` and runs on Linux, macOS and Windows. It is included in the solution; CI runs it on Linux and again in the Windows desktop test job. Desktop interaction tests remain in Windows-only `OpenNest.WinForms.Tests`.
+`dotnet test tests/OpenNest.FrontEnd.Tests/OpenNest.FrontEnd.Tests.csproj` exercises Console, MCP and API rejection/override, cancellation, physical-sheet settings, response IDs and archive round-trips. It targets `net10.0` and runs on Linux, macOS and Windows. It is included in the solution; CI runs it on Linux and again in the Windows desktop test job. Desktop interaction tests remain in Windows-only `OpenNest.WinForms.Tests`.
 
 ## Stock costs
 

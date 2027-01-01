@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <!-- The .NET version of every project in the repository. global.json names the matching SDK. -->
+    <NetVersion>net10.0</NetVersion>
+    <!-- Asks how the Windows Forms designer should save each public property of a control. These
+         controls are built in code and never opened in the designer. -->
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
+</Project>

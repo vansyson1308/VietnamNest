@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - run: python3 scripts/localization/test_localize.py
       - name: Build with every text marked
         run: |
@@ -57,7 +57,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Build the app
         run: |
           dotnet build src/OpenNest/OpenNest.csproj -c Release -p:InstallHelp=false -p:RequireLocalizedTexts=true 2>&1 | Tee-Object build.log
@@ -129,7 +129,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Build
         run: dotnet build tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release -p:RequireLocalizedTexts=true -clp:ErrorsOnly
       - name: Windows opened in Vietnamese
