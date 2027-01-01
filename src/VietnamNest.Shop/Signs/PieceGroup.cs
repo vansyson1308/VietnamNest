@@ -24,7 +24,9 @@ internal sealed record PieceGroup(string Code, Region Shape, double HeightMm, Li
     /// <param name="pieceNames">
     /// For each letter, the names of its pieces in the order of <see cref="Region.Pieces"/>.
     /// </param>
-    public static List<PieceGroup> Find(SignArtwork artwork, IReadOnlyList<IReadOnlyList<string>>? pieceNames)
+    /// <param name="codePrefix">Put in front of every code.</param>
+    public static List<PieceGroup> Find(SignArtwork artwork, IReadOnlyList<IReadOnlyList<string>>? pieceNames,
+        string codePrefix = "")
     {
         var groups = new List<PieceGroup>();
         for (var glyph = 0; glyph < artwork.Glyphs.Count; glyph++)
@@ -38,7 +40,8 @@ internal sealed record PieceGroup(string Code, Region Shape, double HeightMm, Li
                 var piece = pieces[i];
                 var use = new PieceUse(glyph, drawn.Text, names[i], pieces.Count == 1, piece == body,
                     piece.MinX, piece.MinY);
-                Add(groups, piece.Move(-piece.MinX, -piece.MinY), drawn.HeightMm, use, $"{glyph + 1}-{i + 1}");
+                Add(groups, piece.Move(-piece.MinX, -piece.MinY), drawn.HeightMm, use,
+                    $"{codePrefix}{glyph + 1}-{i + 1}");
             }
         }
         return groups;

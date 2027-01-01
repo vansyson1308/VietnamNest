@@ -87,7 +87,7 @@ public sealed class BackupService(ShopFolder folder)
     /// <summary>Also keeps a crafted backup from writing outside the shop folder.</summary>
     private static bool IsData(string name) => name.IndexOfAny(['\\', ':']) < 0 && name.Split('/') switch
     {
-        [var file] => file is "bang-gia.json" or "xuong.json" or "tam-thua.json"
+        [var file] => file is "bang-gia.json" or "xuong.json" or "tam-thua.json" or "may-cat.json"
             || Path.GetFileNameWithoutExtension(file) == ShopProfileStore.LogoName,
         [var place, var file] => place == ShopFolder.OrdersName && IsOrderData(file),
         [var place, OrderStore.RemovedName, var file] => place == ShopFolder.OrdersName && IsOrderData(file),
