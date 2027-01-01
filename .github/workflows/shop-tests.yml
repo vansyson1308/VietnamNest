@@ -41,18 +41,11 @@ jobs:
   # throwaway lab-shop-shots branch.
   survey:
     if: github.event_name == 'push' && github.ref == 'refs/heads/lab/shop-flow'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-2022]
-    name: survey (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: survey
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: write
-    defaults:
-      run:
-        shell: bash
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
@@ -71,19 +64,18 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: survey-${{ matrix.os }}
+          name: survey
           path: survey
           retention-days: 14
       - name: Show the drawings on the lab-shop-shots branch
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          SHOTS: lab-shop-shots${{ matrix.os == 'windows-2022' && '-windows' || '' }}
         run: |
           cd survey
-          git init -q -b "$SHOTS"
+          git init -q -b lab-shop-shots
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
           git commit -q --allow-empty -m "Survey of $GITHUB_SHA"
-          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "$SHOTS"
+          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" lab-shop-shots
