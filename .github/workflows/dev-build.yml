@@ -75,8 +75,11 @@ jobs:
           retention-days: 7
           compression-level: 0
 
+  # This fork publishes nothing by itself: the package above stays a workflow artifact
+  # until the owner sets the repository variable PUBLISH_DEV_BUILDS to true.
   publish:
     needs: package
+    if: ${{ vars.PUBLISH_DEV_BUILDS == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
