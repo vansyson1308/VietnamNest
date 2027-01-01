@@ -24,6 +24,8 @@ from geometry import EdgeGrid, area, distance, edges_of, inside, resample
 SHAPE_TOLERANCE = 0.03
 TOOL_TOLERANCE = 0.02
 SAMPLE = 0.5
+# Coordinates are kept to 0.0001 mm, so a piece as large as its sheet may stick out by that much.
+SLACK = 0.001
 
 
 def check_drawing(entry, shapes, problems):
@@ -53,7 +55,7 @@ def compare(read, true, name, problems):
     for side, paths, edges in (("extra", read, true_edges), ("missing", true, read_edges)):
         grid = EdgeGrid(edges, 2.0)
         worst = max(((grid.nearest(p), p) for points, closed in paths for p in resample(points, SAMPLE, closed)),
-                    default=(0, None))
+                    key=lambda found: found[0], default=(0, None))
         if worst[0] > SHAPE_TOLERANCE:
             problems.append(f"has a {name} line {side} by {worst[0]:.3f} mm at {worst[1]}")
 
@@ -82,7 +84,7 @@ def check_layout(entry, problems):
     width, height = entry["size"]
     boxes = [box_of([p for ring in part["rings"] for p in ring]) for part in entry["parts"]]
     for i, box in enumerate(boxes):
-        if box[0] < 0 or box[1] < 0 or box[2] > width or box[3] > height:
+        if box[0] < -SLACK or box[1] < -SLACK or box[2] > width + SLACK or box[3] > height + SLACK:
             problems.append(f"piece {i} leaves the sheet")
     gap = entry.get("gap")
     if gap is None:

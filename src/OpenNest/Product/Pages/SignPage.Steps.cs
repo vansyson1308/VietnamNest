@@ -259,7 +259,6 @@ internal sealed partial class SignPage
             Font = line?.Font ?? preferences.Font,
             CapHeightMm = line?.CapHeightMm ?? preferences.CapHeightMm,
             ConstructionId = item.Spec.Construction.Id,
-            Method = item.Method is PriceMethod.Own or null ? preferences.Method : item.Method,
             OnlyVietnameseFonts = shelf.OnlyVietnamese,
         });
     }

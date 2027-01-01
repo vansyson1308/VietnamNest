@@ -199,6 +199,7 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
     public async Task LayOutAsync(LayoutOptions options, Func<LayoutWork, Task<JobLayout?>> run)
     {
         DropEmptySigns();
+        KeepSuggestedPrices();
         var (specs, customer, prices) = (Input.Specs, Input.Customer, session.Prices);
         IsLayingOut = true;
         Changed?.Invoke();
@@ -275,6 +276,17 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
     /// <summary>The parts of every sign, for the printed papers.</summary>
     public IReadOnlyList<SignBuild> Builds =>
         (Layout?.Signs ?? Input.Items.Select(DraftOf).OfType<SignDraft>()).Select(draft => draft.Build).ToList();
+
+    /// <summary>
+    /// The way of pricing suggested while typing stays the one used: with the true cost of the sheets another
+    /// might be suggested, and the total would change under the shop's eyes.
+    /// </summary>
+    private void KeepSuggestedPrices() => history.Replace(Input with
+    {
+        Items = Input.Items.Select(item => item.Method is null && ChosenOf(item, DraftOf(item)) is { } chosen
+            ? item with { Method = chosen.Method }
+            : item).ToList(),
+    });
 
     /// <summary>A tab opened and never typed in is not part of the order.</summary>
     public void DropEmptySigns()

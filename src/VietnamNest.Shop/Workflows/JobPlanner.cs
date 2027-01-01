@@ -13,6 +13,9 @@ namespace VietnamNest.Shop.Workflows;
 internal sealed class JobPlanner(PriceBook prices, OffcutStore offcuts, MachineMemory machines,
     LayoutOptions options, IProgress<NestProgressNote>? progress, CancellationToken cancel)
 {
+    // Most signs fill part of one sheet; a longer search then only tidies the leftover.
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(4);
+
     private readonly HashSet<string> takenOffcuts = [];
 
     public IReadOnlyList<CutPlan> Plan(IReadOnlyList<SignBuild> signs, LaserJob? laser)
@@ -101,6 +104,7 @@ internal sealed class JobPlanner(PriceBook prices, OffcutStore offcuts, MachineM
             PartGapMm = options.PartGapMm ?? usual.PartGapMm,
             EdgeMarginMm = options.EdgeMarginMm ?? usual.EdgeMarginMm,
             TimeLimit = options.TimePerMaterial,
+            SettleTime = Patience,
         };
     }
 

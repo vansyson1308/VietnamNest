@@ -67,11 +67,12 @@ internal sealed class SignSelling(SignBuild build, SignCost cost, PriceBook pric
     {
         if (perSquareMeter <= 0)
             return;
-        var (width, height) = build.Spec is { Construction.IsPanel: true, Panel: { } panel }
-            ? (panel.WidthMm, panel.HeightMm)
-            : (build.Artwork.WidthMm, build.Artwork.HeightMm);
+        var isPanel = build.Spec.Construction.IsPanel && letters.Count > 0;
+        var panel = isPanel ? BackgroundPanel.SizeOf(build.Spec, build.Artwork) : null;
+        var width = panel?.WidthMm ?? build.Artwork.WidthMm;
+        var height = panel?.HeightMm ?? build.Artwork.HeightMm;
         var area = SheetPricing.ToSquareMeters(width * height);
-        Offer(PriceMethod.SquareMeter, "Theo m² khung bao", area * perSquareMeter,
+        Offer(PriceMethod.SquareMeter, isPanel ? "Theo m² tấm biển" : "Theo m² khung bao", area * perSquareMeter,
             $"{PriceText.Number(width / 1000)} x {PriceText.Number(height / 1000)} m = "
             + $"{PriceText.Number(area)} m² x {VietnameseMoney.Format(perSquareMeter)}");
     }
