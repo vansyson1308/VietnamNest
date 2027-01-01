@@ -249,6 +249,7 @@ public static class DrawingImporter
             Pieces = WithMarks(result.Pieces, marks),
             OpenPaths = result.OpenPaths,
             Marks = marks,
+            Before = cuts.Select(pair => pair.Path).ToList(),
             Units = units,
             BoundsMm = bounds,
             PageCount = drawing.PageCount,

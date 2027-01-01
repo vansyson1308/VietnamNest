@@ -96,6 +96,12 @@ public sealed record LaserJob
     public IReadOnlyList<LaserItem> Items { get; init; } = [];
     public SheetCharge SheetCharge { get; init; }
     public bool Rush { get; init; }
+
+    /// <summary>The discount the shop typed; null takes the price book's own tier.</summary>
+    public double? DiscountPercent { get; init; }
+
+    /// <summary>Lines typed by hand: bending, painting, delivery. They are in the quote already.</summary>
+    public IReadOnlyList<QuoteLine> Extras { get; init; } = [];
 }
 
 /// <summary>
