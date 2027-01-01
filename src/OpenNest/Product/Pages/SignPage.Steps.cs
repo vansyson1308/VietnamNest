@@ -13,7 +13,6 @@ using OpenNest.Product.Pages.Signs.Widgets;
 using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Importing;
 using VietnamNest.Shop.Orders;
-using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Storage;
 using VietnamNest.Shop.Workflows;

@@ -281,12 +281,17 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
     /// The way of pricing suggested while typing stays the one used: with the true cost of the sheets another
     /// might be suggested, and the total would change under the shop's eyes.
     /// </summary>
-    private void KeepSuggestedPrices() => history.Replace(Input with
+    private void KeepSuggestedPrices()
     {
-        Items = Input.Items.Select(item => item.Method is null && ChosenOf(item, DraftOf(item)) is { } chosen
-            ? item with { Method = chosen.Method }
-            : item).ToList(),
-    });
+        if (Input.Items.All(item => item.Method is not null))
+            return;
+        history.Replace(Input with
+        {
+            Items = Input.Items.Select(item => item.Method is null && ChosenOf(item, DraftOf(item)) is { } chosen
+                ? item with { Method = chosen.Method }
+                : item).ToList(),
+        });
+    }
 
     /// <summary>A tab opened and never typed in is not part of the order.</summary>
     public void DropEmptySigns()
