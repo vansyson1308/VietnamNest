@@ -23,6 +23,7 @@ namespace OpenNest.Product.Pages;
 internal sealed partial class LaserPage
 {
     private bool isDraftKept;
+    private Task saving = Task.CompletedTask;
 
     /// <summary>Takes files and folders, dropped or chosen.</summary>
     internal async void AddFiles(IReadOnlyList<string> dropped)
@@ -246,6 +247,7 @@ internal sealed partial class LaserPage
         // Something was opened or dropped in the meantime, or the order it belonged to is gone.
         if (IsDisposed || found.Draft is not { } draft || !desk.Draft.IsEmpty || desk.Order is not null)
             return;
+        isDraftKept = true;
         desk.Resume(found.Order is null ? draft with { OrderNumber = null } : draft, found.Order);
         Host.Toast("Đã mở lại báo giá đang làm dở.", "Bỏ, làm mới", () =>
         {
@@ -266,21 +268,42 @@ internal sealed partial class LaserPage
         }
     }
 
+    /// <summary>Writes the draft away from the window: two hundred drawings take a moment.</summary>
     private void KeepDraft()
     {
         autosave.Stop();
+        if (saving.IsCompleted)
+            saving = Task.Run(DraftWriter());
+        else
+            autosave.Start();
+    }
+
+    /// <summary>Waits for the last copy to be on disk, for when the app closes.</summary>
+    private void KeepDraftNow()
+    {
+        autosave.Stop();
+        saving.Wait();
+        DraftWriter()();
+    }
+
+    private Action DraftWriter()
+    {
+        var draft = desk.View.IsChanged ? desk.Draft : new LaserDraft();
         // Nothing new to keep, and nothing kept before: leave the disk alone.
-        if (!desk.View.IsChanged && !isDraftKept)
-            return;
-        try
+        if (draft.IsEmpty && !isDraftKept)
+            return () => { };
+        isDraftKept = !draft.IsEmpty;
+        return () =>
         {
-            drafts.Save(desk.View.IsChanged ? desk.Draft : new LaserDraft());
-            isDraftKept = desk.View.IsChanged;
-        }
-        catch (ShopDataException)
-        {
-            // The draft is a spare copy; saving the order itself reports a disk that refuses.
-        }
+            try
+            {
+                drafts.Save(draft);
+            }
+            catch (ShopDataException)
+            {
+                // The draft is a spare copy; saving the order itself reports a disk that refuses.
+            }
+        };
     }
 
     private async void Run(Func<Task> work)

@@ -94,7 +94,7 @@ internal sealed partial class LaserPage : ShopPage
         if (busy.IsBusy && !Ui.Ask(this, "Đang chạy dở. Dừng lại và đóng app?", "Dừng và đóng", "Ở lại"))
             return false;
         busy.Stop();
-        KeepDraft();
+        KeepDraftNow();
         return true;
     }
 
@@ -113,6 +113,10 @@ internal sealed partial class LaserPage : ShopPage
                 return true;
             case Keys.Control | Keys.P:
                 SaveAndPrint();
+                return true;
+            case Keys.F8:
+                side.HidesProfit = !side.HidesProfit;
+                Host.Toast(side.HidesProfit ? "Đã ẩn lãi. Bấm F8 để hiện lại." : "Đang hiện lãi.");
                 return true;
             case Keys.Control | Keys.Z when !IsTyping():
                 desk.Undo();
