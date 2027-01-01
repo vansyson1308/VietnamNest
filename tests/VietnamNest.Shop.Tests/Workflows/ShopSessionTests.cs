@@ -193,6 +193,38 @@ public sealed class ShopSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Long_Sides_And_A_Panel_As_Wide_As_The_Sheet_Are_Laid_Out()
+    {
+        // The sides of this N are longer than a sheet, and were once cut too long for a router's margin.
+        var letter = ShopFloor.Sign("mica-sang-formex", ("N", 600));
+        var spec = letter with { Panel = new PanelSpec(3000, 900, "alu-3") };
+        var layout = await LayOut(spec);
+        OrderChecks.HoldsEveryPiece(layout);
+        OrderChecks.ExportsRight(Session, layout);
+        Assert.Contains(layout.Notices, notice => notice.Text.StartsWith("Tấm nền lấy hết khổ tấm"));
+    }
+
+    [Fact]
+    public void Suggested_Price_Is_The_Middle_Of_The_Good_Ones()
+    {
+        var draft = Session.DraftSign(ShopFloor.Sign("mica-sang-formex", ("NHÀ THUỐC", 600)), Retail);
+        var list = draft.Estimate.Prices.Where(price => price.Method != PriceMethod.CostPlusMargin).ToList();
+        Assert.Equal(3, list.Count);
+        var middle = list.Select(price => price.UnitVnd).Order().ElementAt(1);
+        Assert.Equal(middle, ShopSession.SuggestPrice(draft)!.UnitVnd);
+    }
+
+    [Fact]
+    public void Cut_Out_Panel_Is_Priced_By_The_Panel()
+    {
+        var draft = Session.DraftSign(ShopFloor.Sign("alu-khoet", ("AN", 300)), Retail);
+        var panel = draft.Build.Parts.Single(part => part.Name == "Tấm nền").Shape;
+        var rate = Session.Prices.RetailSigns.Single(list => list.ConstructionId == "alu-khoet").PerSquareMeterVnd;
+        var price = draft.Estimate.Prices.Single(price => price.Method == PriceMethod.SquareMeter);
+        Assert.InRange(price.UnitVnd - panel.Width * panel.Height / 1e6 * rate, -1000, 1000);
+    }
+
+    [Fact]
     public async Task Machine_Chosen_Once_Is_Offered_Again_For_Any_Thickness()
     {
         var layout = await LayOut(ShopFloor.Sign("mica-sang-formex", ("N", 200)));

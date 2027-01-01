@@ -23,6 +23,14 @@ internal static class BackgroundPanel
         return new PanelSpec(RoundUp(artwork.WidthMm + 2 * margin), RoundUp(artwork.HeightMm + 2 * margin), materialId);
     }
 
+    /// <summary>The panel letters are cut out of: the one asked for, else the usual one.</summary>
+    public static PanelSpec SizeOf(SignSpec spec, SignArtwork artwork)
+    {
+        var layer = spec.Construction.Layers.FirstOrDefault(layer => layer.Role == LayerRole.Panel);
+        var tallest = artwork.Glyphs.Select(glyph => glyph.HeightMm).DefaultIfEmpty().Max();
+        return spec.Panel ?? UsualFor(artwork, tallest, layer?.MaterialId ?? "alu-3");
+    }
+
     public static IEnumerable<CutPart> Cut(PanelSpec panel, SignContext context, List<Notice> notices)
     {
         var whole = Around(context.Artwork, panel.WidthMm, panel.HeightMm);

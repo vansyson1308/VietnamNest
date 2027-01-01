@@ -1,7 +1,6 @@
 using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Leds;
 using VietnamNest.Shop.Pricing;
-using VietnamNest.Shop.Shapes;
 
 namespace VietnamNest.Shop.Signs;
 
@@ -30,7 +29,7 @@ public static class SignBuilder
         {
             parts.AddRange(WithPrefix(CutOutPanel.Cut(context, notices), options.CodePrefix));
             notices.AddRange(words.ForPanelWebs(artwork.Outline));
-            leds = PanelLeds(context);
+            leds = context.Module is null ? null : BoxLeds.Plan(context);
         }
         else
         {
@@ -94,29 +93,5 @@ public static class SignBuilder
             .ToList();
         return LedPlanner.Assemble(areas, context.Module, context.PitchMm, context.Prices.PowerSupplies,
             context.Spec.PowerSupplyId, context.Rules).Layout;
-    }
-
-    // The box behind a cut-out panel is open, so modules may reach past the letters to light all of them.
-    private static LedLayout? PanelLeds(SignContext context)
-    {
-        if (context.Module is null)
-            return null;
-        var glyphs = context.Artwork.Glyphs;
-        var areas = Region.UnionAll(glyphs.Select(glyph => glyph.Shape)).Offset(context.Module.LengthMm / 2).Pieces()
-            .Select(piece => new LedArea(NearestGlyph(glyphs, piece), piece, -LedPlanner.TightGapMm)).ToList();
-        var rules = context.Rules with { EdgeClearanceMm = 0, RowWidthMm = context.PitchMm };
-        return LedPlanner.Plan(areas, context.Module, context.PitchMm, context.Prices.PowerSupplies,
-            context.Spec.PowerSupplyId, rules).Layout;
-    }
-
-    private static int NearestGlyph(IReadOnlyList<SignGlyph> glyphs, Region piece)
-    {
-        var (x, y) = ((piece.MinX + piece.MaxX) / 2, (piece.MinY + piece.MaxY) / 2);
-        return Enumerable.Range(0, glyphs.Count).MinBy(i =>
-        {
-            var shape = glyphs[i].Shape;
-            var (dx, dy) = ((shape.MinX + shape.MaxX) / 2 - x, (shape.MinY + shape.MaxY) / 2 - y);
-            return dx * dx + dy * dy;
-        });
     }
 }
