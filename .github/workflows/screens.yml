@@ -13,8 +13,9 @@ on:
         default: 'first-nest'
         type: string
 
+# The captures go to the throwaway lab-shots branch, rewritten each run.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: screens-${{ github.ref }}
@@ -50,6 +51,28 @@ jobs:
           $flows = if ($env:FLOWS) { $env:FLOWS } elseif (Test-Path .github/lab-flows.txt) { Get-Content .github/lab-flows.txt -Raw } else { 'first-nest' }
           $names = @($flows -split '\s+' | Where-Object { $_ })
           python help/tools/run_flows.py @names
+      - name: Show captures on the lab-shots branch
+        if: always() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'lab-shots'
+          New-Item -ItemType Directory $out | Out-Null
+          Copy-Item help/shots/raw/*.png $out -ErrorAction SilentlyContinue
+          git checkout -- help/shots/raw 2>$null
+          # Only what this run captured: drop files identical to the committed ones.
+          Get-ChildItem $out -Filter *.png | Where-Object {
+            $kept = Join-Path 'help/shots/raw' $_.Name
+            (Test-Path $kept) -and (Get-FileHash $kept).Hash -eq (Get-FileHash $_.FullName).Hash
+          } | Remove-Item
+          Push-Location $out
+          git init -q -b lab-shots
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q --allow-empty -m "Captures of $env:GITHUB_SHA"
+          git push -q -f "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY" lab-shots
+          Pop-Location
       - name: Keep captures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
