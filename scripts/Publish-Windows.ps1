@@ -60,6 +60,8 @@ function Remove-UnusedFiles([string] $package) {
     foreach ($file in $unused) { Remove-Item (Join-Path $package $file) -ErrorAction SilentlyContinue }
     Get-ChildItem $package -Filter *.xml -File | Remove-Item
     Remove-Item (Join-Path $package 'Models') -Recurse -ErrorAction SilentlyContinue
+    # Settings of the writers for American machines, which come along without the writers themselves.
+    Get-ChildItem $package -Recurse -Filter 'OpenNest.Posts.*' | Remove-Item
 }
 
 function Add-Papers([string] $package) {
@@ -92,9 +94,6 @@ function Assert-Package([string] $package) {
         'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'build-info.json')
     foreach ($file in $required) {
         if (-not (Test-Path (Join-Path $package $file) -PathType Leaf)) { throw "The package has no $file." }
-    }
-    if (Get-ChildItem $package -Recurse -Filter 'OpenNest.Posts.*') {
-        throw 'The package holds writers for machines this edition does not sell for.'
     }
     $assembly = [Reflection.AssemblyName]::GetAssemblyName((Join-Path $package "$app.dll")).Version
     if ("$assembly" -ne "$($Version -replace '-.*$').0") { throw "Wrong version in $app.dll: $assembly" }

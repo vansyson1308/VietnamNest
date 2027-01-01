@@ -21,9 +21,10 @@ selling. The script refuses an existing output folder and stops when:
 - a library has no license that `scripts/third_party_notices.py` can show, or is a version that may not be sold
   (`PINNED` there: PDFsharp 6.5 and later, SixLabors.Fonts 2 and later);
 - one of the app's own files holds an address of OpenNest's author;
-- a writer for the American machines (`OpenNest.Posts.*`) got in, or a nesting engine does not load.
+- a nesting engine does not load from the packed files.
 
-The package is self-contained. It leaves out `onnxruntime.dll`: the angle model it would run is not shipped, and
+The package is self-contained. It leaves out the writers and machines for American shops (`OpenNest.Posts.*`,
+`Machines/cincinnati-*`) and `onnxruntime.dll`: the angle model it would run is not shipped, and
 `AnglePredictor` checks for the model before it touches the runtime. Vietnamese help is packed from `help/vi`
 once that folder holds a built site (`index.html` and `topics.json`); the English help in `help/docs` describes
 OpenNest and is never shipped.
