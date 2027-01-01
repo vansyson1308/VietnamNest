@@ -210,7 +210,8 @@ public class PrintedPapersTests
         {
             Lines = [.. order.Quote.Lines, new QuoteLine { Description = "Bù cho đủ giá tối thiểu 200.000 đ" }],
         };
-        var text = InOneLine(Print(file => ShopDocuments.WriteDeliveryNote(order with { Quote = quote }, Workshop, file)));
+        order = order with { Quote = quote };
+        var text = InOneLine(Print(file => ShopDocuments.WriteDeliveryNote(order, Workshop, file)));
         Assert.Contains("Biển “CÀ PHÊ ẤM”", text);
         Assert.Contains("Công lắp tại chỗ", text);
         Assert.Contains("NGƯỜI NHẬN HÀNG", text);

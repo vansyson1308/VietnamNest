@@ -379,6 +379,10 @@ The PDF can be opened or printed through a normal PDF viewer.
   resources. Source: https://dejavu-fonts.github.io/ ; binary provenance:
   Ubuntu `fonts-dejavu-core` **2.37-8**. Both required faces are embedded in PDFs;
   neither generation nor viewing needs a platform font installation.
+- When the fonts are loaded, `FlatGlyphFont` rewrites letters built from letters that
+  are themselves built from parts (`ệ`, `ẫ`, `Ố`) so that they name their simple parts
+  directly. PDFsharp's subset keeps only one level of parts and would print them
+  without an accent; text extraction does not show the loss. The files stay unmodified.
 - A custom resolver is installed once before fonts are created. Repeated exports
   reuse it. An already-installed foreign resolver is an explicit integration
   error, never silently replaced. A host that already uses PDFsharp needs resolver

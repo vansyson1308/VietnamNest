@@ -61,17 +61,31 @@ internal sealed class SignPicture
     {
         var at = Placement.Fit(bounds, box.Shrink(DimensionRoom));
         DrawOutlines(page, at, Ink.Tint);
-        var style = new TextStyle(7.5, true, Ink.Accent);
         foreach (var piece in pieces.Placed)
+            DrawCode(page, at, piece);
+        DrawDimensions(page, at, 0);
+    }
+
+    /// <summary>On a letter, but beside a loose mark: a tone mark is too small to write on.</summary>
+    private void DrawCode(PrintPage page, Placement at, SignPiece piece)
+    {
+        var glyph = sign.Artwork.Glyphs[piece.Glyph];
+        var style = new TextStyle(Math.Clamp(glyph.HeightMm * at.Scale * 0.6, 4.5, 8), true, Ink.Accent);
+        var (x, y) = (at.PageX((piece.Shape.MinX + piece.Shape.MaxX) / 2), at.PageY(piece.Shape.MaxY) - 1.5);
+        if (piece.IsBody)
         {
             var spot = InnerSpot.Of(piece.Shape);
-            var (x, y) = (at.PageX(spot.X), at.PageY(spot.Y));
-            var width = PrintText.Width(piece.Code, style);
-            // Under the letters there is always white paper, on them the code gets a white plate of its own.
-            page.Rectangle(new Box(x - width / 2 - 0.5, y - 1.6, width + 1, 3.2), Ink.White);
-            page.TextAt(piece.Code, x, y, style, TextAnchor.Center);
+            (x, y) = (at.PageX(spot.X), at.PageY(spot.Y));
         }
-        DrawDimensions(page, at, 0);
+        else if (piece.Shape.MinY + piece.Shape.MaxY < glyph.Shape.MinY + glyph.Shape.MaxY)
+        {
+            y = at.PageY(piece.Shape.MinY) + 1.5;
+        }
+        var width = PrintText.Width(piece.Code, style);
+        var height = style.CapitalMm + 0.8;
+        if (piece.IsBody)
+            page.Rectangle(new Box(x - width / 2 - 0.4, y - height / 2, width + 0.8, height), Ink.White);
+        page.TextAt(piece.Code, x, y, style, TextAnchor.Center);
     }
 
     /// <summary>Every module at its true size, joined in the order they are wired.</summary>

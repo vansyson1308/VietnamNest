@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using PdfSharp.Pdf;
+using PdfSharp.Pdf.Advanced;
 using PdfSharp.Pdf.IO;
 
 namespace VietnamNest.Shop.Tests.Documents;
@@ -51,6 +52,20 @@ internal sealed partial class PdfProbe
     {
         using var pdf = PdfReader.Open(file, PdfDocumentOpenMode.Import);
         return Enumerable.Range(0, pdf.PageCount).Select(i => new PdfProbe(pdf.Pages[i])).ToList();
+    }
+
+    /// <summary>The fonts as they are stored in the file, cut down to the letters it uses.</summary>
+    public static IReadOnlyList<byte[]> EmbeddedFonts(string file)
+    {
+        using var pdf = PdfReader.Open(file, PdfDocumentOpenMode.Import);
+        return pdf.Pages.Cast<PdfPage>()
+            .SelectMany(page => page.Resources.Elements.GetDictionary("/Font") is { } list
+                ? list.Elements.Keys.Select(name => list.Elements.GetDictionary(name)!)
+                : [])
+            .Select(font => ((PdfReference)font.Elements.GetArray("/DescendantFonts")!.Elements[0]).Value)
+            .Select(font => ((PdfDictionary)font).Elements.GetDictionary("/FontDescriptor")!)
+            .Select(descriptor => descriptor.Elements.GetDictionary("/FontFile2")!)
+            .Distinct().Select(program => program.Stream.UnfilteredValue).ToList();
     }
 
     [GeneratedRegex(@"\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>|\[|\]|<<|>>|/[^\s/<>\[\]()]+|[^\s/<>\[\]()]+",
@@ -146,7 +161,7 @@ internal sealed partial class PdfProbe
         var text = new StringBuilder();
         foreach (var codes in operands.OfType<string>().Where(operand => operand[0] == '<'))
         {
-            var digits = codes.Trim('<', '>');
+            var digits = string.Concat(codes.Trim('<', '>').Where(char.IsAsciiHexDigit));
             for (var i = 0; i + 4 <= digits.Length; i += 4)
             {
                 var glyph = Hex(digits.Substring(i, 4));
