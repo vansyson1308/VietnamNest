@@ -1,0 +1,169 @@
+using VietnamNest.Shop.Leds;
+using VietnamNest.Shop.Shapes;
+using VietnamNest.Shop.Signs;
+using VietnamNest.Shop.Tests.Signs;
+using Xunit.Abstractions;
+
+namespace VietnamNest.Shop.Tests.Leds;
+
+public class LedPlannerTests(ITestOutputHelper output)
+{
+    private const double Wall = 0.6;
+
+    private static readonly (double Height, double Pitch)[] Sizes =
+        [(80, 80), (150, 80), (200, 80), (300, 80), (400, 80), (560, 80), (800, 90), (1200, 120), (2000, 200)];
+
+    [Fact]
+    public void Plan_LightsEveryLetterAtEverySizeOrReportsIt()
+    {
+        foreach (var (name, draw) in SignSamples.Letters)
+        {
+            foreach (var (height, pitch) in Sizes)
+            {
+                var shape = draw(height);
+                var plan = Plan(shape, pitch);
+                output.WriteLine($"{name} {height}: {plan.Layout.Positions.Count} modules, {plan.Dark.Count} dark");
+                CheckSpacing(plan.Layout, pitch, $"{name} {height}");
+                CheckWalls(shape, plan.Layout, $"{name} {height}");
+                if (plan.Dark.Count == 0)
+                    CheckLight(shape, plan.Layout, pitch, $"{name} {height}");
+                if (name != "*")
+                    Assert.True(height < 300 || plan.Dark.Count == 0, $"{name} {height} should light fully");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(60, 1)]
+    [InlineData(100, 1)]
+    [InlineData(140, 2)]
+    [InlineData(190, 3)]
+    public void Plan_AddsRowsAsStrokesWiden(double stroke, int rows)
+    {
+        var positions = Plan(Region.Rectangle(0, 0, stroke, 1200), 80).Layout.Positions;
+        Assert.Equal(rows, positions.Select(position => Math.Round(position.X / 5)).Distinct().Count());
+        Assert.All(positions, position => Assert.Equal(1, Math.Abs(Math.Sin(position.Radians)), 3));
+    }
+
+    [Fact]
+    public void Plan_LaysOneStraightRowInAStraightStroke()
+    {
+        for (var stroke = 29; stroke <= 100; stroke += 3)
+        {
+            foreach (var turn in new[] { 0, 0.3, 1.2, Math.PI / 2 })
+            {
+                var shape = Region.Rectangle(0, 0, 900, stroke).Rotate(turn);
+                var positions = Plan(shape, 80).Layout.Positions;
+                Assert.InRange(positions.Count, 9, 11);
+                Assert.All(positions, position => Assert.True(Math.Abs(Math.Sin(position.Radians - turn)) < 0.04));
+                Assert.All(positions, position => Assert.InRange(
+                    position.Y * Math.Cos(turn) - position.X * Math.Sin(turn), stroke / 2.0 - 1.5, stroke / 2.0 + 1.5));
+            }
+        }
+    }
+
+    [Fact]
+    public void Plan_KeepsTheUsualGapWhereThereIsRoom()
+    {
+        var shape = SignSamples.E(400);
+        foreach (var position in Plan(shape, 80).Layout.Positions)
+            Assert.True(CornerDistances(shape, position).Min() >= 7.99);
+    }
+
+    [Fact]
+    public void Plan_ReportsPiecesTooSmallForAModule()
+    {
+        var plan = Plan(Region.Circle(0, 0, 25), 80);
+        Assert.Empty(plan.Layout.Positions);
+        Assert.NotEmpty(plan.Dark);
+        Assert.Equal(new[] { 0 }, plan.ModulesInArea);
+    }
+
+    [Fact]
+    public void Plan_PutsOneModuleInAPieceThatHoldsOne()
+    {
+        var plan = Plan(Region.Rectangle(0, 0, 110, 40), 80);
+        var only = Assert.Single(plan.Layout.Positions);
+        Assert.Equal(55, only.X, 0);
+        Assert.Equal(20, only.Y, 0);
+    }
+
+    [Fact]
+    public void Plan_SplitsRunsByLengthAndDistance()
+    {
+        LedArea Bar(double x) => new(0, Region.Rectangle(x, 0, 60, 2000), Wall);
+        var module = SignSamples.Led75 with { MaxPerRun = 10 };
+        var near = LedPlanner.Plan([Bar(0), Bar(150)], module, 80, SignSamples.Supplies).Layout;
+        Assert.Equal((int)Math.Ceiling(near.Positions.Count / 10.0), near.RunCount);
+        Assert.All(near.Positions.GroupBy(position => position.Run), run => Assert.InRange(run.Count(), 1, 10));
+        var far = LedPlanner.Plan([Bar(0), Bar(3000)], SignSamples.Led75 with { MaxPerRun = 100 }, 80,
+            SignSamples.Supplies).Layout;
+        Assert.Equal(2, far.RunCount);
+    }
+
+    [Fact]
+    public void Plan_CountsWattsWithReserve()
+    {
+        var layout = Plan(SignSamples.E(600), 80).Layout;
+        Assert.Equal(0.72 * layout.Positions.Count, layout.Watts, 6);
+        Assert.Equal(0.9 * layout.Positions.Count, layout.DesignWatts, 6);
+        var usable = layout.PowerSupplies.Sum(pick =>
+            pick.Count * SignSamples.Supplies.Single(supply => supply.Id == pick.PowerSupplyId).UsableWatts);
+        Assert.True(usable >= layout.DesignWatts);
+    }
+
+    [Theory]
+    [InlineData(30, 80)]
+    [InlineData(50, 80)]
+    [InlineData(100, 100)]
+    [InlineData(400, 200)]
+    public void PitchFor_FollowsDepthButNeverOverlapsModules(double depth, double pitch) =>
+        Assert.Equal(pitch, new LedRules().PitchFor(depth, SignSamples.Led75));
+
+    private static LedPlan Plan(Region shape, double pitch) =>
+        LedPlanner.Plan([new LedArea(0, shape, Wall)], SignSamples.Led75, pitch, SignSamples.Supplies);
+
+    private static void CheckLight(Region shape, LedLayout layout, double pitch, string what)
+    {
+        foreach (var point in Ruler.PointsToLight(shape, pitch, Math.Max(5, shape.Height / 90)))
+        {
+            var nearest = layout.Positions.Min(position => Distance(position.X, position.Y, point.x, point.y));
+            Assert.True(nearest <= 0.8 * pitch, $"{what}: {point.x:0}, {point.y:0} is {nearest:0.0} mm away");
+        }
+    }
+
+    private static void CheckSpacing(LedLayout layout, double pitch, string what)
+    {
+        var bodies = layout.Positions.Select(Body).ToList();
+        for (var i = 0; i < bodies.Count; i++)
+        {
+            for (var j = 0; j < i; j++)
+            {
+                var (a, b) = (layout.Positions[i], layout.Positions[j]);
+                var apart = Distance(a.X, a.Y, b.X, b.Y);
+                Assert.True(apart >= 0.55 * pitch, $"{what}: two modules {apart:0.0} mm apart");
+                Assert.True(apart > 80 || bodies[i].Intersect(bodies[j]).IsEmpty, $"{what}: two modules overlap");
+            }
+        }
+    }
+
+    private static void CheckWalls(Region shape, LedLayout layout, string what)
+    {
+        foreach (var position in layout.Positions)
+        {
+            Assert.True(shape.Contains(position.X, position.Y), $"{what}: module outside");
+            var nearest = CornerDistances(shape, position).Min();
+            Assert.True(nearest >= Wall + 0.9, $"{what}: module {nearest:0.00} mm from the outline");
+            Assert.Equal(75 * 12, Body(position).Intersect(shape).Area, 0);
+        }
+    }
+
+    private static IEnumerable<double> CornerDistances(Region shape, LedPosition position) =>
+        Ruler.AlongEdges(Body(position), 3).Select(point => Ruler.ToEdge(shape, point.x, point.y).Distance);
+
+    private static Region Body(LedPosition position) =>
+        Region.Rectangle(-37.5, -6, 75, 12).Rotate(position.Radians).Move(position.X, position.Y);
+
+    private static double Distance(double ax, double ay, double bx, double by) =>
+        Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+}
