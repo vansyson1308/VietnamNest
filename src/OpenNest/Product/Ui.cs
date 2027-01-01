@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using VietnamNest.Shop.Storage;
@@ -86,10 +87,19 @@ internal static class Ui
             // Labeled fields line up by their labels, also when one of them grows an error line.
             if (control is TableLayoutPanel)
                 control.Anchor |= AnchorStyles.Top;
-            control.Margin = new Padding(0, 0, i == controls.Length - 1 ? 0 : gap, 0);
+            control.Margin = MarginOf(i, controls.Length, gap, shares.Count == controls.Length && !shares.Contains(0));
             row.Controls.Add(control, i, 0);
         }
         return row;
+    }
+
+    /// <summary>The gap after a control. Columns that share all the width split it, so equal ones look equal.</summary>
+    private static Padding MarginOf(int at, int count, int gap, bool isShared)
+    {
+        if (!isShared)
+            return new Padding(0, 0, at == count - 1 ? 0 : gap, 0);
+        var left = gap * at / count;
+        return new Padding(left, 0, gap * (count - 1) / count - left, 0);
     }
 
     public static void Tip(Control control, string text) => Tips.SetToolTip(control, text);

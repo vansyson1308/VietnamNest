@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using VietnamNest.Shop.Orders;
+using VietnamNest.Shop.Storage;
 
 namespace OpenNest.Product;
 
@@ -14,6 +15,14 @@ internal static class StatusText
         OrderStatus.Quoted, OrderStatus.Accepted, OrderStatus.InProduction, OrderStatus.Cut, OrderStatus.Delivered,
         OrderStatus.Cancelled,
     ];
+
+    /// <summary>Those that still need something done.</summary>
+    public static IReadOnlyList<OrderStatus> Open { get; } =
+        [OrderStatus.Quoted, OrderStatus.Accepted, OrderStatus.InProduction, OrderStatus.Cut];
+
+    /// <summary>The customer's name, or words that say it is missing.</summary>
+    public static string CustomerOf(OrderSummary order) =>
+        order.CustomerName.Length > 0 ? order.CustomerName : "Chưa ghi tên";
 
     public static string Of(OrderStatus status) => status switch
     {
