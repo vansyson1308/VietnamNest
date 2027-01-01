@@ -45,7 +45,9 @@ class RewriteTests(unittest.TestCase):
 
     def test_texts_inside_holes(self):
         self.assertEqual(rewrite('y = $"id {(on ? "On" : "Off")}";', {"On": "Bật"}),
-                         f'y = $"id {{(on ? {TR}.S("On") : "Off")}}";')
+                         f'y = $"id {{(on ? ({TR}.S("On")) : "Off")}}";')
+        self.assertEqual(rewrite('y = $"id {name ?? "Part"}";', {"Part": "Chi tiết"}),
+                         f'y = $"id {{name ?? ({TR}.S("Part"))}}";')
 
     def test_places_that_are_not_shown(self):
         for source in ('if (a == "Save") b();', 'switch (a) { case "Save": break; }', 'x = a is "Save" or "Save";',
@@ -82,7 +84,7 @@ class RewriteTests(unittest.TestCase):
 
     def test_plural_endings_disappear(self):
         self.assertEqual(rewrite('y = $"{n} {word}{(n == 1 ? "" : "s")}";', {}),
-                         f'y = $"{{n}} {{word}}{{(n == 1 ? "" : {TR}.Plural("s"))}}";')
+                         f'y = $"{{n}} {{word}}{{(n == 1 ? "" : ({TR}.Plural("s")))}}";')
         self.assertEqual(rewrite('y = $"{n:0}s";', {}), 'y = $"{n:0}s";')
 
     def test_raw_and_verbatim_strings(self):

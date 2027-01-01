@@ -214,9 +214,6 @@
   "CuttingParametersSerializer.cs": {
    "Machine": null
   },
-  "TableSize.cs": {
-   "Plate": null
-  },
   "LeadChoices.cs": {
    "Radius": null,
    "Length": null

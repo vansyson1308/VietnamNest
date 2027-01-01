@@ -111,8 +111,11 @@ def collect(source, text, catalog, file_name, edits):
         return
     found = None if text.skip or name_target(text) else catalog.find(text.key, file_name)
     if not found:
+        nested = []
         for inner in text.inner:
-            collect(source, inner, catalog, file_name, edits)
+            collect(source, inner, catalog, file_name, nested)
+        # Inside an interpolation hole the colons of "global::" would start a format.
+        edits += [(start, end, f"({value})") for start, end, value in nested]
         return
     context = f", {cs.literal(found[1])}" if found[1] else ""
     key = cs.literal(text.key)
