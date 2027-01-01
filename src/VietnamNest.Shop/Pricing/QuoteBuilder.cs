@@ -12,7 +12,7 @@ public static class QuoteBuilder
     /// <summary>The unit on every sign's line, and on no other.</summary>
     public const string SignUnit = "bộ";
 
-    private const string TopUp = "Bù cho đủ giá tối thiểu";
+    private const string MinimumTopUp = "Bù cho đủ giá tối thiểu";
 
     public static Quote ForSigns(IReadOnlyList<SignOffer> signs, IReadOnlyList<QuoteLine> extras,
         PriceBook prices) =>
@@ -35,8 +35,9 @@ public static class QuoteBuilder
         CostVnd = costVnd,
     };
 
-    /// <summary>True for the line that lifts a small order to the minimum, which is worked out again each time.</summary>
-    public static bool IsTopUp(QuoteLine line) => line.Description.StartsWith(TopUp, StringComparison.Ordinal);
+    /// <summary>True for the line that lifts a small order to the minimum: an amount, not goods.</summary>
+    public static bool IsMinimumTopUp(QuoteLine line) =>
+        line.Description.StartsWith(MinimumTopUp, StringComparison.Ordinal);
 
     public static double DiscountFor(long subtotalVnd, PriceBook prices)
     {
@@ -53,7 +54,7 @@ public static class QuoteBuilder
             lines =
             [
                 .. lines,
-                Extra($"{TopUp} {VietnameseMoney.Format(prices.MinimumJobVnd)}", missing, unit: "đơn"),
+                Extra($"{MinimumTopUp} {VietnameseMoney.Format(prices.MinimumJobVnd)}", missing, unit: "đơn"),
             ];
         }
         return new Quote { Lines = lines, DiscountPercent = discountPercent, VatPercent = prices.VatPercent };
