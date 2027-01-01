@@ -2,10 +2,10 @@ name: App screens
 
 # Builds the desktop app on Windows, drives it on a hidden desktop with the flow files
 # and keeps the captures as an artifact, so a change can be looked at without a PC.
-# Push to a lab/** branch, or run it by hand with the flows to capture.
+# Push to lab/lang or a lab/ui branch, or run it by hand with the flows to capture.
 on:
   push:
-    branches: ['lab/**']
+    branches: ['lab/lang', 'lab/ui**']
   workflow_dispatch:
     inputs:
       flows:
