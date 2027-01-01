@@ -38,7 +38,7 @@ internal sealed class PricePanel : Panel
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(Theme.Space) };
         scroll.Controls.Add(top);
         Controls.Add(scroll);
-        Controls.Add(Bottom());
+        Controls.Add(Footer());
         HideButton.Click += (_, _) => HideClicked?.Invoke(this, EventArgs.Empty);
         options.Picked += method => desk.Edit(input => input.WithItem(input.Item with { Method = method }));
         own.ValueChanged += (_, _) => PickOwn();
@@ -60,9 +60,9 @@ internal sealed class PricePanel : Panel
 
     public LinkButton HideButton { get; } = new("Ẩn giá vốn (F8)");
     public PrimaryButton StepButton { get; } = new("Xếp tấm") { AutoSize = false, Height = 44 };
-    public QuietButton SaveButton { get; } = new("Lưu", IconKind.Save);
-    public QuietButton PrintButton { get; } = new("In", IconKind.Print);
-    public QuietButton MessageButton { get; } = new("Tin Zalo", IconKind.Copy);
+    public QuietButton SaveButton { get; } = new("Lưu");
+    public QuietButton PrintButton { get; } = new("In");
+    public QuietButton MessageButton { get; } = new("Tin Zalo");
 
     public PriceOptions Options => options;
 
@@ -92,11 +92,14 @@ internal sealed class PricePanel : Panel
         PrintButton.Enabled = MessageButton.Enabled = hasSign && !desk.IsWorking;
     }
 
-    private Control Bottom()
+    private Control Footer()
     {
-        var small = Ui.Columns(Theme.Gap, [1, 1, 1], SaveButton, PrintButton, MessageButton);
+        var small = Ui.Columns(Theme.Gap, [2, 2, 3], SaveButton, PrintButton, MessageButton);
         foreach (var button in new ShopButton[] { SaveButton, PrintButton, MessageButton })
-            button.AutoSize = false;
+            (button.AutoSize, button.Height) = (false, Theme.FieldHeight);
+        Ui.Tip(SaveButton, "Lưu đơn (Ctrl+S)");
+        Ui.Tip(PrintButton, "Báo giá, phiếu sản xuất, phiếu cắt, dưỡng lắp");
+        Ui.Tip(MessageButton, "Chép tin báo giá để dán vào Zalo gửi khách");
         StepButton.Margin = new Padding(0);
         var stack = Ui.Stack(Theme.Gap, total, StepButton, hint, small);
         StepButton.Anchor = AnchorStyles.Left | AnchorStyles.Right;

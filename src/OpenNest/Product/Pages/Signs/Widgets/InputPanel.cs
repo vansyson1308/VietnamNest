@@ -21,7 +21,7 @@ internal sealed class InputPanel : Panel
     private readonly TableLayoutPanel lines = Ui.Stack(Theme.Gap);
     private readonly List<LineEditor> editors = [];
     private readonly LinkButton addLine = new("Thêm dòng", IconKind.Add);
-    private readonly LinkButton importDrawing = new("Nhập hình, logo", IconKind.Import);
+    private readonly LinkButton importDrawing = new("Nhập logo", IconKind.Import);
     private readonly ArtworkEditor artwork = new();
     private readonly ConstructionPicker kinds = new();
     private readonly MaterialFields materials;

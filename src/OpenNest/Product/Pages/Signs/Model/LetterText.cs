@@ -27,7 +27,7 @@ public static class LetterText
         if (build.Returns.Where(strip => strip.Glyph == glyph).Sum(strip => strip.LengthMm) is > 0 and var sides)
             facts.Add($"thành {PriceText.Number(sides / 1000)} m");
         var least = letter?.SmallestHeightMm is > 0 and var height
-            ? $" Kiểu này làm được khi chữ cao từ {PriceText.Number(height.Value, 0)} mm."
+            ? $" Kiểu này làm được khi chữ cao từ {PriceText.Number(height, 0)} mm."
             : "";
         return $"{NameOf(build.Artwork.Glyphs[glyph].Text)}: {string.Join(", ", facts)}.{least}";
     }
