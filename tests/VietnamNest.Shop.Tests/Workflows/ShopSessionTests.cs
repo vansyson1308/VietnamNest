@@ -9,6 +9,7 @@ using VietnamNest.Shop.Workflows;
 
 namespace VietnamNest.Shop.Tests.Workflows;
 
+[Collection(TimedTests.Name)]
 public sealed class ShopSessionTests : IDisposable
 {
     private static readonly Customer Retail = new();
