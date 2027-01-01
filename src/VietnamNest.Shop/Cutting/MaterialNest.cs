@@ -14,6 +14,10 @@ namespace VietnamNest.Shop.Cutting;
 /// <summary>Lays out the pieces of one material: offcuts first, then new sheets.</summary>
 internal sealed class MaterialNest
 {
+    // The engine's search steps are fixed lengths chosen for inches: a quarter of a millimeter instead of
+    // a quarter inch makes it try 25 times as many positions. So it works in inches.
+    private const double MmPerUnit = 25.4;
+
     private const string SearchEngine = "Default";
     private const string QuickEngine = "Rectangles";
 
@@ -193,8 +197,9 @@ internal sealed class MaterialNest
     private void AddSheet(Offered source, IReadOnlyList<Part> parts, Dictionary<string, Waiting> placing)
     {
         var items = parts.Select(part => placing[part.BaseDrawing.Name]).ToList();
-        var placed = parts.Select((part, i) => new PlacedPart(items[i].Part, part.Location.X + source.X,
-            part.Location.Y + source.Y, CleanAngle(part.Rotation))).ToList();
+        var placed = parts.Select((part, i) => new PlacedPart(items[i].Part,
+            part.Location.X * MmPerUnit + source.X, part.Location.Y * MmPerUnit + source.Y,
+            CleanAngle(part.Rotation))).ToList();
         var offenders = LayoutCheck.Offenders(new CutSheet(0, source.Source, placed), settings.EffectiveGapMm,
             settings.EffectiveMarginMm);
         foreach (var index in offenders)
@@ -287,25 +292,26 @@ internal sealed class MaterialNest
     private Offered? ToOffer(SheetStock sheet, string id, double? cost)
     {
         // Outlines laid out reach a little past the true pieces, so a piece that just fits needs this much.
-        var margin = Math.Max(0, settings.EffectiveMarginMm - LayoutCheck.Tolerance);
+        var margin = Math.Max(0, settings.EffectiveMarginMm - LayoutCheck.Tolerance) / MmPerUnit;
+        var gap = settings.EffectiveGapMm / MmPerUnit;
         var spacing = new Spacing(margin, margin);
         if (sheet.Outline == null)
         {
-            var size = new OpenNest.Geometry.Size(sheet.WidthMm, sheet.LengthMm);
+            var size = new OpenNest.Geometry.Size(sheet.WidthMm / MmPerUnit, sheet.LengthMm / MmPerUnit);
             return new Offered(sheet,
-                new NestPlateStock(id, size, sheet.Quantity, settings.EffectiveGapMm, spacing, 1, cost));
+                new NestPlateStock(id, size, sheet.Quantity, gap, spacing, 1, cost));
         }
         var material = NestOutline.Inside(sheet.Outline)
             .Intersect(Region.Rectangle(0, 0, sheet.LengthMm, sheet.WidthMm))
             .Pieces().MaxBy(piece => piece.Area);
-        if (material == null || Math.Min(material.Width, material.Height) <= 2 * margin + 1)
+        if (material == null || Math.Min(material.Width, material.Height) <= 2 * settings.EffectiveMarginMm + 1)
             return null;
         try
         {
             // The engine moves an outline to its own corner, so the corner's place is kept.
             var outline = new SheetOutline(ToPoints(material.Paths[0]), material.Paths.Skip(1).Select(ToPoints));
-            return new Offered(sheet, new NestPlateStock(id, outline.Size, sheet.Quantity, settings.EffectiveGapMm,
-                spacing, 1, cost, clampZones: null, outline), material.MinX, material.MinY);
+            return new Offered(sheet, new NestPlateStock(id, outline.Size, sheet.Quantity, gap, spacing, 1, cost,
+                clampZones: null, outline), material.MinX, material.MinY);
         }
         catch (ArgumentException)
         {
@@ -313,16 +319,18 @@ internal sealed class MaterialNest
         }
     }
 
-    private static IEnumerable<Vector> ToPoints(PathD path) => path.Select(point => new Vector(point.x, point.y));
+    private static IEnumerable<Vector> ToPoints(PathD path) => 
+        path.Select(point => new Vector(point.x / MmPerUnit, point.y / MmPerUnit));
 
     private static OpenNest.CNC.Program ToProgram(Region shape)
     {
         var program = new OpenNest.CNC.Program();
         foreach (var path in shape.Paths.OrderBy(Clipper.Area))
         {
-            program.Codes.Add(new RapidMove(path[0].x, path[0].y));
-            foreach (var point in path.Skip(1).Append(path[0]))
-                program.Codes.Add(new LinearMove(point.x, point.y));
+            var points = ToPoints(path).ToList();
+            program.Codes.Add(new RapidMove(points[0]));
+            foreach (var point in points.Skip(1).Append(points[0]))
+                program.Codes.Add(new LinearMove(point));
         }
         return program;
     }

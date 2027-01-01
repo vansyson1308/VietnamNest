@@ -141,8 +141,8 @@ class RouterCheck:
         return [cut for cut in self.cuts if flat_length(cut) > 0 and id(cut) not in kept]
 
     def check_distance(self, cutting):
-        for a, b in cutting:
-            for p in resample([a[:2], b[:2]], 0.4, closed=False):
+        for a, b in {(a[:2], b[:2]) for a, b in cutting}:
+            for p in resample([a, b], 0.4, closed=False):
                 off = self.material.nearest(p)
                 if abs(off - self.radius) > TOOL_TOLERANCE:
                     self.problems.append(f"runs the bit {off:.3f} mm from a boundary at {p}")
@@ -226,7 +226,10 @@ def main(arguments):
         entries = json.load(file)["files"]
     failed = 0
     for entry in entries:
-        problems = check(entry)
+        try:
+            problems = check(entry)
+        except (ValueError, KeyError, IndexError, TypeError, ZeroDivisionError) as error:
+            problems = [f"cannot be read: {error!r}"]
         failed += bool(problems)
         print(f"{'FAIL' if problems else 'ok  '} {os.path.basename(entry['path'])}")
         for problem in problems[:20]:

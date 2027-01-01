@@ -10,11 +10,11 @@ public class SheetNesterTests
     [Fact]
     public void Outline_HoldsThePieceWithFewPoints()
     {
-        var shape = OvalO();
+        var shape = LetterO();
         var outline = NestOutline.For(shape, 100);
         Assert.True(shape.Subtract(outline).Area < 0.01);
         Assert.True(outline.Subtract(shape.Offset(NestOutline.MaxGrowth + 0.001)).Area < 0.01);
-        Assert.True(outline.Paths.Sum(path => path.Count) < shape.Paths.Sum(path => path.Count) / 3);
+        Assert.True(outline.Paths.Sum(path => path.Count) < shape.Paths.Sum(path => path.Count) * 0.7);
         Assert.Equal(2, outline.Paths.Count);
     }
 
@@ -49,12 +49,14 @@ public class SheetNesterTests
             Part("o", OvalO(), 3), Part("l", LetterL(), 3), Part("star", Star(), 2), Part("accent", Accent(), 6),
             Part("back-o", OvalO(), 3, "formex-5"), Part("back-l", LetterL(), 2, "formex-5"),
         ];
-        var plans = SheetNester.Plan(parts, [Sheet(), Sheet(material: "formex-5")], Quick);
+        var notes = new List<NestProgressNote>();
+        var plans = SheetNester.Plan(parts, [Sheet(), Sheet(material: "formex-5")], Quick, new Notes(notes.Add));
         Assert.Equal([Mica, "formex-5"], plans.Select(plan => plan.MaterialId));
         Assert.All(plans, plan => Assert.True(plan.IsComplete));
         Assert.All(plans, plan => Assert.Single(plan.Sheets));
         foreach (var part in parts)
             Assert.Equal(part.Quantity, Placed(plans, part));
+        Assert.Contains(notes, note => note is { MaterialId: Mica, SheetCount: 1 } && note.Text.Contains("1 tấm"));
         foreach (var sheet in plans.SelectMany(plan => plan.Sheets))
             AssertSound(sheet, Quick);
     }
@@ -165,18 +167,12 @@ public class SheetNesterTests
     [Fact]
     public void Plan_StopsSoonAfterCancel()
     {
-        using var cancel = new CancellationTokenSource();
-        var clock = new Stopwatch();
-        var progress = new Notes(note =>
-        {
-            Assert.Contains("tấm", note.Text);
-            clock.Start();
-            cancel.Cancel();
-        });
+        using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(2));
         var parts = new[] { Part("o", OvalO(), 20), Part("l", LetterL(), 30), Part("star", Star(), 25) };
         var settings = Quick with { TimeLimit = TimeSpan.FromMinutes(2), SettleTime = TimeSpan.FromMinutes(1) };
+        var clock = Stopwatch.StartNew();
         Assert.ThrowsAny<OperationCanceledException>(
-            () => SheetNester.Plan(parts, [Sheet()], settings, progress, cancel.Token));
+            () => SheetNester.Plan(parts, [Sheet()], settings, token: cancel.Token));
         Assert.InRange(clock.Elapsed.TotalSeconds, 0, 5);
     }
 

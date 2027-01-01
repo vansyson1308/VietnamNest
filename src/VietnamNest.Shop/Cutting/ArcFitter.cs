@@ -44,6 +44,9 @@ public static class ArcFitter
     private const int MinCirclePoints = 8;
     private const int MinArcChords = 3;
 
+    // Curves are broken into chords that turn by less than this, in radians.
+    private const double SmoothTurn = 0.55;
+
     public static FittedPath Fit(PathD points, bool closed, double tolerance = DefaultTolerance)
     {
         ArgumentNullException.ThrowIfNull(points);
@@ -52,7 +55,7 @@ public static class ArcFitter
             return new FittedPath(FitOpen(path, tolerance), closed);
         if (TryCircle(path, tolerance) is { } circle)
             return new FittedPath(path.Select(p => new FitVertex(p.x, p.y, 0)).ToList(), true, circle);
-        var loop = StartAtSharpestCorner(path);
+        var loop = StartAtACorner(path);
         loop.Add(loop[0]);
         var vertices = FitOpen(loop, tolerance);
         vertices.RemoveAt(vertices.Count - 1);
@@ -73,11 +76,19 @@ public static class ArcFitter
         return path;
     }
 
-    private static List<PointD> StartAtSharpestCorner(List<PointD> path)
+    /// <summary>
+    /// Starts a loop where a line or arc must end anyway, so none is split: at its sharpest corner, or on a
+    /// smooth loop at the end of its longest line.
+    /// </summary>
+    private static List<PointD> StartAtACorner(List<PointD> path)
     {
-        var start = Enumerable.Range(0, path.Count)
-            .MaxBy(i => Math.Abs(Turn(path[(i + path.Count - 1) % path.Count], path[i], path[(i + 1) % path.Count])));
+        var start = Enumerable.Range(0, path.Count).MaxBy(TurnAt);
+        if (TurnAt(start) < SmoothTurn)
+            start = Enumerable.Range(0, path.Count).MaxBy(i => Segments.Distance(path[i], At(i - 1)));
         return path.Skip(start).Concat(path.Take(start)).ToList();
+
+        PointD At(int i) => path[(i + path.Count) % path.Count];
+        double TurnAt(int i) => Math.Abs(Turn(At(i - 1), path[i], At(i + 1)));
     }
 
     /// <summary>The change of direction at b, in radians, positive to the left.</summary>

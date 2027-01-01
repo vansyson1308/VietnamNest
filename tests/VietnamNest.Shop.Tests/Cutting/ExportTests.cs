@@ -256,24 +256,27 @@ public sealed class ExportTests : IDisposable
     }
 
     [Fact]
-    public void Dxf_IsTheSameUnderVietnameseNumbers()
+    public void ExportSheets_IsTheSameUnderVietnameseNumbers()
     {
         var before = CultureInfo.CurrentCulture;
         try
         {
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            var expected = WriteAll();
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("vi-VN");
-            foreach (var format in MachineFormat.All)
-            {
-                var settings = new ExportSettings { Router = Router, Overwrite = true };
-                var file = CutExporter.ExportSheets([SampleSheet()], format, settings, checker.Folder).Files.Single();
-                checker.Add(file, format, SampleSheet(), 4, format.NeedsRouterSettings ? Router : null);
-                checker.AssertPasses();
-            }
+            Assert.Equal(expected, WriteAll());
         }
         finally
         {
             CultureInfo.CurrentCulture = before;
         }
+
+        List<string> WriteAll() => MachineFormat.All.Select(format =>
+        {
+            var settings = new ExportSettings { Router = Router, Overwrite = true };
+            var result = CutExporter.ExportSheets([SampleSheet()], format, settings, checker.Folder);
+            return File.ReadAllText(result.Files.Single().Path);
+        }).ToList();
     }
 
     [Fact]

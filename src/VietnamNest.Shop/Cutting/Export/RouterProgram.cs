@@ -18,6 +18,7 @@ internal sealed class RouterProgram
     private readonly double top;
     private readonly double depthPerPass;
     private double lastFeed = double.NaN;
+    private bool isLifted;
 
     public RouterProgram(RouterSettings settings)
     {
@@ -130,9 +131,18 @@ internal sealed class RouterProgram
         Line($"G00 X{Number(point.x)} Y{Number(point.y)}");
     }
 
-    private void Lift() => Line($"G00 Z{Number(top + settings.SafeHeightMm)}");
+    private void Lift()
+    {
+        if (!isLifted)
+            Line($"G00 Z{Number(top + settings.SafeHeightMm)}");
+        isLifted = true;
+    }
 
-    private void Plunge(double z) => Line($"G01 Z{Number(z)}{Feed(settings.PlungeMmPerMinute)}");
+    private void Plunge(double z)
+    {
+        isLifted = false;
+        Line($"G01 Z{Number(z)}{Feed(settings.PlungeMmPerMinute)}");
+    }
 
     private void Cut(PointD point)
     {
