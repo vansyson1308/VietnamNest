@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using OpenNest.Product.Pages.Signs.Model;
+using OpenNest.Product.Pages.Signs.Widgets;
 using VietnamNest.Shop.Cutting.Export;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Workflows;

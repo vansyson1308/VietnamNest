@@ -9,6 +9,7 @@ using OpenNest.Product.Controls;
 using OpenNest.Product.Pages.Signs.Dialogs;
 using OpenNest.Product.Pages.Signs.Model;
 using OpenNest.Product.Pages.Signs.Widgets;
+using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Importing;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;

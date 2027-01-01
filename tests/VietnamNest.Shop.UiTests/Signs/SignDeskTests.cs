@@ -1,7 +1,6 @@
 using OpenNest.Product.Pages.Signs.Model;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;
-using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Workflows;
 
 namespace VietnamNest.Shop.UiTests.Signs;

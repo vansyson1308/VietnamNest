@@ -112,6 +112,7 @@ internal sealed class ViewPanel : Panel
         sheets.Visible = View == SignView.Sheets;
         layOutAgain.Visible = View == SignView.Sheets && desk.Layout is not null && !desk.IsLayingOut;
         night.Visible = View == SignView.Front;
+        tools.Visible = View is SignView.Front or SignView.Sheets;
         strips.Visible = View == SignView.Sides;
         canvas.Visible = View != SignView.Sides;
         if (View == SignView.Sides)

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Cutting.Export;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;

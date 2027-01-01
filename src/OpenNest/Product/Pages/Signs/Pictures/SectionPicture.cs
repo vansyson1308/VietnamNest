@@ -2,7 +2,6 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
-using OpenNest.Product.Controls;
 using VietnamNest.Shop.Signs;
 
 namespace OpenNest.Product.Pages.Signs.Pictures;

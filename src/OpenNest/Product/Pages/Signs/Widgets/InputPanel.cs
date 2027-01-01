@@ -5,7 +5,6 @@ using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using OpenNest.Product.Pages.Signs.Model;
-using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Workflows;
 
