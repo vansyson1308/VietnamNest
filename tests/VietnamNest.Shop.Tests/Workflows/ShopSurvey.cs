@@ -13,6 +13,7 @@ namespace VietnamNest.Shop.Tests.Workflows;
 /// Runs the signs shops really make through every step and writes a table and drawings to look at. Takes
 /// minutes, so it runs only where SHOP_SURVEY names a folder for them.
 /// </summary>
+[Collection(TimedTests.Name)]
 public sealed class ShopSurvey
 {
     private static readonly string? Folder = Environment.GetEnvironmentVariable("SHOP_SURVEY");
@@ -33,8 +34,11 @@ public sealed class ShopSurvey
         Directory.CreateDirectory(Folder);
         using var floor = new ShopFloor();
         foreach (var item in Cases())
+        {
             await Run(floor, item);
-        File.WriteAllText(Path.Combine(Folder, "bang.txt"), table.ToString());
+            // Written each time, so that a crash leaves what came before it.
+            File.WriteAllText(Path.Combine(Folder, "bang.txt"), table.ToString());
+        }
         Assert.True(faults.Count == 0, string.Join("\n", faults));
     }
 

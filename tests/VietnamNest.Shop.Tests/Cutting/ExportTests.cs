@@ -8,6 +8,7 @@ using static VietnamNest.Shop.Tests.Cutting.CutShapes;
 
 namespace VietnamNest.Shop.Tests.Cutting;
 
+[Collection(TimedTests.Name)]
 public sealed class ExportTests : IDisposable
 {
     private static readonly RouterSettings Router = new() { Zero = RouterZero.SheetTop, ThicknessMm = 3 };
