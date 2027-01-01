@@ -72,6 +72,10 @@ internal class ShopDialog : Form
         return button;
     }
 
+    /// <summary>A third way out, which answers No.</summary>
+    protected void AddOther(string text) => buttons.Controls.Add(
+        new QuietButton(text) { Margin = new Padding(Theme.Gap, 0, 0, 0), DialogResult = DialogResult.No });
+
     /// <summary>Checks and keeps what was typed. False leaves the dialog open.</summary>
     protected virtual bool Confirm() => true;
 
@@ -82,7 +86,7 @@ internal class ShopDialog : Form
 /// <summary>A message, or a question whose button names what it does.</summary>
 internal sealed class MessageDialog : ShopDialog
 {
-    public MessageDialog(string message, string confirm, string? cancel) : base("VietnamNest")
+    public MessageDialog(string message, string confirm, string? cancel, string? other = null) : base("VietnamNest")
     {
         SetContent(Ui.Stack(0, Ui.Text(message)));
         var button = AddConfirm(confirm);
@@ -90,5 +94,7 @@ internal sealed class MessageDialog : ShopDialog
             CancelButton = button;
         else
             AddCancel(cancel);
+        if (other is not null)
+            AddOther(other);
     }
 }

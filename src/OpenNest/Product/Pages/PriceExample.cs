@@ -15,6 +15,8 @@ namespace OpenNest.Product.Pages;
 /// <summary>What a usual job costs with the prices as saved and with the ones being typed.</summary>
 internal sealed class PriceExample(ShopSession session)
 {
+    public const string CostName = "Giá vốn";
+
     private const string Text = "CÀ PHÊ AN";
     private const double LetterHeight = 300;
     private const string SheetId = "thep-3";
@@ -44,7 +46,7 @@ internal sealed class PriceExample(ShopSession session)
         {
             Color = price.Verdict == PriceVerdict.Loss ? Theme.Problem : Theme.Text,
         });
-        return [.. rows, new AmountRow("Giá vốn", Change(before.Cost.TotalVnd, after.Cost.TotalVnd)) { StartsGroup = true, Color = Theme.Muted }];
+        return [.. rows, new AmountRow(CostName, Change(before.Cost.TotalVnd, after.Cost.TotalVnd)) { StartsGroup = true, Color = Theme.Muted }];
     }
 
     public IReadOnlyList<AmountRow> ForCutting(PriceBook edited)

@@ -96,17 +96,27 @@ internal static class Ui
 
     public static string TipOf(Control control) => Tips.GetToolTip(control) ?? "";
 
-    /// <summary>A yes or no question whose button says what will happen. Esc is always "no".</summary>
-    public static bool Ask(Control owner, string question, string yes, string no = "Không")
-    {
-        using var dialog = new MessageDialog(question, yes, no);
-        return dialog.ShowDialog(owner.FindForm()) == DialogResult.OK;
-    }
+    /// <summary>Answers questions in place of the person, for tests: they cannot press a dialog's button.</summary>
+    internal static Func<string, DialogResult>? Answer { get; set; }
 
-    public static void Tell(Control owner, string message)
+    /// <summary>A yes or no question whose button says what will happen. Esc is always "no".</summary>
+    public static bool Ask(Control owner, string question, string yes, string no = "Thôi") =>
+        ShowMessage(owner, question, yes, no, null) == DialogResult.OK;
+
+    /// <summary>
+    /// Asks about work not saved: OK to save it, No to drop it, Cancel (also Esc) to stay.
+    /// </summary>
+    public static DialogResult AskToSave(Control owner, string question) =>
+        ShowMessage(owner, question, "Lưu", "Ở lại", "Không lưu");
+
+    public static void Tell(Control owner, string message) => ShowMessage(owner, message, "Đã hiểu", null, null);
+
+    private static DialogResult ShowMessage(Control owner, string text, string confirm, string? cancel, string? other)
     {
-        using var dialog = new MessageDialog(message, "Đã hiểu", null);
-        dialog.ShowDialog(owner.FindForm());
+        if (Answer is not null)
+            return Answer(text);
+        using var dialog = new MessageDialog(text, confirm, cancel, other);
+        return dialog.ShowDialog(owner.FindForm());
     }
 
     /// <summary>
