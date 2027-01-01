@@ -29,8 +29,18 @@ public static partial class StandardThicknesses
         "3/4", "7/8", "1", "1-1/8", "1-1/4", "1-3/8", "1-1/2", "1-3/4", "2",
     };
 
-    /// <summary>Gauges thinnest first, then plate fractions thinnest first.</summary>
-    public static IReadOnlyList<Entry> Entries { get; } = SteelGauges
+    private static readonly Entry[] Millimeters =
+        new[] { 0.5, 0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20, 25, 30 }
+            .Select(value => new Entry(FormattableString.Invariant($"{value} mm"), value / MillimetersPerInch))
+            .ToArray();
+
+    /// <summary>
+    /// Gauges thinnest first, then plate fractions thinnest first; in Vietnam, where neither is
+    /// sold, the millimeter sheets mills stock.
+    /// </summary>
+    public static IReadOnlyList<Entry> Entries => Tr.Language == "vi" ? Millimeters : GaugesAndFractions;
+
+    private static IReadOnlyList<Entry> GaugesAndFractions { get; } = SteelGauges
         .OrderBy(g => g.Inches)
         .Select(g => new Entry($"{g.Gauge} ga", g.Inches))
         .Concat(PlateFractions.Select(f => new Entry($"{f}\"", ReadInches(f) ?? 0)))
@@ -42,7 +52,9 @@ public static partial class StandardThicknesses
 
     /// <summary>The list text for <paramref name="entry"/>, e.g. "16 ga - 0.0598".</summary>
     public static string Label(Entry entry, Units units) =>
-        $"{entry.Name} - {FormatNumber(ValueIn(entry, units), units)}";
+        entry.Name.EndsWith(" mm", StringComparison.Ordinal) && units == Units.Millimeters
+            ? FormatNumber(ValueIn(entry, units), units)
+            : $"{entry.Name} - {FormatNumber(ValueIn(entry, units), units)}";
 
     /// <summary>
     /// The text a thickness box shows for <paramref name="value"/>: the listed label when
@@ -93,7 +105,7 @@ public static partial class StandardThicknesses
 
         var gauge = GaugePattern().Match(trimmed);
         if (entry == null && gauge.Success)
-            entry = Entries.FirstOrDefault(e => e.Name == $"{gauge.Groups["g"].Value} ga");
+            entry = GaugesAndFractions.FirstOrDefault(e => e.Name == $"{gauge.Groups["g"].Value} ga");
 
         if (entry != null)
         {

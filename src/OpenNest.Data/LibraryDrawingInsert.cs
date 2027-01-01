@@ -257,5 +257,5 @@ public sealed class LibraryDrawingInsert
 
     private static string Number(double value) => value.ToString("0.####", CultureInfo.CurrentCulture);
 
-    private static string UnitName(Units units) => units.ToString().ToLowerInvariant();
+    private static string UnitName(Units units) => Tr.Value(units).ToLowerInvariant();
 }

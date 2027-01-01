@@ -29,7 +29,8 @@ public class MachineLibraryTests
     };
 
     public static IEnumerable<object[]> Files() =>
-        Directory.GetFiles(LibraryDirectory(), "*.json").Select(path => new object[] { Path.GetFileName(path) });
+        Directory.GetFiles(LibraryDirectory(), "*.json", SearchOption.AllDirectories)
+            .Select(path => new object[] { Path.GetRelativePath(LibraryDirectory(), path) });
 
     [Theory]
     [MemberData(nameof(Files))]

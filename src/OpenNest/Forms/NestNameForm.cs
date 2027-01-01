@@ -13,10 +13,10 @@ public sealed class NestNameForm : Form
 {
     private readonly TextBox nameBox;
 
-    public NestNameForm(string currentName, string title = "Save As",
-        string prompt = "New nest name:", string accept = "Save")
+    public NestNameForm(string currentName, string title = null,
+        string prompt = null, string accept = null)
     {
-        Text = title;
+        Text = title ?? "Save As";
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(380, 110);
         MinimizeBox = false;
@@ -26,7 +26,7 @@ public sealed class NestNameForm : Form
 
         var label = new Label
         {
-            Text = prompt,
+            Text = prompt ?? "New nest name:",
             AutoSize = true,
             MaximumSize = new Size(356, 0),
             Location = new Point(12, 16),
@@ -46,7 +46,7 @@ public sealed class NestNameForm : Form
             Padding = new Padding(6),
         };
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
-        var ok = new Button { Text = accept, AutoSize = true };
+        var ok = new Button { Text = accept ?? "Save", AutoSize = true };
         ok.Click += Ok_Click;
         buttons.Controls.Add(cancel);
         buttons.Controls.Add(ok);

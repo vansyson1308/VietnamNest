@@ -102,7 +102,7 @@ namespace OpenNest.Forms
         // Native tests capture this notice without opening a modal dialog in session zero.
         internal System.Action<string> ExpandSpacingNotice { get; set; }
 
-        private void ShowExpandSpacingNotice(string message, string caption = "Expand Spacing")
+        private void ShowExpandSpacingNotice(string message, string caption = null)
         {
             if (ExpandSpacingNotice != null)
                 ExpandSpacingNotice(message);
@@ -110,7 +110,7 @@ namespace OpenNest.Forms
                 MessageBox.Show(
                     this,
                     message,
-                    caption,
+                    caption ?? "Expand Spacing",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information
                 );

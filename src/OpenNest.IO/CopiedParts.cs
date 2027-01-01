@@ -158,7 +158,7 @@ namespace OpenNest.IO
             _ => "not set",
         };
 
-        private static string UnitName(Units units) => units.ToString().ToLowerInvariant();
+        private static string UnitName(Units units) => Tr.Value(units).ToLowerInvariant();
     }
 
     /// <summary>

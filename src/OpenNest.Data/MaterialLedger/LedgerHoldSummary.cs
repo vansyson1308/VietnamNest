@@ -156,5 +156,5 @@ public sealed class LedgerHoldSummary
 
     /// <summary>An ML status name spaced for display ("AwaitingCloseout" → "Awaiting Closeout").</summary>
     public static string DisplayStatus(string? status) =>
-        string.IsNullOrWhiteSpace(status) ? "(no status)" : Regex.Replace(status.Trim(), "(?<=[a-z])(?=[A-Z])", " ");
+        string.IsNullOrWhiteSpace(status) ? "(no status)" : Tr.Value(Regex.Replace(status.Trim(), "(?<=[a-z])(?=[A-Z])", " "));
 }

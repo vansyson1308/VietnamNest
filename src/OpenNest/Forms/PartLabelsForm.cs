@@ -52,7 +52,7 @@ namespace OpenNest.Forms
             sheetPicker.SetStart(saved.StartRow, saved.StartColumn);
             barcodeBox.Checked = saved.Barcode;
             boxesPerPlateBox.Checked = saved.BoxLabelsPerPlate;
-            boxWeightBox.Value = (decimal)System.Math.Clamp(saved.MaxBoxWeight, 0, PartLabelSettings.MaximumBoxWeight);
+            ShowBoxWeight(saved.MaxBoxWeight);
             offsetXBox.Value = (decimal)System.Math.Clamp(saved.OffsetX, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
             offsetYBox.Value = (decimal)System.Math.Clamp(saved.OffsetY, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
             FillDrawings();
@@ -94,7 +94,7 @@ namespace OpenNest.Forms
             sheetPicker.SheetLayout = SelectedLayout;
             sheetPicker.SetStart(saved.StartRow, saved.StartColumn);
             barcodeBox.Checked = saved.Barcode;
-            boxWeightBox.Value = (decimal)System.Math.Clamp(saved.MaxBoxWeight, 0, PartLabelSettings.MaximumBoxWeight);
+            ShowBoxWeight(saved.MaxBoxWeight);
             offsetXBox.Value = (decimal)System.Math.Clamp(saved.OffsetX, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
             offsetYBox.Value = (decimal)System.Math.Clamp(saved.OffsetY, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
             FillDrawings();
@@ -166,7 +166,7 @@ namespace OpenNest.Forms
             StartRow = sheetPicker.StartRow,
             StartColumn = sheetPicker.StartColumn,
             BoxLabelsPerPlate = boxesPerPlateBox.Checked,
-            MaxBoxWeight = (double)boxWeightBox.Value,
+            MaxBoxWeight = MaxBoxPounds,
             OffsetX = (double)offsetXBox.Value,
             OffsetY = (double)offsetYBox.Value,
         }).Remember(GridChoices());
@@ -264,7 +264,7 @@ namespace OpenNest.Forms
                 Layout = SelectedLayout,
                 Choices = GridChoices(),
                 Fit = fit,
-                MaxBoxWeight = (double)boxWeightBox.Value,
+                MaxBoxWeight = MaxBoxPounds,
                 CatalogDensity = catalogDensity,
             };
             if (IsLibrary)
@@ -378,6 +378,18 @@ namespace OpenNest.Forms
         }
 
         private void Option_Changed(object sender, EventArgs e) => UpdateSummary();
+
+        private static WeightUnit BoxWeightUnit => Tr.Language == "vi" ? WeightUnit.Kilograms : WeightUnit.Pounds;
+
+        private double MaxBoxPounds => WeightUnitHelper.ToPounds((double)boxWeightBox.Value, BoxWeightUnit);
+
+        private void ShowBoxWeight(double pounds)
+        {
+            labelBoxWeightUnits.Text = $"{WeightUnitHelper.GetShortString(BoxWeightUnit)} (0: no split)";
+            var shown = WeightUnitHelper.FromPounds(
+                System.Math.Clamp(pounds, 0, PartLabelSettings.MaximumBoxWeight), BoxWeightUnit);
+            boxWeightBox.Value = (decimal)shown;
+        }
 
         private void boxWeightBox_ValueChanged(object sender, EventArgs e)
         {

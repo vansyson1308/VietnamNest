@@ -57,7 +57,7 @@ namespace OpenNest
             NestStatus.ToBeCut => "To Be Cut",
             NestStatus.HasBeenCut => "Has Been Cut",
             NestStatus.Superseded => "Superseded",
-            _ => status.ToString(),
+            _ => Tr.Value(status),
         };
 
         /// <summary>

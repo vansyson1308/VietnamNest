@@ -638,7 +638,7 @@ public sealed class PlanCuttingSession
         }
         ClearResult();
         SetStatus(CuttingPlanTone.Bad, "Nothing applied. Replan to continue.",
-            CommitResult.Message ?? CommitResult.Status.ToString());
+            CommitResult.Message ?? Tr.Value(CommitResult.Status));
         RaiseChanged();
         return CommitResult;
     }

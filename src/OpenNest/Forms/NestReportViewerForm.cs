@@ -24,8 +24,9 @@ namespace OpenNest.Forms
 
         /// <param name="documentName">What the PDF is, for the title and messages, e.g. "Part Printouts".</param>
         public NestReportViewerForm(string pdfPath, string nestName, string suggestedFileName,
-            string documentName = "Nest Report")
+            string documentName = null)
         {
+            documentName ??= "Nest Report";
             this.pdfPath = pdfPath ?? throw new ArgumentNullException(nameof(pdfPath));
             this.suggestedFileName = suggestedFileName;
             this.documentName = documentName;

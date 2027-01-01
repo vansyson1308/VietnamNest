@@ -24,19 +24,21 @@ class Language:
         if language == "vi":
             for path in sorted(CATALOG.glob("*.json")):
                 data = json.loads(path.read_text("utf-8"))
-                for en, vi in data.get("texts", {}).items():
-                    self.labels.setdefault(plain(en), plain(vi))
+                for texts in [data.get("texts", {}), *data.get("in", {}).values()]:
+                    for en, vi in texts.items():
+                        if vi:
+                            self.labels.setdefault(plain(en), set()).add(plain(vi))
 
     def label(self, text):
-        """The label shown for an English one, numbers in it kept."""
+        """The labels an English one may have on screen, numbers in it kept. Windows' own dialogs
+        keep theirs, so the English one is among them."""
         if not isinstance(text, str) or not self.labels:
             return text
-        found = self.labels.get(plain(text))
-        if found:
-            return found
+        found = set(self.labels.get(plain(text), ()))
         numbers = re.findall(r"\d+", text)
-        found = self.labels.get(plain(_numbered(text))) if numbers else None
-        return found.format(*numbers) if found else text
+        if numbers and not found:
+            found = {vi.format(*numbers) for vi in self.labels.get(plain(_numbered(text)), ())}
+        return [*sorted(found), text]
 
     def title(self, pattern):
         """A title regex that also matches the Vietnamese titles of the same windows."""
@@ -45,9 +47,9 @@ class Language:
             return pattern
         exact = pattern.endswith("$")
         shown = set()
-        for en, vi in self.labels.items():
+        for en, labels in self.labels.items():
             if en == plain(literal) or not exact and en.startswith(literal):
-                shown.add(re.escape(vi.split("{")[0].strip() if "{" in vi else vi))
+                shown |= {re.escape(vi.split("{")[0].strip() if "{" in vi else vi) for vi in labels}
         start, end = ("^" if pattern.startswith("^") else ""), ("$" if exact else "")
         return f"{start}(?:{'|'.join([re.escape(literal), *sorted(s for s in shown if s)])}){end}"
 

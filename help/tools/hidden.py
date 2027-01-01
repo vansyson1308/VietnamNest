@@ -37,6 +37,8 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter
 
+from app_language import Language
+
 HELP = Path(__file__).resolve().parent.parent
 REPO = HELP.parent
 RAW = HELP / "shots" / "raw"
@@ -224,7 +226,7 @@ def launch(exe=None, server_url=None, appdata=None, settings=None, width=1280, h
 
 def open_nest(app, path):
     """Opens a .nest file through File > Open and waits for its tab."""
-    menu(app.main, ["File", "Open"])
+    menu(app.main, [Language().label(item) for item in ("File", "Open")])
     dialog = window(r"^Open$", app.pid)
     set_text(control(dialog, cls=r"^Edit$"), str(Path(path).resolve()))
     press(dialog, "Open")
@@ -335,10 +337,15 @@ def text_of(hwnd):
     return buffer.value
 
 
+def _names(name):
+    """A label, or the labels one control may have (app_language.py)."""
+    return [name] if isinstance(name, str) else name
+
+
 def control(hwnd, text=None, cls=None, index=0, visible=True):
     """A descendant control by exact text (mnemonic & ignored) and/or class regex."""
     matches = [c for c, t, k in children(hwnd)
-               if (text is None or t.replace("&", "") == text.replace("&", ""))
+               if (text is None or t.replace("&", "") in [name.replace("&", "") for name in _names(text)])
                and (cls is None or re.search(cls, k))
                and (not visible or user32.IsWindowVisible(c))]
     if len(matches) <= index:
@@ -622,7 +629,7 @@ def _uia(hwnd):
 
 def _matches(element, name, control_type, automation_id):
     info = element.element_info
-    return ((name is None or _norm(info.name) == _norm(name))
+    return ((name is None or _norm(info.name) in [_norm(one) for one in _names(name)])
             and (control_type is None or info.control_type == control_type)
             and (automation_id is None or info.automation_id == automation_id))
 

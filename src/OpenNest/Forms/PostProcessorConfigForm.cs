@@ -21,7 +21,7 @@ namespace OpenNest.Forms
             InitializeComponent();
 
             this.postProcessor = postProcessor;
-            this.Text = postProcessor.Name + " Settings";
+            this.Text = $"{postProcessor.Name} Settings";
             configBefore = (postProcessor as IJsonConfigPostProcessor)?.SerializeConfig();
 
             var sections = PostSettingsLayout.TryBuild(postProcessor.Config.GetType());

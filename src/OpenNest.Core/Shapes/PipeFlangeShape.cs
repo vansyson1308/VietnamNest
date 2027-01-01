@@ -14,6 +14,9 @@ namespace OpenNest.Shapes
         public double PipeClearance { get; set; }
         public bool Blind { get; set; }
 
+        /// <summary>What the lengths are in. A field, not a parameter: pipe sizes are listed in inches.</summary>
+        public Units LengthUnits;
+
         public override string GenerateName()
         {
             var name = $"Pipe Flange {Dim(OD)} OD";
@@ -88,7 +91,7 @@ namespace OpenNest.Shapes
                 && PipeSizes.TryGetOD(PipeSize, out var pipeOD)
             )
             {
-                var boreDiameter = pipeOD + PipeClearance;
+                var boreDiameter = pipeOD * (LengthUnits == Units.Millimeters ? 25.4 : 1) + PipeClearance;
                 entities.Add(new Circle(0, 0, boreDiameter / 2.0));
             }
 

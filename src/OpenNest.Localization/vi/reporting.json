@@ -1,6 +1,7 @@
 {
  "texts": {
   "Avery 5160 / 5520 (1\" x 2-5/8\", 30 per sheet)": "Avery 5160 / 5520 (1\" x 2-5/8\", 30 tem/tờ)",
+  "A4, 21 labels of 63.5 x 38.1 mm (Avery L7160)": "A4, 21 tem 63.5 x 38.1 mm (Avery L7160)",
   "Avery 5163 (2\" x 4\", 10 per sheet)": "Avery 5163 (2\" x 4\", 10 tem/tờ)",
   "That is more than {0:N0} labels; print fewer at a time.": "Nhiều hơn {0:N0} tem; in từng đợt ít hơn.",
   "Drawing '{0}'": "Bản vẽ '{0}'",
@@ -94,7 +95,7 @@
   "unsupported code '{0}'.": "chưa hỗ trợ lệnh '{0}'.",
   "nonfinite geometry coordinate.": "tọa độ của hình không hợp lệ.",
   "{0} (no weight: not split)": "{0} (chưa có khối lượng: không chia)",
-  "{0} (1 each: a part weighs over {1} lb)": "{0} (mỗi tem 1 cái: một chi tiết nặng hơn {1} lb)",
+  "{0} (1 each: a part weighs over {1})": "{0} (mỗi tem 1 cái: một chi tiết nặng hơn {1})",
   "{0} ({1} each)": "{0} (mỗi tem {1} cái)",
   "The nest has no plate {0} with parts.": "Bản xếp không có tấm {0} chứa chi tiết.",
   "The start row must be 1 to {0}.": "Hàng bắt đầu phải từ 1 đến {0}.",

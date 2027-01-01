@@ -36,6 +36,7 @@ internal static class StaTestThread
             {
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
                 KeepUiSynchronizationContext();
+                Screens.ScreenWatch.Attach();
                 body();
             }
             catch (Exception ex)

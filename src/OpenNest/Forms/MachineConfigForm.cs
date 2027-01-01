@@ -1395,11 +1395,12 @@ namespace OpenNest.Forms
             void RefreshList()
             {
                 list.Items.Clear();
-                foreach (var entry in PlateSizes.All)
-                    list.Items.Add(entry.Label, thickness.PlateSizes.Contains(entry.Label));
-                foreach (var custom in thickness.PlateSizes.Where(s =>
-                    !PlateSizes.All.Any(e => string.Equals(e.Label, s, StringComparison.OrdinalIgnoreCase))
-                ))
+                var usual = _currentMachine?.Units == UnitSystem.Millimeters
+                    ? PlateSizes.Metric
+                    : PlateSizes.All.Select(entry => entry.Label).ToList();
+                foreach (var label in usual)
+                    list.Items.Add(label, thickness.PlateSizes.Contains(label));
+                foreach (var custom in thickness.PlateSizes.Where(s => !usual.Contains(s, StringComparer.OrdinalIgnoreCase)))
                     list.Items.Add(custom, true);
             }
 
@@ -1570,8 +1571,10 @@ namespace OpenNest.Forms
             combo.Text = value;
             if (!allowCustom && !options.Contains(value) && options.Count > 0)
                 combo.SelectedItem = options[0];
-            combo.SelectedIndexChanged += (s, e) => setter(combo.Text);
-            combo.TextChanged += (s, e) => setter(combo.Text);
+            // The list may show an item under another name, so its item is read, not its text.
+            combo.SelectedIndexChanged += (s, e) => setter(combo.SelectedItem as string ?? combo.Text);
+            if (allowCustom)
+                combo.TextChanged += (s, e) => setter(combo.Text);
             return combo;
         }
 

@@ -45,6 +45,7 @@ namespace OpenNest.Forms
         private readonly Dictionary<string, object> values = new Dictionary<string, object>();
         private readonly HashSet<string> existingNames;
         private readonly ShapeLibraryInputs lastInputs;
+        private readonly bool millimeters;
 
         private ShapeEntry selectedEntry;
         private bool suppressPreview;
@@ -58,8 +59,11 @@ namespace OpenNest.Forms
         /// Inputs from an earlier session to start from: the last shape, the quantity and each
         /// shape's values. The form records into it as it goes; read <see cref="LastInputs"/> to save.
         /// </param>
-        public ShapeLibraryForm(IEnumerable<string> existingDrawingNames = null, ShapeLibraryInputs lastInputs = null)
+        /// <param name="units">What the nest's lengths are in; shapes are sized in them.</param>
+        public ShapeLibraryForm(IEnumerable<string> existingDrawingNames = null, ShapeLibraryInputs lastInputs = null,
+            Units units = Units.Inches)
         {
+            millimeters = units == Units.Millimeters;
             existingNames =
                 existingDrawingNames != null
                     ? new HashSet<string>(existingDrawingNames, StringComparer.OrdinalIgnoreCase)
@@ -124,7 +128,7 @@ namespace OpenNest.Forms
             foreach (var type in shapeTypes)
             {
                 var entry = new ShapeEntry { ShapeType = type };
-                entry.DisplayName = FriendlyName(type.Name);
+                entry.DisplayName = Tr.Value(FriendlyName(type.Name));
 
                 var configPath = Path.Combine(configDir, type.Name + ".json");
                 if (File.Exists(configPath))
@@ -250,7 +254,7 @@ namespace OpenNest.Forms
             var hasConfigs = selectedEntry.HasConfigurations;
             configLabel.Visible = hasConfigs;
             configComboBox.Visible = hasConfigs;
-            lastInputs.Shapes.TryGetValue(entry.ShapeType.Name, out var saved);
+            lastInputs.Shapes.TryGetValue(InputsKey(entry), out var saved);
 
             if (hasConfigs)
             {
@@ -274,7 +278,7 @@ namespace OpenNest.Forms
                 nameTextBox.Text = selectedEntry.DisplayName;
                 var defaults = (ShapeDefinition)Activator.CreateInstance(selectedEntry.ShapeType);
                 defaults.SetPreviewDefaults();
-                LoadParameters(selectedEntry.ShapeType, defaults);
+                LoadParameters(selectedEntry.ShapeType, defaults, ShapeLength.RoundMillimeters);
             }
 
             if (saved != null)
@@ -285,6 +289,9 @@ namespace OpenNest.Forms
             UpdatePreview();
         }
 
+        // Sizes remembered in one unit are no start for the other.
+        private string InputsKey(ShapeEntry entry) => entry.ShapeType.Name + (millimeters ? " mm" : "");
+
         /// <summary>Records the shown shape's inputs into <see cref="lastInputs"/>.</summary>
         private void RememberInputs()
         {
@@ -293,7 +300,7 @@ namespace OpenNest.Forms
                 return;
 
             lastInputs.LastShape = selectedEntry.ShapeType.Name;
-            lastInputs.Shapes[selectedEntry.ShapeType.Name] = new ShapeLibraryInputs.ShapeInputs
+            lastInputs.Shapes[InputsKey(selectedEntry)] = new ShapeLibraryInputs.ShapeInputs
             {
                 Configuration = selectedEntry.HasConfigurations ? configComboBox.SelectedItem as string : null,
                 Values = values.ToDictionary(v => v.Key, v => JsonSerializer.SerializeToElement(v.Value), StringComparer.Ordinal),
@@ -346,13 +353,13 @@ namespace OpenNest.Forms
             nameTextBox.Text = config.Name;
 
             suppressPreview = true;
-            LoadParameters(selectedEntry.ShapeType, config);
+            LoadParameters(selectedEntry.ShapeType, config, ShapeLength.ToMillimeters);
             suppressPreview = false;
             newShape = true;
             UpdatePreview();
         }
 
-        private void LoadParameters(Type shapeType, ShapeDefinition sourceValues)
+        private void LoadParameters(Type shapeType, ShapeDefinition sourceValues, Func<double, double> toMillimeters)
         {
             CloseEditor();
             parameters.Clear();
@@ -363,7 +370,10 @@ namespace OpenNest.Forms
                 .Where(p => p.CanRead && p.CanWrite && p.Name != "Name"));
 
             foreach (var prop in parameters)
-                values[prop.Name] = sourceValues != null ? prop.GetValue(sourceValues) : DefaultOf(prop.PropertyType);
+            {
+                var value = sourceValues != null ? prop.GetValue(sourceValues) : DefaultOf(prop.PropertyType);
+                values[prop.Name] = millimeters && value is double inches && !IsUnitless(prop) ? toMillimeters(inches) : value;
+            }
         }
 
         private static object DefaultOf(Type type) => type.IsValueType ? Activator.CreateInstance(type) : null;
@@ -405,7 +415,7 @@ namespace OpenNest.Forms
                     {
                         var d = item.Dimension;
                         return new ShapePreviewControl.Annotation(d,
-                            d.Prefix + FormatLength((double)values[d.Property]),
+                            d.Prefix + LengthText((double)values[d.Property]),
                             d.CountProperty != null && values.TryGetValue(d.CountProperty, out var count)
                                 ? $"x {count} {d.CountNoun}"
                                 : null,
@@ -453,14 +463,18 @@ namespace OpenNest.Forms
             {
                 bool b => b ? "Yes" : "No",
                 double d when IsUnitless(prop) => d.ToString("0.####", CultureInfo.CurrentCulture),
-                double d => FormatLength(d),
+                double d => LengthText(d),
                 null => "None",
                 _ => value.ToString(),
             };
             var enabled = prop.Name != nameof(PipeFlangeShape.PipeSize) || !Equals(values.GetValueOrDefault(nameof(PipeFlangeShape.Blind)), true);
-            var label = prop.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? FriendlyName(prop.Name);
+            var label = Tr.Value(prop.GetCustomAttribute<DisplayNameAttribute>()?.DisplayName ?? FriendlyName(prop.Name));
             return new ShapePreviewControl.Note(prop.Name, $"{label}: {text}", enabled);
         }
+
+        private string LengthText(double length) => millimeters ? ShapeLength.Format(length) : FormatLength(length);
+
+        private string EditText(double length) => millimeters ? ShapeLength.Format(length) : Fraction.Format(length);
 
         private static bool IsUnitless(PropertyInfo prop) => prop.IsDefined(typeof(UnitlessAttribute));
 
@@ -470,9 +484,10 @@ namespace OpenNest.Forms
         private List<string> FittingPipeSizes()
         {
             double Length(string name) => values.TryGetValue(name, out var v) && v is double d ? d : 0;
-            var maxPipeOD = Length(nameof(PipeFlangeShape.HolePatternDiameter))
+            var scale = millimeters ? ShapeLength.MillimetersPerInch : 1;
+            var maxPipeOD = (Length(nameof(PipeFlangeShape.HolePatternDiameter))
                 - Length(nameof(PipeFlangeShape.HoleDiameter))
-                - Length(nameof(PipeFlangeShape.PipeClearance));
+                - Length(nameof(PipeFlangeShape.PipeClearance))) / scale;
             return PipeSizes.GetFittingSizes(maxPipeOD).Select(e => e.Label).ToList();
         }
 
@@ -494,6 +509,8 @@ namespace OpenNest.Forms
             source ??= values;
             var shape = (ShapeDefinition)Activator.CreateInstance(selectedEntry.ShapeType);
             shape.Name = nameTextBox.Text;
+            if (shape is PipeFlangeShape flange)
+                flange.LengthUnits = millimeters ? Units.Millimeters : Units.Inches;
             foreach (var prop in parameters)
                 prop.SetValue(shape, source[prop.Name]);
             return shape;
@@ -551,7 +568,7 @@ namespace OpenNest.Forms
             var box = new DimensionBox
             {
                 Font = previewBox.Font,
-                Text = value is double d ? Fraction.Format(d) : Convert.ToString(value, CultureInfo.CurrentCulture),
+                Text = value is double d ? EditText(d) : Convert.ToString(value, CultureInfo.CurrentCulture),
                 Location = bounds.Location,
                 Width = System.Math.Max(bounds.Width + 24, 80),
             };
@@ -668,7 +685,7 @@ namespace OpenNest.Forms
         private void UpdatePreviewInfoError(string error) =>
             previewBox.SetInfo(nameTextBox.Text, error);
 
-        private static string ParseValue(PropertyInfo prop, string text, out object value)
+        private string ParseValue(PropertyInfo prop, string text, out object value)
         {
             value = null;
             if (prop.PropertyType == typeof(int))
@@ -696,7 +713,7 @@ namespace OpenNest.Forms
             {
                 length = double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var plain)
                     ? plain
-                    : ArchUnits.ParseToInches(text);
+                    : millimeters ? ShapeLength.Parse(text) : ArchUnits.ParseToInches(text);
             }
             catch (FormatException)
             {

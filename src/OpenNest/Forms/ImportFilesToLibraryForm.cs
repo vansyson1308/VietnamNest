@@ -306,8 +306,8 @@ namespace OpenNest.Forms
             else if (column == actionColumn)
                 row.Action = text switch
                 {
-                    Skip => LibraryImportAction.Skip,
-                    NewRevision => LibraryImportAction.Revise,
+                    _ when text == Skip => LibraryImportAction.Skip,
+                    _ when text == NewRevision => LibraryImportAction.Revise,
                     _ => row.SameName is { Count: > 0 } ? LibraryImportAction.AddSeparate : LibraryImportAction.Add,
                 };
             ShowRow(gridRow);

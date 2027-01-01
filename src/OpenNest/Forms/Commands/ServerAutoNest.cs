@@ -139,7 +139,7 @@ namespace OpenNest.Forms.Commands
             NestJobState.Running when RemoteNestProgress.FromJson(job.Progress) is { } progress =>
                 $"On the nest server: {JobEngineNest.Describe(job.EngineName, progress.ToProgress())}",
             NestJobState.Running => "Nesting on the nest server",
-            _ => job.State.ToString(),
+            _ => Tr.Value(job.State),
         };
 
         /// <summary>

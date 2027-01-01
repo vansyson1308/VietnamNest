@@ -32,10 +32,21 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Test fail-closed final CI check
         run: python3 scripts/test_ci_results.py -v
+      - name: Check the Vietnamese texts
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/localization/test_localize.py
+          python3 scripts/localization/localize.py check
       # Each suite runs even when an earlier one fails, so one run reports them all.
       - name: Run OpenNest.Tests
         if: ${{ !cancelled() }}
         run: dotnet test tests/OpenNest.Tests/OpenNest.Tests.csproj -c Release
+      # A process of its own: the language holds for a whole run.
+      - name: Compare the files written in Vietnamese with the English ones
+        if: ${{ !cancelled() }}
+        env:
+          OPENNEST_LANGUAGE: vi
+        run: dotnet test tests/OpenNest.Tests/OpenNest.Tests.csproj -c Release --filter VietnameseFileTests
       - name: Run OpenNest.Desktop.Tests
         if: ${{ !cancelled() }}
         run: dotnet test tests/OpenNest.Desktop.Tests/OpenNest.Desktop.Tests.csproj -c Release
@@ -115,6 +126,11 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failed += $project }
           }
           if ($failed.Count -gt 0) { throw "Failed: $($failed -join ', ')" }
+      - name: Open the windows in Vietnamese
+        if: always()
+        env:
+          OPENNEST_LANGUAGE: vi
+        run: dotnet test tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release --filter VietnameseScreenTests --blame-hang-timeout 3m
       - name: Test acceptance evidence checker
         run: python scripts/test_windows_acceptance.py -v
       - name: Verify named Windows acceptance coverage

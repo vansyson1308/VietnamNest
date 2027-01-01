@@ -58,6 +58,19 @@ public sealed class BomReaderTests : IDisposable
     }
 
     [Fact]
+    public void ReadsVietnameseHeaders_HoweverTheirMarksAreEncoded()
+    {
+        var path = Write(book => Sheet(book, "Bảng kê",
+            ["STT", "Tên chi tiết", "Số lượng", "Vật liệu", "Độ dày".Normalize(System.Text.NormalizationForm.FormD)],
+            [1, "Mặt bích", 4, "Thép SS400", "6 mm"]));
+
+        var item = Assert.Single(Read(path));
+
+        Assert.Equal((1, "Mặt bích", 4), (item.ItemNum, item.FileName, item.Qty));
+        Assert.Equal(("Thép SS400", 6d), (item.Material, item.Thickness));
+    }
+
+    [Fact]
     public void AFileNameColumnWinsOverPartName()
     {
         var path = Write(book => Sheet(book, "Parts",

@@ -73,7 +73,7 @@ public sealed class NestHistoryForm : Form
         records.Columns.Add("Saved", "Saved");
         foreach (var caption in new[] { "Version", "State", "Saved", "Name", "Status", "Notes", "Restored from", "Bytes" })
             revisions.Columns.Add(caption, caption);
-        revisions.Columns["Notes"].Width = 220;
+        revisions.Columns[5].Width = 220;
         records.SelectionChanged += async (_, _) =>
         {
             if (!populating && !busy && records.SelectedRows.Count > 0
@@ -212,7 +212,7 @@ public sealed class NestHistoryForm : Form
                 {
                     var row = revisions.Rows.Add(record.Revision,
                         (record.Revision == session.Current.Revision ? "Current" : "Historical") + (record.Deleted ? " (deleted)" : ""),
-                        record.SavedAt.ToString("g"), record.Name, record.Status, record.Comments, record.RestoredFromRevision, record.FileSize);
+                        record.SavedAt.ToString("g"), record.Name, Tr.Value(record.Status), record.Comments, record.RestoredFromRevision, record.FileSize);
                     revisions.Rows[row].Tag = record;
                 }
             }

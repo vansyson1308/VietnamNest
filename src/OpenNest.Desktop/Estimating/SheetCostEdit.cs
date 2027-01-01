@@ -28,10 +28,10 @@ public static class MoneyText
     /// <summary>What unknown money shows as: a dash, so it never reads as free.</summary>
     public const string Unknown = "—";
 
-    /// <summary>Money as currency with two decimals, or <see cref="Unknown"/> for null or a value that is not finite.</summary>
+    /// <summary>Money as currency with its usual decimals, or <see cref="Unknown"/> for null or a value that is not finite.</summary>
     public static string Format(double? money, IFormatProvider provider = null) =>
         money is { } value && double.IsFinite(value)
-            ? value.ToString("C2", provider ?? CultureInfo.CurrentCulture)
+            ? value.ToString("C", provider ?? CultureInfo.CurrentCulture)
             : Unknown;
 
     /// <summary>

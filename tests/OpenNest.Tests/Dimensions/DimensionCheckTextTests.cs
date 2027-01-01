@@ -24,7 +24,7 @@ public class DimensionCheckTextTests
     [InlineData("10.25", "Differs")]
     [InlineData("(10.25)", "Differs (reference)")]
     [InlineData("180 NTS", "Not to scale")]
-    [InlineData("SEE NOTE", "Not verified: " + DimensionCheck.NotAValue)]
+    [InlineData("SEE NOTE", "Not verified: its text is a note, not a value")]
     public void Status_SaysWhatWasFound(string text, string status)
     {
         Assert.Equal(status, DimensionCheckText.Status(Check(text).Findings[0]));

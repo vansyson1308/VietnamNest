@@ -139,7 +139,7 @@ public static class SetReleaseText
             nest.MaterialName,
             nest.MaterialGrade,
             $"{nest.Thickness.ToString("0.####", CultureInfo.CurrentCulture)} {UnitsHelper.GetShortString(nest.Units)}",
-            nest.CutType.ToString().ToLowerInvariant(),
+            Tr.Value(nest.CutType).ToLowerInvariant(),
         };
         return string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim()));
     }

@@ -72,8 +72,9 @@ namespace OpenNest.Forms
         /// parts says so, since its sheet area does not compare like for like:
         /// "(−20.0% vs best, 12 fewer parts)".
         /// </summary>
-        public string SummaryAgainst(Units units, NestLayoutChoice baseline = null, string baselineName = "best")
+        public string SummaryAgainst(Units units, NestLayoutChoice baseline = null, string baselineName = null)
         {
+            baselineName ??= "best";
             var usage = SheetAreaText(units);
             if (baseline == null || ReferenceEquals(baseline, this) || baseline.SheetArea <= 0)
                 return SummaryWith(usage);

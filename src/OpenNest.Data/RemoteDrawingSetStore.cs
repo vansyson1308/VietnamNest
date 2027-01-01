@@ -258,9 +258,9 @@ public sealed class RemoteDrawingSetStore : NestServerClient, IDrawingSetStore
         ValidateId(id);
         ValidateRevision(expectedRevision);
         using var request = Guarded(HttpMethod.Post, $"api/sets/{id}/{action}", expectedRevision);
-        var changed = await SendGuarded(request, id, expectedRevision, $"{action} drawing set {id}", cancellationToken);
+        var changed = await SendGuarded(request, id, expectedRevision, $"{Tr.Value(action)} drawing set {id}", cancellationToken);
         if (changed.Archived != (action == "archive"))
-            throw new IOException($"Nest server did not {action} drawing set {id}. Reload the set.");
+            throw new IOException($"Nest server did not {Tr.Value(action)} drawing set {id}. Reload the set.");
         return changed;
     }
 

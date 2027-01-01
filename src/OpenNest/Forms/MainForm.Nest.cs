@@ -27,7 +27,8 @@ namespace OpenNest.Forms
             if (activeForm == null)
                 return;
 
-            using var form = new ShapeLibraryForm(activeForm.Nest.Drawings.Select(d => d.Name), ShapeLibraryInputs.Load());
+            using var form = new ShapeLibraryForm(activeForm.Nest.Drawings.Select(d => d.Name), ShapeLibraryInputs.Load(),
+                activeForm.Nest.Units);
             form.ShowDialog(this);
             form.LastInputs.Save();
 

@@ -90,7 +90,7 @@ public class DrawingListRowTests
     }
 
     [Theory]
-    [InlineData(true, 2, DrawingListRow.AllHiddenText)]
+    [InlineData(true, 2, "All drawings are fully nested and hidden.\n\nClick here to show them.")]
     [InlineData(true, 0, null)]
     [InlineData(false, 2, null)]
     public void EmptyText_ExplainsOnlyAListTheFilterEmptied(bool hide, int drawings, string expected) =>

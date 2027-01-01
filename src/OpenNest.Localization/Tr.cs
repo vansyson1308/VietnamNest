@@ -16,6 +16,7 @@ namespace OpenNest.Localization;
 public static class Tr
 {
     private const char ContextSeparator = '\u0004';
+    private const string ValuesContext = "values";
 
     /// <summary>What the source calls the app.</summary>
     private const string SourceName = "OpenNest";
@@ -55,8 +56,29 @@ public static class Tr
         F(CultureInfo.CurrentCulture, format, args, context);
 
     /// <summary>A text with values written the way <paramref name="provider"/> writes them.</summary>
-    public static string F(IFormatProvider? provider, string format, object?[] args, string? context = null) =>
-        string.Format(provider, S(format, context), args);
+    public static string F(IFormatProvider? provider, string format, object?[] args, string? context = null)
+    {
+        if (_texts != null)
+        {
+            for (var i = 0; i < args.Length; i++)
+                args[i] = args[i] is Enum value ? Value(value) : args[i];
+        }
+        return string.Format(provider, S(format, context), args);
+    }
+
+    /// <summary>
+    /// A choice as the operator reads it: an enum value, or a name the code stores and compares in
+    /// English. The catalog lists them under "values", by their name or as Type.Name.
+    /// </summary>
+    public static string Value(object? value)
+    {
+        var name = value?.ToString() ?? "";
+        if (_texts == null || name.Length == 0)
+            return name;
+        if (value is Enum && Find(_texts, $"{value.GetType().Name}.{name}", ValuesContext) is { } own)
+            return own;
+        return Find(_texts, name, ValuesContext) ?? name;
+    }
 
     private static string WithProductName(string text) =>
         _productName == SourceName || !text.Contains(SourceName, StringComparison.Ordinal)
