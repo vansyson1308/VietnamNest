@@ -31,6 +31,7 @@ namespace OpenNest.Product
             Thread.CurrentThread.CurrentCulture = culture;
             Thread.CurrentThread.CurrentUICulture = culture;
             TranslatedWindows.Watch();
+            FirstStart.Prepare();
         }
 
         /// <summary>Saves the choice for the next start.</summary>

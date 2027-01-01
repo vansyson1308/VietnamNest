@@ -1395,11 +1395,12 @@ namespace OpenNest.Forms
             void RefreshList()
             {
                 list.Items.Clear();
-                foreach (var entry in PlateSizes.All)
-                    list.Items.Add(entry.Label, thickness.PlateSizes.Contains(entry.Label));
-                foreach (var custom in thickness.PlateSizes.Where(s =>
-                    !PlateSizes.All.Any(e => string.Equals(e.Label, s, StringComparison.OrdinalIgnoreCase))
-                ))
+                var usual = _currentMachine?.Units == UnitSystem.Millimeters
+                    ? PlateSizes.Metric
+                    : PlateSizes.All.Select(entry => entry.Label).ToList();
+                foreach (var label in usual)
+                    list.Items.Add(label, thickness.PlateSizes.Contains(label));
+                foreach (var custom in thickness.PlateSizes.Where(s => !usual.Contains(s, StringComparer.OrdinalIgnoreCase)))
                     list.Items.Add(custom, true);
             }
 

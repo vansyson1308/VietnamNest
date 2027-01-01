@@ -40,6 +40,10 @@ namespace OpenNest.Shapes
                 new Entry("96x240", 96, 240), // 23040
             };
 
+        /// <summary>Usual sheets in millimeter shops, width by length. A machine in millimeters reads them as typed sizes.</summary>
+        public static IReadOnlyList<string> Metric { get; } =
+            new[] { "1000x2000", "1220x2440", "1250x2500", "1500x3000", "1500x6000", "2000x6000" };
+
         /// <summary>
         /// Looks up a standard size by label. Case-insensitive.
         /// </summary>

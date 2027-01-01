@@ -623,6 +623,16 @@ namespace OpenNest.Forms
 
         private void LoadDefaultPlateOptions()
         {
+            if (nest.Units == Units.Millimeters)
+            {
+                plateGrid.DataSource = new BindingList<PlateOptionItem>
+                {
+                    new() { Size = "1220 x 2440", Cost = 0 },
+                    new() { Size = "1250 x 2500", Cost = 0 },
+                    new() { Size = "1500 x 3000", Cost = 0 },
+                };
+                return;
+            }
             // A bound DataGridView needs IBindingList.AddNew support for its blank last row.
             var items = new BindingList<PlateOptionItem>
             {

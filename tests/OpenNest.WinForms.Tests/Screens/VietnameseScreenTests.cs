@@ -96,6 +96,19 @@ public class VietnameseScreenTests
         });
     }
 
+    [Fact]
+    public void Thicknesses_AreTheMillimeterSheetsMillsStock()
+    {
+        if (!IsVietnamese)
+            return;
+        ScreenWatch.Attach();
+        var listed = StandardThicknesses.Entries.Select(entry => StandardThicknesses.Label(entry, Units.Millimeters));
+        Assert.Contains("1.2", listed);
+        Assert.DoesNotContain(listed, label => label.Contains("ga"));
+        Assert.True(StandardThicknesses.TryParse("16 ga", Units.Millimeters, out var gauge));
+        Assert.Equal(1.519, gauge, 0.001);
+    }
+
     private static bool IsVietnamese => Environment.GetEnvironmentVariable("OPENNEST_LANGUAGE") == "vi";
 
     private static void InVietnamese(Action body)

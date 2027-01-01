@@ -55,8 +55,8 @@ def split_space(key):
 def source_files(project):
     for path in sorted((SRC / project).rglob("*.cs")):
         parts = path.relative_to(SRC / project).parts
-        # Product/ is this edition's own code, written in Vietnamese.
-        if not {"obj", "bin", "Product"} & set(parts):
+        # Product/ is this edition's own code, written in Vietnamese; Translated/ shows no text.
+        if not {"obj", "bin", "Product", "Translated"} & set(parts):
             yield path
 
 
