@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
@@ -51,6 +52,10 @@ internal sealed partial class LaserPage : ShopPage
 
     /// <summary>Opens a finished PDF or folder in Windows. Tests put something quieter here.</summary>
     internal Action<string> OpenInWindows { get; set; } = OpenWithShell;
+
+    /// <summary>Holds a folder for each order's papers and cut files.</summary>
+    internal string OutputFolder { get; set; } =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VietnamNest");
 
     internal LaserDesk Desk => desk;
     internal bool IsBusy => busy.IsBusy;

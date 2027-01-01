@@ -297,15 +297,14 @@ internal sealed partial class LaserPage
         }
     }
 
-    private static string PathOf(Order order, string fileName)
+    private string PathOf(Order order, string fileName)
     {
         var folder = FolderOf(order);
         Directory.CreateDirectory(folder);
         return Path.Combine(folder, fileName);
     }
 
-    private static string FolderOf(Order order) => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VietnamNest", order.Number);
+    private string FolderOf(Order order) => Path.Combine(OutputFolder, order.Number);
 
     private static void OpenWithShell(string path)
     {

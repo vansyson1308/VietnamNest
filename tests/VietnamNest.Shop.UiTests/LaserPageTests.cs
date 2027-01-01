@@ -176,6 +176,7 @@ public sealed class LaserPageTests
             Page = (LaserPage)shell.CurrentPage!;
             Page.OpenInWindows = Opened.Add;
             Page.ExportShown = (_, _) => { };
+            Page.OutputFolder = Path.Combine(shop.Session.Folder.Root, "giay-to");
             WindowThread.Settle();
         }
 
