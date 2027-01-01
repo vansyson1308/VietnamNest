@@ -26,6 +26,7 @@
     <ProjectReference Include="..\OpenNest.IO\OpenNest.IO.csproj" />
     <ProjectReference Include="..\OpenNest.Reporting\OpenNest.Reporting.csproj" />
     <ProjectReference Include="..\OpenNest.Desktop\OpenNest.Desktop.csproj" />
+    <ProjectReference Include="..\VietnamNest.Shop\VietnamNest.Shop.csproj" />
     <ProjectReference Include="..\Posts\OpenNest.Posts.Cincinnati\OpenNest.Posts.Cincinnati.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Posts\OpenNest.Posts.CincinnatiCIFiber\OpenNest.Posts.CincinnatiCIFiber.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Posts\OpenNest.Posts.HyperthermPhoenix\OpenNest.Posts.HyperthermPhoenix.csproj" ReferenceOutputAssembly="false" />

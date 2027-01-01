@@ -49,7 +49,7 @@ namespace OpenNest.Forms
         }
 
         /// <summary>Opens a .nest file in its own tab, whatever the storage mode.</summary>
-        private void OpenNestFile(string path)
+        internal void OpenNestFile(string path)
         {
             var reader = new NestReader(path) { BestFitStore = BestFitCacheStore.Shared };
             RememberFile(LoadNest(reader.Read()), path);
