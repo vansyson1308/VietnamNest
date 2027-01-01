@@ -2,9 +2,9 @@ using OpenNest.Product;
 using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;
-using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Workflows;
+using Region = VietnamNest.Shop.Shapes.Region;
 
 namespace VietnamNest.Shop.UiTests;
 
