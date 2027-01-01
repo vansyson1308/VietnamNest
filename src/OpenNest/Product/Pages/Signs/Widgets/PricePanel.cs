@@ -1,5 +1,4 @@
 #nullable enable
-using System;
 using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
@@ -17,6 +16,7 @@ internal sealed class PricePanel : Panel
     private readonly ShopSession session;
     private readonly PriceOptions options = new();
     private readonly MoneyBox own = new() { MayBeEmpty = true, Width = 150, Hint = "giá khác" };
+    private readonly LinkButton hide = new("Ẩn giá vốn (F8)");
     private readonly LinkButton costLink = new("Xem giá vốn");
     private readonly Label sample = Ui.Text("Đang dùng bảng giá mẫu. Sửa lại ở trang Bảng giá cho đúng giá xưởng.",
         Theme.Small, Theme.Warning);
@@ -32,14 +32,14 @@ internal sealed class PricePanel : Panel
         var ownRow = Ui.Columns(Theme.Gap, [1, 0], Ui.Text("Hoặc tự đặt giá 1 bộ"), own);
         var addExtra = new LinkButton("Lắp đặt, khung sắt, khoản khác", IconKind.Add);
         var terms = new LinkButton("Giảm giá, VAT, hẹn giao", IconKind.Edit);
-        var top = Ui.Stack(Theme.Gap, Ui.Section("Giá bán biển này"), HideButton, sample, kept, options, ownRow,
+        var top = Ui.Stack(Theme.Gap, Ui.Section("Giá bán biển này"), hide, sample, kept, options, ownRow,
             costLink, Ui.Section("Cả đơn"), extras, addExtra, terms);
         top.Dock = DockStyle.Top;
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(Theme.Space) };
         scroll.Controls.Add(top);
         Controls.Add(scroll);
         Controls.Add(Footer());
-        HideButton.Click += (_, _) => HideClicked?.Invoke(this, EventArgs.Empty);
+        hide.Click += (_, _) => Privacy.HidesCosts = !Privacy.HidesCosts;
         options.Picked += method => desk.Edit(input => input.WithItem(input.Item with { Method = method }));
         own.ValueChanged += (_, _) => PickOwn();
         costLink.Click += (_, _) => ShowCost();
@@ -52,13 +52,6 @@ internal sealed class PricePanel : Panel
         });
     }
 
-    /// <summary>A customer is coming, or has left.</summary>
-    public event EventHandler? HideClicked;
-
-    /// <summary>With a customer beside the screen: no cost, no profit.</summary>
-    public bool HidesCost { get; set; }
-
-    public LinkButton HideButton { get; } = new("Ẩn giá vốn (F8)");
     public PrimaryButton StepButton { get; } = new("Xếp tấm") { AutoSize = false, Height = 44 };
     public QuietButton SaveButton { get; } = new("Lưu");
     public QuietButton PrintButton { get; } = new("In");
@@ -69,15 +62,17 @@ internal sealed class PricePanel : Panel
     public void ShowItem()
     {
         var isOld = desk.IsWorking;
+        // The button itself must not tell the customer what is hidden.
+        hide.Text = Privacy.HidesCosts ? "Xem đủ (F8)" : "Ẩn giá vốn (F8)";
         sample.Visible = session.Prices.IsSample;
         kept.Visible = desk.ShowsSavedQuote;
-        options.Show(PriceCards.Of(desk.Offers, desk.Chosen, HidesCost), isOld);
+        options.Show(PriceCards.Of(desk.Offers, desk.Chosen, Privacy.HidesCosts), isOld);
         var ownPrice = desk.Chosen?.Method == PriceMethod.Own ? desk.Chosen.UnitVnd : (long?)null;
         if (own.Value != ownPrice && !own.Input.Focused)
             own.Value = ownPrice;
-        costLink.Visible = !HidesCost && desk.Cost is { Lines.Count: > 0 };
+        costLink.Visible = !Privacy.HidesCosts && desk.Cost is { Lines.Count: > 0 };
         extras.Show(desk.Input.Extras);
-        total.Show(desk.Quote, HidesCost, isOld);
+        total.Show(desk.Quote, Privacy.HidesCosts, isOld);
         ShowStep();
     }
 
@@ -126,7 +121,7 @@ internal sealed class PricePanel : Panel
 
     private void EditExtra(int index)
     {
-        using var dialog = new ExtraDialog(index < 0 ? null : desk.Input.Extras[index], !HidesCost);
+        using var dialog = new ExtraDialog(index < 0 ? null : desk.Input.Extras[index], !Privacy.HidesCosts);
         if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
             return;
         desk.Edit(input => input with

@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -95,13 +96,14 @@ internal sealed partial class SignPage
         }
     }
 
-    private void PrintQuote() => Ui.Try(this, () =>
+    /// <summary>“CÀ PHÊ AN” chưa lưu: how every question about unsaved work begins.</summary>
+    private string Unsaved => $"Biển “{desk.Input.Item.Title}” chưa lưu vào đơn hàng.";
+
+    private void PrintQuote() => Print(PrintKind.Quote, path =>
     {
-        Save();
-        var path = Papers.Quote(desk);
         desk.MarkPrinted();
         Host.Toast($"Đã lưu đơn {desk.Order!.Number} và mở báo giá.", "Mở thư mục",
-            () => Papers.Open(System.IO.Path.GetDirectoryName(path)!));
+            () => Launcher.Open(this, Path.GetDirectoryName(path)!));
     });
 
     private Order Save()
@@ -121,10 +123,11 @@ internal sealed partial class SignPage
         if (desk.Layout!.Plans.Any(plan => !plan.IsComplete)
             && !Ui.Ask(this, "Còn chi tiết chưa xếp được lên tấm, file cắt sẽ thiếu. Vẫn xuất?", "Vẫn xuất"))
             return;
-        var folder = preferences.ExportFolder.Length > 0 ? preferences.ExportFolder : Papers.FolderOf(desk.Order!);
+        var usual = Path.Combine(Session.Folder.Root, "file-cat", desk.Order!.Number);
+        var folder = preferences.ExportFolder.Length > 0 ? preferences.ExportFolder : usual;
         using var dialog = new ExportDialog(desk, Session, folder);
         dialog.ShowDialog(FindForm());
-        if (dialog.Folder != Papers.FolderOf(desk.Order!))
+        if (dialog.Folder != usual)
             Remember(preferences with { ExportFolder = dialog.Folder });
     }
 
@@ -147,38 +150,37 @@ internal sealed partial class SignPage
 
     private void ShowPrintMenu()
     {
-        var menu = new ContextMenuStrip { Font = Theme.Body, ShowImageMargin = false };
+        var menu = new ShopMenu();
         var hasSheets = desk.Layout is not null;
-        Add("Báo giá cho khách (Ctrl+P)", true, PrintQuote);
-        Add("Phiếu sản xuất cho thợ", hasSheets, () => Print(() => Papers.Ticket(desk)));
-        Add("Phiếu cắt từng tấm", hasSheets, () => Print(() => Papers.CuttingSheets(desk)));
-        Add("Phiếu giao hàng", true, () => Print(() => Papers.DeliveryNote(desk)));
-        Add("Dưỡng lắp 1:1 của biển này...", desk.Draft is { Build.Artwork.Glyphs.Count: > 0 }, PrintTemplate);
+        menu.Add("Báo giá cho khách (Ctrl+P)", PrintQuote);
+        foreach (var kind in new[] { PrintKind.ProductionTicket, PrintKind.CuttingSheets, PrintKind.DeliveryNote })
+            menu.Add(OrderPrints.NameOf(kind), () => Print(kind), hasSheets || kind == PrintKind.DeliveryNote);
+        menu.Add("Dưỡng lắp 1:1...", PrintTemplate, desk.Builds.Any(build => build.Artwork.Glyphs.Count > 0));
         menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
         menu.Show(prices.PrintButton, 0, -menu.PreferredSize.Height);
-
-        void Add(string text, bool isOn, Action run) =>
-            menu.Items.Add(new ToolStripMenuItem(text, null, (_, _) => run())
-            {
-                Enabled = isOn,
-                Padding = new Padding(0, 5, 0, 5),
-                ToolTipText = isOn ? "" : "Xếp tấm trước đã",
-            });
     }
 
-    private void Print(Func<string> write) => Ui.Try(this, () =>
+    /// <summary>Saves, then writes a paper in the background and opens it.</summary>
+    private void Print(PrintKind kind, Action<string>? whenDone = null) => Ui.Try(this, () =>
     {
-        Save();
-        write();
+        var order = Save();
+        printing.Start(() => new OrderPrints(Session).Write(kind, order), path =>
+        {
+            Launcher.Open(this, path);
+            whenDone?.Invoke(path);
+        });
     });
 
-    private void PrintTemplate()
+    private void PrintTemplate() => Ui.Try(this, () =>
     {
-        var sign = desk.Draft!.Build;
-        using var dialog = new TemplateDialog(sign);
-        if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
-            Print(() => Papers.InstallTemplate(desk, sign, dialog.Settings));
-    }
+        var order = Save();
+        using var dialog = new TemplateDialog(desk.Builds.Where(build => build.Artwork.Glyphs.Count > 0).ToList());
+        if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+            return;
+        var (sign, settings) = (dialog.Sign, dialog.Settings);
+        printing.Start(() => new OrderPrints(Session).WriteTemplate(order, sign, settings),
+            path => Launcher.Open(this, path));
+    });
 
     private void CopyMessage() => Ui.Try(this, () =>
     {
@@ -216,8 +218,11 @@ internal sealed partial class SignPage
         if (!desk.HasUnsavedWork || desk.Step == SignStep.Type)
             return true;
         var (input, order) = (desk.Input, desk.Order);
-        if (Ui.Ask(this, $"Biển “{input.Item.Title}” chưa lưu. Lưu lại trước?", "Lưu", "Không lưu"))
+        var answer = Ui.AskToSave(this, $"{Unsaved} Lưu lại trước?");
+        if (answer == DialogResult.OK)
             return Ui.Try(this, () => Save());
+        if (answer != DialogResult.No)
+            return false;
         autosave.Forget();
         Host.Toast("Đã bỏ biển chưa lưu.", "Lấy lại", () =>
         {
@@ -274,7 +279,7 @@ internal sealed partial class SignPage
     {
         if (view.Busy.IsBusy)
             return;
-        var drawing = await view.Busy.RunAsync($"Đang đọc {System.IO.Path.GetFileName(path)}...",
+        var drawing = await view.Busy.RunAsync($"Đang đọc {Path.GetFileName(path)}...",
             (_, cancel) => Task.FromResult(DrawingImporter.Import(path, cancel: cancel)));
         if (drawing is null || IsDisposed)
             return;

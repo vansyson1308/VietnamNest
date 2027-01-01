@@ -37,6 +37,7 @@ internal sealed partial class SignPage : ShopPage
     private readonly DraftBar draftBar = new();
     private readonly System.Windows.Forms.Timer autosaveTimer = new();
     private SignPreferences preferences;
+    private readonly BackgroundRead printing;
     private bool wasShown;
 
     public SignPage(IShopHost host) : base(host, "Làm biển")
@@ -45,7 +46,7 @@ internal sealed partial class SignPage : ShopPage
         desk = new SignDesk(Session);
         shelf = new FontShelf(Session.Fonts) { OnlyVietnamese = preferences.OnlyVietnameseFonts };
         autosave = new SignAutosave(Session.Folder);
-        Papers = new Papers(Session);
+        printing = NewRead();
         desk.Start(SignStart.Empty(preferences, null, Session.Prices));
         customer = new CustomerBar(desk, new CustomerBook(Session.Orders));
         inputs = new InputPanel(desk, Session, shelf) { Dock = DockStyle.Fill };
@@ -57,12 +58,8 @@ internal sealed partial class SignPage : ShopPage
         Body.Padding = new Padding(Theme.Space, 12, Theme.Space, 12);
         Arrange();
         Listen();
-        SetHidden(preferences.HidesCost);
         Refill();
     }
-
-    /// <summary>For tests, which must not open a PDF reader.</summary>
-    internal Papers Papers { get; set; }
 
     internal SignDesk Desk => desk;
     internal InputPanel Inputs => inputs;
@@ -96,9 +93,12 @@ internal sealed partial class SignPage : ShopPage
             return true;
         // Whatever the answer, the work is there next time.
         KeepDraft();
-        var question = $"Biển “{desk.Input.Item.Title}” chưa lưu vào đơn hàng. Lưu rồi thoát?";
-        return desk.Step == SignStep.Type || !Ui.Ask(this, question, "Lưu", "Không lưu")
-            || Ui.Try(this, () => Save());
+        return desk.Step == SignStep.Type || Ui.AskToSave(this, $"{Unsaved} Lưu rồi thoát?") switch
+        {
+            DialogResult.OK => Ui.Try(this, () => Save()),
+            DialogResult.No => true,
+            _ => false,
+        };
     }
 
     public override void StartNew()
@@ -141,10 +141,6 @@ internal sealed partial class SignPage : ShopPage
             case Keys.Control | Keys.Y:
                 desk.Redo();
                 return true;
-            case Keys.F8:
-                SetHidden(!prices.HidesCost);
-                Refill();
-                return true;
             default:
                 return false;
         }
@@ -176,7 +172,10 @@ internal sealed partial class SignPage : ShopPage
     protected override void Dispose(bool disposing)
     {
         if (disposing)
+        {
+            Privacy.Changed -= PrivacyChanged;
             autosaveTimer.Dispose();
+        }
         base.Dispose(disposing);
     }
 
@@ -231,11 +230,11 @@ internal sealed partial class SignPage : ShopPage
     private void Listen()
     {
         desk.Changed += Refill;
+        Privacy.Changed += PrivacyChanged;
         tabs.Picked += desk.Show;
         tabs.CloseClicked += index => desk.Edit(input => input.Remove(index));
         inputs.ImportClicked += (_, _) => ChooseDrawing();
         view.LayOutClicked += (_, _) => LayOut();
-        prices.HideClicked += (_, _) => HandleShortcut(Keys.F8);
         prices.StepButton.Click += (_, _) => RunStep();
         prices.SaveButton.Click += (_, _) => Ui.Try(this, SaveAndTell);
         prices.PrintButton.Click += (_, _) => ShowPrintMenu();
@@ -252,7 +251,7 @@ internal sealed partial class SignPage : ShopPage
         if (IsDisposed)
             return;
         StopUselessLayout();
-        heading.Text = desk.Order is { } order ? $"{order.Number}{StatusOf(order)}" : "Đơn mới";
+        heading.Text = desk.Order is { } order ? $"{order.Number}, {StatusOf(order)}" : "Đơn mới";
         undo.Enabled = desk.CanUndo;
         customer.ShowItem();
         tabs.Show(desk.Input.Items.Select(item => item.Title).ToList(), desk.Input.Current);
@@ -261,22 +260,13 @@ internal sealed partial class SignPage : ShopPage
         prices.ShowItem();
     }
 
-    private static string StatusOf(Order order) => order.Status switch
+    private static string StatusOf(Order order)
     {
-        OrderStatus.Accepted => ", đã chốt",
-        OrderStatus.InProduction => ", đang làm",
-        OrderStatus.Cut => ", đã cắt",
-        OrderStatus.Delivered => ", đã giao",
-        OrderStatus.Cancelled => ", đã huỷ",
-        _ => "",
-    };
-
-    private void SetHidden(bool hides)
-    {
-        prices.HidesCost = view.HidesTrouble = hides;
-        prices.HideButton.Text = hides ? "Xem đủ (F8)" : "Ẩn giá vốn (F8)";
-        Remember(preferences with { HidesCost = hides });
+        var text = StatusText.Of(order.Status);
+        return char.ToLowerInvariant(text[0]) + text[1..];
     }
+
+    private void PrivacyChanged(object? sender, EventArgs e) => Refill();
 
     private async Task ReadFontsAsync()
     {

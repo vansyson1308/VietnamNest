@@ -18,7 +18,6 @@ public sealed record SignPreferences
     public double CapHeightMm { get; init; } = 300;
     public PriceMethod? Method { get; init; }
     public bool OnlyVietnameseFonts { get; init; } = true;
-    public bool HidesCost { get; init; }
     public string ExportFolder { get; init; } = "";
 
     public static SignPreferences Load(ShopFolder folder) =>

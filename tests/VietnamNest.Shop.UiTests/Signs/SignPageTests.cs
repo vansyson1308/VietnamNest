@@ -23,10 +23,11 @@ public sealed class SignPageTests(ITestOutputHelper output)
         shell.GoTo(PageId.Home);
         var actions = 0;
         string? printed = null;
+        var start = Launcher.Start;
+        Launcher.Start = path => printed = path;
 
         Do("open the sign page", () => shell.StartNew(PageId.Sign));
         var page = (SignPage)shell.CurrentPage!;
-        page.Papers = new Papers(shop.Session, path => printed = path);
         WindowThread.WaitUntil(() => page.FontsReady.IsCompleted);
         Do("type the name", () => page.Inputs.Lines[0].TextBox.Text = "NHÀ HÀNG SEN");
         Do("type the height", () => page.Inputs.Lines[0].HeightBox.Input.Text = "400");
@@ -45,6 +46,8 @@ public sealed class SignPageTests(ITestOutputHelper output)
 
         Assert.Equal("Lưu và in báo giá", page.Prices.StepButton.Text);
         Do("save and print", page.Prices.StepButton.PerformClick);
+        WindowThread.WaitUntil(() => !page.IsLoading);
+        Launcher.Start = start;
         Assert.True(actions <= 8, $"{actions} actions");
         Assert.True(File.Exists(printed));
         Assert.Equal("%PDF", File.ReadAllText(printed!)[..4]);
@@ -89,9 +92,9 @@ public sealed class SignPageTests(ITestOutputHelper output)
         page().Prices.StepButton.PerformClick();
         WindowThread.WaitUntil(() => page().LayingOut.IsCompleted, 90);
         Look("sheets", SignView.Sheets);
-        page().HandleShortcut(Keys.F8);
+        Privacy.HidesCosts = true;
         Look("hidden-cost", SignView.Front);
-        page().HandleShortcut(Keys.F8);
+        Privacy.HidesCosts = false;
         page().Inputs.ShowMore(true);
         Look("more", SignView.Front);
         ScrollDown(page().Inputs);
@@ -149,7 +152,6 @@ public sealed class SignPageTests(ITestOutputHelper output)
         Look("customer", () => new CustomerDialog(desk.Input.Customer));
         Look("export", () => new ExportDialog(desk, shop.Session, @"E:\CAT"));
         Look("cut-done", () => new CutDoneDialog(desk.Layout!.Offcuts, shop.Session.Prices));
-        Look("template", () => new TemplateDialog(desk.Draft!.Build));
         Look("router", () => new RouterDialog("Formex 5 mm",
             shop.Session.StartingRouter("formex-5", Cutting.Export.RouterZero.SheetTop), false));
         var drawing = Path.Combine(shop.Session.Folder.Root, "logo.svg");

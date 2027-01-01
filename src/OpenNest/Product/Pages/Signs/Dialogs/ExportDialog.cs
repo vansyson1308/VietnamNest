@@ -94,7 +94,7 @@ internal sealed class ExportDialog : ShopDialog
         var notices = new NoticeList();
         notices.Show([new Notice(NoticeLevel.Warning, UntestedNote), .. written.Notices]);
         var open = new QuietButton("Mở thư mục", IconKind.Folder);
-        open.Click += (_, _) => Papers.Open(folder.Value);
+        open.Click += (_, _) => Launcher.Open(this, folder.Value);
         Ui.AddRow(result, Ui.Section($"Đã ghi {written.Files.Count} file"), Theme.Space);
         Ui.AddRow(result, files, Theme.Space);
         Ui.AddRow(result, open, Theme.Space);

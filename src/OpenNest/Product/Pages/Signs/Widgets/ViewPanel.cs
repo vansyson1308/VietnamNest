@@ -78,9 +78,6 @@ internal sealed class ViewPanel : Panel
 
     public BusyBar Busy { get; } = new();
 
-    /// <summary>With a customer beside the screen: no warnings on the letters or under them.</summary>
-    public bool HidesTrouble { get; set; }
-
     public bool IsNight
     {
         get => night.Checked;
@@ -192,7 +189,7 @@ internal sealed class ViewPanel : Panel
         {
             SignView.Faces => LayerScene.Front(build, session.Prices),
             SignView.Backs => LayerScene.Back(build, session.Prices),
-            SignView.Front => new FrontScene(build, session.Prices, IsNight, !HidesTrouble),
+            SignView.Front => new FrontScene(build, session.Prices, IsNight, !Privacy.HidesCosts),
             _ => null,
         };
     }
@@ -202,10 +199,10 @@ internal sealed class ViewPanel : Panel
         var build = desk.Draft?.Build;
         caption.Text = picked switch
         {
-            int glyph when build is not null && !HidesTrouble => LetterText.Of(build, glyph),
+            int glyph when build is not null && !Privacy.HidesCosts => LetterText.Of(build, glyph),
             PlacedPart part => $"{part.Part.Name}, mã {part.Part.Id}",
             _ => scene?.Caption is { Length: > 0 } text ? text
-                : View == SignView.Front && build is { Artwork.Glyphs.Count: > 0 } && !HidesTrouble
+                : View == SignView.Front && build is { Artwork.Glyphs.Count: > 0 } && !Privacy.HidesCosts
                     ? "Bấm vào một chữ để xem chữ đó làm được không." : "",
         };
         Ui.Tip(caption, caption.Text);
@@ -213,7 +210,7 @@ internal sealed class ViewPanel : Panel
 
     private void ShowNotices()
     {
-        IReadOnlyList<Notice> texts = HidesTrouble ? []
+        IReadOnlyList<Notice> texts = Privacy.HidesCosts ? []
             : PickedGlyph is { } glyph && desk.Draft is { } draft ? LetterText.NoticesOf(draft.Build, glyph)
             : desk.Notices;
         notices.Show(texts);
