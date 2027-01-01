@@ -111,7 +111,7 @@ internal sealed class SignTicket(SignBuild sign, PriceBook prices, string number
         if (sign.Returns.Count == 0)
             return;
         flow.Heading("Thành chữ");
-        flow.Paragraph("Điểm gấp đo từ đầu dải, góc + gập sang trái, góc − gập sang phải, nhìn từ trên xuống.",
+        flow.Paragraph("Điểm gấp đo từ đầu dải, góc + gập sang trái, góc − gập sang phải, nhìn thẳng vào mặt chữ.",
             TextStyle.Small);
         flow.Gap(1);
         var table = new PrintTable(flow,
