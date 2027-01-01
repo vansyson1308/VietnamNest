@@ -698,7 +698,7 @@
   "Nest after creating": "Tạo xong thì xếp luôn",
   "Create Nests": "Tạo bản xếp",
   "Import BOM": "Nhập bảng kê",
-  "Choose a BOM file to list its parts, or drop it here.\n\nOpenNest reads the workbook's sheet with a File Name or Part Name column (its Parts sheet first) and uses the Qty, Material, Thickness and Description columns it finds. A part list from File > Export Package works as it is.": "Chọn file bảng kê để xem danh sách chi tiết, hoặc thả file vào đây.\n\nPhần mềm đọc trang tính có cột File Name hoặc Part Name (ưu tiên trang Parts) và dùng các cột Qty, Material, Thickness, Description nếu có. Danh sách chi tiết từ Tệp > Xuất gói dùng được ngay, không phải sửa.",
+  "Choose a BOM file to list its parts, or drop it here.\n\nOpenNest reads the workbook's sheet with a File Name or Part Name column (its Parts sheet first) and uses the Qty, Material, Thickness and Description columns it finds. A part list from File > Export Package works as it is.": "Chọn file bảng kê để xem danh sách chi tiết, hoặc thả file vào đây.\n\nPhần mềm đọc trang tính có cột Tên file hoặc Tên chi tiết (File Name, Part Name) và dùng các cột Số lượng, Vật liệu, Độ dày, Mô tả nếu có. Danh sách chi tiết từ Tệp > Xuất gói dùng được ngay, không phải sửa.",
   "Select rows that have a drawing.": "Chọn các dòng đã có bản vẽ.",
   "Select the folder of the BOM's drawings": "Chọn thư mục bản vẽ của bảng kê",
   "The BOM file does not exist:": "Không có file bảng kê này:",

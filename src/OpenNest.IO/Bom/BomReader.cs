@@ -116,7 +116,7 @@ namespace OpenNest.IO.Bom
 
                 for (var column = 1; column <= lastColumn; column++)
                 {
-                    var header = worksheet.Cell(1, column).GetString().Trim();
+                    var header = worksheet.Cell(1, column).GetString().Trim().Normalize();
                     if (!names.Any(n => string.Equals(n, header, StringComparison.OrdinalIgnoreCase)))
                         continue;
 

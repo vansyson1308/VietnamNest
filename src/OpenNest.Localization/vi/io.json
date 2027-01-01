@@ -36,7 +36,7 @@
   "No drawing found": "Không thấy bản vẽ",
   "Several drawings found": "Trùng nhiều bản vẽ",
   "No file name": "Không có tên file",
-  "The workbook has no sheet with a 'File Name' or 'Part Name' column in its first row.": "File Excel không có trang tính nào có cột 'File Name' hoặc 'Part Name' ở dòng đầu.",
+  "The workbook has no sheet with a 'File Name' or 'Part Name' column in its first row.": "File Excel không có trang tính nào có cột 'Tên file' hoặc 'Tên chi tiết' (File Name, Part Name) ở dòng đầu.",
   "{0} (item{1} {2})": "{0} (mục {2})",
   "no drawing file found": "không tìm thấy file bản vẽ",
   "several drawing files of this name found": "có nhiều file bản vẽ cùng tên này",
