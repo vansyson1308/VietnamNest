@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -18,7 +19,7 @@ namespace OpenNest.Help
     /// </summary>
     public sealed class HelpForm : Form
     {
-        private const string Host = "help.opennest.local";
+        private const string Host = "help.vietnamnest.local";
         private static readonly string Origin = $"https://{Host}/";
         private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(10);
 
@@ -93,13 +94,18 @@ namespace OpenNest.Help
             {
                 var dataFolder = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "OpenNest", "WebView2");
+                    Brand.Name, "WebView2");
                 var environment = await CoreWebView2Environment.CreateAsync(null, dataFolder);
                 await browser.EnsureCoreWebView2Async(environment);
             }
             catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or COMException or IOException
                                            or UnauthorizedAccessException)
             {
+                if (TryOpenInBrowser(pendingPage))
+                {
+                    Close();
+                    return;
+                }
                 MessageBox.Show(this,
                     "OpenNest Help needs the Microsoft Edge WebView2 Runtime, which could not be started.\n\n"
                     + ex.Message,
@@ -121,6 +127,28 @@ namespace OpenNest.Help
             ready = true;
             if (pendingPage != null)
                 Navigate(pendingPage);
+        }
+
+        /// <summary>Opens the page's file in the user's browser, for a PC without the WebView2 Runtime.</summary>
+        private static bool TryOpenInBrowser(string page)
+        {
+            try
+            {
+                var file = Path.Combine(HelpTopics.Directory, PageFile(page));
+                Process.Start(new ProcessStartInfo(new Uri(file).AbsoluteUri) { UseShellExecute = true });
+                return true;
+            }
+            catch (Exception ex) when (ex is Win32Exception or FileNotFoundException or UriFormatException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>The file a site address names: a folder's address stands for its index page.</summary>
+        internal static string PageFile(string page)
+        {
+            var path = (page ?? "").Split('#', '?')[0].TrimStart('/');
+            return path.Length == 0 || path.EndsWith('/') ? path + "index.html" : path;
         }
 
         private void Navigate(string page)

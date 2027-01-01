@@ -23,11 +23,12 @@ public static class ServerOptions
     }
 
     /// <summary>
-    /// True unless <c>OPENNEST_UPDATES</c> is <c>off</c>: the server mirrors the desktop
-    /// app's update feed from GitHub (see <see cref="UpdateMirror"/>).
+    /// The GitHub repository (<c>owner/name</c>) whose releases the server mirrors for the desktop
+    /// app, from <c>OPENNEST_UPDATES</c>; null, and no mirror, when it names none
+    /// (see <see cref="UpdateMirror"/>).
     /// </summary>
-    public static bool UpdatesEnabled(string? value) =>
-        !string.Equals(value?.Trim(), "off", StringComparison.OrdinalIgnoreCase);
+    public static string? UpdateRepository(string? value) =>
+        value?.Trim() is { } name && name.Split('/') is [{ Length: > 0 }, { Length: > 0 }] ? name : null;
 
     /// <summary>The mirrored update feed lives in an <c>updates</c> directory beside the database.</summary>
     public static string UpdatesPath(string databasePath) =>

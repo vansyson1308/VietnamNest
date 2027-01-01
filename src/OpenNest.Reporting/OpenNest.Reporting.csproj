@@ -6,7 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\OpenNest.Core\OpenNest.Core.csproj" />
-    <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.4" />
+    <!-- Exactly this version: 6.5 and later are AGPL or paid, so a sold app must not pick them up. -->
+    <PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
     <EmbeddedResource Include="Fonts\*.ttf" />
     <None Update="Fonts\LICENSE.txt;THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="ReportingNotices\%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="OpenNest.Tests" />

@@ -2,11 +2,12 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
+using OpenNest.Product;
 
 namespace OpenNest.Forms
 {
     /// <summary>
-    /// Background and on-demand (Help > Check for Updates) update checks (GitHub Releases,
+    /// Background and on-demand (Help > Check for Updates) update checks (the edition's feed,
     /// or the per-machine feed URL from the Options dialog), the status-bar version label
     /// and the green arrow beside it that announces a downloaded update, its tooltip naming
     /// the versions. Never restarts on its own: it restarts only when the user clicks the
@@ -17,7 +18,6 @@ namespace OpenNest.Forms
     {
         private readonly Form owner;
         private readonly UpdaterService updater = new();
-        private const string ReleasesUrl = "https://github.com/ajisaacs/OpenNest/releases";
 
         // Drawn at twice the strip's 16-pixel image size and scaled down to it, which smooths its edges.
         private const int ArrowSize = 32;
@@ -113,8 +113,8 @@ namespace OpenNest.Forms
 
         public void ShowAbout()
         {
-            MessageBox.Show(owner, $"OpenNest {CurrentVersion}\n\n{ReleasesUrl}",
-                "About OpenNest", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using var about = new AboutForm();
+            about.ShowDialog(owner);
         }
 
         public void Dispose()
@@ -145,11 +145,11 @@ namespace OpenNest.Forms
         {
             try
             {
-                Process.Start(new ProcessStartInfo(ReleasesUrl) { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(ProductInfo.DownloadPageUrl) { UseShellExecute = true });
             }
             catch (Exception ex)
             {
-                MessageBox.Show(owner, $"Could not open {ReleasesUrl}: {ex.Message}",
+                MessageBox.Show(owner, $"Could not open {ProductInfo.DownloadPageUrl}: {ex.Message}",
                     "Check for Updates", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

@@ -49,7 +49,7 @@ public static class PartPrintoutWriter
             ReportFonts.Initialize();
             using var pdf = new PdfDocument();
             pdf.Info.Title = snapshot.Title;
-            pdf.Info.Creator = "OpenNest";
+            pdf.Info.Creator = Brand.Name;
             pdf.Info.CreationDate = snapshot.GeneratedAt.UtcDateTime;
             var stamp = snapshot.GeneratedAt.ToString("M/d/yyyy h:mm tt", Invariant);
 

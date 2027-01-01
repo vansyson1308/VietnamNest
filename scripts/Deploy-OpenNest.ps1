@@ -60,7 +60,7 @@ Write-Host "Packaged help $helpVersion"
 
 Write-Host "Packing Velopack release v$Version..."
 Push-Location $RepoRoot
-try { & dotnet tool run vpk pack -u OpenNest -v $Version -p $PublishDir -e OpenNest.exe -o $ReleasesDir } finally { Pop-Location }
+try { & dotnet tool run vpk pack -u OpenNest -v $Version -p $PublishDir -e VietnamNest.exe -o $ReleasesDir } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) { throw "vpk pack failed with exit code $LASTEXITCODE" }
 
 Write-Host "Pushing release feed to $FeedHost..."

@@ -9,10 +9,10 @@ namespace OpenNest.Properties
 {
     /// <summary>
     /// Stores the desktop app's user-scoped <see cref="Settings"/> in
-    /// %APPDATA%\OpenNest\user-settings.json instead of .NET's default user.config.
+    /// %APPDATA%\VietnamNest\user-settings.json instead of .NET's default user.config.
     /// </summary>
     /// <remarks>
-    /// The default provider writes to %LOCALAPPDATA%\OpenNest\&lt;exe&gt;_Url_&lt;hash&gt;\&lt;version&gt;\,
+    /// The default provider writes to %LOCALAPPDATA%\VietnamNest\&lt;exe&gt;_Url_&lt;hash&gt;\&lt;version&gt;\,
     /// which is inside the Velopack install folder (setup wipes it on reinstall) and
     /// starts empty at every assembly version. This file survives both. When it does
     /// not exist yet, values the default provider still holds for this copy are
@@ -37,10 +37,10 @@ namespace OpenNest.Properties
         /// <summary>Replaces <see cref="DefaultPath"/>, so test runs never write the user's settings.</summary>
         internal static string PathOverride { get; set; }
 
-        /// <summary>%APPDATA%\OpenNest\user-settings.json.</summary>
+        /// <summary>%APPDATA%\VietnamNest\user-settings.json.</summary>
         public static string DefaultPath => PathOverride ?? UserSettingsFile.DefaultPath;
 
-        public override string ApplicationName { get; set; } = "OpenNest";
+        public override string ApplicationName { get; set; } = Brand.Name;
 
         public override void Initialize(string name, NameValueCollection config)
             => base.Initialize(string.IsNullOrEmpty(name) ? nameof(AppDataSettingsProvider) : name, config);

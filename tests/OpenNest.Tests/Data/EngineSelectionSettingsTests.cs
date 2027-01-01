@@ -22,7 +22,7 @@ public class EngineSelectionSettingsTests : IDisposable
     {
         Assert.Equal(
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "OpenNest", "engine-selection.json"),
+                Brand.Name, "engine-selection.json"),
             EngineSelectionSettings.DefaultPath);
     }
 

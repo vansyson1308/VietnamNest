@@ -3,12 +3,22 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <RootNamespace>OpenNest</RootNamespace>
-    <AssemblyName>OpenNest</AssemblyName>
+    <AssemblyName>VietnamNest</AssemblyName>
+    <!-- What Windows shows in the file's properties and the task manager. -->
+    <AssemblyTitle>VietnamNest</AssemblyTitle>
+    <Product>VietnamNest</Product>
+    <Copyright>VietnamNest. Based on OpenNest, Copyright (c) 2026 AJ Isaacs (MIT)</Copyright>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>DpiUnaware</ApplicationHighDpiMode>
-    <ApplicationIcon>Resources\OpenNest.ico</ApplicationIcon>
-    <Version>0.4.0</Version>
+    <ApplicationIcon>Resources\VietnamNest.ico</ApplicationIcon>
+    <Version>0.9.0</Version>
+    <!-- The libraries' own messages in English only: none of them speaks Vietnamese. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The seller's public key; the build that makes the installer passes it (docs/ban-hang.md). -->
+    <AssemblyMetadata Include="LicensePublicKey" Value="$(LicensePublicKey)" />
+  </ItemGroup>
   <ItemGroup>
     <Content Include="Configurations\**\*.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -26,6 +36,7 @@
     <ProjectReference Include="..\OpenNest.IO\OpenNest.IO.csproj" />
     <ProjectReference Include="..\OpenNest.Reporting\OpenNest.Reporting.csproj" />
     <ProjectReference Include="..\OpenNest.Desktop\OpenNest.Desktop.csproj" />
+    <ProjectReference Include="..\VietnamNest.Shop\VietnamNest.Shop.csproj" />
     <ProjectReference Include="..\Posts\OpenNest.Posts.Cincinnati\OpenNest.Posts.Cincinnati.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Posts\OpenNest.Posts.CincinnatiCIFiber\OpenNest.Posts.CincinnatiCIFiber.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Posts\OpenNest.Posts.HyperthermPhoenix\OpenNest.Posts.HyperthermPhoenix.csproj" ReferenceOutputAssembly="false" />

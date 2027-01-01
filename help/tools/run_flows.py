@@ -3,7 +3,7 @@
 Each shots/flows/<flow>.yaml starts OpenNest, drives it and saves captures to
 shots/raw/<name>.png; afterwards the manifests using those captures are rendered. The run
 happens on a hidden desktop (scripts/Run-Hidden.ps1) with a private copy of your OpenNest
-settings, so nothing shows on screen and %APPDATA%\\OpenNest is never changed. Step
+settings, so nothing shows on screen and %APPDATA%\\VietnamNest is never changed. Step
 reference: help/README.md, "Flow files".
 
 Usage:
@@ -345,7 +345,7 @@ def main():
     parser.add_argument("--list", action="store_true", help="list flows and their captures")
     parser.add_argument("--check", action="store_true",
                         help="report captures without a manifest and manifests no flow produces")
-    parser.add_argument("--exe", help="OpenNest.exe (default: $OPENNEST_EXE or this checkout's Release build)")
+    parser.add_argument("--exe", help="VietnamNest.exe (default: $OPENNEST_EXE or this checkout's Release build)")
     parser.add_argument("--no-render", action="store_true", help="don't render the manifests afterwards")
     parser.add_argument("--timeout", type=int, default=30, help="minutes before the hidden run is stopped")
     args = parser.parse_args()

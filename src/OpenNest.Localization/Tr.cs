@@ -17,7 +17,14 @@ public static class Tr
 {
     private const char ContextSeparator = '\u0004';
 
+    /// <summary>What the source calls the app.</summary>
+    private const string SourceName = "OpenNest";
+
+    /// <summary>In shown texts, the name of a setting another program reads, which stays as it is.</summary>
+    private const string KeyPrefix = "Keys:";
+
     private static Dictionary<string, string>? _texts;
+    private static string _productName = SourceName;
 
     /// <summary>The language in use: "vi", or "en" for the source's own texts.</summary>
     public static string Language { get; private set; } = "en";
@@ -29,12 +36,18 @@ public static class Tr
         Language = _texts == null ? "en" : language;
     }
 
+    /// <summary>
+    /// Shows <paramref name="name"/> wherever a text, in either language, calls the app OpenNest.
+    /// Call it with <see cref="Use"/>, before any window.
+    /// </summary>
+    public static void NameProduct(string name) => _productName = name;
+
     /// <summary>A text without values.</summary>
     /// <param name="context">The source file whose own wording is wanted, when it has one.</param>
     public static string S(string text, string? context = null)
     {
         var texts = _texts;
-        return texts == null ? text : Find(texts, text, context) ?? text;
+        return WithProductName(texts == null ? text : Find(texts, text, context) ?? text);
     }
 
     /// <summary>A text with values, in the composite format <see cref="string.Format(string, object?[])"/> takes.</summary>
@@ -44,6 +57,12 @@ public static class Tr
     /// <summary>A text with values written the way <paramref name="provider"/> writes them.</summary>
     public static string F(IFormatProvider? provider, string format, object?[] args, string? context = null) =>
         string.Format(provider, S(format, context), args);
+
+    private static string WithProductName(string text) =>
+        _productName == SourceName || !text.Contains(SourceName, StringComparison.Ordinal)
+            ? text
+            : text.Replace(SourceName, _productName, StringComparison.Ordinal)
+                .Replace(KeyPrefix + _productName, KeyPrefix + SourceName, StringComparison.Ordinal);
 
     /// <summary>An English plural ending, which other languages drop.</summary>
     public static string Plural(string ending) => _texts == null ? ending : "";

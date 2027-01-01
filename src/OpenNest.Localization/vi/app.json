@@ -2339,7 +2339,6 @@
   "Check for Updates": "Kiểm tra bản cập nhật",
   "Could not reach the update source. Check the network connection and try again.": "Không kết nối được nguồn cập nhật. Kiểm tra mạng rồi thử lại.",
   "This copy of OpenNest ({0}) was not installed with the OpenNest installer, so it cannot update itself.\n\nOpen the releases page to download the latest version?": "Bản OpenNest này ({0}) không được cài bằng bộ cài OpenNest nên không tự cập nhật được.\n\nMở trang phát hành để tải bản mới nhất?",
-  "About OpenNest": "Giới thiệu OpenNest",
   "An OpenNest update has been downloaded. Restart now to apply it? Any unsaved nest will be lost.": "Đã tải về bản cập nhật OpenNest. Mở lại app ngay để cập nhật? Bản xếp chưa lưu sẽ mất.",
   "Update ready": "Có bản cập nhật",
   "Could not open {0}: {1}": "Không mở được {0}: {1}",

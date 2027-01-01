@@ -413,7 +413,7 @@ namespace OpenNest.Forms
 
             var name = drawings.Count == 1 ? drawings[0].Name : form.Nest.Name;
             var suggested = $"{SafeFileName(name, "parts")}.printout.pdf";
-            var path = Path.Combine(Path.GetTempPath(), "OpenNest", "Reports", Guid.NewGuid().ToString("N"), suggested);
+            var path = Path.Combine(Path.GetTempPath(), Brand.Name, "Reports", Guid.NewGuid().ToString("N"), suggested);
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path));

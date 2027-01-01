@@ -56,7 +56,7 @@ namespace OpenNest.Forms
             {
                 var dataFolder = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "OpenNest", "WebView2");
+                    Brand.Name, "WebView2");
                 var environment = await CoreWebView2Environment.CreateAsync(null, dataFolder);
                 await browser.EnsureCoreWebView2Async(environment);
             }
