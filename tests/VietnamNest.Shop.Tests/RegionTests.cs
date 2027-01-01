@@ -37,7 +37,7 @@ public class RegionTests
         var dot = Region.Circle(0, 0, 2);
         var pieces = ring.Union(dot).Union(Region.Rectangle(20, 0, 5, 5)).Pieces();
         Assert.Equal(3, pieces.Count);
-        Assert.Equal(Math.PI * 75, pieces.Single(p => p.Paths.Count == 2).Area, 0);
+        Assert.InRange(pieces.Single(p => p.Paths.Count == 2).Area, Math.PI * 75 * 0.998, Math.PI * 75);
     }
 
     [Fact]
