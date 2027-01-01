@@ -9,6 +9,8 @@ public sealed record SignOffer(SignBuild Build, SellingPrice Price);
 /// <summary>Turns chosen prices into the quote the customer gets.</summary>
 public static class QuoteBuilder
 {
+    private const string MinimumTopUp = "Bù cho đủ giá tối thiểu";
+
     public static Quote ForSigns(IReadOnlyList<SignOffer> signs, IReadOnlyList<QuoteLine> extras,
         PriceBook prices) =>
         Finish([.. signs.Select(LineOf), .. extras], 0, prices);
@@ -30,6 +32,10 @@ public static class QuoteBuilder
         CostVnd = costVnd,
     };
 
+    /// <summary>True for the line that lifts a small order to the minimum: an amount, not goods.</summary>
+    public static bool IsMinimumTopUp(QuoteLine line) =>
+        line.Description.StartsWith(MinimumTopUp, StringComparison.Ordinal);
+
     public static double DiscountFor(long subtotalVnd, PriceBook prices)
     {
         var percent = prices.Discounts.Where(tier => subtotalVnd >= tier.FromVnd)
@@ -45,7 +51,7 @@ public static class QuoteBuilder
             lines =
             [
                 .. lines,
-                Extra($"Bù cho đủ giá tối thiểu {VietnameseMoney.Format(prices.MinimumJobVnd)}", missing, unit: "đơn"),
+                Extra($"{MinimumTopUp} {VietnameseMoney.Format(prices.MinimumJobVnd)}", missing, unit: "đơn"),
             ];
         }
         return new Quote { Lines = lines, DiscountPercent = discountPercent, VatPercent = prices.VatPercent };
