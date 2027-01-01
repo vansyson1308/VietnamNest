@@ -408,7 +408,7 @@ namespace OpenNest.Forms
         // Finds the lead-ins first and changes nothing until the user has seen the list.
         private void NestRemoveImportedLeadIns_Click(object sender, EventArgs e)
         {
-            const string title = NestCommands.RemoveImportedLeadInsTitle;
+            var title = NestCommands.RemoveImportedLeadInsTitle;
             var editForm = activeForm;
             if (editForm == null || editForm.RefuseIfReadOnly(title))
                 return;

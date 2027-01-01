@@ -13,9 +13,9 @@ namespace OpenNest.Desktop.Interaction;
 /// </summary>
 public sealed partial class DimensionTool : PlateTool
 {
-    public const string IdleHint = DimensionPicker.IdleHint;
-    public const string SecondHint = DimensionPicker.SecondHint;
-    public const string PlaceHint = DimensionPicker.PlaceHint;
+    public static string IdleHint => DimensionPicker.IdleHint;
+    public static string SecondHint => DimensionPicker.SecondHint;
+    public static string PlaceHint => DimensionPicker.PlaceHint;
 
     private readonly DimensionPicker picker;
     private bool stale = true;

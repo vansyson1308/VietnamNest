@@ -1966,7 +1966,7 @@ namespace OpenNest.Forms
         /// </summary>
         private void FixDrawing(Drawing drawing)
         {
-            const string title = OutlineGapText.FixCommand;
+            var title = OutlineGapText.FixCommand;
             if (RefuseIfReadOnly(title))
                 return;
             if (IsInspecting)
