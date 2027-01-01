@@ -125,7 +125,8 @@ public sealed class SignDeskTests : IDisposable
 
         // Another discount leaves the agreed prices of the signs alone.
         later.Edit(input => input with { DiscountPercent = 10 });
-        Assert.Equal(order.Quote.Lines.Select(line => line.AmountVnd), later.Quote.Lines.Select(line => line.AmountVnd));
+        Assert.Equal(order.Quote.Lines.Select(line => line.AmountVnd),
+            later.Quote.Lines.Select(line => line.AmountVnd));
         Assert.True(later.HasUnsavedWork);
     }
 

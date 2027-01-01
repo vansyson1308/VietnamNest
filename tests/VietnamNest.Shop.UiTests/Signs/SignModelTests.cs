@@ -78,8 +78,10 @@ public sealed class SignModelTests
     {
         InstalledFont[] fonts =
         [
-            Font("Aaa", "Bold", VietnameseSupport.None, 700), Font("Arial", "Regular", VietnameseSupport.FullUnicode, 400),
-            Font("Arial", "Bold", VietnameseSupport.FullUnicode, 700), Font("Zzz", "Black", VietnameseSupport.FullUnicode, 900),
+            Font("Aaa", "Bold", VietnameseSupport.None, 700),
+            Font("Arial", "Regular", VietnameseSupport.FullUnicode, 400),
+            Font("Arial", "Bold", VietnameseSupport.FullUnicode, 700),
+            Font("Zzz", "Black", VietnameseSupport.FullUnicode, 900),
         ];
         Assert.Equal("Arial Bold", FontCatalog.NameOf(FontCatalog.Default(fonts)!));
         Assert.Equal("Arial", FontCatalog.NameOf(fonts[1]));
@@ -134,7 +136,8 @@ public sealed class SignModelTests
         var hidden = PriceCards.Of([other, offer], other, hidesCost: true);
         Assert.Single(hidden);
         var chosen = PriceCards.Of([other, offer], offer, hidesCost: true);
-        foreach (var text in hidden.Concat(chosen).SelectMany(card => new[] { card.Title, card.Verdict, card.Explanation }))
+        foreach (var text in hidden.Concat(chosen)
+            .SelectMany(card => new[] { card.Title, card.Verdict, card.Explanation }))
         {
             Assert.DoesNotContain("vốn", text);
             Assert.DoesNotContain("ãi", text);
@@ -177,7 +180,11 @@ public sealed class SignModelTests
         using var shop = new TestShop();
         var autosave = new SignAutosave(shop.Session.Folder);
         Assert.Null(autosave.Find());
-        var input = Input("CÀ PHÊ AN") with { Extras = [new ExtraItem("Lắp đặt", 1)], DueOn = new DateOnly(2027, 2, 1) };
+        var input = Input("CÀ PHÊ AN") with
+        {
+            Extras = [new ExtraItem("Lắp đặt", 1)],
+            DueOn = new DateOnly(2027, 2, 1),
+        };
         Assert.True(autosave.Keep(input, "BG-2701-003", new DateTime(2027, 1, 2, 10, 32, 0)));
 
         var found = new SignAutosave(shop.Session.Folder).Find()!;
