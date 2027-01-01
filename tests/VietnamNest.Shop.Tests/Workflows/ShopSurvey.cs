@@ -13,6 +13,7 @@ namespace VietnamNest.Shop.Tests.Workflows;
 /// Runs the signs shops really make through every step and writes a table and drawings to look at. Takes
 /// minutes, so it runs only where SHOP_SURVEY names a folder for them.
 /// </summary>
+[Collection(TimedTests.Name)]
 public sealed class ShopSurvey
 {
     private static readonly string? Folder = Environment.GetEnvironmentVariable("SHOP_SURVEY");
