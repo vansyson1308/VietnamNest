@@ -63,12 +63,21 @@ class RewriteTests(unittest.TestCase):
 
     def test_format_provider_is_kept(self):
         self.assertEqual(rewrite('string.Create(Inv, $"Size {a}")', {"Size {0}": "Khổ {0}"}),
-                         f'string.Create(Inv, $"{{{TR}.F(Inv, "Size {{0}}", new object[] {{ a }})}}")')
+                         f'string.Create(Inv, $"{{({TR}.F(Inv, "Size {{0}}", new object[] {{ a }}))}}")')
 
     def test_a_file_can_word_a_text_its_own_way(self):
         source = 'x = "Left";'
         self.assertEqual(rewrite(source, {"Left": "Trái"}, {"A.cs": {"Left": "Còn"}}), f'x = {TR}.S("Left", "A.cs");')
         self.assertEqual(rewrite(source, {"Left": "Trái"}, {"A.cs": {"Left": None}}), source)
+
+    def test_constant_an_attribute_uses_stays_constant(self):
+        source = 'class A { private const string T = "Save"; [Name(T)] int b; }'
+        self.assertEqual(rewrite(source, {"Save": "Lưu"}), source)
+
+    def test_plural_endings_disappear(self):
+        self.assertEqual(rewrite('y = $"{n} {word}{(n == 1 ? "" : "s")}";', {}),
+                         f'y = $"{{n}} {{word}}{{(n == 1 ? "" : {TR}.Plural("s"))}}";')
+        self.assertEqual(rewrite('y = $"{n:0}s";', {}), 'y = $"{n:0}s";')
 
     def test_raw_and_verbatim_strings(self):
         token = cs.Lexer('"""\n    one\n      two\n    """').tokens()[0][0]

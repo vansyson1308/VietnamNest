@@ -32,6 +32,7 @@ DEFAULT_SERVER = "http://127.0.0.1:8095"
 
 sys.path.insert(0, str(TOOLS))
 import hidden  # noqa: E402
+from app_language import Language  # noqa: E402
 
 # Fields each step accepts; "window" is a title regex, an alias from wait_window's "as",
 # or "main" (the default).
@@ -148,6 +149,25 @@ class Runner:
         self.app = None
         self.aliases = {}
         self.captured = []
+        self.language = Language()
+
+    def shown(self, f):
+        """The step's fields with the English labels in them as the app shows them."""
+        f = dict(f)
+        for name in ("button", "control", "tab", "element"):
+            if name in f:
+                f[name] = self.language.label(f[name])
+        for name in ("menu", "path"):
+            if name in f:
+                f[name] = [self.language.label(item) for item in f[name]]
+        for name in ("title", "gone"):
+            if name in f:
+                f[name] = self.language.title(f[name])
+        if "window" in f and f["window"] not in self.aliases and f["window"] != "main":
+            f["window"] = self.language.title(f["window"])
+        if "cases" in f:
+            f["cases"] = [dict(case, window=self.language.title(case["window"])) for case in f["cases"]]
+        return f
 
     def win(self, ref, timeout=30):
         if ref in (None, "main"):
@@ -218,6 +238,7 @@ class Runner:
             hidden.set_text(target or hidden.focused(hwnd), f["text"], wait=f.get("wait", 0.3))
 
     def step(self, kind, f):
+        f = self.shown(f)
         if kind == "launch":
             mode = f.get("mode", "file")
             if mode not in ("file", "database"):

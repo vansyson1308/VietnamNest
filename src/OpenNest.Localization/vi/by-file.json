@@ -1,0 +1,242 @@
+{
+ "in": {
+  "PlacedLeadReview.cs": {
+   "Lead-in": "Đường vào dao",
+   "Lead-out": "Đường ra dao"
+  },
+  "PostedProgramComparisonReport.cs": {
+   "Line": "Dòng",
+   "Status": null,
+   "open": null,
+   "Sheet": null,
+   "Shape": "Hình"
+  },
+  "CutoutBoxProposal.cs": {
+   "cutout": null
+  },
+  "CutoutPackerProposal.cs": {
+   "cutout": null
+  },
+  "PlateLeftoverFill.cs": {
+   "existing": null
+  },
+  "PostVerificationAnalyzer.cs": {
+   "unknown": "không rõ"
+  },
+  "NestStatus.cs": {
+   "Quote": "Báo giá"
+  },
+  "NestProcessPicker.cs": {
+   "Default": "Mặc định"
+  },
+  "DrawingLibraryFilter.cs": {
+   "thickness": "độ dày",
+   "width": "chiều rộng",
+   "holes": "số lỗ",
+   "customer": "khách hàng"
+  },
+  "DrawingLibraryQuery.cs": {
+   "customer": "khách hàng",
+   "materialName": "vật liệu",
+   "materialGrade": "mác"
+  },
+  "DrawingLibraryRules.cs": {
+   "name": "tên",
+   "customer": "khách hàng",
+   "materialName": "vật liệu",
+   "materialGrade": "mác"
+  },
+  "DrawingSetQuery.cs": {
+   "customer": "khách hàng"
+  },
+  "DrawingSetRules.cs": {
+   "name": "tên",
+   "customer": "khách hàng"
+  },
+  "ExportedPackage.cs": {
+   "name": "tên",
+   "customer": "khách hàng",
+   "thickness": "độ dày"
+  },
+  "MaterialList.cs": {
+   "name": "tên",
+   "grade": "mác"
+  },
+  "NestQuery.cs": {
+   "materialGrade": "mác"
+  },
+  "NestPackage.cs": {
+   "name": "tên",
+   "customer": "khách hàng",
+   "grade": "mác",
+   "thickness": "độ dày",
+   "Parts": null,
+   "Material": null,
+   "Thickness": null,
+   "Qty": null,
+   "Package": null
+  },
+  "CuttingPlanText.cs": {
+   "line": "thẳng",
+   "arc": "cung",
+   "none": "không có"
+  },
+  "SheetCostEdit.cs": {
+   "none": "không có"
+  },
+  "AutomaticCutOffSession.cs": {
+   "none": "không có"
+  },
+  "CopiedParts.cs": {
+   "up": "lên",
+   "down": "xuống"
+  },
+  "PartLabelWriter.cs": {
+   "up": "lên",
+   "down": "xuống"
+  },
+  "AutoNestForm.cs": {
+   "Nest": "Xếp",
+   "Size": "Khổ tấm",
+   "Cost": "Giá tấm",
+   "Source": "Nguồn",
+   "Quantity": "Số lượng"
+  },
+  "BomImportForm.cs": {
+   "Material": null,
+   "Thickness": null,
+   "Parts": null,
+   "Total Qty": null,
+   "Part Spacing": null,
+   "Edge Left": null,
+   "Edge Bottom": null,
+   "Edge Right": null,
+   "Edge Top": null,
+   "Plate Sizes": null
+  },
+  "NestHistoryForm.cs": {
+   "Notes": null
+  },
+  "BomReader.cs": {
+   "Parts": null
+  },
+  "DrawingFileIndex.cs": {
+   "Parts": null
+  },
+  "PartQuantityReader.cs": {
+   "Parts": null
+  },
+  "LedgerHolds.cs": {
+   "Released": null
+  },
+  "PlacementStrategies.cs": {
+   "Fill": null
+  },
+  "Dxf.cs": {
+   "Cut": null,
+   "Plate": null,
+   "Rapid": null
+  },
+  "WindowPlacement.cs": {
+   "State": null,
+   "Size": null
+  },
+  "PlateExport.cs": {
+   "Nest": null
+  },
+  "LibraryDrawingExport.cs": {
+   "Drawing": null
+  },
+  "GrainIndicator.cs": {
+   "GRAIN": "THỚ"
+  },
+  "FilterPanel.cs": {
+   "None": "Không"
+  },
+  "MachineConfigForm.cs": {
+   "None": "Không",
+   "Saved": "Đã lưu"
+  },
+  "ShapeLibraryForm.cs": {
+   "None": "Không có",
+   "Name": null
+  },
+  "PastPackagesForm.cs": {
+   "None": "Không có"
+  },
+  "DrawingSetBrowser.cs": {
+   "archive": "cất vào kho lưu",
+   "restore": "khôi phục"
+  },
+  "ContourInfo.cs": {
+   "Open": "Nét hở"
+  },
+  "ProgramEditorControl.cs": {
+   "Open": "Nét hở"
+  },
+  "CutSimulationStatus.cs": {
+   "Cutting": "Đang cắt"
+  },
+  "DrawingLibraryFilterForm.Designer.cs": {
+   "Saved:": "Ngày lưu:"
+  },
+  "DrawingLibraryView.cs": {
+   "sheet": "tờ"
+  },
+  "PartLabelExport.cs": {
+   "sheet": "tờ"
+  },
+  "SetReleasesView.cs": {
+   "{0} {1}{2}": "{0} {2}"
+  },
+  "Resources.Designer.cs": {
+   "save": null,
+   "open": null
+  },
+  "ExternalFileLauncher.cs": {
+   "open": null
+  },
+  "PathFigure.cs": {
+   "open": null
+  },
+  "CutPinFormat.cs": {
+   "Machine": null
+  },
+  "CuttingParametersSerializer.cs": {
+   "Machine": null
+  },
+  "TableSize.cs": {
+   "Plate": null
+  },
+  "LeadChoices.cs": {
+   "Radius": null,
+   "Length": null
+  },
+  "ShopRatesForm.Designer.cs": {
+   "Machines": "Máy"
+  },
+  "MachineSettingsSource.cs": {
+   "machine": "máy",
+   "process": "chế độ cắt"
+  },
+  "PhoenixProcessCheck.cs": {
+   "Processes": "Chế độ cắt",
+   "Hole feeds": "Tốc độ cắt lỗ",
+   "Marking": "Khắc dấu"
+  },
+  "ServerJobsForm.Designer.cs": {
+   "Finished": "Xong lúc"
+  },
+  "NestReader.cs": {
+   "horizontal": null,
+   "vertical": null
+  },
+  "NestWriter.cs": {
+   "horizontal": null,
+   "vertical": null
+  },
+  "SvgReader.cs": {
+   "label": null
+  }
+ }
+}

@@ -46,7 +46,10 @@ class Text:
     skip: str = ""      # why it must not be replaced, when it must not
     const: str = ""     # "member" or "local" for a const declaration's value
     const_at: int = -1  # the `const` token's index
-    provider: tuple = None  # source range of a format provider argument before it
+    attribute: str = ""  # the attribute it is an argument of
+    previous: str = ""  # the token before it
+    argument: tuple = ("", 0)  # the call it is in, and which argument
+    provider: object = None  # source range of a format provider argument before it, or its text
     inner: list = field(default_factory=list)
 
 
@@ -287,6 +290,7 @@ class SourceTexts:
         self.source = source
         self.lexer = Lexer(source)
         tokens, _ = self.lexer.tokens()
+        self.attribute_names = self.names_in_attributes(tokens)
         self.texts = self.scan(tokens)
 
     def scan(self, tokens):
@@ -386,14 +390,19 @@ class SourceTexts:
         previous, following = before.text if before else "", after.text if after else ""
         call = self.call_name(tokens, opener)
         target = self.target(tokens, text.first)
+        text.previous = previous
+        text.argument = (call, sum(1 for t, e in zip(tokens[:text.first], enclosing) if e == opener and t.text == ","))
         text.context = f"{target} =" if target else f"{call}()" if call else previous
 
-        if previous in KEYWORDS_BEFORE_PATTERN or following == "=>" or (following == "or") or previous == "goto":
+        if call in ("S", "F") and opener > 2 and tokens[opener - 3].text == "Tr":
+            text.skip = "explicit lookup"
+        elif previous in KEYWORDS_BEFORE_PATTERN or following == "=>" or (following == "or") or previous == "goto":
             text.skip = "pattern"
         elif previous == "[" and following == "]" and self.is_element_access(tokens, text.first - 1, text.last + 1):
             text.skip = "key"
         elif self.in_attribute(tokens, enclosing, text.first):
             text.skip = "attribute"
+            text.attribute = call
         elif previous == "=" and opener >= 0 and tokens[opener].text == "(" and text.first > 3 \
                 and tokens[text.first - 3].kind in ("word", "punct") \
                 and tokens[text.first - 3].text in ("string", "?", "object"):
@@ -405,7 +414,7 @@ class SourceTexts:
         elif text.interpolated and call in ("Create", "Invariant", "AppendFormat") or (
                 text.interpolated and call in ("Append", "AppendLine") and previous == ","):
             if call == "Invariant":
-                text.skip = "invariant"
+                text.provider = "global::System.Globalization.CultureInfo.InvariantCulture"
             elif previous == ",":
                 text.provider = (tokens[opener + 1].start, tokens[text.first - 2].end)
 
@@ -415,6 +424,8 @@ class SourceTexts:
             around = {t.text for t in tokens[max(0, const - 3):const + 2]}
             text.const = "member" if around & modifiers else "local"
             text.const_at = const
+            if tokens[const + 2].text in self.attribute_names:
+                text.skip = "constant in an attribute"
 
     @staticmethod
     def call_name(tokens, opener):
@@ -469,6 +480,20 @@ class SourceTexts:
             if tokens[i].text == "[":
                 before = tokens[i - 1].text if i else "{"
                 return before in ("{", "}", ";", "]") or i == 0
+
+    @classmethod
+    def names_in_attributes(cls, tokens):
+        """Identifiers attributes use: a constant among them must stay one."""
+        enclosing = cls.enclosing(tokens)
+        names = set()
+        for index, token in enumerate(tokens):
+            if token.text == "[" and token.kind == "punct" and (index == 0 or tokens[index - 1].text in ("{", "}", ";", "]")):
+                i = index + 1
+                while i < len(tokens) and not (tokens[i].text == "]" and enclosing[i] == enclosing[index]):
+                    if tokens[i].kind == "word":
+                        names.add(tokens[i].text)
+                    i += 1
+        return names
 
     @staticmethod
     def const(tokens, first, enclosing):

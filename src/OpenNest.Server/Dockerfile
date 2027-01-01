@@ -16,6 +16,9 @@ COPY src/OpenNest.Engine/OpenNest.Engine.csproj src/OpenNest.Engine/
 COPY src/OpenNest.IO/OpenNest.IO.csproj src/OpenNest.IO/
 COPY src/OpenNest.Data/OpenNest.Data.csproj src/OpenNest.Data/
 COPY src/OpenNest.Core/OpenNest.Core.csproj src/OpenNest.Core/
+# The server answers in English: the image has no Python, so the build leaves the texts alone.
+COPY Directory.Build.targets ./
+COPY src/OpenNest.Localization/ src/OpenNest.Localization/
 RUN dotnet restore src/OpenNest.Server/OpenNest.Server.csproj \
     && dotnet restore src/OpenNest.Server.Worker/OpenNest.Server.Worker.csproj
 

@@ -60,17 +60,18 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Build the app
         run: |
-          dotnet build src/OpenNest/OpenNest.csproj -c Release -p:InstallHelp=false 2>&1 | Tee-Object build.log
+          dotnet build src/OpenNest/OpenNest.csproj -c Release -p:InstallHelp=false -p:RequireLocalizedTexts=true 2>&1 | Tee-Object build.log
           if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
       - name: Install capture tools
         run: python -m pip install pywinauto pyyaml pillow
       - name: Capture
         env:
           FLOWS: ${{ inputs.flows }}
+          OPENNEST_LANGUAGE: vi
         run: |
           $flows = if ($env:FLOWS) { $env:FLOWS } elseif (Test-Path .github/lab-flows.txt) { Get-Content .github/lab-flows.txt -Raw } else { 'first-nest' }
           $names = @($flows -split '\s+' | Where-Object { $_ })
-          python help/tools/run_flows.py @names
+          python help/tools/run_flows.py --no-render @names
       - name: Show captures on the lab-shots branch
         if: always() && github.event_name == 'push'
         env:

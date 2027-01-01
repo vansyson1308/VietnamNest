@@ -15,6 +15,7 @@
 
   <ItemGroup Condition="'$(LocalizeTexts)' == 'true'">
     <ProjectReference Include="$(LocalizationCatalog)OpenNest.Localization.csproj" />
+    <Using Include="OpenNest.Localization" />
   </ItemGroup>
 
   <Target Name="ListLocalizedSources" Condition="'$(LocalizeTexts)' == 'true' and '$(DesignTimeBuild)' != 'true'">

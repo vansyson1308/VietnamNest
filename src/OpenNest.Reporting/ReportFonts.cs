@@ -24,17 +24,24 @@ internal static class ReportFonts
 
     internal static void ValidateText(string text, string field)
     {
-        // Slice 1 deliberately supports printable Latin-1, not general Unicode shaping.
+        // Slice 1 deliberately supports printable Latin, Vietnamese included, not general Unicode shaping.
         // Reject unavailable text explicitly instead of substituting .notdef boxes or hiding it.
         foreach (var rune in text.EnumerateRunes())
         {
             var value = rune.Value;
             if (value is '\r' or '\n' or '\t' || value is >= 0x20 and <= 0x7e
-                || value is >= 0xa0 and <= 0xff && value != 0xad)
+                || value is >= 0xa0 and <= 0xff && value != 0xad
+                || IsExtendedLatin(value))
                 continue;
-            throw new InvalidOperationException($"{field}: unsupported report character U+{value:X4}. This report slice supports printable Latin-1 text only.");
+            throw new InvalidOperationException($"{field}: unsupported report character U+{value:X4}. This report slice supports printable Latin text only.");
         }
     }
+
+    // Blocks DejaVu Sans covers without gaps: Latin Extended-A, the Vietnamese letters beyond it,
+    // dashes and quotation marks, and the dong sign.
+    private static bool IsExtendedLatin(int value) =>
+        value is >= 0x100 and <= 0x17f or 0x1a0 or 0x1a1 or 0x1af or 0x1b0
+            or >= 0x1ea0 and <= 0x1ef9 or >= 0x2013 and <= 0x2022 or 0x2026 or 0x20ab;
 
     private sealed class BundledResolver : IFontResolver
     {

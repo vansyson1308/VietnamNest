@@ -368,8 +368,8 @@ public static class CuttingPlanService
                         throw new NotSupportedException("no lead-in fits one of its pockets between joined parts.");
             }
         }
-        catch (NotSupportedException exception) when (!exception.Message.StartsWith("Part ", StringComparison.Ordinal)
-            && !exception.Message.StartsWith("No lead fits", StringComparison.Ordinal))
+        catch (NotSupportedException exception) when (!exception.Message.StartsWith(Tr.S("Part "), StringComparison.Ordinal)
+            && !exception.Message.StartsWith(Tr.S("No lead fits"), StringComparison.Ordinal))
         {
             throw new NotSupportedException($"Part {index + 1}: {exception.Message}", exception);
         }

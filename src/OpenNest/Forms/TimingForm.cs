@@ -320,7 +320,7 @@ namespace OpenNest.Forms
             var grid = new DataGridView { Name = name, Dock = DockStyle.Fill };
             CostEstimateForm.StyleGrid(grid);
             CostEstimateForm.AddColumns(grid, columns.ToArray(), MinimumColumnWidth);
-            CostEstimateForm.Widen(grid.Columns[fillColumn], fillColumn == 0 && columns[0] == "Plate" ? 60 : 150);
+            CostEstimateForm.Widen(grid.Columns[fillColumn], fillColumn == 0 && columns[0] == Tr.S("Plate") ? 60 : 150);
             CostEstimateForm.AlignLeft(grid.Columns[fillColumn]);
             // A grid makes its first cell current, and so selected, when its tab is first shown.
             grid.VisibleChanged += (_, _) =>

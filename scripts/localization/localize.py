@@ -31,6 +31,12 @@ PROJECTS = ["OpenNest", "OpenNest.Core", "OpenNest.Data", "OpenNest.Desktop", "O
 # Assigned names, not shown text.
 NAME_TARGETS = {"Name", "DataPropertyName", "ValueMember", "DisplayMember", "ImageKey", "FileName",
                 "Format", "DefaultExt", "FamilyName", "HelpKeyword", "RemnantEngineName"}
+# Attributes whose text the app shows; the code that reads them looks the text up itself.
+SHOWN_ATTRIBUTES = {"DisplayName", "Description", "Category", "PostSetting", "PostSettingsSection"}
+# English plural endings written apart from their word ("sheet" + "s"): Vietnamese has none.
+PLURALS = {"s", "es"}
+# (call, argument) pairs that take a property or column name, not a shown text.
+NAME_ARGUMENTS = {("AddNumberColumn", 0), ("GetObject", 0), ("GetManifestResourceStream", 0)}
 PLACEHOLDER = re.compile(r"(?<!\{)(?:\{\{)*\{(\d+)([^{}]*)\}")
 TR = "global::OpenNest.Localization.Tr"
 
@@ -47,7 +53,8 @@ def split_space(key):
 def source_files(project):
     for path in sorted((SRC / project).rglob("*.cs")):
         parts = path.relative_to(SRC / project).parts
-        if "obj" not in parts and "bin" not in parts:
+        # Product/ is this edition's own code, written in Vietnamese.
+        if not {"obj", "bin", "Product"} & set(parts):
             yield path
 
 
@@ -74,7 +81,7 @@ class Catalog:
             self.keep.update(data.get("keep", []))
 
     def find(self, key, file_name):
-        """(vietnamese, context) or None."""
+        """(vietnamese, context) or None. "in" may name a folder ("OpenNest.IO/") or a file."""
         body = split_space(key)[1]
         own = self.by_file.get(file_name, {})
         if body in own:
@@ -98,6 +105,9 @@ def rewrite(source, catalog, file_name):
 
 def collect(source, text, catalog, file_name, edits):
     found = None if text.skip or name_target(text) else catalog.find(text.key, file_name)
+    if not found and not text.skip and is_plural(text):
+        edits.append((text.start, text.end, f"{TR}.Plural({cs.literal(text.key)})"))
+        return
     if not found:
         for inner in text.inner:
             collect(source, inner, catalog, file_name, edits)
@@ -112,10 +122,12 @@ def collect(source, text, catalog, file_name, edits):
                 if start <= child.start < end:
                     collect(source, child, catalog, file_name, inner)
             args.append(apply(source[start:end], start, inner))
-        provider = f"{source[slice(*text.provider)]}, " if text.provider else ""
+        provider = text.provider or ""
+        if provider:
+            provider = (provider if isinstance(provider, str) else source[slice(*provider)]) + ", "
         value = f"{TR}.F({provider}{key}, new object[] {{ {', '.join(args)} }}{context})"
         if text.provider:
-            value = f'$"{{{value}}}"'
+            value = f'$"{{({value})}}"'
     else:
         value = f"{TR}.S({key}{context})"
     original = source[text.start:text.end]
@@ -138,8 +150,21 @@ def apply(source, offset, edits):
     return source
 
 
+def is_plural(text):
+    """A bare "s" that a condition adds to a word; "s" for seconds stands in a template."""
+    return text.key in PLURALS and text.previous in (":", "?")
+
+
 def name_target(text):
-    return text.context.endswith(" =") and text.context[:-2] in NAME_TARGETS
+    return text.argument in NAME_ARGUMENTS or text.context.endswith(" =") and text.context[:-2] in NAME_TARGETS
+
+
+def unshown(path, text):
+    if text.skip == "explicit lookup":
+        return False
+    # The app reads the attributes of its own settings; upstream's posts are not shipped.
+    shown_attribute = text.skip == "attribute" and text.attribute in SHOWN_ATTRIBUTES and "Posts" not in path.parts
+    return name_target(text) or bool(text.skip) and not shown_attribute
 
 
 def occurrences(projects=PROJECTS):
@@ -168,7 +193,7 @@ def command_todo(_):
     for key, uses in sorted(occurrences().items(), key=lambda item: (str(item[1][0][0]), item[1][0][1].line)):
         if key in catalog.texts or key in catalog.keep:
             continue
-        if all(text.skip or name_target(text) or key in catalog.by_file.get(path.name, {}) for path, text, _ in uses):
+        if all(unshown(path, text) or key in catalog.by_file.get(path.name, {}) for path, text, _ in uses):
             continue
         todo.append({"en": key, "uses": [describe(*use) for use in uses[:4]], "count": len(uses)})
     json.dump(todo, sys.stdout, ensure_ascii=False, indent=1)
@@ -216,12 +241,11 @@ def command_check(_):
         if templated:
             problems += [f"{where}: {en!r}: {p}" for p in placeholder_problems(en, vi)]
         for path, text, _ in uses[en]:
-            if text.skip == "comparison":
+            if text.skip == "comparison" and en not in catalog.by_file.get(path.name, {}):
                 problems.append(f"{where}: {en!r} is compared at {path.name}:{text.line}; "
                                 "translate neither side, or give that file its own entry")
     missing = [key for key, found in uses.items() if key not in catalog.texts and key not in catalog.keep
-               and not all(text.skip or name_target(text) or key in catalog.by_file.get(path.name, {})
-                           for path, text, _ in found)]
+               and not all(unshown(path, text) or key in catalog.by_file.get(path.name, {}) for path, text, _ in found)]
     for problem in problems:
         print(problem)
     for key in missing[:40]:

@@ -45,6 +45,9 @@ public static class Tr
     public static string F(IFormatProvider? provider, string format, object?[] args, string? context = null) =>
         string.Format(provider, S(format, context), args);
 
+    /// <summary>An English plural ending, which other languages drop.</summary>
+    public static string Plural(string ending) => _texts == null ? ending : "";
+
     // The catalog holds texts without the spaces around them, which join a text to its neighbors.
     private static string? Find(Dictionary<string, string> texts, string text, string? context)
     {
