@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using OpenNest.Desktop;
+using OpenNest.Product;
 
 namespace OpenNest.Forms
 {
@@ -54,10 +55,7 @@ namespace OpenNest.Forms
             base.OnLoad(e);
             try
             {
-                var dataFolder = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    Brand.Name, "WebView2");
-                var environment = await CoreWebView2Environment.CreateAsync(null, dataFolder);
+                var environment = await LocalWebView.CreateEnvironmentAsync();
                 await browser.EnsureCoreWebView2Async(environment);
             }
             catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or COMException or IOException
