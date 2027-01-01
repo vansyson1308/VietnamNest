@@ -12,6 +12,8 @@ namespace OpenNest.Product.Pages;
 /// <summary>Which pieces of the shelf to show, and in what words.</summary>
 internal static class ShelfList
 {
+    private const int MostUsed = 300;
+
     /// <summary>Free and held pieces by material then size, or used ones, last used first.</summary>
     public static IReadOnlyList<ShelfPiece> Pick(OffcutShelf shelf, PriceBook prices, string? materialId,
         string search, bool showsUsed)
@@ -23,7 +25,7 @@ internal static class ShelfList
             .Where(piece => PlainText.Matches(
                 $"{piece.Offcut.Code} {piece.Material} {piece.Offcut.Shelf} {piece.Offcut.FromOrder}", search));
         return (showsUsed
-            ? pieces.OrderByDescending(piece => piece.Offcut.UsedAt)
+            ? pieces.OrderByDescending(piece => piece.Offcut.UsedAt).Take(MostUsed)
             : pieces.OrderBy(piece => piece.Material, StringComparer.CurrentCulture)
                 .ThenByDescending(piece => piece.Offcut.Shape.Area)).ToList();
     }
