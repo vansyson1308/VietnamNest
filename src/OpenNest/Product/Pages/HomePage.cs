@@ -69,9 +69,9 @@ internal sealed class HomePage : ShopPage
         var tiles = Ui.Columns(Theme.Space, [1, 1], sign, laser);
         tiles.Margin = new Padding(0, 0, 0, Theme.Space);
 
-        var all = new LinkButton("Xem hết", IconKind.Right);
+        var all = new LinkButton("Xem hết");
         all.Click += (_, _) => Host.GoTo(PageId.Orders);
-        var shelf = new LinkButton("Mở kho", IconKind.Right);
+        var shelf = new LinkButton("Mở kho");
         shelf.Click += (_, _) => Host.GoTo(PageId.Offcuts);
         var side = Halves(new SectionCard("Sắp đến hạn giao", due),
             new SectionCard("Tấm thừa đáng dùng", offcuts, shelf));
@@ -142,8 +142,7 @@ internal sealed class HomePage : ShopPage
     {
         news = shown;
         ShowSetup();
-        filters = [("Tất cả", null), .. StatusText.All.Select(status => (StatusText.Of(status), (OrderStatus?)status))
-            .Where(item => news.Orders.Any(order => order.Status == item.Item2))];
+        filters = [("Tất cả", null), .. StatusText.Open.Select(status => (StatusText.Of(status), (OrderStatus?)status))];
         filter.SetNames(filters.Select(item => $"{item.Name} {CountOf(item.Status)}"));
         FillOrders();
         Fill(due, news.Due, item => $"{item.Order.Number} {item.Order.CustomerName}");
@@ -159,7 +158,7 @@ internal sealed class HomePage : ShopPage
         orders.Rows.Clear();
         foreach (var order in news.Orders.Where(order => status is null || order.Status == status).Take(30))
         {
-            orders.AddRow(order, order.Number, order.CustomerName, order.Title, VietnameseMoney.Format(order.TotalVnd),
+            orders.AddRow(order, order.Number, StatusText.CustomerOf(order), order.Title, VietnameseMoney.Format(order.TotalVnd),
                 StatusText.Of(order.Status));
         }
         orders.ClearSelection();
@@ -214,7 +213,7 @@ internal sealed class HomePage : ShopPage
         if (tag is not DueOrder due)
             return;
         var day = DueText.Of(due.Order.DueOn!.Value, due.Order.DueOn.Value.AddDays(-due.DaysLeft));
-        TwoLines.Draw(graphics, box, Filled(due.Order.CustomerName, due.Order.Number),
+        TwoLines.Draw(graphics, box, StatusText.CustomerOf(due.Order),
             $"{due.Order.Number}  {due.Order.Title}", day, due.DaysLeft <= 1 ? Theme.Warning : Theme.Text);
     }
 
@@ -228,6 +227,4 @@ internal sealed class HomePage : ShopPage
         TwoLines.Draw(graphics, text, piece.Material, $"{piece.Offcut.Code}  {SizeText.Of(piece.Offcut.Shape)}",
             piece.ValueVnd > 0 ? VietnameseMoney.Format(piece.ValueVnd) : "", Theme.Text);
     }
-
-    private static string Filled(string text, string otherwise) => text.Length > 0 ? text : otherwise;
 }

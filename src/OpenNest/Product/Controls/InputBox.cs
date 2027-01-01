@@ -26,13 +26,6 @@ internal class InputBox : UserControl
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
             | ControlStyles.ResizeRedraw, true);
         AutoScaleMode = AutoScaleMode.None;
-        Input = new TextBox
-        {
-            BorderStyle = BorderStyle.None,
-            Font = Theme.Body,
-            BackColor = Theme.Surface,
-            ForeColor = Theme.Text,
-        };
         Input.GotFocus += (_, _) => Invalidate();
         Input.LostFocus += (_, _) => Invalidate();
         Input.EnabledChanged += (_, _) => Invalidate();
@@ -41,8 +34,14 @@ internal class InputBox : UserControl
         Size = new Size(160, fieldHeight);
     }
 
-    /// <summary>The text box inside, for its events and selection.</summary>
-    public TextBox Input { get; }
+    /// <summary>The text box inside, for its events and selection. Made first: the constructor lays out already.</summary>
+    public TextBox Input { get; } = new()
+    {
+        BorderStyle = BorderStyle.None,
+        Font = Theme.Body,
+        BackColor = Theme.Surface,
+        ForeColor = Theme.Text,
+    };
 
     /// <summary>Gray text shown while the field is empty.</summary>
     public string Hint
