@@ -21,6 +21,8 @@ namespace OpenNest.Translated
         private static readonly ConditionalWeakTable<Control, object> Prepared = new();
         private static readonly ConditionalWeakTable<Control, object> Waiting = new();
         private static readonly HookProcedure Procedure = OnWindowEvent;
+        // A hook belongs to one thread and ends with it.
+        [ThreadStatic]
         private static IntPtr hook;
 
         private delegate IntPtr HookProcedure(int code, IntPtr wParam, IntPtr lParam);

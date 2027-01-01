@@ -60,6 +60,23 @@ public class ShapeLibraryFormTests
     });
 
     [Fact]
+    public void AMillimeterNestStartsAndReadsShapesInMillimeters() => ArchUnitsTests.RunSta(() =>
+    {
+        using var form = new ShapeLibraryForm(units: Units.Millimeters);
+        SelectShape(form, typeof(RectangleShape));
+        var preview = Find<ShapePreviewControl>(form, "previewBox");
+        Assert.Equal(new[] { "300", "150" }, new[] { preview.LabelText("Length"), preview.LabelText("Width") });
+
+        var box = OpenEditor(form, "Length");
+        box.Text = "2\"";
+        Press(box, Keys.Enter);
+        Assert.Equal(50.8, preview.Plate.Parts.Single().BoundingBox.Length, 6);
+
+        Assert.Contains("RectangleShape mm", form.LastInputs.Shapes.Keys);
+        Assert.DoesNotContain("RectangleShape", form.LastInputs.Shapes.Keys);
+    });
+
+    [Fact]
     public void TypingADimensionResizesTheShape() => ArchUnitsTests.RunSta(() =>
     {
         using var form = new ShapeLibraryForm();

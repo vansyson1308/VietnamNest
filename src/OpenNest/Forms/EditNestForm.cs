@@ -1621,7 +1621,7 @@ namespace OpenNest.Forms
             if (RefuseIfReadOnly("Shape Library"))
                 return;
 
-            using var form = new ShapeLibraryForm(Nest.Drawings.Select(d => d.Name), ShapeLibraryInputs.Load());
+            using var form = new ShapeLibraryForm(Nest.Drawings.Select(d => d.Name), ShapeLibraryInputs.Load(), Nest.Units);
             form.ShowDialog();
             form.LastInputs.Save();
 
