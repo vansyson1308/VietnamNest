@@ -18,11 +18,11 @@ namespace OpenNest.Product.Pages.Laser;
 /// </summary>
 internal sealed class LaserRowsGrid : ShopGrid
 {
-    private const string Picture = "picture";
-    private const string NameColumn = "name";
-    private const string Kind = "kind";
-    private const string Thickness = "thickness";
-    private const string QuantityColumn = "quantity";
+    private const string Picture = "col-picture";
+    private const string NameColumn = "col-name";
+    private const string Kind = "col-kind";
+    private const string Thickness = "col-thickness";
+    private const string QuantityColumn = "col-quantity";
     private const int PictureSize = 44;
     private const int MostPieces = 100_000;
 
