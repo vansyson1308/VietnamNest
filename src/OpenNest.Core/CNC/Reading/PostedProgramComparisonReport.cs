@@ -31,7 +31,7 @@ public static class PostedProgramComparisonReport
         text.AppendLine("Posted program comparison");
         text.AppendLine($"  A: {r.LabelA}{Describe(r.A)}{HashOf(r.A)}");
         text.AppendLine($"  B: {r.LabelB}{Describe(r.B)}{HashOf(r.B)}");
-        text.AppendLine(Format($"  Units: {unit}    Match tolerance: {r.Tolerance:0.####} {unit}"));
+        text.AppendLine(FormattableString.Invariant($"  Units: {unit}    Match tolerance: {r.Tolerance:0.####} {unit}"));
         text.AppendLine();
 
         if (r.Notes.Count > 0)
@@ -142,7 +142,7 @@ public static class PostedProgramComparisonReport
         if (!string.IsNullOrWhiteSpace(program.MaterialCode))
             parts.Add(program.MaterialCode);
         if (program.Thickness > 0)
-            parts.Add(Format($"{program.Thickness:0.####} thick"));
+            parts.Add(FormattableString.Invariant($"{program.Thickness:0.####} thick"));
         return parts.Count == 0 ? "" : $"  ({string.Join(", ", parts)})";
     }
 
@@ -260,7 +260,7 @@ public static class PostedProgramComparisonReport
     }
 
     private static string Size(PostedSheet sheet, double scale) =>
-        sheet == null ? "-" : Format($"{sheet.Length * scale:0.###} x {sheet.Width * scale:0.###}");
+        sheet == null ? "-" : FormattableString.Invariant($"{sheet.Length * scale:0.###} x {sheet.Width * scale:0.###}");
 
     private static void AppendMatching(StringBuilder text, PostedProgramComparisonResult r, string unit)
     {
@@ -273,12 +273,12 @@ public static class PostedProgramComparisonReport
         text.AppendLine($"  Compensation differs: {r.CompensationDifferences}");
         text.AppendLine($"  Direction differs: {r.DirectionDifferences}");
         var meanPierce = matched == 0 ? 0 : r.Pairs.Average(pair => pair.PierceDistance);
-        text.AppendLine(Format(
+        text.AppendLine(FormattableString.Invariant(
             $"  Pierce moved more than {r.Tolerance:0.####} {unit}: {r.PiercesMoved} (max {r.MaxPierceDistance:0.####}, mean {meanPierce:0.####})"));
-        text.AppendLine(Format($"  Lead-in length differs more than {r.Tolerance:0.####} {unit}: {r.LeadinDifferences}"));
+        text.AppendLine(FormattableString.Invariant($"  Lead-in length differs more than {r.Tolerance:0.####} {unit}: {r.LeadinDifferences}"));
         var order = r.Order;
         var spearman = order.Spearman is double rho ? rho.ToString("0.000", Invariant) : "-";
-        text.AppendLine(Format(
+        text.AppendLine(FormattableString.Invariant(
             $"  Cut order: same rank {order.SameRank} of {order.Pairs} ({Percent(order.SameRankFraction, order.Pairs)}), mean |rank difference| {order.MeanAbsRankDifference:0.00}, max {order.MaxAbsRankDifference}, Spearman {spearman}"));
         text.AppendLine("  (ranks count only matched contours, in each program's cut order on the sheet)");
         text.AppendLine();
@@ -411,6 +411,4 @@ public static class PostedProgramComparisonReport
         PostedWinding.CounterClockwise => "CCW",
         _ => "open",
     };
-
-    private static string Format(FormattableString value) => value.ToString(Invariant);
 }

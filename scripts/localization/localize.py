@@ -220,8 +220,9 @@ class Loose:
 
 
 def command_pseudo(_):
-    """A catalog that marks every text, for a build that proves each rewrite still compiles."""
-    texts = {key: f"«{key}»" for key in occurrences()}
+    """A catalog that marks every text not kept in English, for a build that proves each rewrite compiles."""
+    keep = Catalog().keep
+    texts = {key: f"«{key}»" for key in occurrences() if key not in keep}
     json.dump({"texts": texts}, sys.stdout, ensure_ascii=False)
     return 0
 

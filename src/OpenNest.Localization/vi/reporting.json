@@ -152,7 +152,7 @@
   "Bend line (included angle)": "Đường chấn (góc trong)",
   "Bend line (bend angle / included angle)": "Đường chấn (góc chấn / góc trong)",
   "The part and its dimensions cannot be fitted to the page.": "Không thu được chi tiết và các kích thước vừa trang.",
-  "{0}: unsupported report character U+{1:X4}. This report slice supports printable Latin-1 text only.": "{0}: ký tự U+{1:X4} không in được trong báo cáo. Báo cáo chỉ in được chữ Latin-1.",
+  "{0}: unsupported report character U+{1:X4}. This report slice supports printable Latin text only.": "{0}: ký tự U+{1:X4} không in được trong báo cáo. Báo cáo chỉ in được chữ Latin, gồm cả tiếng Việt có dấu.",
   "{0}: text needs {1} lines in its table cell; this report supports at most {2}.": "{0}: chữ dài {1} dòng trong ô bảng; báo cáo chỉ chứa được tối đa {2} dòng."
  }
 }
