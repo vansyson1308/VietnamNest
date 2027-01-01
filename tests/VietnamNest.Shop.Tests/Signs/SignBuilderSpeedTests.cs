@@ -5,6 +5,7 @@ namespace VietnamNest.Shop.Tests.Signs;
 
 /// <summary>Runs after every other test, so nothing else shares the processor.</summary>
 [CollectionDefinition("Speed", DisableParallelization = true)]
+[Collection(TimedTests.Name)]
 public class SpeedCollection;
 
 [Collection("Speed")]

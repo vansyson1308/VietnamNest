@@ -13,6 +13,7 @@ using VietnamNest.Shop.Signs;
 
 namespace VietnamNest.Shop.Tests.Importing;
 
+[Collection(TimedTests.Name)]
 public class DrawingImporterTests
 {
     [Theory]
