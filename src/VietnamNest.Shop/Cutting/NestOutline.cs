@@ -13,12 +13,12 @@ internal static class NestOutline
     /// <summary>Most an outline may stand out from the true piece.</summary>
     public const double MaxGrowth = 0.1;
 
-    // Less than LayoutCheck.Tolerance, which the sheet is widened by, so a piece that just fits still does.
-    private const double Growth = 0.045;
-
-    // The round corners of an offset may fall short by Region.ArcTolerance, so a chord this far
-    // off the offset still clears the piece.
-    private const double ChordTolerance = Growth - Region.ArcTolerance - 0.005;
+    // A chord over a bulge starts well outside the piece and comes near it in the middle; a chord over a
+    // hollow starts near and stands out in the middle. Offsets fall short by Region.ArcTolerance at most.
+    private const double FarStart = 0.095;
+    private const double NearStart = 0.015;
+    private const double Reach = 0.084;
+    private const double Slack = 0.004;
     private const int DensePointCount = 40;
 
     /// <param name="shape">The piece at its true size.</param>
@@ -36,8 +36,9 @@ internal static class NestOutline
     {
         if (shape.Paths.Sum(path => path.Count) <= DensePointCount)
             return shape;
-        var smaller = Reduce(shape.Offset(-Growth));
-        return smaller.Subtract(shape).Area < 0.01 ? smaller : shape.Offset(-Growth);
+        // What lies outside the offcut is thinned like a piece, and what is left is the offcut.
+        var around = Region.Rectangle(shape.MinX - 10, shape.MinY - 10, shape.Width + 20, shape.Height + 20);
+        return around.Subtract(Thin(around.Subtract(shape)));
     }
 
     /// <summary>A closed path without the points that lie within a distance of the line past them.</summary>
@@ -72,13 +73,49 @@ internal static class NestOutline
 
     private static Region Thin(Region shape)
     {
-        var grown = shape.Offset(Growth);
-        var thin = Reduce(grown);
-        return shape.Subtract(thin).Area < 0.01 ? thin : grown;
+        var (far, near) = (shape.Offset(FarStart), shape.Offset(NearStart));
+        var choices = new[]
+        {
+            far.Paths.Select(path => Chords(path, inward: Reach, outward: Slack)).ToList(),
+            near.Paths.Select(path => Chords(path, inward: Slack, outward: Reach)).ToList(),
+        };
+        var thin = Region.From(new PathsD(Fewest(path => Clipper.Area(path) > 0)
+            .Concat(Fewest(path => Clipper.Area(path) < 0))));
+        return shape.Subtract(thin).Area < 0.01 ? thin : shape;
+
+        IEnumerable<PathD> Fewest(Func<PathD, bool> kind) =>
+            choices.Select(paths => paths.Where(kind).ToList()).MinBy(paths => paths.Sum(path => path.Count))!;
     }
 
-    private static Region Reduce(Region shape) =>
-        Region.From(new PathsD(shape.Paths.Select(path => Reduce(path, ChordTolerance)).Where(path => path.Count > 2)));
+    /// <summary>
+    /// The longest chords along a closed path with the piece on its left, each at most this far inside
+    /// (toward the piece) and outside of the points it passes.
+    /// </summary>
+    private static PathD Chords(PathD path, double inward, double outward)
+    {
+        var chords = new PathD();
+        for (var at = 0; at < path.Count;)
+        {
+            chords.Add(path[at]);
+            var next = at + 1;
+            while (next < path.Count && Passes(at, next + 1))
+                next++;
+            at = next;
+        }
+        return chords;
+
+        bool Passes(int from, int to)
+        {
+            var (a, b) = (path[from], path[to % path.Count]);
+            for (var i = from + 1; i < to; i++)
+            {
+                var limit = Segments.Cross(a, b, path[i]) < 0 ? inward : outward;
+                if (Segments.PointDistance(path[i], a, b) > limit)
+                    return false;
+            }
+            return true;
+        }
+    }
 
     private static int Farthest(PathD path, PointD from)
     {

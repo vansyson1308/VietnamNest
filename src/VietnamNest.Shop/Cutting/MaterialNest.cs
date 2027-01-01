@@ -89,8 +89,11 @@ internal sealed class MaterialNest
 
         public PartTurning Turning { get; } = turning;
 
+        /// <summary>Laid out with its true outline, because a wider one would no longer fit the sheet.</summary>
+        public bool IsTight { get; set; }
+
         public Drawing Drawing => drawing ??=
-            new Drawing(Name, ToProgram(NestOutline.For(Part.Shape, smallestPiece)));
+            new Drawing(Name, ToProgram(IsTight ? Part.Shape : NestOutline.For(Part.Shape, smallestPiece)));
 
         /// <summary>The piece's bounds at every allowed angle, degree by degree.</summary>
         public IReadOnlyList<(double Width, double Height)> TurnedSizes => turnedSizes ??= MeasureTurned();
@@ -130,7 +133,10 @@ internal sealed class MaterialNest
                 : stock.Any(sheet => Fits(item, sheet)) ? null
                 : WhyTooLarge(item.Part);
             if (reason == null)
+            {
+                item.IsTight = !stock.Any(sheet => Fits(item, sheet, 2 * NestOutline.MaxGrowth));
                 continue;
+            }
             unplaced.Add(new UnplacedPart(item.Part, item.Count, reason));
             item.Count = 0;
         }
@@ -165,11 +171,11 @@ internal sealed class MaterialNest
     private bool HasRoom(SheetStock sheet) =>
         Math.Min(sheet.LengthMm, sheet.WidthMm) > 2 * settings.EffectiveMarginMm + 1;
 
-    private bool Fits(Waiting item, SheetStock sheet)
+    private bool Fits(Waiting item, SheetStock sheet, double growth = 0)
     {
         var margin = 2 * (settings.EffectiveMarginMm - LayoutCheck.Tolerance);
         return item.TurnedSizes.Any(size =>
-            size.Width <= sheet.LengthMm - margin && size.Height <= sheet.WidthMm - margin);
+            size.Width + growth <= sheet.LengthMm - margin && size.Height + growth <= sheet.WidthMm - margin);
     }
 
     private PartTurning TurningOf(CutPart part) => part.MayTurn ? settings.Turning : PartTurning.None;
@@ -229,7 +235,7 @@ internal sealed class MaterialNest
         {
             sheets.Remove(sheet);
             foreach (var placed in sheet.Parts)
-                waiting.Single(item => ReferenceEquals(item.Part, placed.Part)).Count++;
+                waiting.First(item => ReferenceEquals(item.Part, placed.Part)).Count++;
         }
         for (var i = 0; i < sheets.Count; i++)
             sheets[i] = sheets[i] with { Number = i + 1 };
@@ -241,6 +247,9 @@ internal sealed class MaterialNest
         var search = NestingEngineRegistry.Create(SearchEngine);
         if (settings.StopWhenSettled)
             search = new SettlingEngine(search, settings.SettleTime);
+        // When sheets run out the engine is asked twice, with pieces in holes and without, each time for the limit.
+        if (offered.All(sheet => sheet.Quantity != null))
+            limit /= 2;
         return Run(new DeadlineNestingEngine(search, limit), SearchEngine, items, offered)
             ?? Run(NestingEngineRegistry.Create(QuickEngine), QuickEngine, items, offered);
     }
@@ -291,7 +300,7 @@ internal sealed class MaterialNest
 
     private Offered? ToOffer(SheetStock sheet, string id, double? cost)
     {
-        // Outlines laid out reach a little past the true pieces, so a piece that just fits needs this much.
+        // A piece that just fits must not fail on rounding, and the finished layout is measured anyway.
         var margin = Math.Max(0, settings.EffectiveMarginMm - LayoutCheck.Tolerance) / MmPerUnit;
         var gap = settings.EffectiveGapMm / MmPerUnit;
         var spacing = new Spacing(margin, margin);
@@ -319,7 +328,7 @@ internal sealed class MaterialNest
         }
     }
 
-    private static IEnumerable<Vector> ToPoints(PathD path) => 
+    private static IEnumerable<Vector> ToPoints(PathD path) =>
         path.Select(point => new Vector(point.x / MmPerUnit, point.y / MmPerUnit));
 
     private static OpenNest.CNC.Program ToProgram(Region shape)
