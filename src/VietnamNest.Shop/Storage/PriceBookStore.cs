@@ -12,13 +12,16 @@ public sealed class PriceBookStore(ShopFolder folder)
 
     public Loaded<PriceBook> Load() => store.Load();
 
-    /// <summary>Saves the prices as the shop's own and returns them as saved.</summary>
-    public PriceBook Save(PriceBook book)
+    /// <summary>
+    /// Saves the prices and returns them as saved. They count as the shop's own unless
+    /// <paramref name="isSample"/> says the shop has not confirmed them yet.
+    /// </summary>
+    public PriceBook Save(PriceBook book, bool isSample = false)
     {
         var own = book with
         {
             Version = NewestVersion,
-            IsSample = false,
+            IsSample = isSample,
             UpdatedOn = DateOnly.FromDateTime(folder.Now),
         };
         store.Save(own);

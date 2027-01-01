@@ -51,9 +51,10 @@ public sealed class ShopSession
     /// <summary>What was wrong with the price file when it was last read; null when nothing was.</summary>
     public DataProblem? PriceProblem { get; private set; }
 
-    public void SavePrices(PriceBook book)
+    /// <param name="isSample">True while the shop has not said that these prices are its own.</param>
+    public void SavePrices(PriceBook book, bool isSample = false)
     {
-        prices = new PriceState(PriceBooks.Save(book));
+        prices = new PriceState(PriceBooks.Save(book, isSample));
         PriceProblem = null;
     }
 
@@ -102,9 +103,9 @@ public sealed class ShopSession
     public Quote QuoteFor(JobLayout layout, IReadOnlyList<SellingPrice?> chosen, IReadOnlyList<QuoteLine> extras)
     {
         var offers = layout.Signs
-            .Select((sign, i) => (sign.Build, Price: OnCostOf(sign, chosen.ElementAtOrDefault(i) ?? SuggestPrice(sign))))
-            .Where(sign => sign.Price is not null)
-            .Select(sign => new SignOffer(sign.Build, sign.Price!)).ToList();
+            .Select((sign, i) => (Sign: sign, Price: chosen.ElementAtOrDefault(i) ?? SuggestPrice(sign)))
+            .Where(offer => offer.Price is not null)
+            .Select(offer => new SignOffer(offer.Sign.Build, OnCostOf(offer.Sign, offer.Price!))).ToList();
         if (layout.Laser is not { } laser)
             return QuoteBuilder.ForSigns(offers, extras, Prices);
         return offers.Count == 0
@@ -134,6 +135,12 @@ public sealed class ShopSession
             return choice with { Settings = choice.Settings with { FileCode = code } };
         }).ToList();
     }
+
+    /// <summary>The id of the file format a kind of material goes to unless another is chosen.</summary>
+    public string UsualFormatOf(MaterialFamily family) => machines.FormatFor(family);
+
+    /// <summary>Sends every sheet of this kind to one format from now on.</summary>
+    public void SetUsualFormat(MaterialFamily family, string formatId) => machines.SetFormat(family, formatId);
 
     /// <summary>Bit, speed and depth to begin a test cut with. The worker must say where Z0 is.</summary>
     public RouterSettings StartingRouter(string materialId, RouterZero zero) =>
@@ -199,8 +206,8 @@ public sealed class ShopSession
 
     private static bool IsEmpty(DraftedSign sign) => sign.Build.Artwork.Glyphs.Count == 0;
 
-    /// <summary>A price keeps what the shop chose, or typed over it, and takes the cost of the sheets as laid out.</summary>
-    private static SellingPrice? OnCostOf(SignDraft sign, SellingPrice? price) => price is null ? null : price with
+    /// <summary>Keeps what the shop chose, or typed over it, and takes the cost of the sheets as laid out.</summary>
+    private static SellingPrice OnCostOf(SignDraft sign, SellingPrice price) => price with
     {
         Copies = Math.Max(1, sign.Spec.Quantity),
         CostVnd = sign.Estimate.Cost.TotalVnd,

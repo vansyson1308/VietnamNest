@@ -12,34 +12,36 @@ internal sealed class SignNotices(SignContext context)
     private const double SmallestLoosePieceMm = 15;
     private const double LongSignMm = 4000;
 
-    public static Notice About(PieceGroup group, NoticeLevel level, string text) => new(level, text)
+    private enum LedTrouble
     {
-        Glyphs = group.Uses.Select(use => use.Glyph).Distinct().Order().ToList(),
+        NoneFits,
+        NoneFitsLengthwise,
+        SomeMissing,
+    }
+
+    /// <summary>One sentence about several pieces that have the same trouble.</summary>
+    public static Notice About(IEnumerable<PieceReading> readings, NoticeLevel level, string text) => new(level, text)
+    {
+        Glyphs = readings.SelectMany(reading => reading.Group.Uses).Select(use => use.Glyph).Distinct().Order()
+            .ToList(),
     };
 
-    public IEnumerable<Notice> ForPiece(PieceReading reading)
+    public IEnumerable<Notice> ForPieces(IReadOnlyList<PieceReading> readings)
     {
-        if (reading.Modules is { } modules && modules.DarkPoints.Count > 0)
-            yield return ForDarkPiece(reading, modules);
-        else if (reading.IsTooNarrow)
-            yield return ForNarrowStroke(reading);
-        else if (reading.Modules is { IsTight: true })
-            yield return ForTightModules(reading);
-        var group = reading.Group;
-        var (width, height) = (group.Shape.Width, group.Shape.Height);
-        if (Math.Max(width, height) < SmallestLoosePieceMm)
-        {
-            yield return About(group, NoticeLevel.Warning,
-                $"{PartNames.OfPiece(group)} chỉ {PartNames.Mm(width)} × {PartNames.Mm(height)} mm, "
-                + "dễ rơi mất khi cắt. Chừa cầu nối hoặc cắt dư vài cái.");
-        }
-        if (!context.Construction.IsPanel && NarrowSpots.FindGap(group.Shape, UsualBitMm) is { } gap)
-        {
-            var needed = Math.Ceiling(group.HeightMm * UsualBitMm / gap / 10) * 10;
-            yield return About(group, NoticeLevel.Warning,
-                $"{PartNames.OfPiece(group)} có khe chỉ rộng {PartNames.Mm(gap)} mm, dao 3 mm không lọt. "
-                + $"Cắt bằng laser, hoặc chữ phải cao từ {PartNames.Mm(needed)} mm.");
-        }
+        var dark = readings.Where(IsDark).ToList();
+        var narrow = readings.Except(dark).Where(reading => reading.IsTooNarrow).ToList();
+        var tight = readings.Except(dark).Except(narrow).Where(reading => reading.Modules is { IsTight: true }).ToList();
+        foreach (var same in dark.GroupBy(reading => (TroubleOf(reading), reading.Group.First.IsBody)))
+            yield return ForDarkPieces([.. same], same.Key.Item1);
+        foreach (var same in narrow.GroupBy(reading => (reading.Group.First.IsBody, IsThinAllOver(reading))))
+            yield return ForNarrowStrokes([.. same]);
+        if (tight.Count > 0)
+            yield return ForTightModules(tight);
+        var small = readings.Where(reading => SizeOf(reading) < SmallestLoosePieceMm).ToList();
+        if (small.Count > 0)
+            yield return ForSmallPieces(small);
+        if (!context.Construction.IsPanel && ForNarrowGaps(readings) is { } gaps)
+            yield return gaps;
     }
 
     public IEnumerable<Notice> ForSides()
@@ -104,48 +106,94 @@ internal sealed class SignNotices(SignContext context)
         }
     }
 
-    private Notice ForDarkPiece(PieceReading reading, ModulePlacement modules)
+    private static bool IsDark(PieceReading reading) => reading.Modules is { DarkPoints.Count: > 0 };
+
+    private static double SizeOf(PieceReading reading) =>
+        Math.Max(reading.Group.Shape.Width, reading.Group.Shape.Height);
+
+    private LedTrouble TroubleOf(PieceReading reading)
     {
-        var group = reading.Group;
-        var name = PartNames.OfPiece(group);
-        var stroke = PartNames.Mm(reading.Map.TypicalStroke);
-        var module = context.Module!;
-        var size = $"{PartNames.Mm(module.LengthMm)} × {PartNames.Mm(module.WidthMm)} mm";
+        if (reading.Modules!.Modules.Count > 0)
+            return LedTrouble.SomeMissing;
         var fitsAcross = 2 * reading.Map.Field.Deepest >= context.FitAt(1).NarrowestStroke;
-        var trouble = (modules.Modules.Count, fitsAcross) switch
-        {
-            (0, false) => $"{name} chỉ rộng {stroke} mm, không đặt được LED.",
-            (0, true) => $"{name} rộng {stroke} mm nhưng module {size} không nằm lọt.",
-            _ => $"{name} có chỗ module {size} không vào được, sẽ tối hơn chỗ khác.",
-        };
-        var choices = new List<string>();
-        if (reading.SmallestHeightMm is { } height)
-            choices.Add($"chữ phải cao từ {PartNames.Mm(height)} mm");
-        if (fitsAcross)
-            choices.Add("dùng module ngắn hơn");
-        choices.Add(group.First.IsBody ? "chọn kiểu chữ không đèn" : "cắt dấu đặc không đèn");
-        var isHopeless = group.First.IsBody && modules.Modules.Count == 0;
-        return About(group, isHopeless ? NoticeLevel.Problem : NoticeLevel.Warning,
-            $"{trouble} {PartNames.Capitalize(string.Join(", hoặc ", choices))}.");
+        return fitsAcross ? LedTrouble.NoneFitsLengthwise : LedTrouble.NoneFits;
     }
 
-    private Notice ForNarrowStroke(PieceReading reading)
+    private Notice ForDarkPieces(List<PieceReading> same, LedTrouble trouble)
+    {
+        var name = PartNames.OfPieces(same.Select(reading => reading.Group));
+        var stroke = Range(same.Select(reading => reading.Map.TypicalStroke));
+        var module = context.Module!;
+        var size = $"{PartNames.Mm(module.LengthMm)} × {PartNames.Mm(module.WidthMm)} mm";
+        var what = trouble switch
+        {
+            LedTrouble.NoneFits => $"{name} chỉ rộng {stroke} mm, không đặt được LED.",
+            LedTrouble.NoneFitsLengthwise => $"{name} rộng {stroke} mm nhưng module {size} không nằm lọt.",
+            _ => $"{name} có chỗ module {size} không vào được, sẽ tối hơn chỗ khác.",
+        };
+        var isBody = same[0].Group.First.IsBody;
+        var choices = new List<string>();
+        if (same.TrueForAll(reading => reading.SmallestHeightMm is not null))
+            choices.Add($"chữ phải cao từ {PartNames.Mm(same.Max(reading => reading.SmallestHeightMm!.Value))} mm");
+        if (trouble != LedTrouble.NoneFits)
+            choices.Add("dùng module ngắn hơn");
+        choices.Add(isBody ? "chọn kiểu chữ không đèn" : "cắt dấu đặc không đèn");
+        var isHopeless = isBody && trouble != LedTrouble.SomeMissing;
+        return About(same, isHopeless ? NoticeLevel.Problem : NoticeLevel.Warning,
+            $"{what} {PartNames.Capitalize(string.Join(", hoặc ", choices))}.");
+    }
+
+    // A letter with a few fine ends can still be made with care; one drawn in thin lines cannot.
+    private bool IsThinAllOver(PieceReading reading) =>
+        reading.Map.TypicalStroke < context.Construction.MinimumStrokeMm;
+
+    private Notice ForNarrowStrokes(List<PieceReading> same)
     {
         var least = PartNames.Mm(context.Construction.MinimumStrokeMm);
         var (trouble, otherwise) = context.Sides is null
             ? ("dễ gãy khi cắt và dán", "chọn phông chữ đậm hơn")
             : ("khó uốn thành", "chọn kiểu chữ không có thành");
-        var stroke = PartNames.Mm(reading.NarrowestStrokeMm);
-        // A letter with a few fine ends can still be made with care; one drawn in thin lines cannot.
-        var isThinAllOver = reading.Map.TypicalStroke < context.Construction.MinimumStrokeMm;
-        var level = reading.Group.First.IsBody && isThinAllOver ? NoticeLevel.Problem : NoticeLevel.Warning;
-        var height = PartNames.Mm(reading.StrokeHeightMm);
-        return About(reading.Group, level,
-            $"{PartNames.OfPiece(reading.Group)} có nét chỉ rộng {stroke} mm, "
-            + $"{trouble} (cần từ {least} mm). Chữ phải cao từ {height} mm, hoặc {otherwise}.");
+        var level = same[0].Group.First.IsBody && IsThinAllOver(same[0]) ? NoticeLevel.Problem : NoticeLevel.Warning;
+        var height = PartNames.Mm(same.Max(reading => reading.StrokeHeightMm));
+        return About(same, level,
+            $"{PartNames.OfPieces(same.Select(reading => reading.Group))} có nét chỉ rộng "
+            + $"{Range(same.Select(reading => reading.NarrowestStrokeMm))} mm, {trouble} (cần từ {least} mm). "
+            + $"Chữ phải cao từ {height} mm, hoặc {otherwise}.");
     }
 
-    private Notice ForTightModules(PieceReading reading) => About(reading.Group, NoticeLevel.Info,
-        $"{PartNames.OfPiece(reading.Group)} hẹp, có module LED nằm cách thành dưới "
+    private Notice ForTightModules(List<PieceReading> same) => About(same, NoticeLevel.Info,
+        $"{PartNames.OfPieces(same.Select(reading => reading.Group))} hẹp, có module LED nằm cách thành dưới "
         + $"{PartNames.Mm(context.Rules.EdgeClearanceMm)} mm. Dán đúng theo dấu khắc trên đáy.");
+
+    private static Notice ForSmallPieces(List<PieceReading> same)
+    {
+        var smallest = same.MinBy(SizeOf)!.Group.Shape;
+        var least = same.Count == 1 ? "chỉ" : "nhỏ nhất";
+        return About(same, NoticeLevel.Warning,
+            $"{PartNames.OfPieces(same.Select(reading => reading.Group))} {least} {PartNames.Mm(smallest.Width)} × "
+            + $"{PartNames.Mm(smallest.Height)} mm, dễ rơi mất khi cắt. Chừa cầu nối hoặc cắt dư vài cái.");
+    }
+
+    private static Notice? ForNarrowGaps(IReadOnlyList<PieceReading> readings)
+    {
+        var gaps = readings.AsParallel().AsOrdered()
+            .Select(reading => (Reading: reading, Gap: NarrowSpots.FindGap(reading.Group.Shape, UsualBitMm)))
+            .Where(found => found.Gap is not null).ToList();
+        if (gaps.Count == 0)
+            return null;
+        var needed = gaps.Max(found =>
+            Math.Ceiling(found.Reading.Group.HeightMm * UsualBitMm / found.Gap!.Value / 10) * 10);
+        return About(gaps.Select(found => found.Reading), NoticeLevel.Warning,
+            $"{PartNames.OfPieces(gaps.Select(found => found.Reading.Group))} có khe chỉ rộng "
+            + $"{Range(gaps.Select(found => found.Gap!.Value))} mm, dao 3 mm không lọt. "
+            + $"Cắt bằng laser, hoặc chữ phải cao từ {PartNames.Mm(needed)} mm.");
+    }
+
+    /// <summary>"12" or "12 đến 14.5".</summary>
+    private static string Range(IEnumerable<double> values)
+    {
+        var sizes = values.ToList();
+        var (low, high) = (PartNames.Mm(sizes.Min()), PartNames.Mm(sizes.Max()));
+        return low == high ? low : $"{low} đến {high}";
+    }
 }
