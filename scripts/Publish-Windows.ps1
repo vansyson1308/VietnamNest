@@ -53,12 +53,13 @@ function Publish-App([string] $package) {
 function Remove-UnusedFiles([string] $package) {
     # OpenNest can guess part angles with a trained model through ONNX Runtime, and skips it when the
     # model is not there. None is shipped, so the 10 MB runtime would never be loaded.
-    if (Test-Path (Join-Path $package 'Models')) { throw 'A trained model is shipped: keep onnxruntime.dll.' }
+    if (Get-ChildItem $package -Recurse -Filter *.onnx) { throw 'A trained model is shipped: keep onnxruntime.dll.' }
     $unused = @(
         'onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'onnxruntime.lib', 'onnxruntime_providers_shared.lib',
         'Microsoft.Web.WebView2.Wpf.dll', 'Machines/cincinnati-*.json')
     foreach ($file in $unused) { Remove-Item (Join-Path $package $file) -ErrorAction SilentlyContinue }
     Get-ChildItem $package -Filter *.xml -File | Remove-Item
+    Remove-Item (Join-Path $package 'Models') -Recurse -ErrorAction SilentlyContinue
 }
 
 function Add-Papers([string] $package) {
