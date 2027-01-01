@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using VietnamNest.Shop.Pricing;
 
-namespace OpenNest.Product.Pages.Signs.Drawing;
+namespace OpenNest.Product.Pages.Signs.Pictures;
 
 /// <summary>Dimension lines the way drawings show them. Places are on the screen, lengths in millimeters.</summary>
 internal static class Dimensions

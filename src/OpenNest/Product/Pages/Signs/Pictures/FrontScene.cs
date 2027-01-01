@@ -4,12 +4,12 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using Clipper2Lib;
+using OpenNest.Product.Controls;
 using OpenNest.Product.Pages.Signs.Model;
 using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Signs;
-using ShopRegion = VietnamNest.Shop.Shapes.Region;
 
-namespace OpenNest.Product.Pages.Signs.Drawing;
+namespace OpenNest.Product.Pages.Signs.Pictures;
 
 /// <summary>The sign on the wall as the customer will see it, by day or lit at night.</summary>
 internal sealed class FrontScene : Scene
@@ -30,7 +30,8 @@ internal sealed class FrontScene : Scene
     private readonly IReadOnlyDictionary<int, NoticeLevel> marked;
     private readonly RectD letters;
 
-    public FrontScene(SignBuild build, PriceBook prices, bool isNight)
+    /// <param name="showsTrouble">Outlines letters with warnings, which customers need not see.</param>
+    public FrontScene(SignBuild build, PriceBook prices, bool isNight, bool showsTrouble)
     {
         (this.build, this.isNight) = (build, isNight);
         var construction = build.Spec.Construction;
@@ -45,7 +46,7 @@ internal sealed class FrontScene : Scene
         var rim = construction.Layers.FirstOrDefault(layer => layer.Role == LayerRole.Rim)?.RimWidthMm ?? 0;
         faces = build.Artwork.Glyphs.Select(glyph => rim > 0 ? glyph.Shape.Offset(-rim).Paths : glyph.Shape.Paths)
             .ToList();
-        marked = Marked(build.Notices);
+        marked = Marked(showsTrouble ? build.Notices : []);
     }
 
     public override RectD Bounds => panel ?? letters;
@@ -56,58 +57,53 @@ internal sealed class FrontScene : Scene
 
     public override string Caption => isNight && Light == Lighting.None ? "Kiểu này không có đèn" : "";
 
-    public override int GlyphAt(PointD point)
-    {
-        for (var i = 0; i < build.Artwork.Glyphs.Count; i++)
-        {
-            var shape = build.Artwork.Glyphs[i].Shape;
-            if (point.x >= shape.MinX && point.x <= shape.MaxX && point.y >= shape.MinY && point.y <= shape.MaxY)
-                return i;
-        }
-        return NoGlyph;
-    }
+    public override int MarginPixels => 48;
+    public override IReadOnlyList<ViewShape> Targets => TargetsOf(build.Artwork);
 
-    public override void Paint(Graphics graphics, SceneView view, int selected)
+    public override void Paint(Graphics graphics, ViewMap map, object? selected)
     {
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        PaintPanel(graphics, view);
-        var depth = System.Math.Clamp((float)build.ReturnDepthMm * view.Scale * 0.5f, 0, MostDepth);
+        PaintPanel(graphics, map);
+        var depth = System.Math.Clamp((float)(build.ReturnDepthMm * map.Scale * 0.5), 0, MostDepth);
         if (isNight)
-            PaintGlow(graphics, view);
+            PaintGlow(graphics, map);
         if (!IsPanel)
-            PaintSides(graphics, view, depth);
-        PaintFaces(graphics, view);
-        PaintMarks(graphics, view, selected);
-        PaintDimensions(graphics, view);
+            PaintSides(graphics, map, depth);
+        PaintFaces(graphics, map);
+        PaintMarks(graphics, map, selected);
+        PaintDimensions(graphics, map);
     }
 
-    private void PaintPanel(Graphics graphics, SceneView view)
+    private void PaintPanel(Graphics graphics, ViewMap map)
     {
         if (panel is not { } box)
             return;
-        var screen = view.ToScreen(box);
+        var screen = ToScreen(map, box);
         using var fill = new SolidBrush(AtNight(panelColor));
         using var edge = new Pen(Blend(panelColor, Color.Black, 0.35));
         graphics.FillRectangle(fill, screen);
         graphics.DrawRectangle(edge, screen.X, screen.Y, screen.Width, screen.Height);
     }
 
-    private void PaintSides(Graphics graphics, SceneView view, float depth)
+    private void PaintSides(Graphics graphics, ViewMap map, float depth)
     {
         if (depth < 1)
             return;
         using var side = new SolidBrush(AtNight(sideColor));
         foreach (var glyph in build.Artwork.Glyphs)
         {
+            using var path = ShapePainter.ToPath(glyph.Shape.Paths, map);
             for (var step = depth; step > 0; step -= 1)
             {
-                using var path = view.ToPath(glyph.Shape.Paths, step * 0.8f, step * 0.8f);
+                var state = graphics.Save();
+                graphics.TranslateTransform(step * 0.8f, step * 0.8f);
                 graphics.FillPath(side, path);
+                graphics.Restore(state);
             }
         }
     }
 
-    private void PaintFaces(Graphics graphics, SceneView view)
+    private void PaintFaces(Graphics graphics, ViewMap map)
     {
         var isLit = isNight && Light == Lighting.Front;
         using var rim = new SolidBrush(AtNight(sideColor));
@@ -115,22 +111,22 @@ internal sealed class FrontScene : Scene
         using var edge = new Pen(Color.FromArgb(isNight ? 40 : 90, 30, 36, 46));
         for (var i = 0; i < faces.Count; i++)
         {
-            using var outline = view.ToPath(build.Artwork.Glyphs[i].Shape.Paths);
+            using var outline = ShapePainter.ToPath(build.Artwork.Glyphs[i].Shape.Paths, map);
             if (HasRim)
                 graphics.FillPath(rim, outline);
-            using var face = view.ToPath(faces[i]);
+            using var face = ShapePainter.ToPath(faces[i], map);
             graphics.FillPath(fill, face);
             graphics.DrawPath(edge, outline);
         }
     }
 
     /// <summary>Light on the wall: a few wide, faint lines over each other.</summary>
-    private void PaintGlow(Graphics graphics, SceneView view)
+    private void PaintGlow(Graphics graphics, ViewMap map)
     {
         if (Light == Lighting.None)
             return;
-        var reach = System.Math.Clamp((float)letters.Height * view.Scale * 0.12f, 6, 46);
-        using var outline = view.ToPath(build.Artwork.Outline.Paths);
+        var reach = System.Math.Clamp((float)(letters.Height * map.Scale * 0.12), 6, 46);
+        using var outline = ShapePainter.ToPath(build.Artwork.Outline.Paths, map);
         for (var i = 1; i <= 6; i++)
         {
             using var pen = new Pen(Color.FromArgb(Light == Lighting.Halo ? 34 : 18, SignColors.WarmLight),
@@ -140,52 +136,57 @@ internal sealed class FrontScene : Scene
         }
     }
 
-    private void PaintMarks(Graphics graphics, SceneView view, int selected)
+    private void PaintMarks(Graphics graphics, ViewMap map, object? selected)
     {
         foreach (var (glyph, level) in marked.Where(mark => mark.Key < faces.Count && mark.Value > NoticeLevel.Info))
             Outline(glyph, level == NoticeLevel.Problem ? Theme.Problem : Theme.Warning, 1.6f);
-        if (selected >= 0 && selected < faces.Count)
-            Outline(selected, Theme.Accent, 3);
+        if (selected is int picked && picked < faces.Count)
+            Outline(picked, Theme.Accent, 3);
 
         void Outline(int glyph, Color color, float width)
         {
-            using var path = view.ToPath(build.Artwork.Glyphs[glyph].Shape.Paths);
+            using var path = ShapePainter.ToPath(build.Artwork.Glyphs[glyph].Shape.Paths, map);
             using var pen = new Pen(color, width) { LineJoin = LineJoin.Round };
             graphics.DrawPath(pen, path);
         }
     }
 
-    private void PaintDimensions(Graphics graphics, SceneView view)
+    private void PaintDimensions(Graphics graphics, ViewMap map)
     {
         if (letters.Width <= 0)
             return;
         var color = isNight ? Color.FromArgb(168, 178, 194) : Theme.Muted;
-        var all = view.ToScreen(Bounds);
+        var all = ToScreen(map, Bounds);
         Dimensions.Horizontal(graphics, all.Left, all.Right, all.Bottom + 30, Bounds.Width, color, Background);
         Dimensions.Vertical(graphics, all.Left - 26, all.Top, all.Bottom, Bounds.Height, color, Background);
-        foreach (var line in build.Artwork.Glyphs.Where(glyph => char.IsLetterOrDigit(glyph.Text[0]))
-            .GroupBy(glyph => glyph.Line).Where(_ => build.Spec.Artwork is null))
+        if (build.Spec.Artwork is null)
+            PaintLetterHeights(graphics, map, all.Right + 28, color);
+    }
+
+    private void PaintLetterHeights(Graphics graphics, ViewMap map, float x, Color color)
+    {
+        foreach (var line in build.Artwork.Glyphs.GroupBy(glyph => glyph.Line))
         {
-            var bottom = (line.Min(glyph => Baseline(glyph)), line.First().HeightMm);
-            var (from, to) = (view.ToScreen(0, bottom.Item1), view.ToScreen(0, bottom.Item1 + bottom.HeightMm));
-            Dimensions.Vertical(graphics, all.Right + 28, to.Y, from.Y, bottom.HeightMm, color, Background);
+            var height = line.First().HeightMm;
+            var baseline = BaselineOf(line, height);
+            Dimensions.Vertical(graphics, x, map.ToScreen(0, baseline + height).Y, map.ToScreen(0, baseline).Y, height,
+                color, Background);
         }
     }
 
-    // A plain capital stands on the baseline; marks below and tails hang under it.
-    private static double Baseline(SignGlyph glyph) => glyph.Shape.MinY;
+    /// <summary>Where capitals stand: dots and tails hang below it, so the most common lowest point counts.</summary>
+    private static double BaselineOf(IEnumerable<SignGlyph> line, double height) => line
+        .GroupBy(glyph => System.Math.Round(glyph.Shape.MinY / (height * 0.05)))
+        .OrderByDescending(group => group.Count()).ThenByDescending(group => group.Key)
+        .First().Max(glyph => glyph.Shape.MinY);
 
     private RectD? PanelBox(SignConstruction construction)
     {
-        if (build.Spec.Panel is { } asked)
-        {
-            var (x, y) = ((letters.Width - asked.WidthMm) / 2, (letters.Height - asked.HeightMm) / 2);
-            return new RectD(x, y, x + asked.WidthMm, y + asked.HeightMm);
-        }
-        var around = System.Math.Max(60, letters.Height * 0.2);
-        return construction.IsPanel
-            ? new RectD(-around, -around, letters.Width + around, letters.Height + around)
-            : null;
+        var size = build.Spec.Panel ?? (construction.IsPanel ? SignBuilder.UsualPanel(build.Artwork, "") : null);
+        if (size is null || letters.Width <= 0)
+            return null;
+        var (x, y) = ((letters.Width - size.WidthMm) / 2, (letters.Height - size.HeightMm) / 2);
+        return new RectD(x, y, x + size.WidthMm, y + size.HeightMm);
     }
 
     private Color SideColor(SignConstruction construction) => construction switch
@@ -198,10 +199,6 @@ internal sealed class FrontScene : Scene
     };
 
     private Color AtNight(Color color) => isNight ? Blend(color, NightWall, 0.72) : color;
-
-    private static Color Blend(Color color, Color with, double share) => Color.FromArgb(
-        (int)(color.R + (with.R - color.R) * share), (int)(color.G + (with.G - color.G) * share),
-        (int)(color.B + (with.B - color.B) * share));
 
     private static Dictionary<int, NoticeLevel> Marked(IReadOnlyList<Notice> notices)
     {
