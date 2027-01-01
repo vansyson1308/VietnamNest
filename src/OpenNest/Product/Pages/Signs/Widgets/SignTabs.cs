@@ -72,7 +72,10 @@ internal sealed class SignTabs : Control
             TextRenderer.DrawText(graphics, titles[i], isOn ? Theme.SmallBold : Theme.Small, text,
                 isOn ? Theme.Accent : Theme.Text, Painting.OneLine);
             if (CanClose)
-                Icons.Draw(graphics, IconKind.Close, CloseBox(box), i == hot && isOnClose ? Theme.Problem : Theme.Muted);
+            {
+                Icons.Draw(graphics, IconKind.Close, CloseBox(box),
+                    i == hot && isOnClose ? Theme.Problem : Theme.Muted);
+            }
         }
         if (Focused && ShowFocusCues)
             Painting.FocusRing(graphics, BoxOf(selected));

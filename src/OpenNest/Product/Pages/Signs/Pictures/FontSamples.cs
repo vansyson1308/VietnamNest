@@ -67,7 +67,8 @@ internal sealed class FontSamples(InstalledFonts fonts)
             return new Sample([], RectangleF.Empty);
         var points = outlines.SelectMany(outline => outline).ToList();
         var (left, bottom) = (points.Min(point => point.X), points.Min(point => point.Y));
-        return new Sample(outlines, new RectangleF(left, bottom, System.Math.Max(1, points.Max(point => point.X) - left),
-            System.Math.Max(1, points.Max(point => point.Y) - bottom)));
+        var (right, top) = (points.Max(point => point.X), points.Max(point => point.Y));
+        return new Sample(outlines, new RectangleF(left, bottom, System.Math.Max(1, right - left),
+            System.Math.Max(1, top - bottom)));
     }
 }

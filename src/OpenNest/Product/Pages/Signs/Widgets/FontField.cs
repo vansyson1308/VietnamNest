@@ -147,7 +147,9 @@ internal sealed class FontList : Panel
     public FontList(FontShelf shelf, FontChoice? current, string text)
     {
         (this.shelf, this.current) = (shelf, current);
-        sample = text.Trim() is { Length: > 0 } typed ? typed[..System.Math.Min(typed.Length, LongestSample)] : UsualSample;
+        sample = text.Trim() is { Length: > 0 } typed
+            ? typed[..System.Math.Min(typed.Length, LongestSample)]
+            : UsualSample;
         BackColor = Theme.Surface;
         list = new SmoothList
         {

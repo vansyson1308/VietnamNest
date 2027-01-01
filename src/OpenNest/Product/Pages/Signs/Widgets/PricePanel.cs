@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
@@ -31,13 +32,14 @@ internal sealed class PricePanel : Panel
         var ownRow = Ui.Columns(Theme.Gap, [1, 0], Ui.Text("Hoặc tự đặt giá 1 bộ"), own);
         var addExtra = new LinkButton("Lắp đặt, khung sắt, khoản khác", IconKind.Add);
         var terms = new LinkButton("Giảm giá, VAT, hẹn giao", IconKind.Edit);
-        var top = Ui.Stack(Theme.Gap, Ui.Section("Giá bán biển này"), sample, kept, options, ownRow, costLink,
-            Ui.Section("Cả đơn"), extras, addExtra, terms);
+        var top = Ui.Stack(Theme.Gap, Ui.Section("Giá bán biển này"), HideButton, sample, kept, options, ownRow,
+            costLink, Ui.Section("Cả đơn"), extras, addExtra, terms);
         top.Dock = DockStyle.Top;
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(Theme.Space) };
         scroll.Controls.Add(top);
         Controls.Add(scroll);
         Controls.Add(Bottom());
+        HideButton.Click += (_, _) => HideClicked?.Invoke(this, EventArgs.Empty);
         options.Picked += method => desk.Edit(input => input.WithItem(input.Item with { Method = method }));
         own.ValueChanged += (_, _) => PickOwn();
         costLink.Click += (_, _) => ShowCost();
@@ -50,9 +52,13 @@ internal sealed class PricePanel : Panel
         });
     }
 
+    /// <summary>A customer is coming, or has left.</summary>
+    public event EventHandler? HideClicked;
+
     /// <summary>With a customer beside the screen: no cost, no profit.</summary>
     public bool HidesCost { get; set; }
 
+    public LinkButton HideButton { get; } = new("Ẩn giá vốn (F8)");
     public PrimaryButton StepButton { get; } = new("Xếp tấm") { AutoSize = false, Height = 44 };
     public QuietButton SaveButton { get; } = new("Lưu", IconKind.Save);
     public QuietButton PrintButton { get; } = new("In", IconKind.Print);

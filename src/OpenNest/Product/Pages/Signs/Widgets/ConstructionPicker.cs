@@ -135,7 +135,8 @@ internal sealed class ConstructionPicker : Control
         var isOn = index == selected;
         Painting.Box(graphics, box, isOn ? Theme.AccentSoft : Theme.Surface,
             isOn ? Theme.Accent : index == hot ? Theme.Muted : Theme.Border);
-        var picture = new RectangleF(box.X + CardPadding, box.Y + CardPadding, box.Width - CardPadding * 2, PictureHeight);
+        var picture = new RectangleF(box.X + CardPadding, box.Y + CardPadding, box.Width - CardPadding * 2,
+            PictureHeight);
         SectionPicture.Draw(graphics, kinds[index], picture);
         var text = new Rectangle(box.X + 4, (int)picture.Bottom + 6, box.Width - 8, Theme.Small.Height * 2);
         TextRenderer.DrawText(graphics, kinds[index].Name, isOn ? Theme.SmallBold : Theme.Small, text, Theme.Text,

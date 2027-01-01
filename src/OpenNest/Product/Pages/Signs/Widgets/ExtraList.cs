@@ -36,7 +36,8 @@ internal sealed class ExtraList : Control
     public void Show(IReadOnlyList<ExtraItem> shown)
     {
         items = shown;
-        AccessibleName = string.Join(". ", items.Select(item => $"{item.Name} {VietnameseMoney.Format(item.PriceVnd)}"));
+        AccessibleName = string.Join(". ",
+            items.Select(item => $"{item.Name} {VietnameseMoney.Format(item.PriceVnd)}"));
         Height = TotalHeight;
         Invalidate();
     }

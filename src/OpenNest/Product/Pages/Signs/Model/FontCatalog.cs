@@ -15,7 +15,7 @@ public static class FontCatalog
     // Heavy and even strokes hold LEDs. All of these come with Windows except the last.
     private static readonly string[] GoodForSigns = ["Arial", "Tahoma", "Segoe UI", "Verdana", "DejaVu Sans"];
 
-    /// <summary>Fonts whose name holds the typed words, the ones that write Vietnamese unless all are asked for.</summary>
+    /// <summary>Fonts whose name holds the typed words; those without Vietnamese marks only when asked for.</summary>
     public static IReadOnlyList<InstalledFont> Find(IReadOnlyList<InstalledFont> fonts, string typed,
         bool onlyVietnamese)
     {

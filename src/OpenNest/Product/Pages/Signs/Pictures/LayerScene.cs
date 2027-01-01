@@ -89,7 +89,8 @@ internal sealed class LayerScene : Scene
 
     private void PaintLeds(Graphics graphics, ViewMap map, LedModule size)
     {
-        var (length, width) = ((float)(size.LengthMm * map.Scale), (float)(size.WidthMm * map.Scale));
+        var length = (float)(size.LengthMm * map.Scale);
+        var width = System.Math.Max(2, (float)(size.WidthMm * map.Scale));
         PaintWires(graphics, map);
         foreach (var led in build.Leds!.Positions)
         {
@@ -98,7 +99,7 @@ internal sealed class LayerScene : Scene
             graphics.TranslateTransform(at.X, at.Y);
             graphics.RotateTransform((float)(-led.Radians * 180 / System.Math.PI));
             using var fill = new SolidBrush(ColorOf(led.Run));
-            graphics.FillRectangle(fill, -length / 2, -System.Math.Max(2, width) / 2, length, System.Math.Max(2, width));
+            graphics.FillRectangle(fill, -length / 2, -width / 2, length, width);
             graphics.Restore(state);
         }
     }

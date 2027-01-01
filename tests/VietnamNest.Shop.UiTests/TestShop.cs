@@ -1,4 +1,5 @@
 using VietnamNest.Shop.Fonts;
+using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Storage;
 using VietnamNest.Shop.Workflows;
 
@@ -16,6 +17,10 @@ internal sealed class TestShop : IDisposable
     }
 
     public ShopSession Session { get; }
+
+    /// <summary>A font with every Vietnamese letter that is the same on every computer.</summary>
+    public FontChoice BoldFont => Session.Fonts.List()
+        .First(font => font.Family == "DejaVu Sans" && font.Style == "Bold").ToChoice();
 
     public void Dispose()
     {

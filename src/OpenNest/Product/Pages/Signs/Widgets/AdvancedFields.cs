@@ -102,7 +102,8 @@ internal sealed class AdvancedFields : StackGrid
 
     private void Listen()
     {
-        spacing.ValueChanged += (_, _) => EditLines(spacing, (line, mm) => line with { LetterSpacingMm = mm }, "spacing");
+        spacing.ValueChanged += (_, _) =>
+            EditLines(spacing, (line, mm) => line with { LetterSpacingMm = mm }, "spacing");
         gap.ValueChanged += (_, _) => EditLines(gap, (line, mm) => line with { GapBelowMm = mm }, "gap");
         align.Picked += (_, _) => desk.Edit(input => input.WithSpec(spec => spec with
         {

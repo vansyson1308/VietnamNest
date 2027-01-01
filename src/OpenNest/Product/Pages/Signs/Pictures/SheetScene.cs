@@ -82,7 +82,8 @@ internal sealed class SheetScene : Scene
     private static void PaintLeftover(Graphics graphics, ViewMap map, OffcutProposal leftover)
     {
         using var path = ShapePainter.ToPath(leftover.OnSheet.Paths, map);
-        using var fill = new HatchBrush(HatchStyle.LightUpwardDiagonal, Color.FromArgb(120, Theme.Good), Theme.GoodSoft);
+        using var fill = new HatchBrush(HatchStyle.LightUpwardDiagonal, Color.FromArgb(120, Theme.Good),
+            Theme.GoodSoft);
         using var edge = new Pen(Theme.Good, 1.4f) { DashStyle = DashStyle.Dash };
         graphics.FillPath(fill, path);
         graphics.DrawPath(edge, path);

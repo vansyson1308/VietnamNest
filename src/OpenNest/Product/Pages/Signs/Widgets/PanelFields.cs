@@ -19,7 +19,12 @@ internal sealed class PanelFields : StackGrid
 
     private readonly SignDesk desk;
     private readonly ShopSession session;
-    private readonly CheckBox has = new() { Text = "Có tấm nền phía sau chữ", AutoSize = true, Margin = new Padding(0) };
+    private readonly CheckBox has = new()
+    {
+        Text = "Có tấm nền phía sau chữ",
+        AutoSize = true,
+        Margin = new Padding(0),
+    };
     private readonly TableLayoutPanel size;
     private readonly NumberBox width = new("mm", 50, 50_000, 0) { MayBeEmpty = true };
     private readonly NumberBox height = new("mm", 50, 20_000, 0) { MayBeEmpty = true };
@@ -81,8 +86,9 @@ internal sealed class PanelFields : StackGrid
         var isEmpty = width.Value is null && height.Value is null;
         if (usual is null && (width.Value is null || height.Value is null))
             return;
-        var panel = isEmpty && isCutOut ? null : new PanelSpec(width.Value ?? usual!.WidthMm,
-            height.Value ?? usual!.HeightMm, desk.Input.Item.Spec.Panel?.MaterialId ?? usual?.MaterialId ?? UsualMaterial);
+        var id = desk.Input.Item.Spec.Panel?.MaterialId ?? usual?.MaterialId ?? UsualMaterial;
+        var panel = isEmpty && isCutOut ? null
+            : new PanelSpec(width.Value ?? usual!.WidthMm, height.Value ?? usual!.HeightMm, id);
         desk.Edit(input => input.WithSpec(spec => spec with { Panel = panel }), field);
     }
 

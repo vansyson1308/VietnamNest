@@ -12,6 +12,9 @@ using VietnamNest.Shop.Workflows;
 
 namespace OpenNest.Product.Pages.Signs.Model;
 
+/// <summary>Lays sheets out, telling how far it is.</summary>
+public delegate Task<JobLayout> LayoutWork(IProgress<NestProgressNote>? progress, CancellationToken cancel);
+
 /// <summary>
 /// The sign page without its window: what was typed, what it comes to, and which step is next. Results are
 /// worked out in the background a moment after the last edit; until then the old ones stay, marked as old.
@@ -158,6 +161,25 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
 
     public void Redo() => Travel(history.Redo);
 
+    /// <summary>Gives lines without a font this one, once the list of fonts is read. Not a step to undo.</summary>
+    public void FillInFont(FontChoice font)
+    {
+        if (Input.Items.All(item => item.Spec.Lines.All(line => line.Font is not null)))
+            return;
+        history.Replace(Input with
+        {
+            Items = Input.Items.Select(item => item with
+            {
+                Spec = item.Spec with
+                {
+                    Lines = item.Spec.Lines.Select(line => line with { Font = line.Font ?? font }).ToList(),
+                },
+            }).ToList(),
+        });
+        Recalculate(TimeSpan.Zero);
+        Changed?.Invoke();
+    }
+
     /// <summary>Works everything out again, after the price list changed on another page.</summary>
     public void Refresh()
     {
@@ -167,8 +189,9 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
 
     public SignDraft? DraftOf(SignItem item) => drafts.GetValueOrDefault(item.Key)?.Draft;
 
-    public async Task LayOutAsync(LayoutOptions options, IProgress<NestProgressNote>? progress,
-        CancellationToken cancel)
+    /// <summary>Lays out every sign of the order. An edit to a sign meanwhile makes the result useless.</summary>
+    /// <param name="run">Runs the work away from the window; gives back null when the person stopped it.</param>
+    public async Task LayOutAsync(LayoutOptions options, Func<LayoutWork, Task<JobLayout?>> run)
     {
         DropEmptySigns();
         var (specs, customer, prices) = (Input.Specs, Input.Customer, session.Prices);
@@ -176,8 +199,11 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
         Changed?.Invoke();
         try
         {
-            var layout = await session.LayOutAsync(specs, null, customer,
-                options with { OrderNumber = Order?.Number }, progress, cancel);
+            var ownOffcuts = options with { OrderNumber = Order?.Number };
+            var layout = await run((progress, cancel) =>
+                session.LayOutAsync(specs, null, customer, ownOffcuts, progress, cancel));
+            if (layout is null)
+                return;
             laidOut = new LaidOutJob(layout, specs, customer.Kind, prices);
             (isPrinted, isExported) = (false, false);
         }
@@ -246,7 +272,7 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
         (Layout?.Signs ?? Input.Items.Select(DraftOf).OfType<SignDraft>()).Select(draft => draft.Build).ToList();
 
     /// <summary>A tab opened and never typed in is not part of the order.</summary>
-    private void DropEmptySigns()
+    public void DropEmptySigns()
     {
         var items = Input.Items.Where(item => HasArtwork(item.Spec)).ToList();
         if (items.Count == 0 || items.Count == Input.Items.Count)
@@ -336,7 +362,7 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
         Changed?.Invoke();
     }
 
-    /// <summary>The laid out signs at the prices of the customer typed now, whose kind may have changed since.</summary>
+    /// <summary>The laid out signs at the prices of the customer typed now, which may be another kind.</summary>
     private IReadOnlyList<SignDraft> PricedFor(LaidOutJob job) => job.Kind == Input.Customer.Kind
         ? job.Layout.Signs
         : job.Layout.Signs.Select(sign => sign with
