@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using VietnamNest.Shop.Documents;
 using VietnamNest.Shop.Fonts;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Signs;
@@ -80,6 +81,10 @@ internal static class SelfCheck
         });
         Require(session.Orders.Load(order.Number).Quote.TotalVnd == quote.TotalVnd, "Đơn đọc lại khác lúc lưu.");
         Done($"Lưu đơn {order.Number}: {quote.TotalVnd:0} đ");
+
+        var quotePaper = Path.Combine(folder, "bao-gia.pdf");
+        ShopDocuments.WriteQuote(order, new ShopProfile { Name = "Xưởng thử" }, [draft.Build], quotePaper);
+        Done($"In báo giá: {new FileInfo(quotePaper).Length / 1024} KB");
 
         var export = session.ExportCutting(layout, session.DefaultMachines(layout, order.Number),
             Path.Combine(folder, "file-cat"), overwrite: true);

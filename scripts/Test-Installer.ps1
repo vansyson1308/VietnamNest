@@ -122,6 +122,7 @@ function Test-CutFiles {
     Assert ($check.WaitForExit(180000)) 'the self check ends'
     Get-Content (Join-Path $folder 'ket-qua.txt') -Encoding utf8 | ForEach-Object { Write-Host "    $_" }
     Assert ($check.ExitCode -eq 0) 'the self check is good'
+    Assert ((Get-Item (Join-Path $folder 'bao-gia.pdf')).Length -gt 10KB) 'there is a quote to print'
     Assert ((Get-ChildItem (Join-Path $folder 'file-cat') -Recurse -File).Count -gt 0) 'there are cut files'
 }
 
