@@ -57,7 +57,8 @@ internal static class LayoutCheck
         switch (control)
         {
             case ShopButton button:
-                if (button.Text.Length == 0 && (string.IsNullOrEmpty(button.AccessibleName) || Ui.TipOf(button).Length == 0))
+                if (button.Text.Length == 0
+                    && (string.IsNullOrEmpty(button.AccessibleName) || Ui.TipOf(button).Length == 0))
                     problems.Add($"{PathOf(button)} has no text and no tooltip");
                 CheckSize(button, button.GetPreferredSize(Size.Empty), problems);
                 break;

@@ -1,4 +1,6 @@
 #nullable enable
+using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -7,6 +9,9 @@ namespace OpenNest.Product.Controls;
 /// <summary>A table with tall rows, no lines but thin ones between rows, and whole-row selection.</summary>
 internal class ShopGrid : DataGridView
 {
+    private readonly Dictionary<string, Action<Graphics, Rectangle, object?>> painters = [];
+    private string emptyText = "";
+
     public ShopGrid()
     {
         DoubleBuffered = true;
@@ -52,9 +57,30 @@ internal class ShopGrid : DataGridView
             Padding = new Padding(6, 0, 6, 0),
         };
         DataError += (_, e) => e.ThrowException = false;
+        CellDoubleClick += (_, e) =>
+        {
+            if (e.RowIndex >= 0)
+                RowActivated?.Invoke(this, EventArgs.Empty);
+        };
     }
 
-    /// <summary>A column with its own width, or sharing what is left when <paramref name="fill"/> is above zero.</summary>
+    /// <summary>A double click or Enter on the selected row.</summary>
+    public event EventHandler? RowActivated;
+
+    /// <summary>Shown in the middle while there are no rows: what to do to get some.</summary>
+    public string EmptyText
+    {
+        get => emptyText;
+        set
+        {
+            emptyText = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>
+    /// A column with its own width, or sharing what is left when <paramref name="fill"/> is above zero.
+    /// </summary>
     public DataGridViewTextBoxColumn AddText(string name, string header, int width, int fill = 0, bool isRight = false)
     {
         var column = new DataGridViewTextBoxColumn();
@@ -65,6 +91,17 @@ internal class ShopGrid : DataGridView
             column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
         }
         return column;
+    }
+
+    /// <summary>
+    /// A column drawn by the page from the row's tag. Give the cell a text too: it is what screen readers
+    /// read.
+    /// </summary>
+    public DataGridViewTextBoxColumn AddPainted(string name, string header, int width,
+        Action<Graphics, Rectangle, object?> paint, int fill = 0)
+    {
+        painters[name] = paint;
+        return AddText(name, header, width, fill);
     }
 
     public void Add(DataGridViewColumn column, string name, string header, int width, int fill = 0)
@@ -101,5 +138,48 @@ internal class ShopGrid : DataGridView
         ClearSelection();
         Rows[at].Selected = true;
         CurrentCell = Rows[at].Cells[Columns.GetFirstColumn(DataGridViewElementStates.Visible)!.Index];
+    }
+
+    /// <summary>Adds a row that stands for an object.</summary>
+    public DataGridViewRow AddRow(object tag, params object?[] values)
+    {
+        var row = Rows[Rows.Add(values)];
+        row.Tag = tag;
+        return row;
+    }
+
+    protected override void OnCellPainting(DataGridViewCellPaintingEventArgs e)
+    {
+        base.OnCellPainting(e);
+        if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Graphics is null
+            || !painters.TryGetValue(Columns[e.ColumnIndex].Name, out var paint))
+        {
+            return;
+        }
+        e.PaintBackground(e.CellBounds, true);
+        var box = e.CellBounds;
+        var padding = DefaultCellStyle.Padding;
+        paint(e.Graphics, new Rectangle(box.X + padding.Left, box.Y, box.Width - padding.Horizontal, box.Height - 1),
+            Rows[e.RowIndex].Tag);
+        e.Handled = true;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        if (Rows.Count > 0 || emptyText.Length == 0)
+            return;
+        var top = ColumnHeadersVisible ? ColumnHeadersHeight : 0;
+        TextRenderer.DrawText(e.Graphics, emptyText, Theme.Body,
+            new Rectangle(Theme.Space, top + 4, Width - Theme.Space * 2, Height - top - 8), Theme.Muted,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | Painting.Wrapped);
+    }
+
+    protected override bool ProcessDataGridViewKey(KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Enter || IsCurrentCellInEditMode || RowActivated is null || SelectedRows.Count == 0)
+            return base.ProcessDataGridViewKey(e);
+        RowActivated.Invoke(this, EventArgs.Empty);
+        return true;
     }
 }

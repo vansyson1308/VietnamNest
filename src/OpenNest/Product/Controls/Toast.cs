@@ -24,7 +24,8 @@ internal sealed class Toast : Control
 
     public Toast()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer,
+            true);
         BackColor = Back;
         Visible = false;
         Height = ToastHeight;
@@ -57,7 +58,8 @@ internal sealed class Toast : Control
         var actionWidth = action is null ? 0 : button.GetPreferredSize(Size.Empty).Width + Theme.Gap;
         var width = System.Math.Min(parent.ClientSize.Width - 48,
             Painting.Measure(Text, Theme.Body).Width + SidePadding * 2 + actionWidth);
-        SetBounds((parent.ClientSize.Width - width) / 2, parent.ClientSize.Height - ToastHeight - 24, width, ToastHeight);
+        SetBounds((parent.ClientSize.Width - width) / 2, parent.ClientSize.Height - ToastHeight - 24, width,
+            ToastHeight);
         button.Location = new Point(Width - actionWidth, (Height - button.Height) / 2);
         using var path = Painting.Rounded(new RectangleF(0, 0, Width, Height), 8);
         Region = new System.Drawing.Region(path);

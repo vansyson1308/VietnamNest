@@ -91,7 +91,7 @@ internal sealed class ChoiceBox : Control
         var opens = e.KeyCode is Keys.Space or Keys.Enter or Keys.F4 || (e.Alt && e.KeyCode == Keys.Down);
         if (opens)
             Open();
-        else if (e.KeyCode is Keys.Down or Keys.Up)
+        else if (e.KeyCode is Keys.Down or Keys.Up && items.Count > 0)
             Pick(System.Math.Clamp(selectedIndex + (e.KeyCode == Keys.Down ? 1 : -1), 0, items.Count - 1));
         else
             return;
@@ -155,8 +155,10 @@ internal sealed class ChoiceBox : Control
         {
             Size = ListSize(),
         };
-        var popup = new ToolStripDropDown { Padding = new Padding(1), BackColor = Theme.FieldBorder, DropShadowEnabled = true };
-        popup.Items.Add(new ToolStripControlHost(list) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = list.Size });
+        var popup = new ToolStripDropDown { Padding = new Padding(1), BackColor = Theme.FieldBorder,
+            DropShadowEnabled = true };
+        popup.Items.Add(new ToolStripControlHost(list) { Margin = Padding.Empty, Padding = Padding.Empty,
+            AutoSize = false, Size = list.Size });
         list.Chosen += index =>
         {
             popup.Close();
@@ -244,7 +246,8 @@ internal sealed class ChoiceBox : Control
         {
             var words = PlainText.Of(search!.Value).Split(' ', StringSplitOptions.RemoveEmptyEntries);
             shown = Enumerable.Range(0, texts.Count)
-                .Where(i => words.All(word => PlainText.Of(texts[i]).Contains(word, StringComparison.Ordinal))).ToList();
+                .Where(i => words.All(word => PlainText.Of(texts[i]).Contains(word, StringComparison.Ordinal)))
+                    .ToList();
             list.BeginUpdate();
             list.Items.Clear();
             list.Items.AddRange([.. shown.Select(i => texts[i])]);
@@ -286,7 +289,8 @@ internal sealed class ChoiceBox : Control
             using var back = new SolidBrush(isSelected ? Theme.AccentSoft : Theme.Surface);
             e.Graphics.FillRectangle(back, e.Bounds);
             var box = Rectangle.Inflate(e.Bounds, -6, 0);
-            TextRenderer.DrawText(e.Graphics, (string)list.Items[e.Index], Theme.Body, box, Theme.Text, Painting.OneLine);
+            TextRenderer.DrawText(e.Graphics, (string)list.Items[e.Index], Theme.Body, box, Theme.Text,
+                Painting.OneLine);
         }
     }
 }

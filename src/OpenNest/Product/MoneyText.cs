@@ -9,6 +9,8 @@ namespace OpenNest.Product;
 /// <summary>Reads and writes money the way shops say it: "1.5tr", "1tr5", "250k", "1.500.000".</summary>
 internal static partial class MoneyText
 {
+    private const string Units = "(?<unit>k|nghìn|nghin|ngàn|ngan|ng|n|triệu|trieu|tr|tỷ|tỉ|ty|ti)";
+
     // Above this the amount is a slip of the finger, and sums of it could overflow.
     private const decimal Largest = 1_000_000_000_000;
 
@@ -20,7 +22,8 @@ internal static partial class MoneyText
         var plain = string.Concat(text.ToLowerInvariant().Where(character => !char.IsWhiteSpace(character)));
         plain = Currency().Replace(plain, "");
         var amount = ParsePlain(plain) ?? ParseShort(plain);
-        return amount is >= 0 and <= Largest ? (long)System.Math.Round(amount.Value, MidpointRounding.AwayFromZero) : null;
+        return amount is >= 0 and <= Largest ? (long)System.Math.Round(amount.Value, MidpointRounding.AwayFromZero)
+            : null;
     }
 
     /// <summary>"1.500.000", without the currency sign.</summary>
@@ -65,7 +68,7 @@ internal static partial class MoneyText
     [GeneratedRegex(@"^(\d+|\d{1,3}([.,]\d{3})+)$", RegexOptions.CultureInvariant)]
     private static partial Regex Grouped();
 
-    [GeneratedRegex(@"^(?<head>\d+([.,]\d+)?)(?<unit>k|nghìn|nghin|ngàn|ngan|ng|n|triệu|trieu|tr|tỷ|tỉ|ty|ti)(?<tail>\d{0,3})$",
+    [GeneratedRegex(@"^(?<head>\d+([.,]\d+)?)" + Units + @"(?<tail>\d{0,3})$",
         RegexOptions.CultureInvariant)]
     private static partial Regex Short();
 }
