@@ -42,7 +42,6 @@ internal sealed class LaserSidePanel : Panel
     private readonly LinkButton copy = new("Chép tin nhắn", IconKind.Copy);
     private readonly LinkButton save = new("Chỉ lưu", IconKind.Save);
     private readonly LinkButton undoCut = new("Hoàn tác Đã cắt", IconKind.Undo);
-    private bool hidesProfit;
     private bool isBusy;
     private bool isFilling;
     private LaserDraft? shownDraft;
@@ -80,17 +79,6 @@ internal sealed class LaserSidePanel : Panel
         }
     }
 
-    /// <summary>True keeps cost and profit off the screen while a customer looks on.</summary>
-    public bool HidesProfit
-    {
-        get => hidesProfit;
-        set
-        {
-            hidesProfit = value;
-            ShowTotal();
-        }
-    }
-
     public void ShowDesk()
     {
         isFilling = true;
@@ -120,6 +108,13 @@ internal sealed class LaserSidePanel : Panel
     public void SetRushPercent(double percent) =>
         rush.Text = percent > 0 ? $"Lấy gấp, thêm {PriceText.Number(percent)}%" : "Lấy gấp";
 
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            Privacy.Changed -= ShowOrHideProfit;
+        base.Dispose(disposing);
+    }
+
     private static Card Boxed(Control content)
     {
         content.Dock = DockStyle.Top;
@@ -139,8 +134,8 @@ internal sealed class LaserSidePanel : Panel
     private Card TotalCard()
     {
         var links = Ui.Row(0, copy, save, undoCut);
-        var content = Ui.Stack(6, Ui.Columns(0, [1], Ui.Text("Tổng", Theme.BodyBold, Theme.Muted), total), totalNote, profit,
-            hint, main, links);
+        var sum = Ui.Columns(0, [1], Ui.Text("Tổng", Theme.BodyBold, Theme.Muted), total);
+        var content = Ui.Stack(6, sum, totalNote, profit, hint, main, links);
         total.Anchor = AnchorStyles.Right;
         main.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         var card = Boxed(content);
@@ -174,7 +169,10 @@ internal sealed class LaserSidePanel : Panel
         save.Click += (_, _) => SaveRequested?.Invoke(this, EventArgs.Empty);
         copy.Click += (_, _) => CopyRequested?.Invoke(this, EventArgs.Empty);
         undoCut.Click += (_, _) => UndoCutRequested?.Invoke(this, EventArgs.Empty);
+        Privacy.Changed += ShowOrHideProfit;
     }
+
+    private void ShowOrHideProfit(object? sender, EventArgs e) => ShowTotal();
 
     private static void FillUnlessTyping(TextField field, string text, bool isOther)
     {
@@ -229,7 +227,7 @@ internal sealed class LaserSidePanel : Panel
         var quote = desk.View.Quote;
         total.Text = VietnameseMoney.Format(quote.TotalVnd);
         totalNote.Text = quote.VatPercent is > 0 and var percent ? $"Đã gồm VAT {percent}%" : "Chưa tách VAT";
-        profit.Visible = !hidesProfit && quote.CostVnd > 0;
+        profit.Visible = !Privacy.HidesCosts && quote.CostVnd > 0;
         profit.Text = desk.View.Estimate.CostIsComplete || desk.View.ShowsSavedPrices
             ? $"Lãi dự tính {VietnameseMoney.Format(quote.ProfitVnd)} ({PriceText.Number(quote.Margin * 100, 0)}%)"
             : "Chưa tính được lãi, thiếu tốc độ cắt hoặc giá vốn.";

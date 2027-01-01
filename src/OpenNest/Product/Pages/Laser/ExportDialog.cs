@@ -1,5 +1,4 @@
 #nullable enable
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -142,9 +141,10 @@ internal sealed class ExportedDialog : ShopDialog
 {
     private const int MostFiles = 8;
 
-    public ExportedDialog(ExportResult result, string folder, Action<string> open) : base("Đã xuất file cắt", 600)
+    public ExportedDialog(ExportResult result, string folder) : base("Đã xuất file cắt", 600)
     {
-        var names = result.Files.Take(MostFiles).Select(file => $"{Path.GetFileName(file.Path)}   {file.Title}").ToList();
+        var names = result.Files.Take(MostFiles)
+            .Select(file => $"{Path.GetFileName(file.Path)}   {file.Title}").ToList();
         if (result.Files.Count > MostFiles)
             names.Add($"và {result.Files.Count - MostFiles} file nữa");
         var notices = new NoticeList { Width = 552 };
@@ -152,7 +152,7 @@ internal sealed class ExportedDialog : ShopDialog
         SetContent(Ui.Stack(Theme.Space, Ui.Text($"{result.Files.Count} file trong {folder}", Theme.BodyBold),
             Ui.Text(string.Join("\n", names)), notices));
         var show = AddConfirm("Mở thư mục", IconKind.Folder);
-        show.Click += (_, _) => open(folder);
+        show.Click += (_, _) => Launcher.Open(this, folder);
         AddCancel("Đóng");
     }
 }

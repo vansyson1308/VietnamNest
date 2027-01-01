@@ -51,7 +51,7 @@ internal sealed class LaserRowsView : Panel
         grid.Selected += (_, _) => ShowSelection();
         grid.QuantityTyped += (id, count) => desk.SetQuantity([id], count);
         grid.TypingRefused += typed => host.Toast($"\"{typed}\" không phải số lượng. Gõ số từ 1 trở lên.");
-        grid.Opened += row => InspectRequested?.Invoke(row.File.Id);
+        grid.RowActivated += (_, _) => InspectSelected();
         grid.DeletePressed += (_, _) => RemoveSelected();
         remove.Click += (_, _) => RemoveSelected();
         inspect.Click += (_, _) => InspectSelected();

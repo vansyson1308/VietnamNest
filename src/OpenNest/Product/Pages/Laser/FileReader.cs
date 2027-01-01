@@ -47,10 +47,10 @@ internal sealed class FileReader : IDisposable
         while (!busy.IsBusy && desk.Draft.Files.Where(file => file.IsReading).ToList() is { Count: > 0 } files)
         {
             timer.Start();
-            var wasStopped = !await busy.RunAsync("Đang đọc file…", (progress, cancel) => Read(files, progress, cancel));
+            var isDone = await busy.RunAsync("Đang đọc file…", (progress, cancel) => Read(files, progress, cancel));
             timer.Stop();
             FillFinished();
-            if (wasStopped)
+            if (!isDone)
                 desk.StopReading();
         }
     }

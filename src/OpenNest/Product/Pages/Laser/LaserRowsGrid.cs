@@ -22,7 +22,7 @@ internal sealed class LaserRowsGrid : ShopGrid
     private const string NameColumn = "name";
     private const string Kind = "kind";
     private const string Thickness = "thickness";
-    private const string Quantity = "quantity";
+    private const string QuantityColumn = "quantity";
     private const int PictureSize = 44;
     private const int MostPieces = 100_000;
 
@@ -40,14 +40,14 @@ internal sealed class LaserRowsGrid : ShopGrid
         AddText(NameColumn, "Chi tiết", 170, 1);
         AddText(Kind, "Vật liệu", 126);
         AddText(Thickness, "Dày", 72, isRight: true);
-        AddText(Quantity, "SL", 62, isRight: true);
+        AddText(QuantityColumn, "SL", 62, isRight: true);
         AddText("meters", "Mét cắt", 74, isRight: true);
         AddText("pierces", "Lỗ đột", 64, isRight: true);
         AddText("weight", "Nặng", 82, isRight: true);
         AddText("money", "Tiền cắt", 104, isRight: true);
         foreach (DataGridViewColumn column in Columns)
-            column.ReadOnly = column.Name != Quantity;
-        ((DataGridViewTextBoxColumn)Columns[Quantity]!).MaxInputLength = 8;
+            column.ReadOnly = column.Name != QuantityColumn;
+        ((DataGridViewTextBoxColumn)Columns[QuantityColumn]!).MaxInputLength = 8;
         AccessibleName = "Các chi tiết cần cắt";
     }
 
@@ -59,9 +59,6 @@ internal sealed class LaserRowsGrid : ShopGrid
 
     /// <summary>Another set of rows is selected.</summary>
     public event EventHandler? Selected;
-
-    /// <summary>A row was double-clicked, or Enter pressed on it.</summary>
-    public event Action<LaserRowView>? Opened;
 
     public event EventHandler? DeletePressed;
 
@@ -77,7 +74,7 @@ internal sealed class LaserRowsGrid : ShopGrid
         if (IsCurrentCellInEditMode)
             CancelEdit();
         rows = shown;
-        Columns[Quantity]!.ReadOnly = isLocked;
+        Columns[QuantityColumn]!.ReadOnly = isLocked;
         if (!sameRows)
         {
             RowCount = shown.Count;
@@ -180,24 +177,14 @@ internal sealed class LaserRowsGrid : ShopGrid
             e.ToolTipText = rows[e.RowIndex].Problem;
     }
 
-    protected override void OnCellDoubleClick(DataGridViewCellEventArgs e)
-    {
-        base.OnCellDoubleClick(e);
-        if (e.RowIndex >= 0 && e.RowIndex < rows.Count && Columns[e.ColumnIndex].Name != Quantity)
-            Opened?.Invoke(rows[e.RowIndex]);
-    }
-
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.KeyCode == Keys.Delete)
-            DeletePressed?.Invoke(this, EventArgs.Empty);
-        else if (e.KeyCode == Keys.Enter && SelectedItems is [var only, ..])
-            Opened?.Invoke(only);
-        else
+        if (e.KeyCode != Keys.Delete)
         {
             base.OnKeyDown(e);
             return;
         }
+        DeletePressed?.Invoke(this, EventArgs.Empty);
         e.Handled = true;
     }
 
@@ -219,7 +206,7 @@ internal sealed class LaserRowsGrid : ShopGrid
             NameColumn => view.Name,
             Kind => row.Kind ?? row.MaterialId ?? "Chọn",
             Thickness => row.ThicknessMm is { } thickness ? $"{PriceText.Number(thickness)} mm" : "Chọn",
-            Quantity => row.Quantity.ToString(CultureInfo.InvariantCulture),
+            QuantityColumn => row.Quantity.ToString(CultureInfo.InvariantCulture),
             "meters" => PriceText.Number(view.CutMeters),
             "pierces" => view.Pierces.ToString(CultureInfo.InvariantCulture),
             "weight" => view.WeightKg > 0 ? $"{PriceText.Number(view.WeightKg, view.WeightKg < 10 ? 2 : 1)} kg" : "",
@@ -235,7 +222,7 @@ internal sealed class LaserRowsGrid : ShopGrid
         var isMaterial = column is Kind or Thickness;
         if (isMaterial && row.MaterialId is null && (column == Thickness || row.Kind is null))
             return Theme.ProblemSoft;
-        return (isMaterial && row.MaterialIsGuess) || (column == Quantity && row.QuantityIsGuess)
+        return (isMaterial && row.MaterialIsGuess) || (column == QuantityColumn && row.QuantityIsGuess)
             ? Theme.WarningSoft
             : null;
     }

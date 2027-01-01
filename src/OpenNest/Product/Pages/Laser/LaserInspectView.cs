@@ -22,7 +22,7 @@ internal sealed class LaserInspectView : Panel
     private readonly Func<LaserFile, ImportedDrawing?> drawingOf;
     private readonly ChoiceBox files = new() { Hint = "Chọn file", AccessibleName = "File đang xem" };
     private readonly QuietButton next = new("File cần xem tiếp", IconKind.Right);
-    private readonly LaserTabs sides = new("Sau khi sửa", "Như khách gửi");
+    private readonly TabStrip sides = new();
     private readonly ShapeView picture = new() { Dock = DockStyle.Fill };
     private readonly Card details = new() { Dock = DockStyle.Right, Width = DetailsWidth, Margin = new Padding(0) };
     private readonly Panel scroll = new() { Dock = DockStyle.Fill, AutoScroll = true };
@@ -35,6 +35,7 @@ internal sealed class LaserInspectView : Panel
     {
         this.desk = desk;
         this.drawingOf = drawingOf;
+        sides.SetNames(["Sau khi sửa", "Như khách gửi"]);
         var top = Ui.Columns(Theme.Gap, [1], files, next, sides);
         top.Dock = DockStyle.Top;
         top.Padding = new Padding(0, 0, 0, Theme.Gap + 4);
@@ -65,7 +66,8 @@ internal sealed class LaserInspectView : Panel
     {
         var all = desk.Draft.Files;
         files.SetItems(all.Select(file => new FileItem(file.Id, file.Name)), item => item.Name);
-        var file = all.FirstOrDefault(known => known.Id == fileId) ?? all.FirstOrDefault(NeedsLook) ?? all.FirstOrDefault();
+        var file = all.FirstOrDefault(known => known.Id == fileId) ?? all.FirstOrDefault(NeedsLook)
+            ?? all.FirstOrDefault();
         fileId = file?.Id;
         files.Select(file is null ? null : new FileItem(file.Id, file.Name));
         next.Enabled = all.Any(other => other.Id != fileId && NeedsLook(other));

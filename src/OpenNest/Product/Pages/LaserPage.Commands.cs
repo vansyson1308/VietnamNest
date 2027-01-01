@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -10,6 +9,7 @@ using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using OpenNest.Product.Pages.Laser;
 using VietnamNest.Shop.Cutting;
+using VietnamNest.Shop.Cutting.Export;
 using VietnamNest.Shop.Documents;
 using VietnamNest.Shop.Importing;
 using VietnamNest.Shop.LaserQuotes;
@@ -34,7 +34,11 @@ internal sealed partial class LaserPage
         if (paths.Count == 0)
             Host.Toast("Trong thư mục không có file DXF, DWG, SVG, PDF hay AI.");
         else if (desk.AddFiles(paths) is var added && added < paths.Count)
-            Host.Toast(added == 0 ? "Các file này đã có trong bảng." : $"Thêm {added} file, {paths.Count - added} file đã có sẵn.");
+        {
+            Host.Toast(added == 0
+                ? "Các file này đã có trong bảng."
+                : $"Thêm {added} file, {paths.Count - added} file đã có sẵn.");
+        }
     }
 
     internal void LayOut() => Run(async () =>
@@ -61,11 +65,9 @@ internal sealed partial class LaserPage
         if (!SaveOrder())
             return;
         var order = desk.Order!;
-        var path = PathOf(order, $"Bao gia {order.Number}.pdf");
-        var profile = Session.Profiles.Load().Value;
-        await Task.Run(() => ShopDocuments.WriteQuote(order, profile, [], path));
+        var path = await Task.Run(() => new OrderPrints(Session).Write(PrintKind.Quote, order));
         Host.Toast($"Đã lưu {order.Number}.", "Chép tin nhắn", CopyMessage);
-        OpenInWindows(path);
+        Launcher.Open(this, path);
     });
 
     internal void Save()
@@ -100,7 +102,7 @@ internal sealed partial class LaserPage
     });
 
     /// <summary>Shows what was written. Tests, which have nobody to close a dialog, replace it.</summary>
-    internal Action<VietnamNest.Shop.Cutting.Export.ExportResult, string>? ExportShown { get; set; }
+    internal Action<ExportResult, string>? ExportShown { get; set; }
 
     private void DoNext()
     {
@@ -187,14 +189,14 @@ internal sealed partial class LaserPage
             ExportTo(dialog.Folder, dialog.Machines, dialog.WithTicket);
     }
 
-    private void ShowExported(VietnamNest.Shop.Cutting.Export.ExportResult result, string folder)
+    private void ShowExported(ExportResult result, string folder)
     {
         if (ExportShown is { } shown)
         {
             shown(result, folder);
             return;
         }
-        using var dialog = new ExportedDialog(result, folder, OpenInWindows);
+        using var dialog = new ExportedDialog(result, folder);
         dialog.ShowDialog(FindForm());
     }
 
@@ -320,27 +322,9 @@ internal sealed partial class LaserPage
         }
     }
 
-    private string PathOf(Order order, string fileName)
-    {
-        var folder = FolderOf(order);
-        Directory.CreateDirectory(folder);
-        return Path.Combine(folder, fileName);
-    }
-
-    private string FolderOf(Order order) => Path.Combine(OutputFolder, order.Number);
-
-    private static void OpenWithShell(string path)
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-        }
-        catch (System.ComponentModel.Win32Exception)
-        {
-            // Nothing is set up to open it; the file is there all the same.
-            Process.Start("explorer.exe", $"/select,\"{path}\"");
-        }
-    }
+    /// <summary>Where cut files go until the person picks another place, such as a USB stick.</summary>
+    private static string FolderOf(Order order) => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VietnamNest", order.Number);
 
     /// <summary>Hands the nester's notes on as the busy bar shows them.</summary>
     private sealed class NestNotes(IProgress<BusyNote> progress) : IProgress<NestProgressNote>

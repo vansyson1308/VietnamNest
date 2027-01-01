@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
@@ -24,7 +23,7 @@ internal sealed partial class LaserPage : ShopPage
     private readonly FileReader reader;
     private readonly BusyBar busy = new();
     private readonly LaserDropZone dropZone = new() { Dock = DockStyle.Fill };
-    private readonly LaserTabs tabs = new("Chi tiết", "Soi file", "Tấm cắt");
+    private readonly TabStrip tabs = new();
     private readonly LaserRowsView rowsView;
     private readonly LaserInspectView inspectView;
     private readonly LaserSheetsView sheetsView;
@@ -49,13 +48,6 @@ internal sealed partial class LaserPage : ShopPage
         Listen();
         ShowDesk();
     }
-
-    /// <summary>Opens a finished PDF or folder in Windows. Tests put something quieter here.</summary>
-    internal Action<string> OpenInWindows { get; set; } = OpenWithShell;
-
-    /// <summary>Holds a folder for each order's papers and cut files.</summary>
-    internal string OutputFolder { get; set; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "VietnamNest");
 
     internal LaserDesk Desk => desk;
     internal bool IsBusy => busy.IsBusy;
@@ -113,10 +105,6 @@ internal sealed partial class LaserPage : ShopPage
                 return true;
             case Keys.Control | Keys.P:
                 SaveAndPrint();
-                return true;
-            case Keys.F8:
-                side.HidesProfit = !side.HidesProfit;
-                Host.Toast(side.HidesProfit ? "Đã ẩn lãi. Bấm F8 để hiện lại." : "Đang hiện lãi.");
                 return true;
             case Keys.Control | Keys.Z when !IsTyping():
                 desk.Undo();
@@ -226,13 +214,12 @@ internal sealed partial class LaserPage : ShopPage
         if (!hasWork)
             return;
         var sheets = desk.Layout?.Plans.Sum(plan => plan.Sheets.Count) ?? 0;
-        tabs.Rename(RowsTab, $"Chi tiết ({desk.View.Rows.Count})");
-        tabs.Rename(SheetsTab, sheets > 0 ? $"Tấm cắt ({sheets})" : "Tấm cắt");
+        tabs.SetNames([$"Chi tiết ({desk.View.Rows.Count})", "Soi file", sheets > 0 ? $"Tấm cắt ({sheets})" : "Tấm cắt"]);
         side.ShowDesk();
         ShowCurrentTab();
     }
 
-    private void ShowTab(int index)
+    internal void ShowTab(int index)
     {
         tabs.SelectedIndex = index;
         ShowCurrentTab();
@@ -282,7 +269,15 @@ internal sealed partial class LaserPage : ShopPage
             Host.Toast("Đang chạy dở. Chờ xong hoặc bấm Huỷ trước.");
             return false;
         }
-        return !desk.View.IsChanged
-            || Ui.Ask(this, "Báo giá đang làm chưa lưu. Bỏ đi?", "Bỏ báo giá này", "Ở lại");
+        if (!desk.View.IsChanged)
+            return true;
+        if (!desk.View.CanSave)
+            return Ui.Ask(this, "Báo giá đang làm chưa xong, chưa lưu được. Bỏ đi?", "Bỏ báo giá này", "Ở lại");
+        return Ui.AskToSave(this, "Báo giá đang làm chưa lưu. Lưu lại không?") switch
+        {
+            DialogResult.OK => SaveOrder(),
+            DialogResult.No => true,
+            _ => false,
+        };
     }
 }

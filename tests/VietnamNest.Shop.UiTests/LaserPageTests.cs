@@ -167,6 +167,7 @@ public sealed class LaserPageTests
     {
         private readonly ShopShell shell;
         private readonly Stage stage;
+        private readonly Action<string> start = Launcher.Start;
 
         public Bench(TestShop shop)
         {
@@ -174,9 +175,8 @@ public sealed class LaserPageTests
             stage = new Stage(shell, Stage.SmallScreen);
             shell.GoTo(PageId.Laser);
             Page = (LaserPage)shell.CurrentPage!;
-            Page.OpenInWindows = Opened.Add;
             Page.ExportShown = (_, _) => { };
-            Page.OutputFolder = Path.Combine(shop.Session.Folder.Root, "giay-to");
+            Launcher.Start = Opened.Add;
             WindowThread.Settle();
         }
 
@@ -210,14 +210,21 @@ public sealed class LaserPageTests
             stage.Resize(Stage.SmallScreen);
         }
 
-        public void ShowTab(int index) => Press(Of<LaserTabs>().Single().Controls.OfType<ShopButton>().ElementAt(index));
-
-        public void Click(string text) => Press(Of<ShopButton>().Single(button => button.Visible && button.Text == text));
-
-        public void Dispose() => stage.Dispose();
-
-        private static void Press(ShopButton button)
+        public void ShowTab(int index)
         {
+            Page.ShowTab(index);
+            WindowThread.Settle();
+        }
+
+        public void Dispose()
+        {
+            Launcher.Start = start;
+            stage.Dispose();
+        }
+
+        public void Click(string text)
+        {
+            var button = Of<ShopButton>().Single(button => button.Visible && button.Text == text);
             Assert.True(button.Enabled, $"{button.Text} is off.");
             button.PerformClick();
             WindowThread.Settle();
