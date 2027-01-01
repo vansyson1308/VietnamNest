@@ -295,7 +295,8 @@ internal sealed class ShapeView : Control
         foreach (var shape in shapes)
         {
             var lines = shape.Area?.Paths ?? shape.Lines;
-            paths.Add(lines is null ? null : ShapePainter.ToPath(lines, map, shape.Area is not null || shape.LinesAreClosed));
+            paths.Add(lines is null ? null
+                : ShapePainter.ToPath(lines, map, shape.Area is not null || shape.LinesAreClosed));
         }
     }
 

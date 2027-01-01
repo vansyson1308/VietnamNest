@@ -59,6 +59,7 @@ public sealed class ShellTests
     [InlineData(true, "nest")]
     [InlineData(true, null, "--nest")]
     [InlineData(true, null, @"C:\don\bien.NEST")]
-    public void WantsNestWindow_Reads_Arguments_And_Variable(bool expected, string? variable, params string[] arguments) =>
+    public void WantsNestWindow_Reads_Arguments_And_Variable(bool expected, string? variable,
+        params string[] arguments) =>
         Assert.Equal(expected, AppStart.WantsNestWindow(arguments, variable));
 }

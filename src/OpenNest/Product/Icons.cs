@@ -72,7 +72,8 @@ internal static class Icons
 
     private static GraphicsPath Outline(IconKind icon) => icon switch
     {
-        IconKind.Home => Lines([3, 9, 10, 3, 17, 9], [5, 8, 5, 17, 15, 17, 15, 8], [8.5f, 17, 8.5f, 12, 11.5f, 12, 11.5f, 17]),
+        IconKind.Home =>
+            Lines([3, 9, 10, 3, 17, 9], [5, 8, 5, 17, 15, 17, 15, 8], [8.5f, 17, 8.5f, 12, 11.5f, 12, 11.5f, 17]),
         IconKind.Sign => Lines([2.5f, 16.5f, 7.5f, 4, 12.5f, 16.5f], [4.3f, 12, 10.7f, 12],
             [13.5f, 5.5f, 17.5f, 3.5f, 17.5f, 14.5f, 13, 16.5f]),
         IconKind.Laser => With(Lines([10, 2.5f, 10, 8], [7, 2.5f, 13, 2.5f], [3, 17, 17, 17], [10, 11, 10, 13.5f],
@@ -81,7 +82,8 @@ internal static class Icons
             [8, 13, 10.5f, 13]),
         IconKind.Offcuts => Lines([3, 3.5f, 17, 3.5f, 17, 9, 10.5f, 9, 10.5f, 16.5f, 3, 16.5f, 3, 3.5f],
             [13.5f, 12.5f, 17, 12.5f, 17, 16.5f, 13.5f, 16.5f, 13.5f, 12.5f]),
-        IconKind.Prices => With(Lines([3, 3, 10, 3, 17.3f, 10.3f, 10.3f, 17.3f, 3, 10, 3, 3]), Circle(6.8f, 6.8f, 1.1f)),
+        IconKind.Prices =>
+            With(Lines([3, 3, 10, 3, 17.3f, 10.3f, 10.3f, 17.3f, 3, 10, 3, 3]), Circle(6.8f, 6.8f, 1.1f)),
         IconKind.Shop => Lines([3, 8, 4.5f, 3, 15.5f, 3, 17, 8, 3, 8], [4.5f, 8, 4.5f, 17, 15.5f, 17, 15.5f, 8],
             [8, 17, 8, 12, 12, 12, 12, 17]),
         IconKind.Advanced => Lines([3, 3, 17, 3, 17, 17, 3, 17, 3, 3], [3, 10, 11, 10], [11, 3, 11, 17],
@@ -97,7 +99,8 @@ internal static class Icons
         IconKind.Copy => Lines([7, 7, 17, 7, 17, 17, 7, 17, 7, 7], [13, 7, 13, 3, 3, 3, 3, 13, 7, 13]),
         IconKind.Trash => Lines([3, 5.5f, 17, 5.5f], [7.5f, 5.5f, 7.5f, 3, 12.5f, 3, 12.5f, 5.5f],
             [5, 5.5f, 5.8f, 17, 14.2f, 17, 15, 5.5f], [8.5f, 9, 8.5f, 13.5f], [11.5f, 9, 11.5f, 13.5f]),
-        IconKind.Edit => Lines([3, 17, 3.8f, 13.2f, 13.5f, 3.5f, 16.5f, 6.5f, 6.8f, 16.2f, 3, 17], [11.5f, 5.5f, 14.5f, 8.5f]),
+        IconKind.Edit =>
+            Lines([3, 17, 3.8f, 13.2f, 13.5f, 3.5f, 16.5f, 6.5f, 6.8f, 16.2f, 3, 17], [11.5f, 5.5f, 14.5f, 8.5f]),
         IconKind.Check => Lines([4, 10.5f, 8.2f, 14.7f, 16, 5.8f]),
         IconKind.Warning => Lines([10, 3, 18, 16.5f, 2, 16.5f, 10, 3], [10, 8, 10, 11.8f], [10, 14, 10, 14.1f]),
         IconKind.Problem => With(Lines([7.3f, 7.3f, 12.7f, 12.7f], [12.7f, 7.3f, 7.3f, 12.7f]), Circle(10, 10, 7.5f)),
@@ -105,7 +108,8 @@ internal static class Icons
         IconKind.Down => Lines([5.5f, 8, 10, 12.5f, 14.5f, 8]),
         IconKind.Right => Lines([8, 5.5f, 12.5f, 10, 8, 14.5f]),
         IconKind.Folder => Lines([2.5f, 16, 2.5f, 4.5f, 8, 4.5f, 9.8f, 6.8f, 17.5f, 6.8f, 17.5f, 16, 2.5f, 16]),
-        IconKind.Save => Lines([3, 3, 14, 3, 17, 6, 17, 17, 3, 17, 3, 3], [6.5f, 17, 6.5f, 11.5f, 13.5f, 11.5f, 13.5f, 17],
+        IconKind.Save =>
+            Lines([3, 3, 14, 3, 17, 6, 17, 17, 3, 17, 3, 3], [6.5f, 17, 6.5f, 11.5f, 13.5f, 11.5f, 13.5f, 17],
             [7, 3, 7, 6.5f, 12, 6.5f, 12, 3]),
         IconKind.Import => Lines([10, 3, 10, 12], [6, 8.5f, 10, 12.5f, 14, 8.5f], [3, 13, 3, 17, 17, 17, 17, 13]),
         IconKind.Export => Lines([10, 12.5f, 10, 3.5f], [6, 7, 10, 3, 14, 7], [3, 13, 3, 17, 17, 17, 17, 13]),

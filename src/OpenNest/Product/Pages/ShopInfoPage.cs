@@ -16,8 +16,8 @@ namespace OpenNest.Product.Pages;
 /// <summary>What goes on top of every quote, the machine for each material, and copies of all data.</summary>
 internal sealed class ShopInfoPage : ShopPage
 {
-    private const string UsualTerms = "Báo giá có hiệu lực 15 ngày.\nĐặt cọc 50% khi chốt mẫu, phần còn lại thanh toán khi giao.\n"
-        + "Bảo hành LED và nguồn 12 tháng.";
+    private const string UsualTerms = "Báo giá có hiệu lực 15 ngày.\n"
+        + "Đặt cọc 50% khi chốt mẫu, phần còn lại thanh toán khi giao.\nBảo hành LED và nguồn 12 tháng.";
 
     /// <summary>Materials that go to the same machine in nearly every shop.</summary>
     private static readonly (string Name, MaterialFamily[] Families)[] Groups =
@@ -35,7 +35,8 @@ internal sealed class ShopInfoPage : ShopPage
 
     private readonly BackgroundRead read;
     private readonly BackgroundRead work;
-    private readonly PrimaryButton save = new("Lưu thông tin", IconKind.Save) { Margin = new Padding(0), Enabled = false };
+    private readonly PrimaryButton save = new("Lưu thông tin", IconKind.Save) { Margin = new Padding(0),
+        Enabled = false };
     private readonly TextField name = new("Ví dụ: Quảng cáo Minh Anh");
     private readonly TextField address = new("Số nhà, đường, phường, tỉnh");
     private readonly TextField phone = new();
@@ -174,7 +175,7 @@ internal sealed class ShopInfoPage : ShopPage
         var folder = new LinkButton("Mở thư mục dữ liệu", IconKind.Folder);
         folder.Click += (_, _) => Launcher.Open(this, Session.Folder.Root);
         var content = Ui.Stack(Theme.Gap + 4, Ui.Section("Sao lưu"),
-            Ui.Text("Một file gồm mọi đơn, bảng giá và kho tấm thừa. Nên làm mỗi tuần và chép sang USB hoặc Google Drive.",
+            Ui.Text("Một file gồm mọi đơn, bảng giá và kho tấm thừa. Nên làm mỗi tuần và chép sang USB.",
                 Theme.Small, Theme.Muted),
             Ui.Row(Theme.Gap, create, restore), folder);
         content.Dock = DockStyle.Top;
@@ -195,7 +196,8 @@ internal sealed class ShopInfoPage : ShopPage
         taxCode.Fill(saved.TaxCode);
         payment.Fill(saved.PaymentNote);
         terms.Fill(saved.QuoteTerms);
-        vat.SelectedIndex = System.Math.Max(0, Taxes.ToList().FindIndex(tax => tax.Percent == Session.Prices.VatPercent));
+        vat.SelectedIndex = System.Math.Max(0,
+            Taxes.ToList().FindIndex(tax => tax.Percent == Session.Prices.VatPercent));
         ShowLogo(saved.LogoPath, false);
     }
 
@@ -329,7 +331,8 @@ internal sealed class LogoBox : Control
 
     public LogoBox()
     {
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer,
+            true);
         Size = new Size(150, 80);
         AccessibleName = "Logo xưởng";
     }

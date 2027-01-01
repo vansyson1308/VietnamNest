@@ -23,7 +23,8 @@ internal sealed class PricesPage : ShopPage
     private readonly BackgroundRead work;
     private readonly Timer typing = new() { Interval = WaitWhileTyping };
 
-    private readonly PrimaryButton save = new("Lưu bảng giá", IconKind.Save) { Margin = new Padding(0), Enabled = false };
+    private readonly PrimaryButton save = new("Lưu bảng giá", IconKind.Save) { Margin = new Padding(0),
+        Enabled = false };
     private readonly Card sample = new() { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
     private readonly TabStrip tabs = new();
     private readonly TabStrip customers = new();
@@ -263,7 +264,8 @@ internal sealed class PricesPage : ShopPage
         var cell = line.Cells[column];
         shown.Value = cell.Text;
         shown.ReadOnly = !cell.IsEditable;
-        shown.Style.ForeColor = shown.Style.SelectionForeColor = cell.IsEditable || line.IsHeading ? Theme.Text : Theme.Muted;
+        shown.Style.ForeColor = shown.Style.SelectionForeColor = cell.IsEditable || line.IsHeading ? Theme.Text
+            : Theme.Muted;
         if (line.IsHeading)
             shown.Style.BackColor = Theme.Page;
         if (line.IsHeading && column == 0)
@@ -345,7 +347,8 @@ internal sealed class PricesPage : ShopPage
         using var dialog = new AddMaterialDialog();
         if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
             return;
-        var (book, lineId) = PriceSheets.AddMaterial(editor.Draft, dialog.MaterialName, dialog.Family, dialog.ThicknessMm,
+        var (book, lineId) = PriceSheets.AddMaterial(editor.Draft, dialog.MaterialName, dialog.Family,
+            dialog.ThicknessMm,
             dialog.SheetSize, dialog.PricePerKg);
         editor.Change(book);
         ShowAdded(lineId);

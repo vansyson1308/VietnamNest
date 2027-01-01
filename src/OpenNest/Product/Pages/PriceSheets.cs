@@ -52,7 +52,8 @@ internal static class PriceSheets
     {
         Hint = "Tấm có giá riêng thì điền Giá một tấm. Kim loại mua theo cân thì để trống ô đó và điền Giá mỗi kg.",
         Additions = [.. book.Materials.Select((material, at) =>
-            new PriceAddition($"Khổ khác của {material.Name}", current => AddSize(current, at)) { ForLine = $"{material.Id}/" })],
+            new PriceAddition($"Khổ khác của {material.Name}",
+                current => AddSize(current, at)) { ForLine = $"{material.Id}/" })],
     };
 
     private static PriceLine SheetLine(SheetMaterial material, int at, SheetSize size, int sizeAt)
@@ -62,10 +63,13 @@ internal static class PriceSheets
             new TextCell(material.Name, (book, name) => Change(book, item => item with { Name = name })),
             new NumberCell(material.ThicknessMm, 0.1, 100,
                 (book, value) => Change(book, item => item with { ThicknessMm = value!.Value })),
-            new NumberCell(size.WidthMm, 50, 10_000, (book, value) => ChangeSize(book, old => old with { WidthMm = value!.Value })),
-            new NumberCell(size.LengthMm, 50, 20_000, (book, value) => ChangeSize(book, old => old with { LengthMm = value!.Value })),
+            new NumberCell(size.WidthMm, 50, 10_000,
+                (book, value) => ChangeSize(book, old => old with { WidthMm = value!.Value })),
+            new NumberCell(size.LengthMm, 50, 20_000,
+                (book, value) => ChangeSize(book, old => old with { LengthMm = value!.Value })),
             new MoneyCell(size.PriceVnd, (book, value) => ChangeSize(book, old => old with { PriceVnd = value })),
-            new MoneyCell(material.PricePerKgVnd, (book, value) => Change(book, item => item with { PricePerKgVnd = value })),
+            new MoneyCell(material.PricePerKgVnd,
+                (book, value) => Change(book, item => item with { PricePerKgVnd = value })),
             new FixedCell(material.PriceOf(size) is > 0 and var price ? MoneyText.Format(price) : "chưa có giá"),
         ])
         {
@@ -85,7 +89,8 @@ internal static class PriceSheets
     {
         var material = book.Materials[at];
         var last = material.Sizes.Count > 0 ? material.Sizes[^1] : new SheetSize(1220, 2440, 0);
-        var changed = With(book.Materials, at, item => item with { Sizes = [.. item.Sizes, last with { PriceVnd = 0 }] });
+        var changed = With(book.Materials, at,
+            item => item with { Sizes = [.. item.Sizes, last with { PriceVnd = 0 }] });
         return (book with { Materials = changed }, $"{material.Id}/{material.Sizes.Count}");
     }
 
@@ -109,7 +114,8 @@ internal static class PriceSheets
     }
 
     private static PriceSheet Returns(PriceBook book) => new(
-        [new("Thành chữ", 260, 10, false), new("Cao (mm)", 110), new("Giá mỗi mét", 150), new("Cách tính", 260, 6, false)],
+        [new("Thành chữ", 260, 10, false), new("Cao (mm)", 110), new("Giá mỗi mét", 150),
+            new("Cách tính", 260, 6, false)],
         book.Returns.SelectMany((item, at) => ReturnLines(book, item, at)).ToList())
     {
         Hint = "Giá dải thành mua theo mét. Thành cắt từ tấm thì app tự tính theo giá tấm.",
@@ -122,7 +128,8 @@ internal static class PriceSheets
         if (item.SheetMaterialId is { } sheet)
         {
             var name = book.Material(sheet)?.Name ?? sheet;
-            return [new PriceLine(item.Id, [new FixedCell(item.Name), PriceCell.Blank, PriceCell.Blank, new FixedCell($"Theo giá {name}")])];
+            return [new PriceLine(item.Id,
+                [new FixedCell(item.Name), PriceCell.Blank, PriceCell.Blank, new FixedCell($"Theo giá {name}")])];
         }
         return item.Heights.Select((height, heightAt) => new PriceLine($"{item.Id}/{heightAt}",
         [
@@ -150,7 +157,8 @@ internal static class PriceSheets
     {
         var item = book.Returns[at];
         var tallest = item.Heights.Count == 0 ? 40 : item.Heights.Max(height => height.HeightMm);
-        var changed = With(book.Returns, at, old => old with { Heights = [.. old.Heights, new ReturnHeight(tallest + 20, 0)] });
+        var changed = With(book.Returns, at,
+            old => old with { Heights = [.. old.Heights, new ReturnHeight(tallest + 20, 0)] });
         return (book with { Returns = changed }, $"{item.Id}/{item.Heights.Count}");
     }
 
@@ -159,7 +167,8 @@ internal static class PriceSheets
             new("Tên", 220, 10, false), new("Dài (mm)", 90), new("Rộng (mm)", 96), new("Công suất (W)", 120),
             new("Tải cho phép (W)", 136), new("Số LED một nhánh", 140), new("Giá một cái", 120),
         ],
-        [.. book.LedModules.Select((led, at) => LedLine(led, at)), .. book.PowerSupplies.Select((supply, at) => SupplyLine(supply, at))])
+        [.. book.LedModules.Select((led, at) => LedLine(led, at)),
+            .. book.PowerSupplies.Select((supply, at) => SupplyLine(supply, at))])
     {
         Hint = "Tải cho phép là mức xưởng dám cho nguồn chạy lâu dài, thường 80% công suất ghi trên vỏ.",
         Additions = [new("Module LED", AddLed), new("Bộ nguồn", AddSupply)],
@@ -170,9 +179,12 @@ internal static class PriceSheets
         return new PriceLine(led.Id,
         [
             new TextCell(led.Name, (book, name) => Change(book, item => item with { Name = name })),
-            new NumberCell(led.LengthMm, 5, 500, (book, value) => Change(book, item => item with { LengthMm = value!.Value })),
-            new NumberCell(led.WidthMm, 3, 200, (book, value) => Change(book, item => item with { WidthMm = value!.Value })),
-            new NumberCell(led.Watts, 0.05, 100, (book, value) => Change(book, item => item with { Watts = value!.Value })),
+            new NumberCell(led.LengthMm, 5, 500,
+                (book, value) => Change(book, item => item with { LengthMm = value!.Value })),
+            new NumberCell(led.WidthMm, 3, 200,
+                (book, value) => Change(book, item => item with { WidthMm = value!.Value })),
+            new NumberCell(led.Watts, 0.05, 100,
+                (book, value) => Change(book, item => item with { Watts = value!.Value })),
             PriceCell.Blank,
             new NumberCell(led.MaxPerRun, 1, 1000,
                 (book, value) => Change(book, item => item with { MaxPerRun = (int)value!.Value })) { Decimals = 0 },
@@ -213,7 +225,8 @@ internal static class PriceSheets
     private static (PriceBook Book, string LineId) AddLed(PriceBook book)
     {
         var id = FreeId("led", book.LedModules.Select(led => led.Id));
-        var led = new LedModule { Id = id, Name = "Module LED mới", LengthMm = 75, WidthMm = 12, Watts = 0.72, MaxPerRun = 20 };
+        var led = new LedModule { Id = id, Name = "Module LED mới", LengthMm = 75, WidthMm = 12, Watts = 0.72,
+            MaxPerRun = 20 };
         return (book with { LedModules = [.. book.LedModules, led] }, id);
     }
 
@@ -244,10 +257,12 @@ internal static class PriceSheets
         var names = SignConstructions.Defaults().ToDictionary(kind => kind.Id, kind => kind.Name);
         return new PriceSheet(
             [
-                new("Kiểu chữ", 250, 10, false), new("Giá mỗi m²", 116), new("Mỗi cm cao", 110), new("Mỗi m² mặt + thành", 156),
+                new("Kiểu chữ", 250, 10, false), new("Giá mỗi m²", 116), new("Mỗi cm cao", 110),
+                    new("Mỗi m² mặt + thành", 156),
                 new("Chữ cao từ (mm)", 128), new("đến dưới (mm)", 120), new("Giá một chữ", 110),
             ],
-            prices.SelectMany((item, at) => SignLines(item, at, names.GetValueOrDefault(item.ConstructionId, item.ConstructionId),
+            prices.SelectMany((item, at) =>
+                SignLines(item, at, names.GetValueOrDefault(item.ConstructionId, item.ConstructionId),
                 customer)).ToList())
         {
             Hint = "Cách nào xưởng không bán thì để trống. App tính cả các cách còn lại và đặt cạnh giá vốn.",
@@ -262,8 +277,10 @@ internal static class PriceSheets
         yield return new PriceLine(item.ConstructionId,
         [
             new FixedCell(name),
-            new MoneyCell(item.PerSquareMeterVnd, (book, value) => Change(book, old => old with { PerSquareMeterVnd = value })),
-            new MoneyCell(item.PerCentimeterVnd, (book, value) => Change(book, old => old with { PerCentimeterVnd = value })),
+            new MoneyCell(item.PerSquareMeterVnd,
+                (book, value) => Change(book, old => old with { PerSquareMeterVnd = value })),
+            new MoneyCell(item.PerCentimeterVnd,
+                (book, value) => Change(book, old => old with { PerCentimeterVnd = value })),
             new MoneyCell(item.PerDevelopedSquareMeterVnd,
                 (book, value) => Change(book, old => old with { PerDevelopedSquareMeterVnd = value })),
             PriceCell.Blank, PriceCell.Blank, PriceCell.Blank,
@@ -278,7 +295,8 @@ internal static class PriceSheets
                     (book, value) => ChangeTier(book, tierAt, old => old with { FromMm = value!.Value })),
                 new NumberCell(tier.ToMm, tier.FromMm, 10_000,
                     (book, value) => ChangeTier(book, tierAt, old => old with { ToMm = value!.Value })),
-                new MoneyCell(tier.PriceVnd, (book, value) => ChangeTier(book, tierAt, old => old with { PriceVnd = value })),
+                new MoneyCell(tier.PriceVnd,
+                    (book, value) => ChangeTier(book, tierAt, old => old with { PriceVnd = value })),
             ])
             {
                 Remove = book => Change(book, old => old with { PerLetter = Without(old.PerLetter, tierAt) }),
@@ -325,7 +343,8 @@ internal static class PriceSheets
         return new PriceLine($"{at}",
         [
             new FixedCell(PriceText.Name(rate.Family)),
-            new NumberCell(rate.ThicknessMm, 0.1, 100, (book, value) => Change(book, old => old with { ThicknessMm = value!.Value })),
+            new NumberCell(rate.ThicknessMm, 0.1, 100,
+                (book, value) => Change(book, old => old with { ThicknessMm = value!.Value })),
             new MoneyCell(rate.PerMeterVnd, (book, value) => Change(book, old => old with { PerMeterVnd = value })),
             new MoneyCell(rate.PerPierceVnd, (book, value) => Change(book, old => old with { PerPierceVnd = value })),
             new NumberCell(rate.MetersPerMinute, 0, 500,
@@ -391,14 +410,16 @@ internal static class PriceSheets
 
     private static PriceLine Percent(string name, double value, string unit, double least, double most,
         Func<PriceBook, double, PriceBook> set) => new(name,
-        [new FixedCell(name), new NumberCell(value, least, most, (book, typed) => set(book, typed!.Value)), new FixedCell(unit)]);
+        [new FixedCell(name), new NumberCell(value, least, most, (book, typed) => set(book, typed!.Value)),
+            new FixedCell(unit)]);
 
     /// <summary>Two values in one row: the amount under "Giá trị", the percentage in the last column.</summary>
     private static PriceLine DiscountLine(DiscountTier tier, int at) => new($"giam/{at}",
     [
         new FixedCell($"Giảm {NumberText.Format(tier.Percent, 2)}% cho đơn cắt laser từ"),
         new MoneyCell(tier.FromVnd, (book, value) => ChangeDiscount(book, at, old => old with { FromVnd = value })),
-        new NumberCell(tier.Percent, 0, 90, (book, value) => ChangeDiscount(book, at, old => old with { Percent = value!.Value })),
+        new NumberCell(tier.Percent, 0, 90,
+            (book, value) => ChangeDiscount(book, at, old => old with { Percent = value!.Value })),
     ])
     {
         Remove = book => book with { Discounts = Without(book.Discounts, at) },
@@ -423,6 +444,7 @@ internal static class PriceSheets
     private static string FreeId(string stem, IEnumerable<string> taken)
     {
         var ids = taken.ToHashSet(StringComparer.Ordinal);
-        return Enumerable.Range(1, int.MaxValue).Select(number => $"{stem}-rieng-{number}").First(id => !ids.Contains(id));
+        return Enumerable.Range(1, int.MaxValue).Select(number => $"{stem}-rieng-{number}")
+            .First(id => !ids.Contains(id));
     }
 }

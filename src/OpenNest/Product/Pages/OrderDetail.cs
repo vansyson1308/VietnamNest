@@ -154,7 +154,8 @@ internal static class QuoteRows
         }
         if (quote.VatPercent is { } vat)
             yield return new AmountRow($"Thuế GTGT {vat}%", VietnameseMoney.Format(quote.VatVnd));
-        yield return new AmountRow("Tổng cộng", VietnameseMoney.Format(quote.TotalVnd)) { IsTotal = true, StartsGroup = true };
+        yield return new AmountRow("Tổng cộng", VietnameseMoney.Format(quote.TotalVnd)) { IsTotal = true,
+            StartsGroup = true };
         if (!hidesCosts && quote.CostVnd > 0)
         {
             yield return new AmountRow("Giá vốn", VietnameseMoney.Format(quote.CostVnd)) { Color = Theme.Muted };
@@ -164,8 +165,14 @@ internal static class QuoteRows
             yield return new AmountRow("Tính bằng giá mẫu", "") { Color = Theme.Warning };
     }
 
-    private static AmountRow ProfitOf(Quote quote) => quote.ProfitVnd < 0
-        ? new AmountRow("Lỗ", VietnameseMoney.Format(-quote.ProfitVnd)) { Color = Theme.Problem }
-        : new AmountRow("Lãi trước thuế",
-            $"{VietnameseMoney.Format(quote.ProfitVnd)} ({PriceText.Number(quote.Margin * 100, 0)}%)") { Color = Theme.Good };
+    private static AmountRow ProfitOf(Quote quote)
+    {
+        if (quote.ProfitVnd < 0)
+            return new AmountRow("Lỗ", VietnameseMoney.Format(-quote.ProfitVnd)) { Color = Theme.Problem };
+        var percent = PriceText.Number(quote.Margin * 100, 0);
+        return new AmountRow("Lãi trước thuế", $"{VietnameseMoney.Format(quote.ProfitVnd)} ({percent}%)")
+        {
+            Color = Theme.Good,
+        };
+    }
 }

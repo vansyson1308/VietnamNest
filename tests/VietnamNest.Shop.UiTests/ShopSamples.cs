@@ -31,7 +31,8 @@ internal static class ShopSamples
         FillShelf(session);
     }
 
-    public static Order Sign(string customer, string text, OrderStatus status, long price, int? dueInDays = null) => new()
+    public static Order Sign(string customer, string text, OrderStatus status, long price, int? dueInDays = null) =>
+        new()
     {
         Id = "",
         Number = "",
@@ -44,8 +45,10 @@ internal static class ShopSamples
         {
             Lines =
             [
-                new QuoteLine { Description = $"Biển “{text}”, mica sáng mặt", Unit = "bộ", UnitPriceVnd = price, CostVnd = price * 62 / 100 },
-                new QuoteLine { Description = "Lắp đặt tại chỗ, có giàn giáo", Unit = "lần", UnitPriceVnd = 800_000, CostVnd = 500_000 },
+                new QuoteLine { Description = $"Biển “{text}”, mica sáng mặt", Unit = "bộ", UnitPriceVnd = price,
+                    CostVnd = price * 62 / 100 },
+                new QuoteLine { Description = "Lắp đặt tại chỗ, có giàn giáo", Unit = "lần", UnitPriceVnd = 800_000,
+                    CostVnd = 500_000 },
             ],
             VatPercent = 10,
         },
@@ -61,7 +64,8 @@ internal static class ShopSamples
             {
                 Text = text,
                 CapHeightMm = 300,
-                Font = new FontChoice("DejaVu Sans", "Bold", Path.Combine(AppContext.BaseDirectory, "Fonts", "DejaVuSans-Bold.ttf")),
+                Font = new FontChoice("DejaVu Sans", "Bold",
+                    Path.Combine(AppContext.BaseDirectory, "Fonts", "DejaVuSans-Bold.ttf")),
             },
         ],
     };
@@ -69,8 +73,10 @@ internal static class ShopSamples
     /// <summary>One sheet with one square part, leaving most of it free.</summary>
     public static CutPlan PlanOnOneSheet(string materialId = Acrylic)
     {
-        var part = new CutPart { Id = "A-mat-1", Name = "Mặt chữ A", Shape = Region.Rectangle(0, 0, 400, 400), MaterialId = materialId };
-        var stock = new SheetStock { Id = "tam", Name = "Tấm", MaterialId = materialId, LengthMm = 2440, WidthMm = 1220, PriceVnd = 892_000 };
+        var part = new CutPart { Id = "A-mat-1", Name = "Mặt chữ A", Shape = Region.Rectangle(0, 0, 400, 400),
+            MaterialId = materialId };
+        var stock = new SheetStock { Id = "tam", Name = "Tấm", MaterialId = materialId, LengthMm = 2440,
+            WidthMm = 1220, PriceVnd = 892_000 };
         return new CutPlan(materialId, [new CutSheet(1, stock, [new PlacedPart(part, 10, 10, 0)])], []);
     }
 
@@ -110,7 +116,8 @@ internal static class ShopSamples
         },
         Quote = new Quote
         {
-            Lines = [new QuoteLine { Description = "Cắt Thép SS400 3 mm", Unit = "m", Quantity = 42.05, UnitPriceVnd = 6_000, CostVnd = 150_000 }],
+            Lines = [new QuoteLine { Description = "Cắt Thép SS400 3 mm", Unit = "m", Quantity = 42.05,
+                UnitPriceVnd = 6_000, CostVnd = 150_000 }],
             DiscountPercent = 5,
         },
     };
@@ -120,7 +127,8 @@ internal static class ShopSamples
         var shelf = session.Offcuts;
         shelf.Add(Acrylic, Region.Rectangle(0, 0, 1220, 740), "Kệ 1");
         shelf.Add("alu-3", Region.Rectangle(0, 0, 1500, 610), "Dựng tường");
-        shelf.Add("formex-5", Region.Rectangle(0, 0, 900, 600).Subtract(Region.Rectangle(500, 300, 400, 300)), "Kệ 2, ngăn dưới");
+        shelf.Add("formex-5", Region.Rectangle(0, 0, 900, 600).Subtract(Region.Rectangle(500, 300, 400, 300)),
+            "Kệ 2, ngăn dưới");
         shelf.Add("inox-vang-guong-0.8", Region.Rectangle(0, 0, 640, 480), "Kệ 3");
         shelf.Add("thep-3", Region.Rectangle(0, 0, 820, 410));
         var held = shelf.Add(Acrylic, Region.Rectangle(0, 0, 600, 400), "Kệ 1");

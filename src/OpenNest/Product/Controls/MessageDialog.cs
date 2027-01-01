@@ -66,7 +66,8 @@ internal class ShopDialog : Form
 
     protected ShopButton AddCancel(string text = "Thôi")
     {
-        var button = new QuietButton(text) { Margin = new Padding(Theme.Gap, 0, 0, 0), DialogResult = DialogResult.Cancel };
+        var button = new QuietButton(text) { Margin = new Padding(Theme.Gap, 0, 0, 0),
+            DialogResult = DialogResult.Cancel };
         buttons.Controls.Add(button);
         CancelButton = button;
         return button;

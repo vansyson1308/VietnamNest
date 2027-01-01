@@ -18,7 +18,8 @@ internal static class ShelfList
     {
         var pieces = shelf.Items.Where(item => item.UsedAt is not null == showsUsed)
             .Where(item => materialId is null || item.MaterialId == materialId)
-            .Select(item => new ShelfPiece(item, NameOf(item.MaterialId, prices), OffcutStore.ToStock(item, prices).PriceVnd))
+            .Select(item =>
+                new ShelfPiece(item, NameOf(item.MaterialId, prices), OffcutStore.ToStock(item, prices).PriceVnd))
             .Where(piece => PlainText.Matches(
                 $"{piece.Offcut.Code} {piece.Material} {piece.Offcut.Shelf} {piece.Offcut.FromOrder}", search));
         return (showsUsed
@@ -55,5 +56,6 @@ internal static class ShelfList
             : null;
     }
 
-    private static string NameOf(string materialId, PriceBook prices) => prices.Material(materialId)?.Name ?? materialId;
+    private static string NameOf(string materialId, PriceBook prices) => prices.Material(materialId)?.Name
+        ?? materialId;
 }

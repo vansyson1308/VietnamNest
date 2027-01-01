@@ -25,7 +25,8 @@ internal sealed record FixedCell(string Shown) : PriceCell
 {
     public override string Text => Shown;
     public override bool IsEditable => false;
-    public override (PriceBook? Book, string? Problem) Apply(PriceBook book, string typed) => (null, "Ô này app tự tính.");
+    public override (PriceBook? Book, string? Problem) Apply(PriceBook book, string typed) =>
+        (null, "Ô này app tự tính.");
 }
 
 internal sealed record TextCell(string Value, Func<PriceBook, string, PriceBook> Set) : PriceCell
@@ -52,7 +53,8 @@ internal sealed record MoneyCell(long Value, Func<PriceBook, long, PriceBook> Se
     }
 }
 
-internal sealed record NumberCell(double? Value, double Minimum, double Maximum, Func<PriceBook, double?, PriceBook> Set)
+internal sealed record NumberCell(double? Value, double Minimum, double Maximum, Func<PriceBook, double?,
+    PriceBook> Set)
     : PriceCell
 {
     public bool MayBeEmpty { get; init; }

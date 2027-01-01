@@ -100,19 +100,22 @@ public sealed class ControlTests
         notices.Show(
         [
             new Notice(NoticeLevel.Info, "Chữ cao 300 mm, thành 60 mm."),
-            new Notice(NoticeLevel.Warning, "Nét chữ Ế, Ơ hẹp 11 mm, khó đặt LED. Tăng chiều cao lên 420 mm hoặc đổi font nét đậm hơn."),
+            new Notice(NoticeLevel.Warning,
+                "Nét chữ Ế, Ơ hẹp 11 mm, khó đặt LED. Tăng chiều cao lên 420 mm hoặc đổi font nét đậm hơn."),
             new Notice(NoticeLevel.Problem, "Chưa chọn font chữ."),
         ]);
         var tabs = new TabStrip();
         tabs.SetNames(["Mặt trước", "Đáy và LED", "Tấm"]);
         var content = Ui.Stack(Theme.Space,
             Ui.Section("Điều khiển chung"), Ui.Row(0, tabs),
-            Ui.Row(Theme.Gap, new PrimaryButton("Lưu và in báo giá", IconKind.Print), new QuietButton("Nhân bản", IconKind.Copy),
+            Ui.Row(Theme.Gap, new PrimaryButton("Lưu và in báo giá", IconKind.Print),
+                new QuietButton("Nhân bản", IconKind.Copy),
                 new LinkButton("Xem hết", IconKind.Right), new DangerButton("Xoá", IconKind.Trash),
                 new IconButton(IconKind.Fit, "Vừa khung"), new PrimaryButton("Đang tắt") { Enabled = false }),
             Ui.Columns(Theme.Space, [1, 1, 1], Ui.Field("Cao chữ", new NumberBox("mm") { Value = 300 }),
                 Ui.Field("Nhập sai", wrong), Ui.Field("Giá", new MoneyBox { Value = 1_500_000 })),
-            Ui.Columns(Theme.Space, [1, 1], Ui.Field("Vật liệu", choice), Ui.Field("Ghi chú", new TextField("Chưa có", 3))),
+            Ui.Columns(Theme.Space, [1, 1], Ui.Field("Vật liệu", choice),
+                Ui.Field("Ghi chú", new TextField("Chưa có", 3))),
             notices);
         using var stage = new Stage(content, new Size(820, 560));
         stage.Shoot("control-all");
