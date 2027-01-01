@@ -240,7 +240,8 @@ public sealed class ShopSessionTests : IDisposable
         var thicker = await LayOut(ShopFloor.Sign("mica-formex", ("N", 200)));
         var remembered = Session.DefaultMachines(thicker).Single(choice => choice.MaterialId == "formex-10");
         Assert.Equal("gcode-richauto", remembered.FormatId);
-        Assert.Equal((999.0, 10.0), (remembered.Settings.Router!.FeedMmPerMinute, remembered.Settings.Router.ThicknessMm));
+        Assert.Equal(999, remembered.Settings.Router!.FeedMmPerMinute);
+        Assert.Equal(10, remembered.Settings.Router.ThicknessMm);
     }
 
     [Fact]
@@ -264,7 +265,8 @@ public sealed class ShopSessionTests : IDisposable
         var spec = ShopFloor.Sign("mica-sang-formex") with { Artwork = new ArtworkFile("logo.dxf", [logo.Paths], 400) };
         var draft = Session.DraftSign(spec, Retail);
         var shape = Assert.Single(draft.Build.Artwork.Glyphs).Shape;
-        Assert.Equal((0.0, 0.0, 400.0), (Math.Round(shape.MinX, 1), Math.Round(shape.MinY, 1), Math.Round(shape.Height, 1)));
+        Assert.Equal((0.0, 0.0), (Math.Round(shape.MinX, 1), Math.Round(shape.MinY, 1)));
+        Assert.Equal(400, shape.Height, 1);
         Assert.Contains(draft.Build.Parts, part => part.Name.StartsWith("Mặt hình 1"));
         OrderChecks.IsLitAndPriced(draft);
     }
