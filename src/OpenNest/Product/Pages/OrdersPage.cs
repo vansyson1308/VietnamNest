@@ -78,7 +78,7 @@ internal sealed class OrdersPage : ShopPage
     {
         var all = new (string Name, OrderStatus? Status)[] { ("Mọi trạng thái", null) }
             .Concat(StatusText.All.Select(item => (StatusText.Of(item), (OrderStatus?)item))).ToList();
-        status.SetItems(all, item => item.Name);
+        status.SetItems(all, item => item.Item1);
         status.SelectedIndex = 0;
         status.AccessibleName = "Trạng thái";
         status.Picked += (_, _) => Refill();
