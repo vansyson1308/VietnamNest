@@ -16,7 +16,8 @@ public static class SignBuilder
         IReadOnlyList<IReadOnlyList<string>>? pieceNames = null, SignBuildOptions? options = null)
     {
         var context = new SignContext(spec, artwork, prices);
-        var groups = PieceGroup.Find(artwork, pieceNames);
+        options ??= new SignBuildOptions();
+        var groups = PieceGroup.Find(artwork, pieceNames, options.CodePrefix);
         if (groups.Count == 0)
             return Nothing(context);
         var readings = PieceReading.ReadAll(groups, context);
@@ -27,13 +28,13 @@ public static class SignBuilder
         LedLayout? leds;
         if (context.Construction.IsPanel)
         {
-            parts.AddRange(CutOutPanel.Cut(context, notices));
+            parts.AddRange(WithPrefix(CutOutPanel.Cut(context, notices), options.CodePrefix));
             notices.AddRange(words.ForPanelWebs(artwork.Outline));
             leds = PanelLeds(context);
         }
         else
         {
-            CutLetters(context, options ?? new SignBuildOptions(), readings, parts, strips, notices);
+            CutLetters(context, options, readings, parts, strips, notices);
             leds = LetterLeds(context, readings);
         }
         notices.AddRange(words.ForSides());
@@ -50,6 +51,10 @@ public static class SignBuilder
             Notices = notices.OrderByDescending(notice => notice.Level).ToList(),
         };
     }
+
+    // Panel parts have codes of their own, not ones that start with a letter's number.
+    private static IEnumerable<CutPart> WithPrefix(IEnumerable<CutPart> parts, string prefix) =>
+        prefix.Length == 0 ? parts : parts.Select(part => part with { Id = $"{prefix}-{part.Id}" });
 
     private static SignBuild Nothing(SignContext context) => new()
     {
@@ -73,7 +78,7 @@ public static class SignBuilder
             parts.AddRange(wallParts);
         }
         if (context.Spec.Panel is { } panel)
-            parts.AddRange(BackgroundPanel.Cut(panel, context, notices));
+            parts.AddRange(WithPrefix(BackgroundPanel.Cut(panel, context, notices), options.CodePrefix));
     }
 
     private static LedLayout? LetterLeds(SignContext context, PieceReading[] readings)
