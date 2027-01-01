@@ -91,6 +91,10 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
     {
         get
         {
+            // An empty sign, or one whose font is still being looked up, is no trouble yet.
+            var spec = Input.Item.Spec;
+            if (!HasArtwork(spec) || spec.Artwork is null && spec.Lines.Any(line => line.Font is null))
+                return [];
             var notices = (Draft?.Notices ?? []).Concat(Layout?.Notices ?? []);
             if (Failure is { } failure)
                 notices = notices.Prepend(new Notice(NoticeLevel.Problem, failure));
