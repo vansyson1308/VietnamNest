@@ -167,6 +167,13 @@ public sealed class LaserDesk
             Apply(change(Draft) with { Files = Draft.Files });
     }
 
+    /// <summary>Gives up on files still being read: new ones leave, others stay as they were.</summary>
+    public void StopReading() => Apply(Draft with
+    {
+        Files = Draft.Files.Where(file => !file.IsReading || file.Rows.Count > 0)
+            .Select(file => file.IsReading ? LastRead(file) : file).ToList(),
+    });
+
     /// <summary>Takes back the last change to the files and rows.</summary>
     public void Undo()
     {
@@ -242,18 +249,15 @@ public sealed class LaserDesk
         Refresh();
     }
 
-    public void Open(Order order)
+    /// <param name="sheets">The order's sheets from <see cref="ShopSession.LayoutOf"/>, or null for none.</param>
+    public void Open(Order order, JobLayout? sheets)
     {
         ArgumentNullException.ThrowIfNull(order);
         Start(LaserDraft.Of(order, Materials));
         Order = order;
-        if (order.CutPlans.Count > 0)
+        if (sheets is { Plans.Count: > 0 })
         {
-            Layout = new JobLayout
-            {
-                Plans = order.CutPlans,
-                Offcuts = order.CutPlans.SelectMany(plan => OffcutPlanner.Propose(plan, prices)).ToList(),
-            };
+            Layout = sheets;
             laidOutItems = Draft.ToJob().Items;
             KeptOffcuts = Draft.SheetCharge == SheetCharge.CustomerSupplied ? [] : Layout.Offcuts;
         }
@@ -296,6 +300,11 @@ public sealed class LaserDesk
         Materials = new MaterialChoices(changed);
         Refresh();
     }
+
+    /// <summary>The file as it was before its reading was changed.</summary>
+    private LaserFile LastRead(LaserFile file) =>
+        undo.SelectMany(files => files).FirstOrDefault(known => known.Id == file.Id && !known.IsReading)
+        ?? file with { IsReading = false };
 
     private LaserRow WithMaterial(LaserRow row, string? kind, double? thicknessMm) => row with
     {

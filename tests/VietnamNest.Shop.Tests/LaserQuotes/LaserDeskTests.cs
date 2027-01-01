@@ -272,7 +272,8 @@ public class LaserDeskTests
             CutRates = [.. Prices.CutRates.Select(rate => rate with { PerMeterVnd = rate.PerMeterVnd * 2 })],
         };
         var again = new LaserDesk(dearer);
-        again.Open(store.Load(saved.Number));
+        var loaded = store.Load(saved.Number);
+        again.Open(loaded, new JobLayout { Plans = loaded.CutPlans });
 
         Assert.Equal(desk.View.Quote.TotalVnd, again.View.Quote.TotalVnd);
         Assert.True(again.View.ShowsSavedPrices);

@@ -69,7 +69,7 @@ public sealed record LaserDeskView
     public LaserEstimate Estimate { get; init; } = new();
     public Quote Quote { get; init; } = new();
 
-    /// <summary>At most a handful, worst first.</summary>
+    /// <summary>Worst first, equal ones once.</summary>
     public IReadOnlyList<Notice> Notices { get; init; } = [];
     public LaserStep Next { get; init; }
 
@@ -94,4 +94,13 @@ public sealed record LaserDeskView
     public double CutMeters { get; init; }
     public int Pierces { get; init; }
     public double WeightKg { get; init; }
+
+    /// <summary>The first notices, the last of them counting the rest when there are more.</summary>
+    public IReadOnlyList<Notice> TopNotices(int most) => Notices.Count <= most
+        ? Notices
+        :
+        [
+            .. Notices.Take(most - 1),
+            new Notice(Notices[most - 1].Level, $"Còn {Notices.Count - most + 1} điều nữa cần xem."),
+        ];
 }

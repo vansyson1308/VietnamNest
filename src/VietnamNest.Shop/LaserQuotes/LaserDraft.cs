@@ -100,6 +100,9 @@ public sealed record LaserDraft
     /// <summary>Lines typed by hand: bending, painting, delivery.</summary>
     public IReadOnlyList<QuoteLine> Extras { get; init; } = [];
 
+    /// <summary>The one sheet size to lay a material on, by its id; others use every size in the price book.</summary>
+    public IReadOnlyDictionary<string, SheetSize> SheetSizes { get; init; } = new Dictionary<string, SheetSize>();
+
     /// <summary>The saved order this draft changes, or null for a new one.</summary>
     public string? OrderNumber { get; init; }
 

@@ -7,8 +7,6 @@ namespace VietnamNest.Shop.LaserQuotes;
 /// <summary>Works out what the laser page shows from what was typed.</summary>
 internal sealed class LaserDeskBuilder(LaserDesk desk, PriceBook prices)
 {
-    private const int MostNotices = 6;
-
     private readonly LaserDraft draft = desk.Draft;
     private readonly LaserJob job = desk.Draft.ToJob();
 
@@ -187,7 +185,7 @@ internal sealed class LaserDeskBuilder(LaserDesk desk, PriceBook prices)
             notices.Add(new Notice(NoticeLevel.Warning,
                 "Đang tính theo bảng giá mẫu. Nhập giá của xưởng ở Bảng giá trước khi gửi khách."));
         }
-        return Shorten(notices.DistinctBy(notice => notice.Text).OrderByDescending(notice => notice.Level).ToList());
+        return [.. notices.DistinctBy(notice => notice.Text).OrderByDescending(notice => notice.Level)];
     }
 
     private IEnumerable<Notice> AboutFiles(List<LaserRowView> rows)
@@ -212,12 +210,4 @@ internal sealed class LaserDeskBuilder(LaserDesk desk, PriceBook prices)
                 $"{broken} file có nét hở hoặc hình đè nhau, có thể thiếu chi tiết. Mở Soi file để xem chỗ lỗi.");
         }
     }
-
-    private static List<Notice> Shorten(List<Notice> notices) => notices.Count <= MostNotices
-        ? notices
-        :
-        [
-            .. notices.Take(MostNotices - 1),
-            new Notice(notices[MostNotices - 1].Level, $"Và {notices.Count - MostNotices + 1} điều nữa."),
-        ];
 }
