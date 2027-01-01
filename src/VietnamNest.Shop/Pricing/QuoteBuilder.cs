@@ -71,10 +71,21 @@ public static class QuoteBuilder
         var letters = SignLetters.Of(build.Artwork);
         var name = NameOf(build.Spec);
         var title = name.Length > 0 ? $"Biển “{name}”" : "Biển chữ";
-        var size = $"{PriceText.Number(build.Artwork.WidthMm, 0)} x {PriceText.Number(build.Artwork.HeightMm, 0)} mm";
+        var size = Size(build.Artwork.WidthMm, build.Artwork.HeightMm);
         var heights = letters.Count == 0 ? "" : $", {letters.Count} chữ cao {HeightRange(letters)} mm";
-        return $"{title}, {build.Spec.Construction.Name}{heights}, khung {size}";
+        return $"{title}, {build.Spec.Construction.Name}{heights}, khung {size}{PanelOf(build)}";
     }
+
+    private static string PanelOf(SignBuild build)
+    {
+        if (build.Artwork.Glyphs.Count == 0 || (build.Spec.Panel is null && !build.Spec.Construction.IsPanel))
+            return "";
+        var panel = BackgroundPanel.SizeOf(build.Spec, build.Artwork);
+        return $", tấm nền {Size(panel.WidthMm, panel.HeightMm)}";
+    }
+
+    private static string Size(double width, double height) =>
+        $"{PriceText.Number(width, 0)} x {PriceText.Number(height, 0)} mm";
 
     /// <summary>The name the shop gave the sign, else what it says.</summary>
     public static string NameOf(SignSpec sign) => sign.Name.Length > 0

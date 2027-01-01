@@ -193,6 +193,38 @@ public sealed class ShopSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Long_Sides_And_A_Panel_As_Wide_As_The_Sheet_Are_Laid_Out()
+    {
+        // The sides of this N are longer than a sheet, and were once cut too long for a router's margin.
+        var letter = ShopFloor.Sign("mica-sang-formex", ("N", 600));
+        var spec = letter with { Panel = new PanelSpec(3000, 900, "alu-3") };
+        var layout = await LayOut(spec);
+        OrderChecks.HoldsEveryPiece(layout);
+        OrderChecks.ExportsRight(Session, layout);
+        Assert.Contains(layout.Notices, notice => notice.Text.StartsWith("Tấm nền lấy hết khổ tấm"));
+    }
+
+    [Fact]
+    public void Suggested_Price_Is_The_Middle_Of_The_Good_Ones()
+    {
+        var draft = Session.DraftSign(ShopFloor.Sign("mica-sang-formex", ("NHÀ THUỐC", 600)), Retail);
+        var list = draft.Estimate.Prices.Where(price => price.Method != PriceMethod.CostPlusMargin).ToList();
+        Assert.Equal(3, list.Count);
+        var middle = list.Select(price => price.UnitVnd).Order().ElementAt(1);
+        Assert.Equal(middle, ShopSession.SuggestPrice(draft)!.UnitVnd);
+    }
+
+    [Fact]
+    public void Cut_Out_Panel_Is_Priced_By_The_Panel()
+    {
+        var draft = Session.DraftSign(ShopFloor.Sign("alu-khoet", ("AN", 300)), Retail);
+        var panel = draft.Build.Parts.Single(part => part.Name == "Tấm nền").Shape;
+        var rate = Session.Prices.RetailSigns.Single(list => list.ConstructionId == "alu-khoet").PerSquareMeterVnd;
+        var price = draft.Estimate.Prices.Single(price => price.Method == PriceMethod.SquareMeter);
+        Assert.InRange(price.UnitVnd - panel.Width * panel.Height / 1e6 * rate, -1000, 1000);
+    }
+
+    [Fact]
     public async Task Machine_Chosen_Once_Is_Offered_Again_For_Any_Thickness()
     {
         var layout = await LayOut(ShopFloor.Sign("mica-sang-formex", ("N", 200)));
@@ -208,7 +240,8 @@ public sealed class ShopSessionTests : IDisposable
         var thicker = await LayOut(ShopFloor.Sign("mica-formex", ("N", 200)));
         var remembered = Session.DefaultMachines(thicker).Single(choice => choice.MaterialId == "formex-10");
         Assert.Equal("gcode-richauto", remembered.FormatId);
-        Assert.Equal((999.0, 10.0), (remembered.Settings.Router!.FeedMmPerMinute, remembered.Settings.Router.ThicknessMm));
+        Assert.Equal(999, remembered.Settings.Router!.FeedMmPerMinute);
+        Assert.Equal(10, remembered.Settings.Router.ThicknessMm);
     }
 
     [Fact]
@@ -232,7 +265,8 @@ public sealed class ShopSessionTests : IDisposable
         var spec = ShopFloor.Sign("mica-sang-formex") with { Artwork = new ArtworkFile("logo.dxf", [logo.Paths], 400) };
         var draft = Session.DraftSign(spec, Retail);
         var shape = Assert.Single(draft.Build.Artwork.Glyphs).Shape;
-        Assert.Equal((0.0, 0.0, 400.0), (Math.Round(shape.MinX, 1), Math.Round(shape.MinY, 1), Math.Round(shape.Height, 1)));
+        Assert.Equal((0.0, 0.0), (Math.Round(shape.MinX, 1), Math.Round(shape.MinY, 1)));
+        Assert.Equal(400, shape.Height, 1);
         Assert.Contains(draft.Build.Parts, part => part.Name.StartsWith("Mặt hình 1"));
         OrderChecks.IsLitAndPriced(draft);
     }

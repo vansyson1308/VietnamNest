@@ -12,13 +12,6 @@ internal sealed class SignNotices(SignContext context)
     private const double SmallestLoosePieceMm = 15;
     private const double LongSignMm = 4000;
 
-    private enum LedTrouble
-    {
-        NoneFits,
-        NoneFitsLengthwise,
-        SomeMissing,
-    }
-
     /// <summary>One sentence about several pieces that have the same trouble.</summary>
     public static Notice About(IEnumerable<PieceReading> readings, NoticeLevel level, string text) => new(level, text)
     {
@@ -30,9 +23,10 @@ internal sealed class SignNotices(SignContext context)
     {
         var dark = readings.Where(IsDark).ToList();
         var narrow = readings.Except(dark).Where(reading => reading.IsTooNarrow).ToList();
-        var tight = readings.Except(dark).Except(narrow).Where(reading => reading.Modules is { IsTight: true }).ToList();
-        foreach (var same in dark.GroupBy(reading => (TroubleOf(reading), reading.Group.First.IsBody)))
-            yield return ForDarkPieces([.. same], same.Key.Item1);
+        var tight = readings.Except(dark).Except(narrow)
+            .Where(reading => reading.Modules is { IsTight: true }).ToList();
+        foreach (var same in dark.GroupBy(reading => (HasModules(reading), reading.Group.First.IsBody)))
+            yield return ForDarkPieces([.. same]);
         foreach (var same in narrow.GroupBy(reading => (reading.Group.First.IsBody, IsThinAllOver(reading))))
             yield return ForNarrowStrokes([.. same]);
         if (tight.Count > 0)
@@ -111,37 +105,38 @@ internal sealed class SignNotices(SignContext context)
     private static double SizeOf(PieceReading reading) =>
         Math.Max(reading.Group.Shape.Width, reading.Group.Shape.Height);
 
-    private LedTrouble TroubleOf(PieceReading reading)
-    {
-        if (reading.Modules!.Modules.Count > 0)
-            return LedTrouble.SomeMissing;
-        var fitsAcross = 2 * reading.Map.Field.Deepest >= context.FitAt(1).NarrowestStroke;
-        return fitsAcross ? LedTrouble.NoneFitsLengthwise : LedTrouble.NoneFits;
-    }
+    private static bool HasModules(PieceReading reading) => reading.Modules is { Modules.Count: > 0 };
 
-    private Notice ForDarkPieces(List<PieceReading> same, LedTrouble trouble)
+    private Notice ForDarkPieces(List<PieceReading> same)
     {
-        var name = PartNames.OfPieces(same.Select(reading => reading.Group));
-        var stroke = Range(same.Select(reading => reading.Map.TypicalStroke));
-        var module = context.Module!;
-        var size = $"{PartNames.Mm(module.LengthMm)} × {PartNames.Mm(module.WidthMm)} mm";
-        var what = trouble switch
-        {
-            LedTrouble.NoneFits => $"{name} chỉ rộng {stroke} mm, không đặt được LED.",
-            LedTrouble.NoneFitsLengthwise => $"{name} rộng {stroke} mm nhưng module {size} không nằm lọt.",
-            _ => $"{name} có chỗ module {size} không vào được, sẽ tối hơn chỗ khác.",
-        };
         var isBody = same[0].Group.First.IsBody;
         var choices = new List<string>();
         if (same.TrueForAll(reading => reading.SmallestHeightMm is not null))
             choices.Add($"chữ phải cao từ {PartNames.Mm(same.Max(reading => reading.SmallestHeightMm!.Value))} mm");
-        if (trouble != LedTrouble.NoneFits)
+        if (same.Exists(FitsAcross))
             choices.Add("dùng module ngắn hơn");
         choices.Add(isBody ? "chọn kiểu chữ không đèn" : "cắt dấu đặc không đèn");
-        var isHopeless = isBody && trouble != LedTrouble.SomeMissing;
+        var isHopeless = isBody && !HasModules(same[0]);
         return About(same, isHopeless ? NoticeLevel.Problem : NoticeLevel.Warning,
-            $"{what} {PartNames.Capitalize(string.Join(", hoặc ", choices))}.");
+            $"{LedTrouble(same)} {PartNames.Capitalize(string.Join(", hoặc ", choices))}.");
     }
+
+    private string LedTrouble(List<PieceReading> same)
+    {
+        var name = PartNames.OfPieces(same.Select(reading => reading.Group));
+        var size = $"{PartNames.Mm(context.Module!.LengthMm)} × {PartNames.Mm(context.Module.WidthMm)} mm";
+        if (HasModules(same[0]))
+            return $"{name} có chỗ module {size} không vào được, sẽ tối hơn chỗ khác.";
+        if (same.Count > 1)
+            return $"{name} quá nhỏ, module LED {size} không nằm lọt.";
+        var stroke = PartNames.Mm(same[0].Map.TypicalStroke);
+        return FitsAcross(same[0])
+            ? $"{name} rộng {stroke} mm nhưng module {size} không nằm lọt."
+            : $"{name} chỉ rộng {stroke} mm, không đặt được LED.";
+    }
+
+    private bool FitsAcross(PieceReading reading) =>
+        2 * reading.Map.Field.Deepest >= context.FitAt(1).NarrowestStroke;
 
     // A letter with a few fine ends can still be made with care; one drawn in thin lines cannot.
     private bool IsThinAllOver(PieceReading reading) =>
