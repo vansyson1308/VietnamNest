@@ -44,6 +44,21 @@ internal sealed class MachineMemory(ShopFolder folder)
         };
     }
 
+    public string FormatFor(MaterialFamily family) =>
+        store.Load().Value.Recent.FirstOrDefault(record => record.Family == family)?.Choice.FormatId
+        ?? UsualFormat(family);
+
+    /// <summary>Forgets what each thickness of the family was sent to, so all of them follow the new choice.</summary>
+    public void SetFormat(MaterialFamily family, string formatId) => store.Change(book =>
+    {
+        var others = book.Recent.Where(record => record.Family != family);
+        var known = book.Recent.FirstOrDefault(record => record.Family == family
+            && record.Choice.FormatId == formatId);
+        // The id of no material: every thickness finds it through its family.
+        var record = known ?? new MachineRecord(family, 0, new MachineChoice($"{family}", formatId, new ExportSettings()));
+        return (book with { Recent = [record, .. others] }, true);
+    });
+
     /// <summary>The bit that cuts a material, or null when a laser does.</summary>
     public double? RouterBitFor(SheetMaterial material)
     {
@@ -60,12 +75,18 @@ internal sealed class MachineMemory(ShopFolder folder)
     {
         var used = choices.Select(item => new MachineRecord(item.Material.Family, item.Material.ThicknessMm,
             item.Choice with { Settings = item.Choice.Settings with { Overwrite = false, FileCode = "" } })).ToList();
-        store.Change(book => (book with
+        try
         {
-            Recent = used.Concat(book.Recent).DistinctBy(record => record.Choice.MaterialId).Take(MostRemembered)
-                .ToList(),
-        }, true));
+            store.Change(book => (book with { Recent = Newest(used, book.Recent) }, true));
+        }
+        catch (ShopDataException)
+        {
+            // The files are already written; not remembering only means choosing again next time.
+        }
     }
+
+    private static List<MachineRecord> Newest(List<MachineRecord> used, IReadOnlyList<MachineRecord> before) =>
+        used.Concat(before).DistinctBy(record => record.Choice.MaterialId).Take(MostRemembered).ToList();
 
     private MachineRecord? Find(SheetMaterial material)
     {

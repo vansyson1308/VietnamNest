@@ -92,6 +92,20 @@ public sealed partial class OrderStore
 
     public void BringBack(string number) => Move(Path.Combine(Removed, number + Extension), PathOf(number), number);
 
+    /// <summary>Orders taken off the list, newest first. They are few, so their files are read each time.</summary>
+    public OrderList FindRemoved(OrderQuery query)
+    {
+        var problems = new List<DataProblem>();
+        if (!Directory.Exists(Removed))
+            return new OrderList([], problems);
+        var orders = new DirectoryInfo(Removed).EnumerateFiles("*" + Extension)
+            .Where(file => NumberPattern().IsMatch(Path.GetFileNameWithoutExtension(file.Name)))
+            .Select(file => Summarize(file, problems)).OfType<OrderSummary>().Where(query.Matches)
+            .OrderByDescending(order => order.CreatedAt)
+            .ThenByDescending(order => order.Number, StringComparer.Ordinal).ToList();
+        return new OrderList(orders, problems);
+    }
+
     public OrderList List() => Find(new OrderQuery());
 
     public OrderList Find(OrderQuery query)

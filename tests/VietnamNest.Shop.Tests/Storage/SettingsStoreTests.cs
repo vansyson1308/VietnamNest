@@ -87,4 +87,13 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal("cũ", File.ReadAllText(path));
         Assert.Empty(Directory.GetFiles(folder.Root, "*.tmp"));
     }
+
+    [Fact]
+    public void PriceBook_StaysASampleUntilTheShopConfirmsIt()
+    {
+        var store = new PriceBookStore(folder.Shop);
+        store.Save(store.Load().Value with { MinimumJobVnd = 350_000 }, isSample: true);
+        Assert.True(store.Load().Value.IsSample);
+        Assert.Equal(350_000, store.Load().Value.MinimumJobVnd);
+    }
 }

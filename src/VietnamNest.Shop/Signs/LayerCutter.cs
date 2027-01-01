@@ -5,18 +5,44 @@ using VietnamNest.Shop.Shapes;
 namespace VietnamNest.Shop.Signs;
 
 /// <summary>Cuts the flat layers of raised and flat letters: face, rim, back and core.</summary>
-internal sealed class LayerCutter(SignContext context, SignBuildOptions options, List<Notice> notices)
+internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
 {
     private readonly HashSet<string> codes = [];
+    private readonly List<Loss> losses = [];
+
+    /// <summary>A layer that did not stay whole when it was drawn in.</summary>
+    private sealed record Loss(PieceReading Reading, SignLayer Layer, int PieceCount);
 
     public IEnumerable<CutPart> Cut(PieceReading reading) =>
         context.Construction.Layers.SelectMany(layer => Cut(reading, layer));
+
+    /// <summary>What broke up or vanished in everything cut so far, one sentence for each layer.</summary>
+    public IEnumerable<Notice> Losses() => losses
+        .GroupBy(loss => (loss.Layer, IsGone: loss.PieceCount == 0, loss.Reading.Group.First.IsBody))
+        .Select(same => Report([.. same]));
+
+    private static Notice Report(List<Loss> same)
+    {
+        var (first, layer, pieceCount) = same[0];
+        var inset = PartNames.Mm(-layer.OffsetMm);
+        var height = PartNames.Mm(same.Max(loss => HeightToStayWhole(loss.Reading.Group, -layer.OffsetMm)));
+        var part = $"{PartNames.OfLayer(layer.Role)} của "
+            + LowerFirst(PartNames.OfPieces(same.Select(loss => loss.Reading.Group)));
+        var pieces = same.Count == 1 ? $"{pieceCount} mảnh" : "nhiều mảnh";
+        var text = pieceCount == 0
+            ? $"{part} mất hẳn khi thu vào {inset} mm vì nét quá mảnh. Chữ phải cao từ {height} mm."
+            : $"{part} vỡ thành {pieces} khi thu vào {inset} mm vì có chỗ nét quá hẹp. "
+                + $"Dán ghép lại khi ráp, hoặc chữ phải cao từ {height} mm.";
+        var level = pieceCount == 0 && first.Group.First.IsBody ? NoticeLevel.Problem : NoticeLevel.Warning;
+        return SignNotices.About(same.Select(loss => loss.Reading), level, text);
+    }
 
     private List<CutPart> Cut(PieceReading reading, SignLayer layer)
     {
         var group = reading.Group;
         var pieces = Outline(reading, layer).Pieces();
-        ReportLosses(reading, layer, pieces.Count);
+        if (layer.OffsetMm < 0 && pieces.Count != 1 && layer.Role != LayerRole.Rim)
+            losses.Add(new Loss(reading, layer, pieces.Count));
         var code = UniqueCode($"{group.Code}-{PartNames.CodeOf(layer.Role)}");
         var marks = MarksFor(reading, layer, code);
         return pieces.Select((piece, i) =>
@@ -99,22 +125,6 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options,
             Points = new PathD(mark.Points.Select(point => new PointD(point.x - piece.MinX, point.y - piece.MinY))),
         })
         .ToList();
-
-    private void ReportLosses(PieceReading reading, SignLayer layer, int pieceCount)
-    {
-        var inset = -layer.OffsetMm;
-        if (inset <= 0 || pieceCount == 1 || layer.Role == LayerRole.Rim)
-            return;
-        var group = reading.Group;
-        var height = PartNames.Mm(HeightToStayWhole(group, inset));
-        var part = $"{PartNames.OfLayer(layer.Role)} của {LowerFirst(PartNames.OfPiece(group))}";
-        var text = pieceCount == 0
-            ? $"{part} mất hẳn khi thu vào {PartNames.Mm(inset)} mm vì nét quá mảnh. Chữ phải cao từ {height} mm."
-            : $"{part} vỡ thành {pieceCount} mảnh khi thu vào {PartNames.Mm(inset)} mm vì có chỗ nét quá hẹp. "
-                + $"Dán ghép lại khi ráp, hoặc chữ phải cao từ {height} mm.";
-        var level = pieceCount == 0 && group.First.IsBody ? NoticeLevel.Problem : NoticeLevel.Warning;
-        notices.Add(SignNotices.About(group, level, text));
-    }
 
     private static double HeightToStayWhole(PieceGroup group, double inset)
     {

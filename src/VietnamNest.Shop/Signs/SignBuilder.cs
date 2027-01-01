@@ -22,7 +22,7 @@ public static class SignBuilder
             return Nothing(context);
         var readings = PieceReading.ReadAll(groups, context);
         var words = new SignNotices(context);
-        var notices = readings.SelectMany(words.ForPiece).ToList();
+        var notices = words.ForPieces(readings).ToList();
         var parts = new List<CutPart>();
         var strips = new List<ReturnStrip>();
         LedLayout? leds;
@@ -67,7 +67,7 @@ public static class SignBuilder
     private static void CutLetters(SignContext context, SignBuildOptions options, PieceReading[] readings,
         List<CutPart> parts, List<ReturnStrip> strips, List<Notice> notices)
     {
-        var cutter = new LayerCutter(context, options, notices);
+        var cutter = new LayerCutter(context, options);
         foreach (var reading in readings)
         {
             parts.AddRange(cutter.Cut(reading));
@@ -77,6 +77,7 @@ public static class SignBuilder
             strips.AddRange(walls);
             parts.AddRange(wallParts);
         }
+        notices.AddRange(cutter.Losses());
         if (context.Spec.Panel is { } panel)
             parts.AddRange(WithPrefix(BackgroundPanel.Cut(panel, context, notices), options.CodePrefix));
     }

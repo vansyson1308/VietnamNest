@@ -167,4 +167,17 @@ public sealed class OrderStoreTests : IDisposable
     private string PathOf(Order order) => folder.PathOf("don-hang", order.Number + ".json");
 
     private static DataFault FaultOf(Action action) => Assert.Throws<ShopDataException>(action).Fault;
+
+    [Fact]
+    public void FindRemoved_ListsOnlyOrdersInTheBin()
+    {
+        Assert.Empty(store.FindRemoved(new OrderQuery()).Orders);
+        store.Create(SampleOrders.Simple("Quán Cà Phê An"));
+        var second = store.Create(SampleOrders.Simple("Nhà thuốc Đức Tín"));
+        store.Remove(second.Number);
+        Assert.Equal(second.Number, store.FindRemoved(new OrderQuery()).Orders.Single().Number);
+        Assert.Empty(store.FindRemoved(new OrderQuery { Text = "ca phe" }).Orders);
+        store.BringBack(second.Number);
+        Assert.Empty(store.FindRemoved(new OrderQuery()).Orders);
+    }
 }
