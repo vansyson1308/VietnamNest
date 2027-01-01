@@ -22,6 +22,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  localization:
+    name: Texts and a build with every text marked
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: python3 scripts/localization/test_localize.py
+      - name: Build with every text marked
+        run: |
+          python3 scripts/localization/localize.py pseudo > pseudo.json
+          rm -f src/OpenNest.Localization/vi/*.json
+          cp pseudo.json src/OpenNest.Localization/vi/
+          dotnet build src/OpenNest/OpenNest.csproj -c Release -p:EnableWindowsTargeting=true -p:InstallHelp=false -p:RequireLocalizedTexts=true -clp:ErrorsOnly
+
   screens:
     runs-on: windows-2022
     timeout-minutes: 40

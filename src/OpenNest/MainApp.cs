@@ -1,6 +1,7 @@
 using System;
 using System.Windows.Forms;
 using OpenNest.Forms;
+using OpenNest.Product;
 using Velopack;
 
 namespace OpenNest
@@ -15,6 +16,7 @@ namespace OpenNest
             // this call handles them and exits, so the UI below never runs.
             VelopackApp.Build().Run();
 
+            ProductLanguage.Apply();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
