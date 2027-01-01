@@ -232,7 +232,8 @@ public class SignPricerTests
                 Sizes = [new SheetSize(1220, 2440, 2_976_800)],
             },
         ],
-        Returns = [new ReturnMaterial { Id = "cuon", Name = "Cuộn", Heights = [new(40, 1), new(50, 18_000), new(60, 1)] }],
+        Returns =
+            [new ReturnMaterial { Id = "cuon", Name = "Cuộn", Heights = [new(40, 1), new(50, 18_000), new(60, 1)] }],
         LedModules = [Led(1_200)],
         PowerSupplies = [Supply(90_000)],
         Work =
