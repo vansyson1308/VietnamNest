@@ -76,6 +76,11 @@ internal sealed class ShopShell : UserControl, IShopHost
     {
         if (CurrentPage?.HandleShortcut(keyData) == true)
             return true;
+        if (keyData == Keys.F8)
+        {
+            Privacy.HidesCosts = !Privacy.HidesCosts;
+            return true;
+        }
         var number = keyData - (Keys.Control | Keys.D1);
         if (number >= 0 && number < ShopPages.All.Count)
         {

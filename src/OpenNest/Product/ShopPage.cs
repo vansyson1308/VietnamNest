@@ -1,6 +1,6 @@
 #nullable enable
-using System;
-using System.Drawing;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using VietnamNest.Shop.Orders;
@@ -17,6 +17,7 @@ internal class ShopPage : UserControl
     private const int HeaderHeight = 68;
 
     private readonly Label heading;
+    private readonly List<BackgroundRead> reads = [];
 
     protected ShopPage(IShopHost host, string title)
     {
@@ -64,6 +65,16 @@ internal class ShopPage : UserControl
     protected FlowLayoutPanel Actions { get; }
 
     protected Panel Body { get; }
+
+    /// <summary>True while something is read for this page; tests wait for it.</summary>
+    internal bool IsLoading => reads.Any(read => read.IsRunning);
+
+    protected BackgroundRead NewRead()
+    {
+        var read = new BackgroundRead(this);
+        reads.Add(read);
+        return read;
+    }
 
     /// <summary>Changes the title on screen, for example to the number of the open order.</summary>
     protected void SetHeading(string text) => heading.Text = text;
