@@ -37,6 +37,8 @@ Vietnamese texts directly and has no entries here.
   `Tr.Value(...)`, which reads `values`. Lists need no code: `TranslatedWindows` shows their items by
   name and the code still reads the English item. Enum values inside a translated sentence are
   named the same way.
+- **A parameter's default value must be a constant**, so a text there would stay English. Default to
+  `null` and write `name ?? "Text"` in the method; `check` refuses the other way.
 - **An English plural ending** (`count == 1 ? "" : "s"`) disappears by itself.
 - **A command named in a sentence** ("Nest > Edit") must carry the name its menu shows; `check`
   compares them.

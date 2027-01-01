@@ -70,6 +70,12 @@ class RewriteTests(unittest.TestCase):
         self.assertEqual(rewrite(source, {"Left": "Trái"}, {"A.cs": {"Left": "Còn"}}), f'x = {TR}.S("Left", "A.cs");')
         self.assertEqual(rewrite(source, {"Left": "Trái"}, {"A.cs": {"Left": None}}), source)
 
+    def test_default_values_are_reported_because_they_stay_english(self):
+        source = 'class A { void M(string title = "Save As") { } }'
+        text = next(t for t in cs.walk(cs.SourceTexts(source).texts) if t.key == "Save As")
+        self.assertEqual("default value", text.skip)
+        self.assertFalse(localize.unshown(Path("OpenNest/A.cs"), text))
+
     def test_constant_an_attribute_uses_stays_constant(self):
         source = 'class A { private const string T = "Save"; [Name(T)] int b; }'
         self.assertEqual(rewrite(source, {"Save": "Lưu"}), source)
