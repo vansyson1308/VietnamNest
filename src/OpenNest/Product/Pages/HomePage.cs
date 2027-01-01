@@ -142,7 +142,11 @@ internal sealed class HomePage : ShopPage
     {
         news = shown;
         ShowSetup();
-        filters = [("Tất cả", null), .. StatusText.Open.Select(status => (StatusText.Of(status), (OrderStatus?)status))];
+        filters =
+        [
+            ("Tất cả", null),
+            .. StatusText.Open.Select(status => (StatusText.Of(status), (OrderStatus?)status)),
+        ];
         filter.SetNames(filters.Select(item => $"{item.Name} {CountOf(item.Status)}"));
         FillOrders();
         Fill(due, news.Due, item => $"{item.Order.Number} {item.Order.CustomerName}");
@@ -158,8 +162,8 @@ internal sealed class HomePage : ShopPage
         orders.Rows.Clear();
         foreach (var order in news.Orders.Where(order => status is null || order.Status == status).Take(30))
         {
-            orders.AddRow(order, order.Number, StatusText.CustomerOf(order), order.Title, VietnameseMoney.Format(order.TotalVnd),
-                StatusText.Of(order.Status));
+            orders.AddRow(order, order.Number, StatusText.CustomerOf(order), order.Title,
+                VietnameseMoney.Format(order.TotalVnd), StatusText.Of(order.Status));
         }
         orders.ClearSelection();
     }

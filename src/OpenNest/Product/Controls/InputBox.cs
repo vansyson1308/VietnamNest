@@ -34,7 +34,7 @@ internal class InputBox : UserControl
         Size = new Size(160, fieldHeight);
     }
 
-    /// <summary>The text box inside, for its events and selection. Made first: the constructor lays out already.</summary>
+    /// <summary>The text box inside, for its events and selection.</summary>
     public TextBox Input { get; } = new()
     {
         BorderStyle = BorderStyle.None,
