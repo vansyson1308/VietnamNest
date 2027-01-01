@@ -478,8 +478,17 @@ class SourceTexts:
             if tokens[i].text == "{":
                 return False
             if tokens[i].text == "[":
-                before = tokens[i - 1].text if i else "{"
-                return before in ("{", "}", ";", "]") or i == 0
+                return SourceTexts.opens_attribute(tokens, enclosing, i)
+
+    @staticmethod
+    def opens_attribute(tokens, enclosing, index):
+        """Whether the "[" at index starts an attribute list rather than an index or a collection."""
+        if index == 0 or tokens[index - 1].text in ("{", "}", ";", "]"):
+            return True
+        # After a comma only an enum's members carry attributes; elsewhere it is a collection.
+        outer = enclosing[index]
+        return tokens[index - 1].text == "," and outer >= 0 and tokens[outer].text == "{" \
+            and any(t.text == "enum" for t in tokens[max(0, outer - 4):outer])
 
     @classmethod
     def names_in_attributes(cls, tokens):
@@ -487,7 +496,7 @@ class SourceTexts:
         enclosing = cls.enclosing(tokens)
         names = set()
         for index, token in enumerate(tokens):
-            if token.text == "[" and token.kind == "punct" and (index == 0 or tokens[index - 1].text in ("{", "}", ";", "]")):
+            if token.text == "[" and token.kind == "punct" and cls.opens_attribute(tokens, enclosing, index):
                 i = index + 1
                 while i < len(tokens) and not (tokens[i].text == "]" and enclosing[i] == enclosing[index]):
                     if tokens[i].kind == "word":

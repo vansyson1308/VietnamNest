@@ -174,7 +174,7 @@ namespace OpenNest.Controls
             foreach (var attr in attributes)
             {
                 if (attr is DisplayNameAttribute displayNameAttr)
-                    return displayNameAttr.DisplayName;
+                    return Tr.S(displayNameAttr.DisplayName);
             }
             return type.Name;
         }

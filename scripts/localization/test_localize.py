@@ -90,6 +90,10 @@ class RewriteTests(unittest.TestCase):
         self.assertTrue(list(localize.placeholder_problems("{0} part", "{1} chi tiết")))
         self.assertTrue(list(localize.placeholder_problems("{0} part", "{0 chi tiết")))
 
+    def test_attributes_on_every_enum_member_stay(self):
+        source = 'enum E { [D("Hello")] A, [D("Hello")] B } class C { object x = F(1, ["Hello"]); }'
+        self.assertEqual(rewrite(source, {"Hello": "Chào"}).count("Tr.S"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

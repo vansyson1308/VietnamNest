@@ -237,6 +237,11 @@
   },
   "SvgReader.cs": {
    "label": null
+  },
+  "NestProgress.cs": {
+   "Linear": "Hàng thẳng",
+   "Pairs": "Ghép cặp",
+   "Extents": "Theo cột"
   }
  }
 }
