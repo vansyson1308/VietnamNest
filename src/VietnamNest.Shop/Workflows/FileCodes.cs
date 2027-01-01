@@ -20,7 +20,7 @@ internal static class FileCodes
     {
         var thickness = new string(PriceText.Number(material.ThicknessMm).Where(char.IsAsciiDigit).ToArray());
         if (orderNumber is { Length: >= 2 })
-            return $"{orderNumber[^2..]}{Initials(material.Name)[..1]}{thickness.TrimStart('0')[..1]}";
+            return $"{orderNumber[^2..]}{Initials(material.Name)[..1]}{(thickness.TrimStart('0') + "0")[..1]}";
         var digits = thickness[..Math.Min(2, thickness.Length)];
         var letters = Initials(material.Name);
         return letters[..Math.Min(letters.Length, Longest - digits.Length)] + digits;
