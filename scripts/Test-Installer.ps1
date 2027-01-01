@@ -58,12 +58,14 @@ function Save-Screen([string] $name) {
 function Open-App([string[]] $arguments, [string] $picture) {
     $start = @{ FilePath = $exe; PassThru = $true }
     if ($arguments) { $start.ArgumentList = $arguments }
+    $clock = [Diagnostics.Stopwatch]::StartNew()
     $process = Start-Process @start
     $isOpen = Wait-Until { $process.Refresh(); $process.HasExited -or $process.MainWindowHandle -ne 0 } 60
+    $openedAfter = $clock.Elapsed.TotalSeconds
     Start-Sleep -Seconds 3
     $process.Refresh()
     Save-Screen $picture
-    Assert ($isOpen -and -not $process.HasExited) "$app $arguments opens a window"
+    Assert ($isOpen -and -not $process.HasExited) ('{0} {1} opens a window in {2:0.0} s' -f $app, "$arguments", $openedAfter)
     Assert ($process.MainWindowTitle -like "$app*") "its title is '$($process.MainWindowTitle)'"
     return $process
 }
