@@ -203,7 +203,11 @@ public sealed record ReturnStrip
 public sealed record StripBend(double AtMm, double Degrees);
 
 /// <summary>One LED module: its center and the direction of its long side.</summary>
-public sealed record LedPosition(double X, double Y, double Radians, int Glyph);
+public sealed record LedPosition(double X, double Y, double Radians, int Glyph)
+{
+    /// <summary>The run of wire it is on, from 1. Positions come in the order they are wired.</summary>
+    public int Run { get; init; }
+}
 
 /// <summary>Modules, power and wiring for a whole sign.</summary>
 public sealed record LedLayout
@@ -232,6 +236,10 @@ public sealed record SignBuild
     public IReadOnlyList<CutPart> Parts { get; init; } = [];
     public IReadOnlyList<ReturnStrip> Returns { get; init; } = [];
     public LedLayout? Leds { get; init; }
+
+    /// <summary>Stroke widths and the smallest workable height of every letter, in the artwork's order.</summary>
+    public IReadOnlyList<LetterAnalysis> Letters { get; init; } = [];
+
     public IReadOnlyList<Notice> Notices { get; init; } = [];
     public double ReturnLengthMm => Returns.Sum(strip => strip.LengthMm);
     public bool CanBuild => Notices.All(notice => notice.Level != NoticeLevel.Problem);

@@ -1,0 +1,309 @@
+using VietnamNest.Shop.Cutting;
+using VietnamNest.Shop.Shapes;
+using VietnamNest.Shop.Signs;
+using Xunit.Abstractions;
+
+namespace VietnamNest.Shop.Tests.Signs;
+
+public class SignBuilderTests(ITestOutputHelper output)
+{
+    [Fact]
+    public void Build_KeepsEveryLayerTheSameDistanceFromTheLetter()
+    {
+        // A star shrinks unevenly at its points, so its parts cannot be put back by their middle.
+        foreach (var (name, draw) in SignSamples.Letters.Where(letter => letter.Name != "*"))
+        {
+            var shape = draw(400);
+            foreach (var kind in SignConstructions.Defaults().Where(kind => !kind.IsPanel))
+            {
+                var build = Build(kind.Id, 400, (name, shape));
+                foreach (var (layer, code) in kind.Layers.Select(layer => (layer, CodeOf(layer.Role))))
+                {
+                    if (layer.Role == LayerRole.Rim)
+                        CheckRim(shape, build.Parts.Where(part => part.Id.Contains(code)).ToList(), layer.RimWidthMm);
+                    else
+                        CheckInset(layer.Mirrored ? shape.Mirror() : shape, PartOf(build, code).Shape, -layer.OffsetMm);
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void Build_MirrorsTheBackOfAHaloLetter()
+    {
+        var build = Build("inox-hat-chan", 400, ("L", SignSamples.L(400)));
+        var (face, back) = (PartOf(build, "-M"), PartOf(build, "-D"));
+        Assert.True(face.Shape.Contains(10, 390));
+        Assert.False(back.Shape.Contains(10, 390));
+        Assert.True(back.Shape.Contains(back.Shape.MaxX - 10, 390));
+        Assert.Equal(Lighting.Halo, build.Spec.Construction.Lighting);
+        Assert.NotEmpty(build.Leds!.Positions);
+        Assert.All(back.Marks.SelectMany(mark => mark.Points), at => Assert.True(back.Shape.Contains(at.x, at.y)));
+    }
+
+    [Fact]
+    public void Build_CutsEqualLettersFromOneDrawing()
+    {
+        var build = Build("mica-formex", 300, ("O", SignSamples.O(300)), ("I", SignSamples.I(300)),
+            ("O", SignSamples.O(300)));
+        Assert.Equal(4, build.Parts.Count);
+        Assert.Equal(2, build.Parts.Single(part => part.Name == "Mặt chữ O").Quantity);
+        Assert.Equal(1, build.Parts.Single(part => part.Name == "Lõi chữ I").Quantity);
+        Assert.Equal(build.Parts.Count, build.Parts.Select(part => part.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void Build_JoinsEqualShapesOfDifferentLetters()
+    {
+        var mark = Region.Rectangle(40, 330, 60, 40);
+        var build = SignBuilder.Build(SignSamples.Spec("mica-formex"),
+            SignSamples.Row(300, ("É", SignSamples.E(300).Union(mark)), ("Í", SignSamples.I(300).Union(mark))),
+            SignSamples.Prices, [["thân chữ", "dấu sắc"], ["thân chữ", "dấu sắc"]]);
+        var part = Assert.Single(build.Parts, part => part.Name == "Mặt chữ É, dấu sắc; chữ Í, dấu sắc");
+        Assert.Equal(2, part.Quantity);
+        Assert.Contains(build.Parts, part => part.Name == "Mặt chữ É, thân chữ");
+    }
+
+    [Fact]
+    public void Build_MakesSidesAsLongAsTheMiddleOfTheWall()
+    {
+        var ring = Region.Rectangle(0, 0, 300, 300).Subtract(Region.Rectangle(100, 100, 100, 100));
+        var build = Build("mica-sang-nhom", 300, ("O", ring));
+        var outer = build.Returns.Single(strip => strip.Name == "Thành chữ O, vòng ngoài");
+        var counter = build.Returns.Single(strip => strip.Name == "Thành chữ O, lòng chữ");
+        // The middle of a 0.6 mm wall is a square 299.4 on a side, and 100.6 round the counter.
+        Assert.Equal(4 * 299.4, outer.LengthMm, 2);
+        Assert.Equal(4 * 100.6, counter.LengthMm, 2);
+        Assert.Equal(new[] { 299.4, 598.8, 898.2 }, outer.Bends.Select(bend => Math.Round(bend.AtMm, 2)));
+        Assert.All(outer.Bends, bend => Assert.Equal(90, bend.Degrees, 3));
+        Assert.All(counter.Bends, bend => Assert.Equal(-90, bend.Degrees, 3));
+        Assert.DoesNotContain(build.Parts, part => part.Name.StartsWith("Thành"));
+    }
+
+    [Fact]
+    public void Build_MarksNoBendOnACurve()
+    {
+        var build = Build("mica-sang-nhom", 400, ("O", SignSamples.O(400)));
+        Assert.All(build.Returns, strip => Assert.Empty(strip.Bends));
+        Assert.Equal(Math.PI * 399.4, build.Returns[0].LengthMm, 0);
+        var bends = Build("mica-sang-nhom", 400, ("S", SignSamples.S(400))).Returns.Single().Bends;
+        Assert.Equal(3, bends.Count);
+    }
+
+    [Fact]
+    public void Build_SplitsLongSheetStripsWithAnOverlap()
+    {
+        var build = Build("inox-mat-mica", 2000, ("I", SignSamples.I(2000)));
+        var strips = build.Parts.Where(part => part.Name.StartsWith("Thành")).ToList();
+        Assert.Equal(2, strips.Count);
+        Assert.All(strips, strip => Assert.InRange(strip.Shape.Width, 100, 2420));
+        Assert.All(strips, strip => Assert.Equal(build.ReturnDepthMm, strip.Shape.Height, 3));
+        Assert.Equal(2 * (2000 + 400) - 4 * 0.6 + 15, strips.Sum(strip => strip.Shape.Width), 2);
+        Assert.Equal(build.ReturnLengthMm, strips.Sum(strip => strip.Shape.Width), 2);
+        Assert.Equal(3, build.Returns.Sum(strip => strip.Bends.Count));
+    }
+
+    [Fact]
+    public void Build_EngravesInsideThePartAndNeverOnALitFace()
+    {
+        var build = Build("mica-sang-nhom", 400, ("E", SignSamples.E(400)), ("S", SignSamples.S(400)));
+        foreach (var part in build.Parts)
+        {
+            Assert.All(part.Marks.SelectMany(mark => mark.Points), at => Assert.True(part.Shape.Contains(at.x, at.y)));
+            Assert.Equal(part.Name.StartsWith("Đáy"), part.Marks.Count > 0);
+        }
+        var back = build.Parts.Single(part => part.Name == "Đáy chữ E");
+        var modules = build.Leds!.Positions.Count(position => position.Glyph == 0);
+        Assert.Equal(2 * modules + EngravedText.Draw("1-1-D", 0, 0, 10).Count, back.Marks.Count);
+    }
+
+    [Theory]
+    [InlineData(180, 30)]
+    [InlineData(300, 50)]
+    [InlineData(450, 60)]
+    [InlineData(800, 80)]
+    [InlineData(1000, 100)]
+    public void Build_ChoosesTheUsualDepth(double height, double depth) =>
+        Assert.Equal(depth, Build("mica-sang-formex", height, ("I", SignSamples.I(height))).ReturnDepthMm);
+
+    [Fact]
+    public void Build_ChoosesAHeightThatIsSoldAsCoil()
+    {
+        Assert.Equal(40, Build("mica-sang-nhom", 180, ("I", SignSamples.I(180))).ReturnDepthMm);
+        var tall = Build("mica-sang-nhom", 2000, ("I", SignSamples.I(2000)));
+        Assert.Equal(100, tall.ReturnDepthMm);
+        Assert.Contains(tall.Notices, notice => notice.Level == NoticeLevel.Info && notice.Text.Contains("cắt từ tấm"));
+        var odd = SignBuilder.Build(SignSamples.Spec("mica-sang-nhom") with { ReturnDepthMm = 45 },
+            SignSamples.Row(300, ("I", SignSamples.I(300))), SignSamples.Prices);
+        Assert.Contains(odd.Notices, notice => notice.Text.Contains("không có bản cao 45 mm"));
+    }
+
+    [Fact]
+    public void Build_SaysHowTallASmallAccentMustBe()
+    {
+        // A mark 9 mm wide on a 300 mm letter.
+        var mark = Region.Rectangle(0, 320, 100, 9);
+        var build = WithMark(1);
+        var notice = Assert.Single(build.Notices, notice => notice.Text.StartsWith("Dấu huyền của chữ È"));
+        Assert.Equal(NoticeLevel.Warning, notice.Level);
+        Assert.Contains("chỉ rộng 9 mm, không đặt được LED", notice.Text);
+        Assert.Contains("cắt dấu đặc không đèn", notice.Text);
+        Assert.Equal(new[] { 0 }, notice.Glyphs);
+        Assert.True(build.CanBuild);
+        var needed = build.Letters[0].Pieces.Single(piece => piece.Name == "dấu huyền").SmallestHeightMm!.Value;
+        output.WriteLine(notice.Text);
+        Assert.Contains($"cao từ {needed:0} mm", notice.Text);
+        Assert.DoesNotContain(WithMark(needed / 300).Notices, notice => notice.Level != NoticeLevel.Info);
+        Assert.Contains(WithMark((needed - 40) / 300).Notices, notice => notice.Text.StartsWith("Dấu huyền"));
+
+        SignBuild WithMark(double scale) => SignBuilder.Build(SignSamples.Spec("mica-sang-nhom"),
+            SignSamples.Row(300 * scale, ("È", SignSamples.E(300).Union(mark).Scale(scale))), SignSamples.Prices,
+            [["thân chữ", "dấu huyền"]]);
+    }
+
+    [Fact]
+    public void Build_RefusesLettersTooSmallForLight()
+    {
+        var build = Build("mica-sang-nhom", 60, ("I", SignSamples.I(60)));
+        Assert.False(build.CanBuild);
+        Assert.Contains(build.Notices, notice => notice.Level == NoticeLevel.Problem
+            && notice.Text.StartsWith("Chữ I"));
+        Assert.Empty(build.Leds!.Positions);
+    }
+
+    [Fact]
+    public void Build_ReportsFacesThatVanishOrBreak()
+    {
+        var spec = SignSamples.Spec("mica-formex");
+        var inset = spec with
+        {
+            Construction = spec.Construction with
+            {
+                Layers = [new() { Role = LayerRole.Face, MaterialId = "mica-mau-2", OffsetMm = -4 }],
+                MinimumStrokeMm = 0,
+            },
+        };
+        var thin = SignBuilder.Build(inset, SignSamples.Row(300, ("I", Region.Rectangle(0, 0, 6, 300))),
+            SignSamples.Prices);
+        Assert.Empty(thin.Parts);
+        Assert.Contains(thin.Notices, notice => notice.Level == NoticeLevel.Problem && notice.Text.Contains("mất hẳn"));
+        var waisted = Region.Rectangle(0, 0, 100, 100).Union(Region.Rectangle(0, 200, 100, 100))
+            .Union(Region.Rectangle(47, 50, 6, 200));
+        var broken = SignBuilder.Build(inset, SignSamples.Row(300, ("I", waisted)), SignSamples.Prices);
+        Assert.Equal(2, broken.Parts.Count);
+        // The 6 mm waist has to be over 8 mm wide: 400 mm is the last height that breaks.
+        Assert.Contains(broken.Notices, notice => notice.Text.Contains("vỡ thành 2 mảnh")
+            && notice.Text.Contains("cao từ 410 mm"));
+    }
+
+    [Fact]
+    public void Build_WarnsAboutSlitsABitCannotEnter()
+    {
+        var slit = Region.Rectangle(0, 0, 200, 300).Subtract(Region.Rectangle(99, 50, 2, 250));
+        var notice = Assert.Single(Build("mica-formex", 300, ("U", slit)).Notices);
+        Assert.Contains("khe chỉ rộng 2 mm", notice.Text);
+        Assert.Contains("cao từ 450 mm", notice.Text);
+        Assert.Empty(Build("mica-formex", 300, ("E", SignSamples.E(300))).Notices);
+    }
+
+    [Fact]
+    public void Build_KeepsCountersOfACutOutPanel()
+    {
+        var build = Build("alu-khoet", 300, ("A", SignSamples.A(300)), ("O", SignSamples.O(300)),
+            ("I", SignSamples.I(300)), ("O", SignSamples.O(300)));
+        var panel = build.Parts.Single(part => part.Name == "Tấm nền");
+        var counters = build.Parts.Where(part => part.Name.StartsWith("Lòng")).ToList();
+        Assert.Equal(new[] { "Lòng chữ A", "Lòng chữ O" }, counters.Select(part => part.Name).Order());
+        Assert.Equal(3, counters.Sum(part => part.Quantity));
+        Assert.Equal(panel.Shape.Width * panel.Shape.Height, panel.Shape.Area + build.Artwork.Outline.Area
+            + counters.Sum(part => part.Quantity * part.Shape.Area), 0);
+        var acrylic = build.Parts.Where(part => part.MaterialId == "mica-sua-3").ToList();
+        Assert.Equal(3, acrylic.Sum(part => part.Marks.Count));
+        Assert.Contains(acrylic, part => part.Name == "Mica độn chữ O, I");
+        Assert.All(acrylic, part => Assert.InRange(part.Shape.Height, 324, 324.1));
+        Assert.Contains(build.Notices, notice => notice.Text.StartsWith("Có 3 lòng chữ rơi"));
+        Assert.NotEmpty(build.Leds!.Positions);
+        Assert.Empty(build.Returns);
+    }
+
+    [Fact]
+    public void Build_KeepsAcrylicOfDistantLettersApart()
+    {
+        var near = SignSamples.Row(300, ("I", SignSamples.I(300)), ("O", SignSamples.O(300)));
+        var moved = near.Glyphs[1] with { Shape = near.Glyphs[1].Shape.Move(200, 0) };
+        var apart = new SignArtwork([near.Glyphs[0], moved]);
+        var build = SignBuilder.Build(SignSamples.Spec("alu-khoet"), apart, SignSamples.Prices);
+        var acrylic = build.Parts.Where(part => part.MaterialId == "mica-sua-3").ToList();
+        Assert.Equal(new[] { "Mica độn chữ I", "Mica độn chữ O" }, acrylic.Select(part => part.Name));
+        Assert.Equal(new[] { 84.0, 324.0 }, acrylic.Select(part => Math.Round(part.Shape.Width, 1)));
+    }
+
+    [Fact]
+    public void Build_DividesAPanelLongerThanASheetBetweenLetters()
+    {
+        var letters = Enumerable.Repeat(("E", SignSamples.E(500)), 9).ToArray();
+        var build = Build("alu-khoet", 500, letters);
+        var panels = build.Parts.Where(part => part.Name.StartsWith("Tấm nền")).ToList();
+        Assert.Equal(2, panels.Count);
+        Assert.All(panels, panel => Assert.InRange(panel.Shape.Width, 500, 2440));
+        Assert.Equal(panels.Sum(panel => panel.Shape.Width) * panels[0].Shape.Height,
+            panels.Sum(panel => panel.Shape.Area) + build.Artwork.Outline.Area, 0);
+        Assert.All(build.Parts.Where(part => part.MaterialId == "mica-sua-3"),
+            part => Assert.InRange(part.Shape.Width, 100, 2440));
+    }
+
+    [Fact]
+    public void Build_AddsABackgroundPanelAndChecksItsSize()
+    {
+        var spec = SignSamples.Spec("mica-formex") with { Panel = new PanelSpec(1000, 500, "alu-3") };
+        var artwork = SignSamples.Row(300, ("E", SignSamples.E(300)), ("O", SignSamples.O(300)));
+        var build = SignBuilder.Build(spec, artwork, SignSamples.Prices);
+        Assert.Equal(500_000, build.Parts.Single(part => part.Name == "Tấm nền").Shape.Area, 0);
+        Assert.Empty(build.Notices);
+        var small = SignBuilder.Build(spec with { Panel = new PanelSpec(400, 500, "alu-3") }, artwork,
+            SignSamples.Prices);
+        Assert.Contains(small.Notices, notice => notice.Level == NoticeLevel.Problem
+            && notice.Text.Contains("không nằm lọt"));
+    }
+
+    [Fact]
+    public void Build_WithoutLettersSaysWhatToDo()
+    {
+        var build = SignBuilder.Build(SignSamples.Spec("mica-formex"), new SignArtwork([]), SignSamples.Prices);
+        Assert.False(build.CanBuild);
+        Assert.Empty(build.Parts);
+    }
+
+    private static SignBuild Build(string constructionId, double height, params (string, Region)[] letters) =>
+        SignBuilder.Build(SignSamples.Spec(constructionId), SignSamples.Row(height, letters), SignSamples.Prices);
+
+    private static CutPart PartOf(SignBuild build, string code) => build.Parts.Single(part => part.Id.EndsWith(code));
+
+    private static string CodeOf(LayerRole role) => role switch
+    {
+        LayerRole.Face => "-M",
+        LayerRole.Rim => "-V",
+        LayerRole.Back => "-D",
+        _ => "-L",
+    };
+
+    // Puts the part back where it came from in the letter and measures it against the outline.
+    private static void CheckInset(Region letter, Region part, double inset)
+    {
+        var (dx, dy) = ((letter.MinX + letter.MaxX - part.Width) / 2, (letter.MinY + letter.MaxY - part.Height) / 2);
+        foreach (var at in Ruler.AlongEdges(part, 7))
+            Assert.Equal(inset, Ruler.ToEdge(letter, at.x + dx, at.y + dy).Distance, 0.02);
+    }
+
+    // One ring round the outside and one round every counter; the widest shares the letter's corner.
+    private static void CheckRim(Region letter, List<CutPart> rings, double width)
+    {
+        Assert.Equal(letter.Paths.Count, rings.Count);
+        Assert.Equal(letter.Area - letter.Offset(-width).Area, rings.Sum(ring => ring.Shape.Area), 0);
+        foreach (var at in Ruler.AlongEdges(rings.MaxBy(ring => ring.Shape.Width)!.Shape, 7))
+        {
+            var distance = Ruler.ToEdge(letter, at.x + letter.MinX, at.y + letter.MinY).Distance;
+            Assert.True(distance < 0.02 || Math.Abs(distance - width) < 0.02, $"rim edge {distance:0.000} mm in");
+        }
+    }
+}
