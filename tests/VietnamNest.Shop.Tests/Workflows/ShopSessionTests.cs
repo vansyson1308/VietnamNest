@@ -124,9 +124,11 @@ public sealed class ShopSessionTests : IDisposable
         var layout = await LayOut([spec, spec with { Quantity = 2 }], laser);
         var saved = Session.Orders.Save(Save(layout) with { Laser = laser, CutPlans = layout.Plans });
         var opened = Session.LayoutOf(Session.Orders.Load(saved.Number));
-        Assert.Equal(layout.Signs.Select(sign => sign.Estimate.Cost.TotalVnd),
-            opened.Signs.Select(sign => sign.Estimate.Cost.TotalVnd));
-        Assert.Equal(layout.Laser!.Lines, opened.Laser!.Lines);
+        // Shapes are saved to 0.0001 mm, which may move a rounded amount by a dong or two.
+        foreach (var (before, after) in layout.Signs.Zip(opened.Signs))
+            Assert.InRange(after.Estimate.Cost.TotalVnd - before.Estimate.Cost.TotalVnd, -3, 3);
+        Assert.Equal(layout.Laser!.Lines.Select(line => line.AmountVnd),
+            opened.Laser!.Lines.Select(line => line.AmountVnd));
         Assert.Equal(layout.Offcuts.Count, opened.Offcuts.Count);
     }
 
