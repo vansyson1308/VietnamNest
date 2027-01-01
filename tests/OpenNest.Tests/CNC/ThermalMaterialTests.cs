@@ -21,6 +21,7 @@ public class ThermalMaterialTests
     [InlineData("AL-6XN")]
     [InlineData("AL 6XN")]
     [InlineData("al6xn plate")]
+    [InlineData("Inox 201")]
     public void StainlessNames(string name) => AssertPreset(ThermalMaterial.StainlessSteel, name);
 
     [Theory]
@@ -40,6 +41,7 @@ public class ThermalMaterialTests
     [InlineData("Alloy 7075-T6")]
     [InlineData("6063ALUM")]
     [InlineData("1/8\"Aluminum")]
+    [InlineData("Nhôm A1050")]
     public void AluminumNames(string name) => AssertPreset(ThermalMaterial.Aluminum, name);
 
     [Theory]
@@ -56,6 +58,8 @@ public class ThermalMaterialTests
     [InlineData("A36")]
     [InlineData("AR400")]
     [InlineData("Galvanized")]
+    [InlineData("Thép SS400")]
+    [InlineData("Thép mạ kẽm SGCC")]
     [InlineData(null)]
     [InlineData(" ")]
     [InlineData("-")]

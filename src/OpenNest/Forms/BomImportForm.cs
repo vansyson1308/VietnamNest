@@ -337,7 +337,7 @@ namespace OpenNest.Forms
             dgvParts.Visible = any;
             lblEmpty.Visible = !any;
             lblPartsHint.Visible = any;
-            lblParts.Text = any ? $"Parts ({_parts.Count})" : "Parts";
+            lblParts.Text = any ? $"Parts ({_parts.Count})" : Tr.S("Parts");
             dgvParts.Invalidate();
             RebuildGroups();
             UpdateSummary();

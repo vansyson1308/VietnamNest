@@ -23,6 +23,9 @@
   "PostVerificationAnalyzer.cs": {
    "unknown": "không rõ"
   },
+  "RemnantViewerForm.cs": {
+   "P": "ƯT"
+  },
   "NestStatus.cs": {
    "Quote": "Báo giá"
   },
@@ -190,6 +193,9 @@
   "PartLabelExport.cs": {
    "sheet": "tờ"
   },
+  "SetReleasesView.Designer.cs": {
+   "Released": "Ngày phát lệnh"
+  },
   "SetReleasesView.cs": {
    "{0} {1}{2}": "{0} {2}"
   },
@@ -334,6 +340,11 @@
    "PostVerificationKind.FixedLead": "Đường vào/ra dao cố định",
    "PostVerificationKind.NestedCutOrder": "Thứ tự chi tiết lồng nhau",
    "PostVerificationKind.NestedLead": "Đường dao chi tiết lồng nhau",
+   "NestStatus.Draft": "Nháp",
+   "NestStatus.Quote": "Báo giá",
+   "NestStatus.ToBeCut": "Chờ cắt",
+   "NestStatus.HasBeenCut": "Đã cắt",
+   "NestStatus.Superseded": "Đã thay thế",
    "PostVerificationKind.PierceZone": "Vùng mồi cắt",
    "PostVerificationKind.PartSpacing": "Khe giữa chi tiết",
    "PostVerificationKind.PartSupport": "Đỡ chi tiết",

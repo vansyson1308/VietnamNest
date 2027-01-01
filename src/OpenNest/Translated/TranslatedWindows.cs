@@ -125,7 +125,8 @@ namespace OpenNest.Translated
             combo.FormattingEnabled = true;
             combo.Format += (_, e) =>
             {
-                if (e.ListItem is string or Enum)
+                // A window that names its items itself has done so by now.
+                if (e.ListItem is string or Enum && Equals(e.Value?.ToString(), e.ListItem.ToString()))
                     e.Value = Tr.Value(e.ListItem);
             };
         }

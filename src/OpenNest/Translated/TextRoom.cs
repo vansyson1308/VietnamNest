@@ -71,28 +71,53 @@ namespace OpenNest.Translated
             var missing = Missing(child, axis);
             if (missing > 0)
                 return new(missing, () => Grow(child, axis, missing));
-            if (child.Dock != DockStyle.None || !child.AutoSize || !HoldsText(child)
-                || container is TableLayoutPanel or FlowLayoutPanel or ScrollableControl { AutoScroll: true })
+            if (!child.AutoSize || !HoldsText(child) || container is ScrollableControl { AutoScroll: true })
                 return null;
             var end = End(child.Bounds, axis);
-            var edge = Length(container.ClientSize, axis);
-            if (end > edge && Start(child.Bounds, axis) >= 0)
+            if (container is TableLayoutPanel)
+            {
+                // A row is as high as its texts would be unwrapped, so wrapped ones can run out of the table.
+                var below = end - container.ClientSize.Height;
+                return axis == Axis.Y && below > 0 && child is Label ? new(below, () => Grow(container, axis, below)) : null;
+            }
+            if (child.Dock != DockStyle.None || container is FlowLayoutPanel)
+                return null;
+            var edge = Edge(container, axis);
+            if (end > edge && Start(child.Bounds, axis) >= 0 && Start(child.Bounds, axis) < edge)
                 return new(end - edge, () => Open(container, axis, edge, end - edge + Gap));
-            return axis == Axis.X && Overlapped(container, child) is { } next
-                ? new(end - next.Left, () => Open(container, axis, next.Left, end - next.Left + Gap))
+            return Overlapped(container, child, axis) is { } next
+                ? new(end - Start(next.Bounds, axis), () =>
+                    Open(container, axis, Start(next.Bounds, axis), end - Start(next.Bounds, axis) + Gap))
                 : null;
+        }
+
+        /// <summary>Where the room for controls placed by hand ends: at the first one docked there.</summary>
+        private static int Edge(Control container, Axis axis)
+        {
+            var far = axis == Axis.X ? DockStyle.Right : DockStyle.Bottom;
+            return container.Controls.Cast<Control>()
+                .Where(child => child.Dock == far && child.Visible)
+                .Select(child => Start(child.Bounds, axis))
+                .Append(Length(container.ClientSize, axis))
+                .Min();
         }
 
         private static bool HoldsText(Control control) =>
             control is Label or ButtonBase || control.Controls.Count > 0 && control is not Form;
 
-        // The nearest control to the right that this one now covers.
-        private static Control Overlapped(Control container, Control child) =>
-            container.Controls.Cast<Control>()
+        // The nearest control to the right, or below, that this one now covers.
+        private static Control Overlapped(Control container, Control child, Axis axis)
+        {
+            var across = axis == Axis.X ? Axis.Y : Axis.X;
+            var slack = axis == Axis.X ? 0 : 2;
+            return container.Controls.Cast<Control>()
                 .Where(other => other != child && other.Dock == DockStyle.None
-                    && other.Left > child.Left + LineTolerance && other.Left < child.Right
-                    && System.Math.Min(other.Bottom, child.Bottom) - System.Math.Max(other.Top, child.Top) > 3)
-                .MinBy(other => other.Left);
+                    && Start(other.Bounds, axis) > Start(child.Bounds, axis) + LineTolerance
+                    && Start(other.Bounds, axis) < End(child.Bounds, axis) - slack
+                    && System.Math.Min(End(other.Bounds, across), End(child.Bounds, across))
+                        - System.Math.Max(Start(other.Bounds, across), Start(child.Bounds, across)) > 3)
+                .MinBy(other => Start(other.Bounds, axis));
+        }
 
         /// <summary>How much longer a control must be for its text; zero when it fits.</summary>
         private static int Missing(Control control, Axis axis)
@@ -105,7 +130,9 @@ namespace OpenNest.Translated
                 ComboBox combo when axis == Axis.X => MissingForList(combo),
                 GroupBox box when axis == Axis.X && !box.AutoSize =>
                     TextSize(box).Width + 2 * ButtonPadding - box.Width,
-                FlowLayoutPanel { AutoSize: false, AutoScroll: false } flow => MissingForFlow(flow, axis),
+                FlowLayoutPanel { AutoScroll: false } flow
+                    when !flow.AutoSize || flow.Dock is DockStyle.Top or DockStyle.Bottom && !flow.WrapContents =>
+                    MissingForFlow(flow, axis),
                 Label { AutoSize: false, AutoEllipsis: false } label => MissingForLabel(label, axis),
                 ButtonBase { AutoSize: false, AutoEllipsis: false } button when axis == Axis.X =>
                     MissingForButton(button),
@@ -261,6 +288,13 @@ namespace OpenNest.Translated
                 else if (style is RowStyle row)
                     row.Height += amount;
             }
+            else if (axis == Axis.Y && style is RowStyle { SizeType: SizeType.AutoSize } fitted && control.Dock == DockStyle.Fill)
+            {
+                fitted.SizeType = SizeType.Absolute;
+                fitted.Height = room + amount;
+                if (Spare(table) >= amount)
+                    return true;
+            }
             else if (control.Dock == DockStyle.None && control.Anchor is not (AnchorStyles.Left | AnchorStyles.Right)
                 && Length(control.Size, axis) + amount <= room)
             {
@@ -271,6 +305,13 @@ namespace OpenNest.Translated
                 SetLength(control, axis, amount);
             return table.AutoSize || Grow(table, axis, amount);
         }
+
+        /// <summary>The height that rows with no content of their own are left with.</summary>
+        private static int Spare(TableLayoutPanel table) =>
+            table.GetRowHeights()
+                .Where((_, row) => row < table.RowStyles.Count && table.RowStyles[row].SizeType == SizeType.Percent
+                    && !table.Controls.Cast<Control>().Any(child => table.GetRow(child) == row))
+                .Sum();
 
         /// <summary>
         /// Puts an empty strip into <paramref name="container"/> at <paramref name="at"/>.
@@ -295,7 +336,7 @@ namespace OpenNest.Translated
                 wanted.Add((child, bounds));
             }
             var lowest = wanted.Count == 0 ? 0 : wanted.Max(item => End(item.Bounds, axis));
-            var fits = lowest + Gap <= Length(container.ClientSize, axis) && !Anchored(wanted, axis);
+            var fits = lowest + Gap <= Edge(container, axis) && !Anchored(wanted, axis);
             if (!fits && !container.AutoSize && !(container is ScrollableControl { AutoScroll: true })
                 && !Grow(container, axis, amount))
                 return false;

@@ -93,13 +93,18 @@ internal static partial class ScreenAudit
     // A label that sizes itself can run under its neighbor or out of its panel.
     private static IEnumerable<string> Covered(Control control)
     {
-        if (control.Parent is not { } parent || parent is TableLayoutPanel or FlowLayoutPanel || control.Dock != DockStyle.None
-            || string.IsNullOrWhiteSpace(control.Text))
+        if (control.Parent is not { } parent || string.IsNullOrWhiteSpace(control.Text))
+            return [];
+        if (parent is not ScrollableControl { AutoScroll: true } && control.Bottom > parent.ClientSize.Height + 2)
+            return [control.Text];
+        if (parent is TableLayoutPanel or FlowLayoutPanel || control.Dock != DockStyle.None)
             return [];
         var outside = control.Right > parent.ClientSize.Width + 2 && parent is not ScrollableControl { AutoScroll: true };
         var covered = parent.Controls.Cast<Control>().Any(other => other != control && other.Visible && control.Visible
-            && other.Dock == DockStyle.None && other.Left > control.Left + 6 && other.Left < control.Right - 3
-            && System.Math.Min(other.Bottom, control.Bottom) - System.Math.Max(other.Top, control.Top) > 3);
+            && (other.Dock == DockStyle.None && other.Left > control.Left + 6 && other.Left < control.Right - 3
+                    && System.Math.Min(other.Bottom, control.Bottom) - System.Math.Max(other.Top, control.Top) > 3
+                || other.Dock is DockStyle.None or DockStyle.Bottom && other.Top > control.Top + 6
+                    && other.Top < control.Bottom - 3 && other.Left < control.Right - 3 && other.Right > control.Left + 3));
         return outside || covered ? [control.Text] : [];
     }
 

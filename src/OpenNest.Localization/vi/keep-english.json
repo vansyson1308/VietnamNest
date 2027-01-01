@@ -1,5 +1,9 @@
 {
  "keep": [
+  "inox",
+  "nhôm",
+  "{0} kg",
+  "{0} lb",
   "!important",
   "#0000FF",
   "#FF0000",
@@ -345,7 +349,6 @@
   "False",
   "FeedPercent",
   "Feedrates",
-  "FillPlateForm",
   "Filler factory returned null.",
   "Filler returned null placements.",
   "Filter by a set or a drawing, not both.",

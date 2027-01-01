@@ -212,7 +212,7 @@ public sealed class NestHistoryForm : Form
                 {
                     var row = revisions.Rows.Add(record.Revision,
                         (record.Revision == session.Current.Revision ? "Current" : "Historical") + (record.Deleted ? " (deleted)" : ""),
-                        record.SavedAt.ToString("g"), record.Name, record.Status, record.Comments, record.RestoredFromRevision, record.FileSize);
+                        record.SavedAt.ToString("g"), record.Name, Tr.Value(record.Status), record.Comments, record.RestoredFromRevision, record.FileSize);
                     revisions.Rows[row].Tag = record;
                 }
             }

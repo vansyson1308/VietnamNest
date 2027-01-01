@@ -172,7 +172,7 @@ namespace OpenNest.Forms
                         ServerJobText.Title(job),
                         ServerJobText.State(job),
                         ServerJobText.Result(job),
-                        job.EngineName,
+                        Tr.Value(job.EngineName),
                         job.SubmittedBy,
                         ServerJobText.Time(job.SubmittedAt),
                         ServerJobText.Time(job.FinishedAt),

@@ -171,13 +171,17 @@ public sealed record PartLabelSettings
     /// <summary>The default most a box label's parts weigh, in pounds.</summary>
     public const double DefaultMaxBoxWeight = 40;
 
+    // 20 kg, a round number where boxes are weighed in kilograms.
+    private static double StartingMaxBoxWeight =>
+        Tr.Language == "vi" ? WeightUnitHelper.ToPounds(20, WeightUnit.Kilograms) : DefaultMaxBoxWeight;
+
     /// <summary>The largest limit the dialogs take, in pounds.</summary>
     public const double MaximumBoxWeight = 10000;
 
     /// <summary>The most drawing choices kept; the longest unchanged go first.</summary>
     public const int MaximumChoices = 2000;
 
-    public LabelSheetLayout Layout { get; init; } = LabelSheetLayout.Avery5160;
+    public LabelSheetLayout Layout { get; init; } = LabelSheetLayout.Default;
 
     public bool Barcode { get; init; }
 
@@ -191,7 +195,7 @@ public sealed record PartLabelSettings
     /// The most a box label's parts weigh, in pounds (<see cref="PartLabelOptions.MaxBoxWeight"/>);
     /// 0 does not split. Default <see cref="DefaultMaxBoxWeight"/>.
     /// </summary>
-    public double MaxBoxWeight { get; init; } = DefaultMaxBoxWeight;
+    public double MaxBoxWeight { get; init; } = StartingMaxBoxWeight;
 
     /// <summary>
     /// The printer's correction, in inches: everything printed moves this far right (negative:
@@ -314,7 +318,7 @@ public sealed record PartLabelSettings
     {
         ArgumentNullException.ThrowIfNull(settings);
         var layout = LabelSheetLayout.Find(UserSettingText.ReadString(settings, LayoutName, null))
-            ?? LabelSheetLayout.Avery5160;
+            ?? LabelSheetLayout.Default;
         var row = (int)UserSettingText.ReadDouble(settings, StartRowName, 1);
         var column = (int)UserSettingText.ReadDouble(settings, StartColumnName, 1);
         var onSheet = row >= 1 && row <= layout.Rows && column >= 1 && column <= layout.Columns;
@@ -326,10 +330,10 @@ public sealed record PartLabelSettings
             StartColumn = onSheet ? column : 1,
             BoxLabelsPerPlate = UserSettingText.ReadBool(settings, BoxesPerPlateName, false),
             Choices = ReadChoices(settings),
-            MaxBoxWeight = UserSettingText.ReadDouble(settings, MaxBoxWeightName, DefaultMaxBoxWeight) is var weight
+            MaxBoxWeight = UserSettingText.ReadDouble(settings, MaxBoxWeightName, StartingMaxBoxWeight) is var weight
                 && double.IsFinite(weight) && weight >= 0 && weight <= MaximumBoxWeight
                     ? weight
-                    : DefaultMaxBoxWeight,
+                    : StartingMaxBoxWeight,
             OffsetX = ReadOffset(settings, OffsetXName),
             OffsetY = ReadOffset(settings, OffsetYName),
         };
