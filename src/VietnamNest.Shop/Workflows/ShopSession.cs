@@ -103,9 +103,9 @@ public sealed class ShopSession
     public Quote QuoteFor(JobLayout layout, IReadOnlyList<SellingPrice?> chosen, IReadOnlyList<QuoteLine> extras)
     {
         var offers = layout.Signs
-            .Select((sign, i) => (sign.Build, Price: OnCostOf(sign, chosen.ElementAtOrDefault(i) ?? SuggestPrice(sign))))
-            .Where(sign => sign.Price is not null)
-            .Select(sign => new SignOffer(sign.Build, sign.Price!)).ToList();
+            .Select((sign, i) => (Sign: sign, Price: chosen.ElementAtOrDefault(i) ?? SuggestPrice(sign)))
+            .Where(offer => offer.Price is not null)
+            .Select(offer => new SignOffer(offer.Sign.Build, OnCostOf(offer.Sign, offer.Price!))).ToList();
         if (layout.Laser is not { } laser)
             return QuoteBuilder.ForSigns(offers, extras, Prices);
         return offers.Count == 0
@@ -206,8 +206,8 @@ public sealed class ShopSession
 
     private static bool IsEmpty(DraftedSign sign) => sign.Build.Artwork.Glyphs.Count == 0;
 
-    /// <summary>A price keeps what the shop chose, or typed over it, and takes the cost of the sheets as laid out.</summary>
-    private static SellingPrice? OnCostOf(SignDraft sign, SellingPrice? price) => price is null ? null : price with
+    /// <summary>Keeps what the shop chose, or typed over it, and takes the cost of the sheets as laid out.</summary>
+    private static SellingPrice OnCostOf(SignDraft sign, SellingPrice price) => price with
     {
         Copies = Math.Max(1, sign.Spec.Quantity),
         CostVnd = sign.Estimate.Cost.TotalVnd,

@@ -21,7 +21,7 @@ internal sealed class JobPlanner(PriceBook prices, OffcutStore offcuts, MachineM
         if (laser is null)
             return plans;
         var brought = laser.SheetCharge == SheetCharge.CustomerSupplied;
-        return Merge(plans, Nest(PartsOf(laser), options.UseOffcuts && !brought));
+        return Merge(plans, Nest(DrawingsOf(laser), options.UseOffcuts && !brought));
 
         IEnumerable<CutPart> PartsOf(SignBuild build, int sign) => build.Parts.Select(part => part with
         {
@@ -30,7 +30,7 @@ internal sealed class JobPlanner(PriceBook prices, OffcutStore offcuts, MachineM
         });
     }
 
-    private List<CutPart> PartsOf(LaserJob job) => job.Items.Select((item, i) => new CutPart
+    private List<CutPart> DrawingsOf(LaserJob job) => job.Items.Select((item, i) => new CutPart
     {
         Id = $"{SignCodes.Laser}{i + 1}",
         Name = item.Name,
