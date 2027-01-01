@@ -181,7 +181,7 @@ internal sealed class OrdersPage : ShopPage
         var today = DateOnly.FromDateTime(DateTime.Today);
         foreach (var order in found.Orders.Take(MostShown))
         {
-            var row = list.AddRow(order, order.Number, order.CustomerName, order.Title,
+            var row = list.AddRow(order, order.Number, StatusText.CustomerOf(order), order.Title,
                 VietnameseMoney.Format(order.TotalVnd), DueOf(order, today), StatusText.Of(order.Status));
             row.Cells["due"].ToolTipText = order.DueOn?.ToString("dd/MM/yyyy") ?? "";
             if (IsLate(order, today))
