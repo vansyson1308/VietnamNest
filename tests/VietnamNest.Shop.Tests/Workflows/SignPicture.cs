@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Clipper2Lib;
 using VietnamNest.Shop.Cutting;
+using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Workflows;
@@ -36,7 +37,7 @@ internal sealed class SignPicture
         return picture.Finish();
     }
 
-    private static bool IsFrom(Orders.OffcutProposal piece, CutSheet sheet) =>
+    private static bool IsFrom(OffcutProposal piece, CutSheet sheet) =>
         piece.MaterialId == sheet.Stock.MaterialId && piece.SheetNumber == sheet.Number;
 
     private void AddSign(SignBuild build)

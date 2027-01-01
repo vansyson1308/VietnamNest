@@ -42,6 +42,8 @@ internal sealed class SignTicket(SignBuild sign, PriceBook prices, string number
             flow.Fact("Dòng chữ", $"“{line.Text.Trim()}” cao {PriceText.Number(line.CapHeightMm)} mm{font}");
         }
         flow.Fact("File hình", Spec.Artwork?.FileName);
+        flow.Fact("Lớp cắt", string.Join("; ", Spec.Construction.Layers.Select(layer =>
+            $"{PartNames.OfLayer(layer.Role)}: {OrderText.MaterialName(layer.MaterialId, prices)}")));
         flow.Fact("Phủ bì chữ", OrderText.Size(letters.Width, letters.Height));
         if (SignPicture.PanelOf(sign) is { } panel)
             flow.Fact("Tấm nền", OrderText.Size(panel.Width, panel.Height));
@@ -56,47 +58,34 @@ internal sealed class SignTicket(SignBuild sign, PriceBook prices, string number
 
     private void DrawPieces(PaperFlow flow)
     {
-        flow.Heading("Mảnh chữ và lớp cắt");
+        flow.Heading("Mảnh chữ và tấm nền");
         var table = new PrintTable(flow,
         [
-            new("Mã", 15),
+            new("Mã", 22),
             new("Mảnh", 0),
-            new("Rộng × cao", 36, TextAnchor.Right),
-            new("Cắt từ", 62),
-            new("SL", 12, TextAnchor.Right),
-        ], 8);
-        var listed = new HashSet<CutPart>();
-        foreach (var group in pieces.Groups)
+            new("Rộng × cao", 44, TextAnchor.Right),
+            new("SL", 16, TextAnchor.Right),
+        ]);
+        foreach (var group in Spec.Construction.IsPanel ? [] : pieces.Groups)
         {
-            var parts = sign.Parts.Where(part => IsLayerOf(group, part)).ToList();
-            listed.UnionWith(parts);
-            if (Spec.Construction.IsPanel)
-                continue;
             table.Row(
             [
-                group.Code, PartNames.OfPiece(group), OrderText.PartSize(group.Shape), LayersOf(parts),
+                group.Code, PartNames.OfPiece(group), OrderText.PartSize(group.Shape),
                 $"{group.Uses.Count * Spec.Quantity}",
             ], boldColumn: 0);
         }
-        foreach (var part in sign.Parts.Where(part => !listed.Contains(part)))
+        // Layers and sides of a letter go by the code of its piece; what is left is panels and what backs them.
+        foreach (var part in sign.Parts.Where(part => !pieces.Groups.Any(group => IsOf(group, part))))
         {
-            table.Row(
-            [
-                part.Id, part.Name, OrderText.PartSize(part.Shape), OrderText.MaterialName(part.MaterialId, prices),
-                $"{part.Quantity * Spec.Quantity}",
-            ], boldColumn: 0);
+            var name = $"{part.Name}, {OrderText.MaterialName(part.MaterialId, prices)}";
+            table.Row([part.Id, name, OrderText.PartSize(part.Shape), $"{part.Quantity * Spec.Quantity}"],
+                boldColumn: 0);
         }
         flow.Gap(5);
     }
 
-    // The sides have a table of their own.
-    private static bool IsLayerOf(PieceGroup group, CutPart part) =>
+    private static bool IsOf(PieceGroup group, CutPart part) =>
         part.Id.StartsWith($"{group.Code}-", StringComparison.Ordinal);
-
-    private string LayersOf(List<CutPart> parts) => string.Join("; ", Spec.Construction.Layers
-        .Where(layer => parts.Any(part => part.Id.Split('-') is [_, _, [var code, ..], ..]
-            && code == PartNames.CodeOf(layer.Role)))
-        .Select(layer => $"{PartNames.OfLayer(layer.Role)}: {OrderText.MaterialName(layer.MaterialId, prices)}"));
 
     private void DrawLeds(PaperFlow flow)
     {
@@ -123,7 +112,7 @@ internal sealed class SignTicket(SignBuild sign, PriceBook prices, string number
         if (sign.Returns.Count == 0)
             return;
         flow.Heading("Thành chữ");
-        flow.Paragraph("Điểm gấp đo từ đầu dải, góc + gập sang trái, góc − gập sang phải, nhìn từ trên xuống.",
+        flow.Paragraph("Điểm gấp đo từ đầu dải, góc + gập sang trái, góc − gập sang phải, nhìn thẳng vào mặt chữ.",
             TextStyle.Small);
         flow.Gap(1);
         var table = new PrintTable(flow,
@@ -134,12 +123,14 @@ internal sealed class SignTicket(SignBuild sign, PriceBook prices, string number
             new("SL", 10, TextAnchor.Right),
             new("Điểm gấp, mm (góc)", 0),
         ], 7.5);
-        foreach (var strip in sign.Returns)
+        var same = sign.Returns.GroupBy(strip =>
+            (strip.Name, Length: PriceText.Number(strip.LengthMm, 1), Bends: BendsOf(strip)));
+        foreach (var strips in same)
         {
             table.Row(
             [
-                strip.Name, PriceText.Number(strip.LengthMm, 1), PriceText.Number(strip.HeightMm, 1),
-                $"{Spec.Quantity}", BendsOf(strip),
+                strips.Key.Name, strips.Key.Length, PriceText.Number(sign.ReturnDepthMm, 1),
+                $"{strips.Count() * Spec.Quantity}", strips.Key.Bends,
             ], boldColumn: 1);
         }
         flow.Gap(5);

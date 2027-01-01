@@ -6,7 +6,8 @@ namespace VietnamNest.Shop.Documents;
 
 /// <summary>One loose piece where it stands on the sign, with the code engraved on its back.</summary>
 /// <param name="Name">"thân chữ", "dấu sắc".</param>
-internal sealed record SignPiece(string Code, string Name, int Glyph, bool IsWhole, Region Shape);
+internal sealed record SignPiece(string Code, string Name, int Glyph, bool IsWhole, bool IsBody,
+    Region Shape);
 
 /// <summary>The pieces of a sign, named as its parts are.</summary>
 internal sealed class SignPieces
@@ -19,7 +20,8 @@ internal sealed class SignPieces
     /// <summary>Every piece in its own place, from the left.</summary>
     public IReadOnlyList<SignPiece> Placed => Groups
         .SelectMany(group => group.Uses.Select(use =>
-            new SignPiece(group.Code, use.Name, use.Glyph, use.IsWhole, group.Shape.Move(use.X, use.Y))))
+            new SignPiece(group.Code, use.Name, use.Glyph, use.IsWhole, use.IsBody,
+                group.Shape.Move(use.X, use.Y))))
         .OrderBy(piece => piece.Glyph).ThenByDescending(piece => piece.Shape.Area)
         .ToList();
 

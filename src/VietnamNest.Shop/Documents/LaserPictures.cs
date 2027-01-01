@@ -23,6 +23,7 @@ internal static class LaserPictures
         }
         if (items.Count > shown)
             flow.Paragraph($"và {items.Count - shown} bản vẽ khác.", TextStyle.Small);
+        flow.Gap(3);
     }
 
     private static void DrawCell(PaperFlow flow, LaserItem item, int column)
