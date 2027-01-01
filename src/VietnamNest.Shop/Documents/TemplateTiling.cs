@@ -80,7 +80,7 @@ internal sealed record TemplateTiling
         return tall.Count < wide.Count ? tall : wide;
     }
 
-    /// <summary>The sign runs along the roll or across it, whichever takes less paper.</summary>
+    /// <summary>The sign runs along the roll or across it: first the fewest joins, then the least paper.</summary>
     private static TemplateTiling OnRoll(Bounds area, double rollWidth, double overlap)
     {
         var narrowest = ShortestWindowMm + 2 * RollMargin;
@@ -93,7 +93,9 @@ internal sealed record TemplateTiling
             overlap);
         var across = Cover(area, rollWidth, LengthFor(area.Height, 2 * RollMargin + RollStrip, overlap), RollMargin,
             RollStrip, overlap);
-        return across.Count * across.SheetHeight < along.Count * along.SheetWidth - 1 ? across : along;
+        if (across.Count != along.Count)
+            return across.Count < along.Count ? across : along;
+        return across.SheetHeight < along.SheetWidth ? across : along;
     }
 
     /// <summary>The shortest equal sheets that cover a length without passing the longest one allowed.</summary>

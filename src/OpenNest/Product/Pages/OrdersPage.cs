@@ -1,11 +1,13 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;
+using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Storage;
 
 namespace OpenNest.Product.Pages;
@@ -15,6 +17,9 @@ internal sealed class OrdersPage : ShopPage
 {
     private const int DetailWidth = 380;
     private const int WaitWhileTyping = 250;
+
+    /// <summary>More rows than anyone scrolls through; filling thousands would hold the window up.</summary>
+    private const int MostShown = 300;
 
     private readonly OrderDesk desk;
     private readonly BackgroundRead listRead;
@@ -78,7 +83,7 @@ internal sealed class OrdersPage : ShopPage
     {
         var all = new (string Name, OrderStatus? Status)[] { ("Mọi trạng thái", null) }
             .Concat(StatusText.All.Select(item => (StatusText.Of(item), (OrderStatus?)item))).ToList();
-        status.SetItems(all, item => item.Name);
+        status.SetItems(all, item => item.Item1);
         status.SelectedIndex = 0;
         status.AccessibleName = "Trạng thái";
         status.Picked += (_, _) => Refill();
@@ -174,7 +179,7 @@ internal sealed class OrdersPage : ShopPage
         list.EmptyText = EmptyText(query);
         list.Rows.Clear();
         var today = DateOnly.FromDateTime(DateTime.Today);
-        foreach (var order in found.Orders)
+        foreach (var order in found.Orders.Take(MostShown))
         {
             var row = list.AddRow(order, order.Number, order.CustomerName, order.Title,
                 VietnameseMoney.Format(order.TotalVnd), DueOf(order, today), StatusText.Of(order.Status));
@@ -182,10 +187,20 @@ internal sealed class OrdersPage : ShopPage
             if (IsLate(order, today))
                 row.Cells["due"].Style.ForeColor = row.Cells["due"].Style.SelectionForeColor = Theme.Warning;
         }
-        problems.Show(found.Problems.Take(3).Select(problem =>
-            new VietnamNest.Shop.Signs.Notice(VietnamNest.Shop.Signs.NoticeLevel.Warning, problem.Text)).ToList());
+        problems.Show(NoticesOf(found));
         list.SelectTag(found.Orders.FirstOrDefault(order => order.Number == wanted) ?? found.Orders.FirstOrDefault());
         ShowSelected();
+    }
+
+    private static List<Notice> NoticesOf(OrderList found)
+    {
+        var notices = found.Problems.Take(3).Select(problem => new Notice(NoticeLevel.Warning, problem.Text)).ToList();
+        if (found.Orders.Count > MostShown)
+        {
+            notices.Add(new Notice(NoticeLevel.Info,
+                $"Đang hiện {MostShown} đơn mới nhất trong {found.Orders.Count} đơn. Gõ tên khách để tìm đơn cũ."));
+        }
+        return notices;
     }
 
     private string EmptyText(OrderQuery query) => query.Text.Length > 0 || query.Status is not null

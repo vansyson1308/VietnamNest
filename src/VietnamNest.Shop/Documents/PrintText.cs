@@ -112,7 +112,8 @@ internal static class PrintText
         }
     }
 
-    private static bool IsPrintable(Rune rune) => !Rune.IsControl(rune)
+    // PDFsharp writes wrong codes for what lies beyond the first plane, such as emoji.
+    private static bool IsPrintable(Rune rune) => !Rune.IsControl(rune) && rune.IsBmp
         && Regular.Value.GlyphIndex(rune.Value) > 0 && Heavy.Value.GlyphIndex(rune.Value) > 0;
 
     private static FontFile Load(string name)

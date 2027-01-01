@@ -2,8 +2,8 @@ using OpenNest.Product;
 using OpenNest.Product.Pages;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;
-using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Storage;
+using Region = VietnamNest.Shop.Shapes.Region;
 
 namespace VietnamNest.Shop.UiTests;
 

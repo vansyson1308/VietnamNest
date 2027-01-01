@@ -114,16 +114,24 @@ public class InstallTemplateTests
         .Select(path => path.Points[0].X).ToList();
 
     [Theory]
-    [InlineData(TemplatePaper.Roll)]
-    [InlineData(TemplatePaper.A4)]
-    public void WriteInstallTemplate_EverySheetHasAnExactHundredMillimeterBar(TemplatePaper paper)
+    [InlineData(TemplatePaper.Roll, 2200, 1000)]
+    [InlineData(TemplatePaper.Roll, 600, 100)]
+    [InlineData(TemplatePaper.A4, 2200, 100)]
+    public void WriteInstallTemplate_EverySheetHasAnExactScaleBar(TemplatePaper paper, double width, double bar)
     {
-        var pages = Template(Blocks(1000), new TemplateSettings { Paper = paper });
-        foreach (var page in pages.Where(page => page.AllText.Contains("Đo đúng 100 mm")))
-            Assert.Contains(page.Paths, path => path.Points.Count == 2 && Math.Abs(Width(path) - 100) < 0.01);
-        Assert.Equal(paper == TemplatePaper.Roll ? 1 : pages.Count - 1,
-            pages.Count(page => page.AllText.Contains("Đo đúng 100 mm")));
+        var sign = Blocks() with { Artwork = OneBlock(width, 300) };
+        var pages = Template(sign, new TemplateSettings { Paper = paper });
+        var sheets = pages.Where(page => page.AllText.Contains($"Đo đúng {bar} mm mới dán")).ToList();
+        Assert.Equal(ShopDocuments.MeasureInstallTemplate(sign, new TemplateSettings { Paper = paper }).SheetCount,
+            sheets.Count);
+        foreach (var page in sheets)
+            Assert.Contains(page.Paths, path => path.Points.Count == 2 && Math.Abs(Width(path) - bar) < 0.01);
     }
+
+    private static SignArtwork OneBlock(double width, double height) => new([new SignGlyph
+    {
+        Text = "Hình", Shape = Region.Rectangle(0, 0, width, height), HeightMm = height,
+    }]);
 
     [Fact]
     public void WriteInstallTemplate_ALongSign_StaysBelowTheLongestPdfPage()
@@ -146,13 +154,7 @@ public class InstallTemplateTests
     public void MeasureInstallTemplate_TakesTheFewestSheets(double width, double height, TemplatePaper paper,
         double roll, int sheets)
     {
-        var sign = Blocks() with
-        {
-            Artwork = new SignArtwork([new SignGlyph
-            {
-                Text = "Hình", Shape = Region.Rectangle(0, 0, width, height), HeightMm = height,
-            }]),
-        };
+        var sign = Blocks() with { Artwork = OneBlock(width, height) };
         var settings = new TemplateSettings { Paper = paper, RollWidthMm = roll };
         var size = ShopDocuments.MeasureInstallTemplate(sign, settings);
         Assert.Equal(sheets, size.SheetCount);

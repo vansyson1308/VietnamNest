@@ -17,8 +17,8 @@ internal sealed class InstallTemplate
     private const double CrossMm = 4;
     private const double HoleCrossMm = 9;
 
-    private static readonly TextStyle StripTitle = new(9, true, Ink.Black);
-    private static readonly TextStyle StripText = new(7.5, false, Ink.Black);
+    // A roll hangs on a wall and is read standing; an office sheet is read at the table.
+    private static readonly double[] CodeSizes = [30, 22, 16, 12, 9];
 
     private readonly SignBuild sign;
     private readonly ShopProfile shop;
@@ -28,6 +28,8 @@ internal sealed class InstallTemplate
     private readonly IReadOnlyList<double> levels;
     private readonly Bounds letters;
     private readonly TemplateTiling tiling;
+    private readonly TextStyle stripTitle;
+    private readonly TextStyle stripText;
 
     public InstallTemplate(SignBuild sign, ShopProfile shop, TemplateSettings settings)
     {
@@ -40,6 +42,8 @@ internal sealed class InstallTemplate
         levels = FindLevels();
         letters = LettersOf(sign);
         tiling = TemplateTiling.For(letters, settings);
+        stripTitle = new TextStyle(IsRoll ? 12 : 9, true, Ink.Black);
+        stripText = new TextStyle(IsRoll ? 9 : 7.5, false, Ink.Black);
     }
 
     public static TemplateSize Measure(SignBuild sign, TemplateSettings settings)
@@ -100,7 +104,7 @@ internal sealed class InstallTemplate
 
     private void DrawGuides(PrintPage page, Placement at, Bounds shown)
     {
-        var style = new TextStyle(7, false, Ink.Muted);
+        var style = stripText with { Color = Ink.Muted };
         var (left, right) = (at.PageX(shown.MinX), at.PageX(shown.MaxX));
         foreach (var level in levels)
         {
@@ -126,21 +130,20 @@ internal sealed class InstallTemplate
         DrawCode(page, at, piece, holes);
     }
 
-    /// <summary>Inside the piece when it fits there, else just to its right.</summary>
+    /// <summary>Inside the piece, as large as fits clear of its holes, else just to its right.</summary>
     private static void DrawCode(PrintPage page, Placement at, SignPiece piece, IReadOnlyList<PointD> holes)
     {
         var text = piece.IsWhole ? piece.Code : $"{piece.Code} {piece.Name}";
-        var style = new TextStyle(12, true, Ink.Black);
-        var spot = InnerSpot.Of(piece.Shape, holes);
-        var width = PrintText.Width(text, style);
-        var fits = 2 * spot.Radius >= style.CapitalMm + 3 && 2 * spot.Radius >= Math.Min(width, 30) * 0.8;
-        if (fits)
-            page.TextAt(text, at.PageX(spot.X), at.PageY(spot.Y), style, TextAnchor.Center);
-        else
+        foreach (var points in CodeSizes)
         {
-            page.TextAt(text, at.PageX(piece.Shape.MaxX) + 2, at.PageY(piece.Shape.MaxY) + 3,
-                style with { Points = 9 });
+            var style = new TextStyle(points, true, Ink.Black);
+            if (InnerSpot.ForText(piece.Shape, PrintText.Width(text, style), style.CapitalMm, holes) is not { } spot)
+                continue;
+            page.TextAt(text, at.PageX(spot.x), at.PageY(spot.y), style, TextAnchor.Center);
+            return;
         }
+        page.TextAt(text, at.PageX(piece.Shape.MaxX) + 2, at.PageY(piece.Shape.MaxY) + 3,
+            new TextStyle(CodeSizes[^1], true, Ink.Black));
     }
 
     /// <summary>Crosses printed on both sheets where they overlap, and the edge to cut off before taping.</summary>
@@ -200,12 +203,12 @@ internal sealed class InstallTemplate
         var title = tiling.Count == 1
             ? OrderText.Joined("Dưỡng lắp 1:1", Name)
             : OrderText.Joined($"Tờ {NumberOf(column, row)}/{tiling.Count}", Name);
-        page.Text(PrintText.Fit(title, StripTitle, right - left), left, strip.Y + 5, StripTitle);
+        page.Text(PrintText.Fit(title, stripTitle, right - left), left, strip.Y + 5, stripTitle);
         if (IsRoll)
             DrawRollNotes(page, strip, left, right - left);
         else
-            page.Text(PrintText.Fit($"Hàng {row + 1}, cột {column + 1}. Chữ {LetterSize}", StripText, right - left),
-                left, strip.Y + 9.5, StripText);
+            page.Text(PrintText.Fit($"Hàng {row + 1}, cột {column + 1}. Chữ {LetterSize}", stripText, right - left),
+                left, strip.Y + 9.5, stripText);
     }
 
     private void DrawRollNotes(PrintPage page, Box strip, double left, double width)
@@ -215,10 +218,10 @@ internal sealed class InstallTemplate
             notes.Add(JoinNote);
         notes.Add(LevelNote);
         var y = strip.Y + 9.5;
-        foreach (var line in notes.SelectMany(note => PrintText.Wrap(note, StripText, width)).Take(4))
+        foreach (var line in notes.SelectMany(note => PrintText.Wrap(note, stripText, width)).Take(4))
         {
-            page.Text(line, left, y, StripText);
-            y += StripText.LineMm + 0.3;
+            page.Text(line, left, y, stripText);
+            y += stripText.LineMm;
         }
     }
 
@@ -247,7 +250,7 @@ internal sealed class InstallTemplate
         return $"Chữ cách mép trái tấm nền {PriceText.Number(left, 1)} mm, mép dưới {PriceText.Number(bottom, 1)} mm";
     }
 
-    private static void DrawScaleBar(PrintPage page, double x, double y, double length)
+    private void DrawScaleBar(PrintPage page, double x, double y, double length)
     {
         page.Line(x, y, x + length, y, Ink.Black, 0.3);
         for (var mark = 0.0; mark <= length + 0.01; mark += length / 10)
@@ -255,7 +258,7 @@ internal sealed class InstallTemplate
             var tall = mark < 0.01 || mark > length - 0.01 ? 2.5 : 1.2;
             page.Line(x + mark, y - tall, x + mark, y + tall, Ink.Black, 0.2);
         }
-        page.Text($"Đo đúng {PriceText.Number(length)} mm mới dán", x, y + 6.3, StripText with { Bold = true });
+        page.Text($"Đo đúng {PriceText.Number(length)} mm mới dán", x, y + 6.3, stripText with { Bold = true });
     }
 
     /// <summary>The sheets side by side over the sign, with one of them marked.</summary>
@@ -293,8 +296,9 @@ internal sealed class InstallTemplate
         var step = 1;
         foreach (var text in Steps())
             y = page.Paragraph($"{step++}. {text}", side, y, width, TextStyle.Body) + 0.5;
-        var room = new Box(side, y + 4, width, page.Height - side - y - 4);
-        DrawPlan(page, room);
+        var (columns, rows) = (tiling.Columns * tiling.WindowWidth, tiling.Rows * tiling.WindowHeight);
+        var height = Math.Min(page.Height - side - y - 6, width * rows / columns);
+        DrawPlan(page, new Box(side, y + 6, width, height));
     }
 
     private IEnumerable<string> Steps()

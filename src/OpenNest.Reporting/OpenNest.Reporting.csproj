@@ -11,5 +11,6 @@
     <None Update="Fonts\LICENSE.txt;THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="ReportingNotices\%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="OpenNest.Tests" />
     <InternalsVisibleTo Include="VietnamNest.Shop" />
+    <InternalsVisibleTo Include="VietnamNest.Shop.Tests" />
   </ItemGroup>
 </Project>

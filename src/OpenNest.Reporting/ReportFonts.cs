@@ -60,7 +60,7 @@ internal static class ReportFonts
                 ?? throw new InvalidOperationException($"Bundled report font missing: {faceName}.");
             using var bytes = new MemoryStream();
             source.CopyTo(bytes);
-            return bytes.ToArray();
+            return FlatGlyphFont.Flatten(bytes.ToArray());
         }
     }
 }
