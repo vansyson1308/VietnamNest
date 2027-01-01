@@ -13,7 +13,12 @@ public static class SignPricer
     public static SignEstimate Estimate(SignBuild build, IReadOnlyList<CutPlan> plans, PriceBook prices,
         CustomerKind customer, SheetCharge charge = SheetCharge.UsedArea)
     {
-        var cost = Cost(build, plans, prices, charge);
+        return Reprice(build, Cost(build, plans, prices, charge), prices, customer);
+    }
+
+    /// <summary>The prices another customer group pays for a sign whose cost is already known.</summary>
+    public static SignEstimate Reprice(SignBuild build, SignCost cost, PriceBook prices, CustomerKind customer)
+    {
         var selling = new SignSelling(build, cost, prices, customer);
         var offers = selling.Run();
         return new SignEstimate(cost, offers, [.. cost.Notices, .. selling.Notices]);

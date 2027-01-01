@@ -9,6 +9,11 @@ public sealed record SignOffer(SignBuild Build, SellingPrice Price);
 /// <summary>Turns chosen prices into the quote the customer gets.</summary>
 public static class QuoteBuilder
 {
+    /// <summary>The unit on every sign's line, and on no other.</summary>
+    public const string SignUnit = "bộ";
+
+    private const string TopUp = "Bù cho đủ giá tối thiểu";
+
     public static Quote ForSigns(IReadOnlyList<SignOffer> signs, IReadOnlyList<QuoteLine> extras,
         PriceBook prices) =>
         Finish([.. signs.Select(LineOf), .. extras], 0, prices);
@@ -30,6 +35,9 @@ public static class QuoteBuilder
         CostVnd = costVnd,
     };
 
+    /// <summary>True for the line that lifts a small order to the minimum, which is worked out again each time.</summary>
+    public static bool IsTopUp(QuoteLine line) => line.Description.StartsWith(TopUp, StringComparison.Ordinal);
+
     public static double DiscountFor(long subtotalVnd, PriceBook prices)
     {
         var percent = prices.Discounts.Where(tier => subtotalVnd >= tier.FromVnd)
@@ -45,7 +53,7 @@ public static class QuoteBuilder
             lines =
             [
                 .. lines,
-                Extra($"Bù cho đủ giá tối thiểu {VietnameseMoney.Format(prices.MinimumJobVnd)}", missing, unit: "đơn"),
+                Extra($"{TopUp} {VietnameseMoney.Format(prices.MinimumJobVnd)}", missing, unit: "đơn"),
             ];
         }
         return new Quote { Lines = lines, DiscountPercent = discountPercent, VatPercent = prices.VatPercent };
@@ -54,7 +62,7 @@ public static class QuoteBuilder
     private static QuoteLine LineOf(SignOffer offer) => new()
     {
         Description = Describe(offer.Build),
-        Unit = "bộ",
+        Unit = SignUnit,
         Quantity = offer.Price.Copies,
         UnitPriceVnd = offer.Price.UnitVnd,
         CostVnd = offer.Price.CostVnd,
@@ -67,7 +75,8 @@ public static class QuoteBuilder
         var title = name.Length > 0 ? $"Biển “{name}”" : "Biển chữ";
         var size = $"{PriceText.Number(build.Artwork.WidthMm, 0)} x {PriceText.Number(build.Artwork.HeightMm, 0)} mm";
         var heights = letters.Count == 0 ? "" : $", {letters.Count} chữ cao {HeightRange(letters)} mm";
-        return $"{title}, {build.Spec.Construction.Name}{heights}, khung {size}";
+        var color = build.Spec.FaceColor.Length > 0 ? $", mặt màu {build.Spec.FaceColor}" : "";
+        return $"{title}, {build.Spec.Construction.Name}{color}{heights}, khung {size}";
     }
 
     /// <summary>The name the shop gave the sign, else what it says.</summary>
