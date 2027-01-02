@@ -113,7 +113,7 @@ internal sealed class MockupDialog : Form
         if (desk is null)
             return;
         var (mockup, build) = (desk.Mockup, desk.Build);
-        DrawFinished( () =>
+        DrawFinished(() =>
         {
             using var picture = MockupPictures.Draw(session, mockup, build, PhotoFiles.LongestSide);
             if (picture is null)
@@ -413,7 +413,7 @@ internal sealed class MockupDialog : Form
     {
         var (mockup, build) = (desk!.Mockup, desk.Build);
         Bitmap? picture = null;
-        DrawFinished( () => (picture = MockupPictures.Draw(session, mockup, build, PastedSide)) is not null,
+        DrawFinished(() => (picture = MockupPictures.Draw(session, mockup, build, PastedSide)) is not null,
             () =>
         {
             using (picture)
