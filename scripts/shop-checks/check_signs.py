@@ -460,7 +460,9 @@ class SignCheck:
                 self.fault("tien", f"{line['Name']}: {line['Quantity']} x {line['UnitCostVnd']} is not "
                                    f"{line['AmountVnd']}")
         direct = sum(line["AmountVnd"] for line in lines)
-        if abs(direct * (1 + self.sign["overhead"] / 100) - self.sign["costTotal"]) > 1:
+        # Rent, power and wear go by the hours worked, not by what the sheets cost.
+        work = sum(line["AmountVnd"] for line in lines if line["group"] == "Work")
+        if abs(direct + work * self.sign["overhead"] / 100 - self.sign["costTotal"]) > 1:
             self.fault("tien", "costs do not add up")
         copies = self.sign["copies"]
         if self.sign["leds"]:
