@@ -18,4 +18,7 @@ public sealed record SignBuildOptions
     /// curves are cut into chords by size, so a letter drawn larger is not quite the small one scaled up.
     /// </summary>
     internal Func<SignGlyph, double, Region?>? LetterAt { get; init; }
+
+    /// <summary>Draws the sign again with other spacing; null when it was not typed.</summary>
+    internal Func<IReadOnlyList<SignLine>, SignArtwork>? Redraw { get; init; }
 }

@@ -34,10 +34,10 @@ public static class SignBuilder
         }
         else
         {
-            notices.AddRange(words.ForTouchingLetters());
             CutLetters(context, options, readings, parts, strips, notices);
             leds = LetterLeds(context, readings);
         }
+        notices.AddRange(words.ForTouchingLetters(options.Redraw));
         notices.AddRange(words.ForSides());
         notices.AddRange(words.ForThinFaces());
         notices.AddRange(words.ForLeds(leds));

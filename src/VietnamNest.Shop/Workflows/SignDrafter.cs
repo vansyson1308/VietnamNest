@@ -37,6 +37,7 @@ internal sealed class SignDrafter(InstalledFonts fonts)
                 CodePrefix = codePrefix,
                 LetterAt = spec.Artwork is not null ? null
                     : (glyph, height) => shaper.LetterAt(spec.Lines[glyph.Line], glyph.Text, height),
+                Redraw = spec.Artwork is not null ? null : lines => shaper.Shape(lines).Artwork,
             }));
         cancel.ThrowIfCancellationRequested();
         return new DraftedSign(build with { Spec = spec }, drawn.Notices);

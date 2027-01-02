@@ -8,6 +8,8 @@ internal static class BackgroundPanel
 {
     private const double RoundTo = 10;
 
+    private const double ThinnestPieceMm = 2;
+
     /// <summary>The panel in sign coordinates, with the lettering in its middle.</summary>
     public static Region Around(SignArtwork artwork, double width, double height)
     {
@@ -80,7 +82,11 @@ internal static class BackgroundPanel
     }
 
     private static IReadOnlyList<Region> CutColumn(Region panel, Region frame, (double Left, double Right) column) =>
-        panel.Intersect(Region.Rectangle(column.Left, frame.MinY, column.Right - column.Left, frame.Height)).Pieces();
+        panel.Intersect(Region.Rectangle(column.Left, frame.MinY, column.Right - column.Left, frame.Height)).Pieces()
+            .Where(IsWorthCutting).ToList();
+
+    /// <summary>False for the slivers left between two cut-outs, which nobody can cut or will miss.</summary>
+    public static bool IsWorthCutting(Region piece) => !piece.Offset(-ThinnestPieceMm / 2).IsEmpty;
 
     private static double RoundUp(double value) => Math.Ceiling(value / RoundTo) * RoundTo;
 }

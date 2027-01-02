@@ -47,10 +47,42 @@ public sealed class TouchingLettersTests : IDisposable
     }
 
     [Fact]
-    public void LettersCutOutOfAPanel_MayTouch()
+    public void LettersCutOutOfAPanel_AreOnlyWarnedOf()
     {
-        var spec = WithLines(ShopFloor.Sign("alu-khoet", ("HỮU", 300)), line => line with { LetterSpacingMm = -40 });
+        var spec = ShopFloor.Sign("alu-khoet", ("HỮU", 300));
         Assert.Empty(Troubles(spec));
+        var notice = Assert.Single(Troubles(WithLines(spec, line => line with { LetterSpacingMm = -40 })));
+        Assert.Equal(NoticeLevel.Warning, notice.Level);
+        Assert.Contains("lỗ khoét dính liền", notice.Text);
+    }
+
+    // At the gap one pair needs, another pair may meet: the advice has to hold for all of them.
+    [Theory]
+    [InlineData("QUỲNH QUẠ", "ẰM ẤP Ỡm", 150)]
+    [InlineData("CỤ ỤP Ị", "ẨN Ỗ Ể", 300)]
+    [InlineData("Giày gỹ gp", "Ốp ỐẾ ẤỂ", 150)]
+    public void AdvisedNumbers_PartAllLettersInOneTry(string above, string below, double height)
+    {
+        for (var (gap, spacing) = (10.0, -10.0); gap < 120; gap += 20, spacing += 2)
+        {
+            var spec = WithLines(ShopFloor.Sign("cat-phang", (above, height), (below, height)),
+                line => line with { GapBelowMm = gap, LetterSpacingMm = spacing });
+            var asTold = Troubles(spec).Select(notice => notice.Text).Aggregate(spec, DoAsTold);
+            Assert.Empty(Troubles(asTold));
+            AssertApart(asTold);
+        }
+    }
+
+    // The app types one number for every line.
+    private static SignSpec DoAsTold(SignSpec spec, string text)
+    {
+        var spacing = Regex.Match(text, @"các chữ từ (-?\d+) mm").Groups[1].Value;
+        var gap = Regex.Match(text, @"dòng dưới từ (-?\d+) mm").Groups[1].Value;
+        return WithLines(spec, line => line with
+        {
+            LetterSpacingMm = spacing.Length > 0 ? double.Parse(spacing) : line.LetterSpacingMm,
+            GapBelowMm = gap.Length > 0 ? double.Parse(gap) : line.GapBelowMm,
+        });
     }
 
     [Fact]

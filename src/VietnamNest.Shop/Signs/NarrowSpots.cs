@@ -12,6 +12,9 @@ internal static class NarrowSpots
     private const double CornerShare = 3;
     private const double LeastArea = 3;
 
+    // A short hairline loses less area than a rounded corner at the width asked for, but more at its own.
+    private const double WidthStep = 1.6;
+
     /// <summary>The narrowest slit, or null when a tool this wide gets into every one.</summary>
     public static double? FindGap(Region shape, double toolWidth) => Narrowest(toolWidth, width =>
         shape.Offset(width / 2).Offset(-width / 2).Subtract(shape));
@@ -23,9 +26,13 @@ internal static class NarrowSpots
     // Everything narrower than a width disappears in the change; the first width where that happens is it.
     private static double? Narrowest(double widest, Func<double, Region> changedAt)
     {
-        if (widest <= Smallest || !HasSpot(widest))
+        var widths = new List<double>();
+        for (var width = widest; width > Smallest; width /= WidthStep)
+            widths.Add(width);
+        var wider = widths.FindLast(HasSpot);
+        if (wider == 0)
             return null;
-        var (narrower, wider) = (Smallest, widest);
+        var narrower = Smallest;
         while (wider - narrower > 0.02)
         {
             var middle = (narrower + wider) / 2;

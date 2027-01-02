@@ -50,11 +50,13 @@ internal sealed class SignNotices(SignContext context)
     public IEnumerable<Notice> ForPieces(IReadOnlyList<PieceReading> readings)
     {
         var dark = readings.Where(IsDark).ToList();
-        var narrow = readings.Except(dark).Where(reading => reading.IsTooNarrow).ToList();
+        // Told of where modules do not fit either, unless the height asked for then widens the strokes as well.
+        var narrow = readings.Where(reading => reading.IsTooNarrow)
+            .Where(reading => !IsDark(reading) || HasModules(reading) || reading.SmallestHeightMm is null).ToList();
         var tight = readings.Except(dark).Except(narrow)
             .Where(reading => reading.Modules is { IsTight: true }).ToList();
         foreach (var same in dark.GroupBy(reading =>
-            (HasModules(reading), reading.Group.First.IsBody, LineOf(reading))))
+            (HasModules(reading), reading.Group.First.IsBody, reading.IsTooNarrow, LineOf(reading))))
             yield return ForDarkPieces([.. same], readings);
         foreach (var same in narrow.GroupBy(reading =>
             (reading.Group.First.IsBody, IsThinAllOver(reading), LineOf(reading))))
@@ -71,37 +73,39 @@ internal sealed class SignNotices(SignContext context)
             yield return gaps;
     }
 
-    /// <summary>Letters that run into each other cannot be built one by one.</summary>
-    public IEnumerable<Notice> ForTouchingLetters()
+    /// <summary>
+    /// Letters that run into each other cannot be built one by one; cut out of a panel they become one hole.
+    /// </summary>
+    public IEnumerable<Notice> ForTouchingLetters(Func<IReadOnlyList<SignLine>, SignArtwork>? redraw)
     {
-        var touching = LetterClearance.FindTouching(context.Artwork.Glyphs);
-        if (touching.Count == 0)
-            yield break;
         if (context.Spec.Artwork is not null)
         {
-            yield return ForTouching(touching, "Gộp lại hoặc tách ra trong phần mềm vẽ rồi nhập lại file.");
+            if (LetterClearance.FindTouching(context.Artwork.Glyphs) is { Count: > 0 } shapes)
+                yield return ForTouching(shapes, "Gộp lại hoặc tách ra trong phần mềm vẽ rồi nhập lại file.");
             yield break;
         }
-        var (inLine, acrossLines) = (touching.Where(pair => pair.AreOnOneLine).ToList(),
-            touching.Where(pair => !pair.AreOnOneLine).ToList());
-        if (inLine.Count > 0)
+        var spread = new LetterSpread(context.Spec.Lines, context.Artwork, redraw);
+        if (spread.InLine.Count > 0)
         {
-            var spacing = inLine.Max(pair => LineOf(pair).LetterSpacingMm + pair.MoveMm);
-            var joined = 2 * inLine.Count >= context.Artwork.Glyphs.Count - 1
-                ? " Kiểu chữ viết liền thì nối nét trong phần mềm vẽ rồi nhập file."
-                : "";
-            yield return ForTouching(inLine, "Bấm Chỉnh kỹ hơn, đặt Giãn giữa các chữ từ "
-                + $"{PartNames.Mm(Math.Ceiling(spacing))} mm, hoặc chọn phông khác.{joined}");
+            yield return ForTouching(spread.InLine, "Bấm Chỉnh kỹ hơn, đặt Giãn giữa các chữ từ "
+                + $"{PartNames.Mm(spread.SpacingMm)} mm, hoặc chọn phông khác.{ForJoinedScript(spread.InLine)}");
         }
-        if (acrossLines.Count > 0)
+        if (spread.AcrossLines.Count > 0)
         {
-            var gap = acrossLines.Max(pair => LineOf(pair).GapBelowMm + pair.MoveMm);
-            yield return ForTouching(acrossLines,
-                $"Bấm Chỉnh kỹ hơn, đặt Cách dòng dưới từ {PartNames.Mm(Math.Ceiling(gap))} mm.");
+            yield return ForTouching(spread.AcrossLines,
+                $"Bấm Chỉnh kỹ hơn, đặt Cách dòng dưới từ {PartNames.Mm(spread.GapMm)} mm.");
         }
     }
 
-    private SignLine LineOf(TouchingLetters pair) => context.Spec.Lines[context.Artwork.Glyphs[pair.First].Line];
+    // Where most neighbors touch, the font is one that writes them joined.
+    private string ForJoinedScript(IReadOnlyList<TouchingLetters> touching)
+    {
+        if (2 * touching.Count < context.Artwork.Glyphs.Count - 1)
+            return "";
+        return context.Construction.IsPanel
+            ? " Kiểu chữ viết liền thì để nguyên cũng được."
+            : " Kiểu chữ viết liền thì nối nét trong phần mềm vẽ rồi nhập file.";
+    }
 
     private Notice ForTouching(IReadOnlyList<TouchingLetters> touching, string advice)
     {
@@ -109,8 +113,11 @@ internal sealed class SignNotices(SignContext context)
             new[] { pair.First, pair.Second }.Select(glyph => context.Artwork.Glyphs[glyph].Text))).Distinct().ToList();
         var listed = string.Join("; ", names.Take(MostPairsListed));
         var more = names.Count > MostPairsListed ? $" và {names.Count - MostPairsListed} cặp khác" : "";
-        return new Notice(NoticeLevel.Problem,
-            $"{PartNames.Capitalize(listed)}{more} sát hoặc chồng lên nhau, không làm rời từng chữ được. {advice}")
+        var (level, trouble) = context.Construction.IsPanel
+            ? (NoticeLevel.Warning, "lỗ khoét dính liền nhau, khó đọc")
+            : (NoticeLevel.Problem, "không làm rời từng chữ được");
+        return new Notice(level,
+            $"{PartNames.Capitalize(listed)}{more} sát hoặc chồng lên nhau, {trouble}. {advice}")
         {
             Glyphs = touching.SelectMany(pair => new[] { pair.First, pair.Second }).Distinct().Order().ToList(),
         };
@@ -233,7 +240,7 @@ internal sealed class SignNotices(SignContext context)
         var choices = new List<string>();
         if (HeightThatLights(same, all) is { } height)
             choices.Add(context.TallEnough([(same[0].Group, height)]));
-        if (ModuleThatLights(same) is { } module)
+        if (!same[0].IsTooNarrow && ModuleThatLights(same) is { } module)
             choices.Add(module);
         choices.Add(isBody ? "chọn kiểu chữ không đèn" : "cắt dấu đặc không đèn");
         var isHopeless = isBody && !HasModules(same[0]);

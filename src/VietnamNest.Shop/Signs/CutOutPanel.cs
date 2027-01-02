@@ -19,6 +19,9 @@ internal static class CutOutPanel
     // The engraved line sits just under the counter's edge, where nobody sees it.
     private const double HiddenBy = 0.5;
 
+    // Acrylic kept around a letter before the letters next to it may have any.
+    private const double SeamRoom = 5;
+
     private sealed record Counter(Region Shape, string Text);
 
     public static IEnumerable<CutPart> Cut(SignContext context, List<Notice> notices)
@@ -29,7 +32,7 @@ internal static class CutOutPanel
         BackgroundPanel.ReportSize(frame, artwork, notices);
         var pieces = frame.Subtract(artwork.Outline.Offset(OffsetOf(context, LayerRole.Panel))).Pieces();
         var sheet = Region.UnionAll(pieces.Where(piece => ReachesEdge(piece, frame)));
-        var counters = pieces.Where(piece => !ReachesEdge(piece, frame))
+        var counters = pieces.Where(piece => !ReachesEdge(piece, frame) && BackgroundPanel.IsWorthCutting(piece))
             .Select(piece => new Counter(piece, LetterAround(artwork, piece))).ToList();
         if (counters.Count > 0)
         {
@@ -85,20 +88,28 @@ internal static class CutOutPanel
         var inside = frame.Offset(-PlayMm, CornerStyle.Sharp);
         var taken = Region.Empty;
         var (number, isJointed) = (0, false);
-        foreach (var cluster in Clusters(layer, context))
+        var clusters = Clusters(layer, context).ToList();
+        for (var i = 0; i < clusters.Count; i++)
         {
-            var letters = Region.UnionAll(cluster.Select(glyph => Filled(glyph.Shape)));
+            var cluster = clusters[i];
+            var letters = FilledLetters(cluster);
+            var others = FilledLetters(clusters.Skip(i + 1).SelectMany(later => later));
             // Nobody sees this edge, so its corners stay square: quicker to cut and to lay out.
             var joined = letters.Offset(layer.OffsetMm + JoinGap / 2, CornerStyle.Sharp)
                 .Offset(-JoinGap / 2, CornerStyle.Sharp);
-            var shape = Filled(joined).Intersect(inside).Subtract(taken.Offset(PlayMm));
+            // Two sheets meet between the letters, where nobody sees it, as long as there is room.
+            var shape = Filled(joined).Intersect(inside).Subtract(taken.Offset(PlayMm))
+                .Subtract(others.Offset(SeamRoom).Subtract(letters.Offset(SeamRoom)));
             taken = taken.Union(shape);
             var whole = shape.Pieces();
             var pieces = whole.SelectMany(piece => SheetJoints.Split(piece, layer.MaterialId, context.Prices)).ToList();
             isJointed |= pieces.Count > whole.Count;
             foreach (var piece in pieces)
             {
-                var behind = cluster.Where(glyph => !glyph.Shape.Intersect(piece).IsEmpty).Select(glyph => glyph.Text);
+                // Lines that reach into each other leave scraps with no letter in front.
+                var behind = LettersBefore(piece, cluster);
+                if (behind.Count == 0)
+                    continue;
                 yield return new CutPart
                 {
                     Id = $"K{++number}",
@@ -142,6 +153,16 @@ internal static class CutOutPanel
         if (cluster.Count > 0)
             yield return cluster;
     }
+
+    private static List<string> LettersBefore(Region piece, List<SignGlyph> cluster)
+    {
+        var useful = piece.Offset(-PlayMm);
+        return cluster.Where(glyph => !Filled(glyph.Shape).Intersect(useful).IsEmpty).Select(glyph => glyph.Text)
+            .ToList();
+    }
+
+    private static Region FilledLetters(IEnumerable<SignGlyph> glyphs) =>
+        Region.UnionAll(glyphs.Select(glyph => Filled(glyph.Shape)));
 
     private static Region Filled(Region shape) =>
         Region.From(new PathsD(shape.Paths.Where(path => Clipper.Area(path) > 0)));

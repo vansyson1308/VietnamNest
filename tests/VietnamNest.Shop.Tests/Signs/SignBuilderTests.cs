@@ -108,6 +108,18 @@ public class SignBuilderTests(ITestOutputHelper output)
         Assert.Equal(new[] { 15.0, 0 }, build.Returns.Select(strip => strip.JoinMm));
     }
 
+    // A letter of a serif font: modules fit the stems, no wall fits the hairline between them.
+    [Fact]
+    public void Build_TellsOfAHairlineInALetterThatIsPartlyLit()
+    {
+        var letter = Region.UnionAll([Region.Rectangle(0, 0, 50, 300), Region.Rectangle(150, 0, 50, 300),
+            Region.Rectangle(40, 150, 120, 2.4)]);
+        var notices = Build("mica-sang-formex", 300, ("H", letter)).Notices;
+        var stroke = Assert.Single(notices, notice => notice.Text.Contains("nét chỉ rộng 2.4 mm"));
+        Assert.Contains("Chữ phải cao từ 1880 mm", stroke.Text);
+        Assert.DoesNotContain(notices, notice => notice.Text.Contains("họn LED") || notice.Text.Contains("dùng module"));
+    }
+
     [Theory]
     [InlineData(1900)]
     [InlineData(2040)]
