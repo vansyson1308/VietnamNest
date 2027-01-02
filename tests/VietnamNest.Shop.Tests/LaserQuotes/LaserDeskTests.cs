@@ -298,21 +298,6 @@ public class LaserDeskTests
     }
 
     [Fact]
-    public void A_Copy_Starts_A_New_Order_Without_The_Old_Sheets()
-    {
-        using var folder = new TestFolder();
-        var desk = LaidOut("a thep 3mm x4.dxf");
-        desk.Saved(new OrderStore(folder.Shop).Create(desk.ToOrder() with { Status = OrderStatus.Cut }));
-
-        desk.CopyAsNew();
-
-        Assert.Null(desk.Order);
-        Assert.Null(desk.Layout);
-        Assert.False(desk.View.IsLocked);
-        Assert.Equal(LaserStep.LayOut, desk.View.Next);
-    }
-
-    [Fact]
     public void The_Customers_Own_Sheet_Leaves_Nothing_For_The_Shelf()
     {
         var desk = LaidOut("a thep 3mm x4.dxf");

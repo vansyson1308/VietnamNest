@@ -26,6 +26,7 @@ public static class LaserIntake
     /// <summary>
     /// Reads files several at a time and hands each on as soon as it is done, from whatever thread read it.
     /// </summary>
+    /// <exception cref="OperationCanceledException">It was stopped; files done before were handed on.</exception>
     public static void Read(IReadOnlyList<LaserFile> files, MaterialChoices materials, Action<ReadFile> done,
         CancellationToken cancel)
     {
@@ -36,7 +37,15 @@ public static class LaserIntake
             CancellationToken = cancel,
             MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount - 1, 1, 4),
         };
-        Parallel.ForEach(files, options, file => done(Read(file, materials, cancel)));
+        try
+        {
+            Parallel.ForEach(files, options, file => done(Read(file, materials, cancel)));
+        }
+        catch (AggregateException) when (cancel.IsCancellationRequested)
+        {
+            // Several readers stopping at once is still one stop, not several errors.
+            throw new OperationCanceledException(cancel);
+        }
     }
 
     public static ReadFile Read(LaserFile file, MaterialChoices materials, CancellationToken cancel = default)

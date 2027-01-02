@@ -62,7 +62,9 @@ public sealed class LaserDesk
 
     public static string NewId() => Guid.NewGuid().ToString("N");
 
-    /// <summary>Adds files not in the table yet and returns how many were. Their pieces come with <see cref="Fill"/>.</summary>
+    /// <summary>
+    /// Adds files not in the table yet and returns how many were. Their pieces come with <see cref="Fill"/>.
+    /// </summary>
     public int AddFiles(IEnumerable<string> paths)
     {
         ArgumentNullException.ThrowIfNull(paths);
@@ -280,13 +282,6 @@ public sealed class LaserDesk
     public void StartNew()
     {
         Start(new LaserDraft());
-        Refresh();
-    }
-
-    /// <summary>The same drawings as a new quote, at today's prices and on new sheets.</summary>
-    public void CopyAsNew()
-    {
-        Start(Draft with { OrderNumber = null, DueOn = null });
         Refresh();
     }
 

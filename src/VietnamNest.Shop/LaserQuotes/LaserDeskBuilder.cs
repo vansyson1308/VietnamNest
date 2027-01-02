@@ -151,7 +151,7 @@ internal sealed class LaserDeskBuilder(LaserDesk desk, PriceBook prices)
         if (desk.IsChanged)
         {
             return IsPriced(estimate)
-                ? (LaserStep.SaveQuote, "Lưu đơn và mở bản báo giá để in hoặc gửi khách.", true)
+                ? (LaserStep.SaveQuote, "Lưu đơn rồi mở báo giá để in, gửi khách.", true)
                 : (LaserStep.SaveQuote, estimate.Notices.First(IsProblem).Text, false);
         }
         return desk.Order!.Status == OrderStatus.InProduction
@@ -163,7 +163,7 @@ internal sealed class LaserDeskBuilder(LaserDesk desk, PriceBook prices)
     {
         OrderStatus.Cancelled => $"Đơn {order.Number} đã hủy, chỉ xem lại.",
         OrderStatus.Delivered => $"Đơn {order.Number} đã giao, chỉ xem lại.",
-        _ => $"Đơn {order.Number} đã cắt, chỉ xem lại. Muốn sửa thì hoàn tác Đã cắt xong.",
+        _ => $"Đơn {order.Number} đã cắt, chỉ xem lại. Muốn sửa thì bấm Chưa cắt.",
     };
 
     private static List<LaserRowView> Waiting(List<LaserRowView> rows) => rows.Where(row =>
