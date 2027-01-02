@@ -224,10 +224,16 @@ class SignCheck:
         return all(abs((a[i + 2] - a[i]) + 2 * offset - (b[i + 2] - b[i])) <= play for i in (0, 1))
 
     def check_whole(self, shape, part, dx, dy, layer):
-        """Everything deeper in than the offset is there. A rim is open where the acrylic shows."""
+        """Everything deeper in than the offset is there and nothing else. A rim is open where acrylic shows."""
         if len(part["bits"]) > 1:
             return
         rings = moved(part["rings"], dx, dy)
+        edges = shape.rings if layer["role"] != "Rim" else []
+        if edges and len(edges) != len(rings):
+            self.fault("mat", f"{part['Id']} has {len(rings)} edges, the letter {len(edges)}")
+        worst = max(abs(shape.off(p) - abs(layer["offset"])) for ring in rings for p in ring) if edges else 0
+        if worst > OFFSET_TOLERANCE:
+            self.fault("mat", f"{part['Id']} has a corner {worst:.2f} mm off")
         x0, y0, x1, y1 = shape.box
         step = max(3.0, min(x1 - x0, y1 - y0) / 18)
         depth = max(0.0, -layer["offset"])

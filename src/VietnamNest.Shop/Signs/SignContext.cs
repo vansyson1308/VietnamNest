@@ -63,11 +63,17 @@ internal sealed class SignContext
     }
 
     /// <summary>
-    /// The color to buy for a layer. The one chosen is for the front, so another layer of such a sheet stays
-    /// without a color and never shares a sheet with the front.
+    /// The color to buy for a layer. The one chosen is for what people see: the front, or the acrylic behind a
+    /// panel that has no color to choose. Any other layer of such a sheet stays without a color and so never
+    /// shares a sheet with it.
     /// </summary>
-    public string ColorOf(LayerRole role, string materialId) => role is LayerRole.Face or LayerRole.Panel
-        && SheetColors.IsAny(Prices.Material(materialId)) ? SheetColors.Key(Spec.FaceColor) : "";
+    public string ColorOf(LayerRole role, string materialId)
+    {
+        var isSeen = role is LayerRole.Face or LayerRole.Panel
+            || (role == LayerRole.Diffuser && !Construction.Layers.Any(layer =>
+                layer.Role == LayerRole.Panel && SheetColors.IsAny(Prices.Material(layer.MaterialId))));
+        return isSeen && SheetColors.IsAny(Prices.Material(materialId)) ? SheetColors.Key(Spec.FaceColor) : "";
+    }
 
     private ModuleFit FitOf(LedModule module, double depth) =>
         LedPlanner.FitFor(module, PitchFor(depth, module), Sides?.ThicknessMm ?? 0, Rules);

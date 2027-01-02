@@ -42,6 +42,17 @@ public static class MaterialChoices
     public static SignLayer? FrontOf(SignConstruction construction) =>
         construction.Layers.FirstOrDefault(layer => layer.Role is LayerRole.Face or LayerRole.Panel);
 
+    /// <summary>
+    /// The sheet whose color the customer picks: the front's, or that of the acrylic showing through letters
+    /// cut out of a plain panel.
+    /// </summary>
+    public static SheetMaterial? ColoredSheetOf(SignConstruction construction, PriceBook prices)
+    {
+        var front = prices.Material(FrontOf(construction)?.MaterialId ?? "");
+        return TakesColor(front) || !construction.IsPanel ? front : prices.Material(
+            construction.Layers.FirstOrDefault(layer => layer.Role == LayerRole.Diffuser)?.MaterialId ?? "");
+    }
+
     public static SignConstruction WithMaterial(SignConstruction construction, LayerRole role, string materialId) =>
         construction with
         {

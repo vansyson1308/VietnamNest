@@ -291,6 +291,24 @@ public class SignBuilderTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void Build_GivesTheColorToTheSheetPeopleSee()
+    {
+        var spec = SignSamples.Spec("alu-khoet");
+        var colored = spec with
+        {
+            FaceColor = "Xanh Lá ",
+            Construction = spec.Construction with
+            {
+                Layers = [spec.Construction.Layers[0], spec.Construction.Layers[1] with { MaterialId = "mica-mau-3" }],
+            },
+        };
+        var parts = SignBuilder.Build(colored, SignSamples.Row(300, ("O", SignSamples.O(300))), SamplePrices.Create())
+            .Parts;
+        Assert.All(parts, part => Assert.Equal(part.MaterialId == "mica-mau-3" ? "xanh lá" : "", part.Color));
+        Assert.Contains(parts, part => part.Color.Length > 0);
+    }
+
+    [Fact]
     public void Build_SaysWhichLineIsInTrouble()
     {
         var (large, small) = (SignSamples.I(400), SignSamples.I(60));

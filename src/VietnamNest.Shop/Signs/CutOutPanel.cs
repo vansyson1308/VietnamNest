@@ -106,6 +106,7 @@ internal static class CutOutPanel
                     Shape = piece.Move(-piece.MinX, -piece.MinY),
                     Marks = CounterMarks(piece, counters),
                     MaterialId = layer.MaterialId,
+                    Color = context.ColorOf(layer.Role, layer.MaterialId),
                     MayTurn = context.Prices.Material(layer.MaterialId)?.PartsMayTurn ?? true,
                 };
             }

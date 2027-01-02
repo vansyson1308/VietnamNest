@@ -33,7 +33,7 @@ internal sealed class LayerScene : Scene
     {
         this.build = build;
         layers = shown.Select(layer => (layer, SignColors.Of(prices.Material(layer.MaterialId),
-            layer.Role == LayerRole.Face ? build.Spec.FaceColor : ""), ShapesOf(layer))).ToList();
+            layer.Role is LayerRole.Face or LayerRole.Diffuser ? build.Spec.FaceColor : ""), ShapesOf(layer))).ToList();
         module = showsLeds && build.Leds is { } leds
             ? prices.LedModules.FirstOrDefault(module => module.Id == leds.ModuleId)
             : null;

@@ -154,10 +154,7 @@ internal sealed class InputPanel : Panel
         Construction = kind,
         ReturnDepthMm = 0,
         LedPitchMm = 0,
-        FaceColor = MaterialChoices.ColorFor(FrontSheetOf(kind), ""),
+        FaceColor = MaterialChoices.ColorFor(MaterialChoices.ColoredSheetOf(kind, session.Prices), ""),
         Panel = kind.IsPanel == spec.Construction.IsPanel ? spec.Panel : null,
     }));
-
-    private SheetMaterial? FrontSheetOf(SignConstruction kind) =>
-        session.Prices.Material(MaterialChoices.FrontOf(kind)?.MaterialId ?? "");
 }

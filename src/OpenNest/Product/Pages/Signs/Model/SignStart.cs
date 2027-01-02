@@ -21,13 +21,12 @@ public static class SignStart
         var constructions = SignConstructions.Defaults(prices);
         var construction = constructions.FirstOrDefault(kind => kind.Id == preferences.ConstructionId)
             ?? constructions[0];
-        var front = prices.Material(MaterialChoices.FrontOf(construction)?.MaterialId ?? "");
         return new SignItem
         {
             Spec = new SignSpec
             {
                 Construction = construction,
-                FaceColor = MaterialChoices.ColorFor(front, ""),
+                FaceColor = MaterialChoices.ColorFor(MaterialChoices.ColoredSheetOf(construction, prices), ""),
                 Lines = [new SignLine { Font = font, CapHeightMm = preferences.CapHeightMm }],
             },
             Method = preferences.Method,
