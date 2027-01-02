@@ -165,10 +165,10 @@ public sealed class PartPrintoutTests : IDisposable
         var report = Path.Combine(directory, "bad-report.pdf");
 
         var printoutError = Assert.Throws<InvalidOperationException>(() => PartPrintoutWriter.Write(
-            PartPrintoutBuilder.Capture(nest, null, NestReportTestData.GeneratedAt) with { ThicknessName = "1/4—plate" },
+            PartPrintoutBuilder.Capture(nest, null, NestReportTestData.GeneratedAt) with { ThicknessName = "1/4中plate" },
             printout));
         var reportError = Assert.Throws<InvalidOperationException>(() => NestPdfWriter.Write(
-            NestReportBuilder.Capture(nest, NestReportTestData.GeneratedAt) with { ThicknessName = "1/4—plate" },
+            NestReportBuilder.Capture(nest, NestReportTestData.GeneratedAt) with { ThicknessName = "1/4中plate" },
             report));
 
         Assert.Contains("Thickness name", printoutError.Message);
@@ -876,13 +876,13 @@ public sealed class PartPrintoutTests : IDisposable
     {
         var nest = NestReportTestData.CreateNest();
         var drawing = nest.Drawings.Single(item => item.Name == "Rotated");
-        drawing.Customer = "em—dash";
+        drawing.Customer = "Acme中";
         var path = Path.Combine(directory, "bad.pdf");
 
         var error = Assert.Throws<InvalidOperationException>(() =>
             PartPrintoutWriter.Write(PartPrintoutBuilder.Capture(nest, [drawing], NestReportTestData.GeneratedAt), path));
 
-        Assert.Contains("U+2014", error.Message);
+        Assert.Contains("U+4E2D", error.Message);
         Assert.False(File.Exists(path));
     }
 
