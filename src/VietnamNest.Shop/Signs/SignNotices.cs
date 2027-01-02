@@ -10,6 +10,10 @@ internal sealed class SignNotices(SignContext context)
     // A CNC router commonly cuts thin sheet with a 3 mm bit; a laser gets into anything wider than its beam.
     private const double UsualBitMm = 3;
     private const double NarrowestWebMm = 5;
+
+    // The gap is told to 0.1 mm, so the height worked out from it can fall a little short.
+    private const double GapStepMm = 0.1;
+    private static readonly double[] RoomTried = [1, 1.1, 1.25];
     private const double SmallestLoosePieceMm = 15;
     private const double LongSignMm = 4000;
     private const int MostPairsListed = 3;
@@ -340,17 +344,34 @@ internal sealed class SignNotices(SignContext context)
         .AsParallel().AsOrdered()
         .Select(reading => (Reading: reading, Gap: NarrowSpots.FindGap(reading.Group.Shape, UsualBitMm)))
         .Where(found => found.Gap is not null)
-        .AsSequential().GroupBy(found => LineOf(found.Reading)).Select(same => ForNarrowGaps([.. same]));
+        .Select(found => new NarrowGap(found.Reading, found.Gap!.Value, HeightThatOpens(found.Reading, found.Gap.Value)))
+        .AsSequential().GroupBy(gap => (LineOf(gap.Reading), gap.OpenFromMm is null))
+        .Select(same => ForNarrowGaps([.. same]));
 
-    private Notice ForNarrowGaps(List<(PieceReading Reading, double? Gap)> gaps)
+    private Notice ForNarrowGaps(List<NarrowGap> gaps)
     {
-        var needed = context.TallEnough(gaps.Select(found => (found.Reading.Group,
-            Math.Ceiling(found.Reading.Group.HeightMm * UsualBitMm / found.Gap!.Value / 10) * 10)));
-        return About(context, gaps.Select(found => found.Reading), NoticeLevel.Warning,
-            $"{PartNames.OfPieces(gaps.Select(found => found.Reading.Group))} có khe chỉ rộng "
-            + $"{Range(gaps.Select(found => found.Gap!.Value))} mm, dao 3 mm không lọt. "
-            + $"Cắt bằng laser, hoặc {needed}.");
+        var taller = gaps[0].OpenFromMm is null
+            ? ""
+            : $", hoặc {context.TallEnough(gaps.Select(gap => (gap.Reading.Group, gap.OpenFromMm!.Value)))}";
+        return About(context, gaps.Select(gap => gap.Reading), NoticeLevel.Warning,
+            $"{PartNames.OfPieces(gaps.Select(gap => gap.Reading.Group))} có khe chỉ rộng "
+            + $"{Range(gaps.Select(gap => gap.WidthMm))} mm, dao 3 mm không lọt. Cắt bằng laser{taller}.");
     }
+
+    // The bottom of a sharp V is as tight on a letter of any height: then there is none to advise.
+    private static double? HeightThatOpens(PieceReading reading, double gap)
+    {
+        var height = reading.Group.HeightMm;
+        foreach (var room in RoomTried)
+        {
+            var taller = Math.Ceiling(room * height * UsualBitMm / gap / 10) * 10;
+            if (NarrowSpots.FindGap(reading.Group.Shape.Scale(taller / height), UsualBitMm - GapStepMm) is null)
+                return taller;
+        }
+        return null;
+    }
+
+    private sealed record NarrowGap(PieceReading Reading, double WidthMm, double? OpenFromMm);
 
     /// <summary>"12" or "12 đến 14.5".</summary>
     private static string Range(IEnumerable<double> values)

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Clipper2Lib;
 using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Pricing;
@@ -437,6 +438,31 @@ public class SignBuilderTests(ITestOutputHelper output)
         Assert.Contains("khe chỉ rộng 2 mm", notice.Text);
         Assert.Contains("cao từ 450 mm", notice.Text);
         Assert.Empty(Build("mica-formex", 300, ("E", SignSamples.E(300))).Notices);
+    }
+
+    [Fact]
+    public void Build_TellsASmallThinLetterTheHeightThatLightsIt()
+    {
+        var notice = Assert.Single(Build("mica-sang-nhom", 80, ("I", Region.Rectangle(0, 0, 3, 80))).Notices,
+            notice => notice.Text.Contains("LED"));
+        var advised = double.Parse(Regex.Match(notice.Text, "cao từ ([0-9]+) mm").Groups[1].Value);
+        Assert.InRange(advised, 400, 1500);
+        var taller = Region.Rectangle(0, 0, 3, 80).Scale(advised / 80);
+        Assert.DoesNotContain(Build("mica-sang-nhom", advised, ("I", taller)).Notices,
+            notice => notice.Text.Contains("cao từ"));
+    }
+
+    [Theory]
+    [InlineData(300)]
+    [InlineData(900)]
+    public void Build_AdvisesNoHeightForASharpVThatIsTightAtAny(double height)
+    {
+        // 12 mm wide at the top of a letter of 300 mm and 150 mm deep: 4.6 degrees.
+        var notch = Region.From([[new PointD(94, 300), new PointD(100, 150), new PointD(106, 300)]], FillRule.EvenOdd);
+        var letter = Region.Rectangle(0, 0, 200, 300).Subtract(notch).Scale(height / 300);
+        var notice = Assert.Single(Build("mica-formex", height, ("V", letter)).Notices,
+            notice => notice.Text.Contains("khe chỉ rộng"));
+        Assert.EndsWith("dao 3 mm không lọt. Cắt bằng laser.", notice.Text);
     }
 
     [Fact]
