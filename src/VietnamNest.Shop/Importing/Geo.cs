@@ -71,6 +71,9 @@ internal static class Geo
             Math.Min(DistanceToSegment(c, a, b), DistanceToSegment(d, a, b)));
     }
 
+    public static RectD Overlap(RectD a, RectD b) => new(Math.Max(a.left, b.left), Math.Max(a.top, b.top),
+        Math.Min(a.right, b.right), Math.Min(a.bottom, b.bottom));
+
     public static RectD Bounds(IEnumerable<PathD> paths)
     {
         var (left, top, right, bottom) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);

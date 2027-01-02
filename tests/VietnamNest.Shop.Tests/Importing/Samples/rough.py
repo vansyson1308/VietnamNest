@@ -584,9 +584,10 @@ def rarer():
     dxf("everything-on-layer-khac", lambda d: d.add(*plate(d, layer="KHAC")), PLATE)
     dxf("part-inside-the-hole-of-another", lambda d: d.add(
         d.rectangle(0, 0, 200, 100), d.rectangle(50, 10, 100, 80), d.rectangle(70, 20, 60, 60), d.circle(100, 50, 20)),
-        dict(pieces=2, holes=2, area=20000 - 8000 + 3600 - 400 * PI), True)
+        dict(pieces=2, holes=2, area=20000 - 8000 + 3600 - 400 * PI))
     dxf("same-hole-slightly-larger", lambda d: d.add(*plate(d), d.circle(100, 50, 20.1)), PLATE)
-    dxf("dashed-hole", lambda d: d.add(*plate(d), d.circle(30, 50, 10, extra=[(6, "HIDDEN")])), PLATE)
+    dxf("hole-in-an-unlisted-line-style", lambda d: d.add(*plate(d), d.circle(30, 50, 10, extra=[(6, "HIDDEN")])),
+        dict(pieces=1, holes=2, area=PLATE["area"] - 100 * PI), True)
     dxf("construction-lines", lambda d: d.add(*plate(d), d.line(-500, 50, 700, 50, "Duong phu"),
                                               d.line(100, -300, 100, 400, "Duong phu")), PLATE)
 
@@ -616,8 +617,51 @@ def rarer():
     pdf("page-turned-and-cropped", [steps], part, True, "/MediaBox [-50 -50 900 700] /CropBox [-10 -10 800 400] /Rotate 270")
 
 
+def rarest():
+    def twice(d):
+        d.blocks.append(("tam", (0, 0), plate(d)))
+        d.add(d.insert("tam", 10, 10), d.insert("tam", 10, 10))
+
+    dxf("block-placed-twice", twice, PLATE, True)
+
+    def array(d):
+        d.blocks.append(("tam", (0, 0), plate(d)))
+        d.add(d.insert("tam", 0, 0, 1, -1, 30, columns=3, rows=2, dx=250, dy=150))
+
+    dxf("array-turned-and-mirrored", array, dict(pieces=6, holes=6, area=6 * PLATE["area"]), True)
+    dxf("half-a-hole-lost", lambda d: d.add(d.rectangle(0, 0, 200, 100), d.arc(100, 50, 20, 0, 180)), PLATE)
+    dxf("hole-again-as-a-polygon", lambda d: d.add(*plate(d), d.polyline([
+        (100 + 20 * math.cos(2 * PI * i / 36), 50 + 20 * math.sin(2 * PI * i / 36)) for i in range(36)])), PLATE)
+    dxf("slot-of-lines-and-arcs", lambda d: d.add(
+        d.rectangle(0, 0, 200, 100), d.line(60, 40, 140, 40), d.line(140, 60, 60, 60), d.arc(140, 50, 10, 270, 90),
+        d.arc(60, 50, 10, 90, 270)), dict(pieces=1, holes=1, area=20000 - 1600 - 100 * PI), True)
+    dxf("tapered-width", lambda d: d.add(*plate(d), d.entity("LWPOLYLINE", "0", [("AcDbPolyline", [
+        (90, 2), (70, 0), (10, 20), (20, 20), (40, 8), (41, 0), (10, 40), (20, 20)])])), PLATE)
+    dxf("parts-far-apart", lambda d: d.add(*plate(d), *plate(d, 3000, 0), *plate(d, 0, 2500)),
+        dict(pieces=3, holes=3, area=3 * PLATE["area"]), True)
+    dxf("comb-of-fine-slots", lambda d: d.add(d.rectangle(0, 0, 200, 100), *[
+        d.rectangle(10 + 4 * i, 20, 1, 60) for i in range(45)]), dict(pieces=1, holes=45, area=20000 - 45 * 60), True)
+
+    line = 'fill="none" stroke="red" stroke-width="0.1"'
+    both = f'<g {line}><rect width="200" height="100"/><circle cx="100" cy="50" r="20"/></g>'
+    svg("class-on-the-group", '<style>#a *{stroke:red} .cat{fill:none;stroke:#000;stroke-width:.1}</style>'
+        '<g id="a" class="cat"><rect width="200" height="100"/><circle cx="100" cy="50" r="20"/></g>', PLATE, True)
+    svg("clip-by-reference", f'<defs><rect id="r" width="150" height="100"/><clipPath id="c"><use href="#r"/></clipPath>'
+        f'</defs><g clip-path="url(#c)">{both}</g>', dict(PLATE, area=15000 - 400 * PI, told=True))
+    svg("polyline-back-to-its-start", f'<polyline points="0,0 200,0 200,100 0,100 0,0" {line}/>'
+        f'<circle cx="100" cy="50" r="20" {line}/>', PLATE, True)
+    svg("hidden-by-the-group", both + f'<g visibility="hidden"><circle cx="30" cy="30" r="10" {line}/></g>', PLATE, True)
+
+    disc = bezier_disc(20)
+    part = dict(PLATE, area=20000 - disc)
+    steps = "0 0 200 100 re S\n" + pdf_circle(100, 50, 20) + "S\n"
+    pdf("clip-given-back", ["q 0 0 10 10 re W n Q " + steps], part, True)
+    pdf("path-painted-at-the-end", ["0 0 200 100 re\n" + pdf_circle(100, 50, 20) + "S"], part, True)
+    pdf("hidden-drawing-over", [steps + "q 1 1 1 rg 1 1 1 RG 300 300 m 310 300 l S Q"], part)
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    dxf_lines(), dxf_places(), dxf_things(), dxf_old(), svgs(), pdfs(), rarer()
+    dxf_lines(), dxf_places(), dxf_things(), dxf_old(), svgs(), pdfs(), rarer(), rarest()
     (OUT / "truth.json").write_text(json.dumps(TRUTH, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(len(TRUTH), "files")

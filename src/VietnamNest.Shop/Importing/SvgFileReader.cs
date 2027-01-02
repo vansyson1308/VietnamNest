@@ -169,7 +169,7 @@ internal sealed class SvgFileReader
         };
         map = map.After(Transform(element.Attribute("transform")?.Value));
         if (styles.Of(element, "clip-path") is { } frame && frame != "none")
-            look = look with { Clip = Overlap(look.Clip, ClipBounds(frame, map)) };
+            look = look with { Clip = Geo.Overlap(look.Clip, ClipBounds(frame, map)) };
         if (styles.Of(element, "mask") is { } mask && mask != "none")
             drawing.Skip("mặt nạ che hình (mask), app lấy nguyên hình. So lại với bản khách xem");
         switch (element.Name.LocalName)
@@ -226,9 +226,6 @@ internal sealed class SvgFileReader
         }
         return traced.Any(path => path.Count > 1) ? Geo.Bounds(traced) : Everywhere;
     }
-
-    private static RectD Overlap(RectD a, RectD b) => new(Math.Max(a.left, b.left), Math.Max(a.top, b.top),
-        Math.Min(a.right, b.right), Math.Min(a.bottom, b.bottom));
 
     private static bool IsDash(string value) =>
         value != "none" && Numbers(value).Any(length => length > 0);

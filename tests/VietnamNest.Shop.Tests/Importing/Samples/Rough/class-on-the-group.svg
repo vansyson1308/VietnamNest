@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300mm" height="200mm" viewBox="0 0 300 200">
+<style>#a *{stroke:red} .cat{fill:none;stroke:#000;stroke-width:.1}</style><g id="a" class="cat"><rect width="200" height="100"/><circle cx="100" cy="50" r="20"/></g>
+</svg>

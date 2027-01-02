@@ -37,6 +37,12 @@
   "holes": 0,
   "pieces": 1
  },
+ "array-turned-and-mirrored.dxf": {
+  "area": 112460.17763138449,
+  "clean": true,
+  "holes": 6,
+  "pieces": 6
+ },
  "black-page.pdf": {
   "area": 20000,
   "clean": false,
@@ -53,6 +59,12 @@
   "area": 18664.823122224338,
   "clean": true,
   "holes": 2,
+  "pieces": 1
+ },
+ "block-placed-twice.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
   "pieces": 1
  },
  "block-stretched.dxf": {
@@ -103,6 +115,19 @@
   "holes": 1,
   "pieces": 1
  },
+ "class-on-the-group.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "clip-by-reference.svg": {
+  "area": 13743.362938564083,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
  "clip-cuts-the-plate.pdf": {
   "area": 13743.01106714444,
   "clean": false,
@@ -116,6 +141,12 @@
   "holes": 1,
   "pieces": 1,
   "told": true
+ },
+ "clip-given-back.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
  },
  "clip-hides-old-parts.svg": {
   "area": 18743.36293856408,
@@ -133,6 +164,12 @@
   "area": 18743.011067144438,
   "clean": true,
   "holes": 1,
+  "pieces": 1
+ },
+ "comb-of-fine-slots.dxf": {
+  "area": 17300,
+  "clean": true,
+  "holes": 45,
   "pieces": 1
  },
  "construction-lines.dxf": {
@@ -162,12 +199,6 @@
  "dashed-fold.svg": {
   "area": 18743.36293856408,
   "clean": true,
-  "holes": 1,
-  "pieces": 1
- },
- "dashed-hole.dxf": {
-  "area": 18743.36293856408,
-  "clean": false,
   "holes": 1,
   "pieces": 1
  },
@@ -287,6 +318,12 @@
   "holes": 2,
   "pieces": 1
  },
+ "half-a-hole-lost.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
  "half-ellipse-from-behind.dxf": {
   "area": 1178.0972450961724,
   "clean": true,
@@ -317,10 +354,34 @@
   "holes": 1,
   "pieces": 1
  },
+ "hidden-by-the-group.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "hidden-drawing-over.pdf": {
+  "area": 18743.011067144438,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "hole-again-as-a-polygon.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
  "hole-again-as-arcs.dxf": {
   "area": 18743.36293856408,
   "clean": true,
   "holes": 1,
+  "pieces": 1
+ },
+ "hole-in-an-unlisted-line-style.dxf": {
+  "area": 18429.203673205102,
+  "clean": true,
+  "holes": 2,
   "pieces": 1
  },
  "hole-in-the-same-fill.pdf": {
@@ -596,9 +657,21 @@
  },
  "part-inside-the-hole-of-another.dxf": {
   "area": 14343.362938564083,
-  "clean": true,
+  "clean": false,
   "holes": 2,
   "pieces": 2
+ },
+ "parts-far-apart.dxf": {
+  "area": 56230.088815692245,
+  "clean": true,
+  "holes": 3,
+  "pieces": 3
+ },
+ "path-painted-at-the-end.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
  },
  "pattern-fill.svg": {
   "area": 18743.36293856408,
@@ -646,6 +719,12 @@
   "pieces": 1
  },
  "points.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "polyline-back-to-its-start.svg": {
   "area": 18743.36293856408,
   "clean": true,
   "holes": 1,
@@ -756,6 +835,12 @@
   "holes": 1,
   "pieces": 1
  },
+ "slot-of-lines-and-arcs.dxf": {
+  "area": 18085.84073464102,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
  "speck-far-away.dxf": {
   "area": 18743.36293856408,
   "clean": false,
@@ -777,6 +862,12 @@
  "style-marked-important.svg": {
   "area": 18743.36293856408,
   "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "tapered-width.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
   "holes": 1,
   "pieces": 1
  },

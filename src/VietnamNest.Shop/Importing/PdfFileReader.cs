@@ -288,7 +288,14 @@ internal sealed class PdfFileReader
 
         var m = Reals(placed, "/Matrix");
         var map = m.Count == 6 ? state.Map.After(new Affine(m[0], m[1], m[2], m[3], m[4], m[5])) : state.Map;
-        Run(Unpack(placed), Child(placed, "/Resources") ?? resources, state with { Map = map }, layer.Name, depth + 1);
+        var inside = state with { Map = map };
+        if (Reals(placed, "/BBox") is [var left, var bottom, var right, var top])
+        {
+            // Nothing of a form shows outside its box.
+            PathD box = [map.Apply(left, bottom), map.Apply(right, bottom), map.Apply(right, top), map.Apply(left, top)];
+            inside = inside with { Clip = Geo.Overlap(state.Clip, Geo.Bounds([box])) };
+        }
+        Run(Unpack(placed), Child(placed, "/Resources") ?? resources, inside, layer.Name, depth + 1);
     }
 
     private static List<double> Reals(PdfDictionary dictionary, string key) =>
@@ -335,8 +342,7 @@ internal sealed class PdfFileReader
         return state with
         {
             ClipOutline = outline,
-            Clip = new RectD(Math.Max(bounds.left, state.Clip.left), Math.Max(bounds.top, state.Clip.top),
-                Math.Min(bounds.right, state.Clip.right), Math.Min(bounds.bottom, state.Clip.bottom)),
+            Clip = Geo.Overlap(bounds, state.Clip),
         };
     }
 
