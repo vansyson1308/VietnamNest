@@ -54,8 +54,8 @@ def type_sign(app, text, line=1):
 
 
 def wait_price(app):
-    app.wait("tính giá", lambda: app.has(re.compile("^(Xếp tấm|Lưu và in báo giá)$"), enabled=True), timeout=30)
-    time.sleep(0.6)
+    app.wait("tính giá", lambda: app.has(re.compile("^Tổng [1-9]"), kind=None), timeout=30)
+    app.find("Xếp tấm")
 
 
 def lay_out(app, timeout=120):
@@ -160,10 +160,12 @@ def laser(stage):
     app.shot("2-chon-vat-lieu")
     app.click("Soi file")
     app.shot("3-soi", settle=1)
-    if app.has("File cần xem tiếp", enabled=True):
-        app.click("File cần xem tiếp")
-    if join := app.has(re.compile("^Nối các chỗ hở")):
-        app.click(join)
+    for _ in range(8):
+        if app.has(re.compile("^Nối")):
+            break
+        app.click("File cần xem tiếp", counts=False)
+    app.shot("4-cho-ho", settle=1)
+    app.click(re.compile("^Nối"))
     app.shot("4-sau-noi", settle=1)
     for _ in range(3):
         if not app.has("Đúng hết", enabled=True):
@@ -308,10 +310,8 @@ def nang_cao(stage):
     app.click("Bắt đầu xếp")
     time.sleep(1)
     app.shot("6-dang-xep")
-    app.wait("xếp xong", lambda: app.has(re.compile("^(Nhận|Đóng)$")) or not app.has("Dừng"), timeout=60)
-    if button := app.has(re.compile("^(Nhận|Đóng)$")):
-        app.shot("7-xep-xong")
-        app.click(button)
+    app.wait("xếp xong", lambda: app.has("Dùng phương án này", enabled=True), timeout=60)
+    app.click("Dùng phương án này")
     app.shot("8-tren-tam", settle=1.5)
     out = stage.home / "usb"
     app.click("Tệp", "MenuItem")
@@ -382,7 +382,8 @@ def dong_mo(stage):
     wait_price(app)
     app.keys("%{F4}")
     app.shot("1-hoi-luu")
-    app.click("Không lưu", inside=app.message())
+    no = app.find("Không lưu", inside=app.message())
+    app.click_at(no.rectangle().mid_point().x, no.rectangle().mid_point().y)
     app.process.wait(15)
     again = stage.start()
     again.shot("2-mo-lai", settle=1.5)
@@ -402,19 +403,17 @@ def dong_mo(stage):
 
 @scenario
 def chu_to(stage):
-    """Windows text at 150 % on a full HD screen: is the app readable, and does everything fit?"""
+    """Windows text at 150 % on a full HD screen, as many laptops have it."""
     stage.note(f"màn {set_screen(1920, 1080)}, cỡ chữ {set_scale(150)}")
     try:
-        for name, mode in (("thuong", ""), ("gdi", "gdi")):
-            app = stage.start(home=name, env={"VIETNAMNEST_DPI": mode})
-            app.shot(f"{name}-1-trang-chu", settle=1)
-            app.click("Làm biển")
-            type_sign(app, "CÀ PHÊ")
-            wait_price(app)
-            app.shot(f"{name}-2-bien", settle=1)
-            app.click("Xếp tấm nâng cao")
-            app.shot(f"{name}-3-nang-cao", settle=4)
-            app.kill()
+        app = stage.start()
+        app.shot("1-trang-chu", settle=1)
+        app.click("Làm biển")
+        type_sign(app, "CÀ PHÊ")
+        wait_price(app)
+        app.shot("2-bien", settle=1)
+        app.click("Xếp tấm nâng cao")
+        app.shot("3-nang-cao", settle=4)
     finally:
         stage.note(f"trả lại {set_scale(100)}, {set_screen(1366, 768)}")
 

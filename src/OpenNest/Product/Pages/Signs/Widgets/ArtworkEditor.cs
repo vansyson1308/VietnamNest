@@ -33,6 +33,7 @@ internal sealed class ArtworkEditor : StackGrid
     {
         Width = 130,
         Step = 10,
+        ReturnsToLastGood = true,
         AccessibleName = "Cao thật cả hình",
     };
 

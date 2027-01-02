@@ -38,9 +38,12 @@ public sealed class ShellTests
         LayoutCheck.AssertClean(shell);
     });
 
-    /// <summary>What an app gets of a 1920 screen at 150 % text, and of a 1366 screen at 125 %.</summary>
+    /// <summary>
+    /// What an app gets of a 1920 screen at 150 % text, of an old 1024 screen, and of a 1366 one at 125 %.
+    /// </summary>
     [Theory]
     [InlineData(1280, 649)]
+    [InlineData(1024, 697)]
     [InlineData(1093, 543)]
     public void Pages_Are_Clean_On_A_Laptop_With_Enlarged_Text(int width, int height) => WindowThread.Run(() =>
     {

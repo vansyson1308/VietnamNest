@@ -10,6 +10,7 @@ internal sealed class NumberBox : InputBox
 {
     private readonly string unit;
     private double? value;
+    private double? lastGood;
     private bool isFilling;
 
     public NumberBox(string unit = "", double minimum = 0, double maximum = 100_000, int decimals = 2) : base(unit)
@@ -36,6 +37,12 @@ internal sealed class NumberBox : InputBox
     /// <summary>True when an empty field means "work it out" and is no mistake.</summary>
     public bool MayBeEmpty { get; set; }
 
+    /// <summary>
+    /// For fields the page works with at once: when the person leaves a mistake behind, the number the page
+    /// still uses comes back, so nobody prints a price for another size than the one on screen.
+    /// </summary>
+    public bool ReturnsToLastGood { get; init; }
+
     /// <summary>How much an arrow key adds.</summary>
     public double Step { get; set; } = 1;
 
@@ -50,6 +57,7 @@ internal sealed class NumberBox : InputBox
             this.value = value;
             Input.Text = value is { } number ? NumberText.Format(number, Decimals) : "";
             Error = value is null ? null : Problem(Input.Text, value);
+            lastGood = value ?? lastGood;
             isFilling = false;
         }
     }
@@ -66,6 +74,7 @@ internal sealed class NumberBox : InputBox
         if (next == value && Error is null)
             return;
         value = next;
+        lastGood = next ?? lastGood;
         ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -86,6 +95,8 @@ internal sealed class NumberBox : InputBox
     {
         if (value is { } number && Error is null)
             Value = number;
+        else if (ReturnsToLastGood && lastGood is { } good)
+            Value = good;
     }
 
     private void StepWithArrows(object? sender, KeyEventArgs e)

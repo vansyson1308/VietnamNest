@@ -11,6 +11,7 @@ namespace OpenNest.Product.Pages.Signs.Widgets;
 internal sealed class SegmentBar : Control
 {
     private const int TextPadding = 12;
+    private const int SmallestPadding = 4;
 
     private readonly string[] names;
     private int selected;
@@ -125,10 +126,11 @@ internal sealed class SegmentBar : Control
 
     private static int WidthOf(string name) => Painting.Measure(name, Theme.SmallBold).Width + TextPadding;
 
-    /// <summary>Room left over is shared evenly.</summary>
+    /// <summary>Room left over, or missing on a narrow screen, is shared evenly.</summary>
     private Rectangle BoxOf(int index)
     {
-        var spare = System.Math.Max(0, Width - 2 - names.Sum(WidthOf));
+        var spare = System.Math.Max(names.Length * (SmallestPadding - TextPadding),
+            Width - 2 - names.Sum(WidthOf));
         var left = 1 + names.Take(index).Sum(WidthOf) + spare * index / names.Length;
         var right = 1 + names.Take(index + 1).Sum(WidthOf) + spare * (index + 1) / names.Length;
         return new Rectangle(left, 1, right - left, Height - 2);

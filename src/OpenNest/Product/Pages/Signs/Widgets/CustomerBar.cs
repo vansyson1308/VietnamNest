@@ -47,6 +47,12 @@ internal sealed class CustomerBar : TableLayoutPanel
 
     public TextField NameField => name;
 
+    /// <summary>Shorter fields, for a narrow screen.</summary>
+    public bool IsNarrow
+    {
+        set => (name.Width, phone.Width) = value ? (164, 112) : (230, 130);
+    }
+
     public void ShowItem()
     {
         var customer = desk.Input.Customer;

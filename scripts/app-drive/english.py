@@ -10,11 +10,12 @@ from pathlib import Path
 CATALOG = Path(__file__).resolve().parents[2] / "src" / "OpenNest.Localization" / "vi"
 LETTERS = re.compile(r"(?<![^\W\d_])[A-Za-z]{3,}(?![^\W\d_])")
 # Placeholders, addresses and file names.
-HIDDEN = re.compile(r"\{\d[^}]*\}|https?://\S+|\S+\.\w{2,4}\b|&")
+HIDDEN = re.compile(r"[A-Z]:\\\S*|\{\d[^}]*\}|https?://\S+|\S+\.\w{2,4}\b|&")
 # Said by Windows and .NET for window buttons, scroll bars and table rows; follows the language of Windows.
 WINDOWS_OWN = re.compile(
     r"^(Close|Minimize|Maximize|Restore|System|Vertical|Horizontal|Position|Top Row|(Line|Page) (up|down)"
-    r"|(Column|Page|Line) (left|right)|Title ?Bar|Status ?Bar|Open|Row \d+|.* Row \d+|Application|Desktop)$")
+    r"|(Column|Page|Line) (left|right)|Title ?Bar|Status ?Bar|Open|(.* )?Row \d+(, Not sorted\.)?|Document Window"
+    r"|Application|Desktop)$")
 
 
 def words(text):
