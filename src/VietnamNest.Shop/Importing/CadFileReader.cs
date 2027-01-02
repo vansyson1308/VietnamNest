@@ -214,7 +214,10 @@ internal sealed class CadFileReader
 
         var block = insert.Block;
         if (block == null)
+        {
+            drawing.Skip("block không có nội dung trong file. So lại hình với bản khách xem");
             return;
+        }
         if (!string.IsNullOrEmpty(block.BlockEntity?.XRefPath))
         {
             drawing.Skip($"bản vẽ tham chiếu ngoài (\"{DxfText.Unescape(block.Name)}\"). "

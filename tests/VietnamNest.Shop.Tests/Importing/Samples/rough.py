@@ -567,8 +567,57 @@ def short_curves():
     return measure(lambda t: bezier(first, t * 2) if t < 0.5 else bezier(second, t * 2 - 1))[0]
 
 
+# --- A second look: rarer habits -------------------------------------------------------------------
+
+
+def rarer():
+    bulge = math.tan(math.radians(67.5))
+    dxf("arc-of-270-degrees", lambda d: d.add(d.polyline([(0, 0, bulge), (100, 0)])),
+        dict(pieces=1, holes=0, area=2500 * (1.5 * PI + 1)), True)
+    dxf("hole-of-three-loose-arcs", lambda d: d.add(d.rectangle(0, 0, 200, 100), *[
+        d.arc(100, 50, 20, 120 * i + 0.1, 120 * (i + 1) - 0.1) for i in range(3)]), PLATE, True)
+    dxf("block-that-is-not-there", lambda d: d.add(*plate(d), d.insert("KHONGCO", 50, 50)), PLATE)
+    dxf("trace", lambda d: d.add(d.rectangle(0, 0, 200, 100), raw(
+        d, "TRACE", "0", (100, "AcDbTrace"), (10, 80), (20, 30), (30, 0), (11, 120), (21, 30), (31, 0), (12, 80),
+        (22, 70), (32, 0), (13, 120), (23, 70), (33, 0))), dict(pieces=1, holes=1, area=18400))
+    dxf("polyline-of-one-point", lambda d: d.add(*plate(d), d.polyline([(20, 20)], False)), PLATE)
+    dxf("everything-on-layer-khac", lambda d: d.add(*plate(d, layer="KHAC")), PLATE)
+    dxf("part-inside-the-hole-of-another", lambda d: d.add(
+        d.rectangle(0, 0, 200, 100), d.rectangle(50, 10, 100, 80), d.rectangle(70, 20, 60, 60), d.circle(100, 50, 20)),
+        dict(pieces=2, holes=2, area=20000 - 8000 + 3600 - 400 * PI), True)
+    dxf("same-hole-slightly-larger", lambda d: d.add(*plate(d), d.circle(100, 50, 20.1)), PLATE)
+    dxf("dashed-hole", lambda d: d.add(*plate(d), d.circle(30, 50, 10, extra=[(6, "HIDDEN")])), PLATE)
+    dxf("construction-lines", lambda d: d.add(*plate(d), d.line(-500, 50, 700, 50, "Duong phu"),
+                                              d.line(100, -300, 100, 400, "Duong phu")), PLATE)
+
+    line = 'fill="none" stroke="red" stroke-width="0.1"'
+    both = f'<g {line}><rect width="200" height="100"/><circle cx="100" cy="50" r="20"/></g>'
+    svg("view-box-starts-elsewhere", both, PLATE, True, 'width="300mm" height="200mm" viewBox="-10 -10 300 200"')
+    svg("rounded-corners-and-ellipse", f'<g {line}><rect width="200" height="100" rx="10"/>'
+        '<ellipse cx="100" cy="50" rx="30" ry="20" transform="rotate(25 100 50)"/></g>',
+        dict(pieces=1, holes=1, area=20000 - (4 - PI) * 100 - 600 * PI), True)
+    svg("arc-without-a-radius", f'<path {line} d="M0 0A0 10 0 0 1 200 0V100H0Z"/>', FULL, True)
+    svg("style-marked-important", '<style>.a{fill:none !important;stroke:red !important}</style>'
+        '<rect class="a" width="200" height="100"/><circle class="a" cx="100" cy="50" r="20"/>', PLATE, True)
+    svg("sizes-with-units", f'<rect width="20cm" height="100mm" {line}/>', FULL, True, 'width="300mm" height="200mm"')
+    svg("link-to-nothing", both + '<use href="#mat"/>', PLATE)
+    svg("outline-of-loose-lines", f'<g {line}><line x2="200"/><line x1="200" x2="200" y2="100"/>'
+        '<line x1="200" y1="100" y2="100"/><line y1="100"/><circle cx="100" cy="50" r="20"/></g>', PLATE, True)
+    svg("pattern-fill", both.replace('fill="none"', 'fill="url(#p)"'), PLATE, True)
+
+    disc = bezier_disc(20)
+    part = dict(PLATE, area=20000 - disc)
+    steps = "0 0 200 100 re S\n" + pdf_circle(100, 50, 20) + "S\n"
+    form = f"<< /Type /XObject /Subtype /Form /BBox [-1 -1 150 101] /Length {len(steps)} >>\nstream\n{steps}\nendstream"
+    pdf("form-box-cuts-the-plate", ["/F1 Do"], dict(part, area=15000 - disc, told=True), objects={21: form.encode()})
+    pdf("printing-inks", ["0 1 1 0 K " + steps], part, True)
+    pdf("black-page", ["0 g 0 0 297.1 209.9 re f"], FULL)
+    pdf("hole-in-the-same-fill", ["0 g 0 0 200 100 re 80 30 40 40 re f*"], dict(pieces=1, holes=1, area=18400), True)
+    pdf("page-turned-and-cropped", [steps], part, True, "/MediaBox [-50 -50 900 700] /CropBox [-10 -10 800 400] /Rotate 270")
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    dxf_lines(), dxf_places(), dxf_things(), dxf_old(), svgs(), pdfs()
+    dxf_lines(), dxf_places(), dxf_things(), dxf_old(), svgs(), pdfs(), rarer()
     (OUT / "truth.json").write_text(json.dumps(TRUTH, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(len(TRUTH), "files")

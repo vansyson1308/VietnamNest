@@ -25,6 +25,24 @@
   "holes": 0,
   "pieces": 1
  },
+ "arc-of-270-degrees.dxf": {
+  "area": 14280.972450961724,
+  "clean": true,
+  "holes": 0,
+  "pieces": 1
+ },
+ "arc-without-a-radius.svg": {
+  "area": 20000,
+  "clean": true,
+  "holes": 0,
+  "pieces": 1
+ },
+ "black-page.pdf": {
+  "area": 20000,
+  "clean": false,
+  "holes": 0,
+  "pieces": 1
+ },
  "block-from-behind.dxf": {
   "area": 2714.336052701581,
   "clean": true,
@@ -40,6 +58,12 @@
  "block-stretched.dxf": {
   "area": 18743.36293856408,
   "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "block-that-is-not-there.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
   "holes": 1,
   "pieces": 1
  },
@@ -111,6 +135,12 @@
   "holes": 1,
   "pieces": 1
  },
+ "construction-lines.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
  "corel.svg": {
   "area": 18743.011067144438,
   "clean": true,
@@ -132,6 +162,12 @@
  "dashed-fold.svg": {
   "area": 18743.36293856408,
   "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "dashed-hole.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
   "holes": 1,
   "pieces": 1
  },
@@ -178,6 +214,12 @@
   "holes": 1,
   "pieces": 1
  },
+ "everything-on-layer-khac.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
  "far-from-zero.dxf": {
   "area": 18743.36293856408,
   "clean": true,
@@ -213,6 +255,13 @@
   "clean": true,
   "holes": 0,
   "pieces": 1
+ },
+ "form-box-cuts-the-plate.pdf": {
+  "area": 13743.01106714444,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
  },
  "form-stretched.pdf": {
   "area": 18743.011067144438,
@@ -274,7 +323,19 @@
   "holes": 1,
   "pieces": 1
  },
+ "hole-in-the-same-fill.pdf": {
+  "area": 18400,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
  "hole-in-two-colors.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "hole-of-three-loose-arcs.dxf": {
   "area": 18743.36293856408,
   "clean": true,
   "holes": 1,
@@ -382,6 +443,12 @@
   "holes": 1,
   "pieces": 1
  },
+ "link-to-nothing.svg": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
  "masked.svg": {
   "area": 13743.362938564083,
   "clean": false,
@@ -466,6 +533,12 @@
   "holes": 0,
   "pieces": 1
  },
+ "outline-of-loose-lines.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
  "outline-on-layer-khung.dxf": {
   "area": 18743.36293856408,
   "clean": false,
@@ -485,6 +558,12 @@
   "pieces": 1
  },
  "page-cropped.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "page-turned-and-cropped.pdf": {
   "area": 18743.011067144438,
   "clean": true,
   "holes": 1,
@@ -514,6 +593,18 @@
   "holes": 1,
   "pieces": 1,
   "told": true
+ },
+ "part-inside-the-hole-of-another.dxf": {
+  "area": 14343.362938564083,
+  "clean": true,
+  "holes": 2,
+  "pieces": 2
+ },
+ "pattern-fill.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
  },
  "picture.dxf": {
   "area": 18743.36293856408,
@@ -556,6 +647,18 @@
  },
  "points.svg": {
   "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "polyline-of-one-point.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "printing-inks.pdf": {
+  "area": 18743.011067144438,
   "clean": true,
   "holes": 1,
   "pieces": 1
@@ -611,6 +714,18 @@
   "holes": 0,
   "pieces": 1
  },
+ "rounded-corners-and-ellipse.svg": {
+  "area": 18029.203673205106,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "same-hole-slightly-larger.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
  "short-curves.pdf": {
   "area": 19760.00000004005,
   "clean": false,
@@ -627,6 +742,12 @@
   "area": 18743.011067144438,
   "clean": true,
   "holes": 1,
+  "pieces": 1
+ },
+ "sizes-with-units.svg": {
+  "area": 20000,
+  "clean": true,
+  "holes": 0,
   "pieces": 1
  },
  "skewed.svg": {
@@ -651,6 +772,12 @@
   "area": 4087.9692112722914,
   "clean": true,
   "holes": 0,
+  "pieces": 1
+ },
+ "style-marked-important.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
   "pieces": 1
  },
  "text-not-outlined.dxf": {
@@ -705,6 +832,12 @@
   "holes": 1,
   "pieces": 1
  },
+ "trace.dxf": {
+  "area": 18400,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
  "transparent-hole.svg": {
   "area": 18743.36293856408,
   "clean": false,
@@ -749,6 +882,12 @@
   "pieces": 1
  },
  "view-box-of-another-shape.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "view-box-starts-elsewhere.svg": {
   "area": 18743.36293856408,
   "clean": true,
   "holes": 1,
