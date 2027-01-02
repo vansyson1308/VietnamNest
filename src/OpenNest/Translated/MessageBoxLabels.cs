@@ -9,7 +9,7 @@ namespace OpenNest.Translated
     /// Names the buttons of Windows' own message boxes in Vietnamese. Windows names them in its display
     /// language, which is English on many PCs here, under a question asked in Vietnamese.
     /// </summary>
-    internal static class MessageBoxButtons
+    internal static class MessageBoxLabels
     {
         // Every message box shows its text in a control with this number; file windows have none.
         private const int MessageText = 0xFFFF;

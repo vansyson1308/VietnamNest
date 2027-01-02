@@ -53,7 +53,7 @@ namespace OpenNest.Translated
                     if (Control.FromHandle(wParam) is Form form)
                         Prepare(form);
                     else
-                        MessageBoxButtons.Name(wParam);
+                        MessageBoxLabels.Name(wParam);
                 }
                 catch (Exception ex)
                 {
