@@ -158,6 +158,8 @@ class SignCheck:
             for glyph, piece in self.pieces:
                 shape = Shape(piece if not layer["mirrored"] else mirrored(piece), abs(offset) + 12)
                 found = self.find(shape, layer, left) or self.find_turned(shape, layer, left)
+                if not found and self.find_jointed(shape, layer, left):
+                    continue
                 if not found:
                     hopeless = offset < 0 and glyph in self.flagged
                     if not hopeless:
@@ -217,6 +219,53 @@ class SignCheck:
             return self.find(shape, layer, left)
         finally:
             self.parts = kept
+
+    def find_jointed(self, shape, layer, left):
+        """A piece no sheet holds is cut in parts: laid against the letter they must cover it once, no more."""
+        offset, rim = layer["offset"], layer["role"] == "Rim"
+        for quarter in ((0, 1) if layer["material"].startswith("inox-304") else (0,)):
+            groups = collections.defaultdict(list)
+            for part in self.parts:
+                whole = re.sub(r"\d+$", "", part["Id"])
+                if self.role_of(part) == layer["role"] and left[part["Id"]] > 0 and whole != part["Id"]:
+                    groups[whole].append(part)
+            for bits in groups.values():
+                laid = [self.lay(shape, turned(bit["rings"], 0, 0, -quarter * math.pi / 2), offset) for bit in bits]
+                if not all(laid):
+                    continue
+                for p in shape.samples(max(5.0, min(shape.box[2] - shape.box[0], shape.box[3] - shape.box[1]) / 40)):
+                    off, count = shape.off(p), sum(inside(p, rings) for rings in laid)
+                    wanted = 1 if not rim or off < layer["rim"] else 0
+                    if count != wanted and off > abs(offset) + .1 and not (rim and abs(off - layer["rim"]) < .1):
+                        self.fault("moi-noi", f"{bits[0]['Id']}: {count} parts at a spot {off:.1f} mm in")
+                        break
+                for bit in bits:
+                    left[bit["Id"]] -= 1
+                    if bit["MaterialId"] != layer["material"]:
+                        self.fault("vat-lieu", f"{bit['Id']} is {bit['MaterialId']}, not {layer['material']}")
+                return True
+        return False
+
+    @staticmethod
+    def lay(shape, rings, offset):
+        """Slides a part into a corner of the letter's box, so that most of its edge follows the letter's."""
+        a, b = shape.box, box_of(rings)
+        points = thin([p for ring in rings for p in resample(ring, 10)], 300)
+
+        def follows(dx, dy, play):
+            return sum(abs(shape.off((x + dx, y + dy)) - abs(offset)) < play for x, y in points)
+
+        for left in (a[0] - offset - b[0], a[2] + offset - b[2]):
+            for dy in (a[1] - offset - b[1], a[3] + offset - b[3]):
+                # An inset slanted corner lies further in than the inset.
+                dx = left
+                for step in (.5, .05) if offset else ():
+                    dx = max((dx + i * step for i in range(-40, 41)), key=lambda x: follows(x, dy, 1.1 * step))
+                there = moved(rings, dx, dy)
+                if follows(dx, dy, .1) > .4 * len(points) and all(
+                        shape.holds(p) or shape.off(p) < .1 for ring in there for p in resample(ring, 10)):
+                    return there
+        return None
 
     def same_size(self, shape, part, offset):
         a, b = shape.box, box_of(part["rings"])
@@ -615,7 +664,7 @@ class OrderCheck:
             if word in papers["quote"]:
                 self.fault("giay", f"the customer's quote says {word}")
         for sign in self.order["signs"]:
-            if sign["leds"] and f"{len(sign['leds']['positions'])} cái" not in papers["ticket"]:
+            if sign["leds"] and sign["leds"]["positions"] and f"{len(sign['leds']['positions'])} cái" not in papers["ticket"]:
                 self.fault("giay", "the ticket has another number of LEDs")
         for plan in self.order["plans"]:
             if f"tấm 1/{len(plan['sheets'])}" not in papers["sheets"]:

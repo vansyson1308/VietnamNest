@@ -117,6 +117,8 @@ jobs:
           git init -q -b lab-shop-audit-${{ matrix.share }}
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          keep="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          if git fetch -q --depth 1 "$keep" lab-shop-audit-${{ matrix.share }}; then git reset -q --soft FETCH_HEAD; fi
           git add -A
           git commit -q --allow-empty -m "Audit of $GITHUB_SHA"
-          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" lab-shop-audit-${{ matrix.share }}
+          git push -q "$keep" lab-shop-audit-${{ matrix.share }}
