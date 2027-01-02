@@ -59,10 +59,13 @@ internal sealed class PriceExample(ShopSession session)
     {
         var before = QuoteOf(session.Prices);
         var after = QuoteOf(edited);
+        IEnumerable<AmountRow> discount = after.DiscountVnd == 0 ? [] :
+            [Row($"Chiết khấu {PriceText.Number(after.DiscountPercent)}%", -before.DiscountVnd, -after.DiscountVnd)];
         return
         [
             .. after.Lines.Select((line, i) =>
                 Row(line.Description, before.Lines.ElementAtOrDefault(i)?.AmountVnd, line.AmountVnd)),
+            .. discount,
             Row("Trước thuế", before.BeforeTaxVnd, after.BeforeTaxVnd) with { IsTotal = true, StartsGroup = true },
         ];
     }

@@ -27,6 +27,15 @@ public sealed class PresenterTests : IDisposable
         Assert.Empty(news.Problems);
     }
 
+    [Fact]
+    public void PriceExample_Shows_Every_Amount_That_Makes_The_Total()
+    {
+        var rows = new PriceExample(shop.Session).ForCutting(shop.Session.Prices);
+        var amounts = rows.Select(row => long.Parse(row.Amount.Replace(".", "").Replace(" đ", ""))).ToList();
+        Assert.InRange(amounts[^1] - amounts.SkipLast(1).Sum(), -1, 1);
+        Assert.Contains(rows, row => row.Text.StartsWith("Chiết khấu"));
+    }
+
     [Theory]
     [InlineData(-3, "Trễ 3 ngày")]
     [InlineData(0, "Hôm nay")]

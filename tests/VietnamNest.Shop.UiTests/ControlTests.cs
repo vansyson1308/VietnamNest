@@ -55,6 +55,17 @@ public sealed class ControlTests
     });
 
     [Fact]
+    public void InputBox_Has_A_Bar_Only_For_Text_That_Does_Not_Fit() => WindowThread.Run(() =>
+    {
+        using var box = new InputBox { Width = 200, Lines = 2 };
+        Assert.Equal(ScrollBars.None, box.Input.ScrollBars);
+        box.Text = "một\r\nhai\r\nba\r\nbốn";
+        Assert.Equal(ScrollBars.Vertical, box.Input.ScrollBars);
+        box.Text = "một";
+        Assert.Equal(ScrollBars.None, box.Input.ScrollBars);
+    });
+
+    [Fact]
     public void ShapeView_Picks_The_Shape_Under_The_Mouse_And_Not_Its_Hole() => WindowThread.Run(() =>
     {
         var ring = Region.Rectangle(0, 0, 100, 100).Subtract(Region.Rectangle(25, 25, 50, 50));

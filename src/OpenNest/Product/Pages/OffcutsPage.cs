@@ -75,8 +75,8 @@ internal sealed class OffcutsPage : ShopPage
         list.AddText("size", "Cỡ", 150);
         list.AddText("area", "Diện tích", 96, isRight: true);
         list.AddText("value", "Giá trị", 110, isRight: true);
-        list.AddText("shelf", "Kệ", 110);
-        list.AddText("state", "Tình trạng", 190);
+        list.AddText("shelf", "Kệ", 140);
+        list.AddText("state", "Tình trạng", 170);
     }
 
     private void Arrange()
