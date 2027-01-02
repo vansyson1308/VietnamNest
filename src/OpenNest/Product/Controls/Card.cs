@@ -40,6 +40,21 @@ internal class Card : Panel
         }
     }
 
+    /// <summary>
+    /// A card that sizes itself is as high as its one child needs at the card's width; a plain panel would
+    /// not know that texts wrap.
+    /// </summary>
+    public override Size GetPreferredSize(Size proposedSize)
+    {
+        if (!AutoSize || Controls.Count != 1)
+            return base.GetPreferredSize(proposedSize);
+        var width = proposedSize.Width > Padding.Horizontal && proposedSize.Width < short.MaxValue
+            ? proposedSize.Width
+            : Width;
+        var inside = Controls[0].GetPreferredSize(new Size(width - Padding.Horizontal, 0));
+        return new Size(width, inside.Height + Padding.Vertical);
+    }
+
     protected override void OnPaintBackground(PaintEventArgs e)
     {
         e.Graphics.Clear(Painting.Behind(this));
