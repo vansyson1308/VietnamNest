@@ -20,6 +20,7 @@ internal sealed class CustomerDialog : ShopDialog
         phone.Fill(customer.Phone);
         address.Fill(customer.Address);
         taxCode.Fill(customer.TaxCode);
+        address.Input.ScrollBars = ScrollBars.None;
         SetContent(Ui.Stack(Theme.Space, Ui.Field("Tên khách", name), Ui.Field("Điện thoại", phone),
             Ui.Field("Địa chỉ", address), Ui.Field("Mã số thuế", taxCode)));
         AddConfirm("Xong");

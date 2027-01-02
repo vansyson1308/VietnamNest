@@ -24,6 +24,7 @@ internal sealed class TermsDialog : ShopDialog
         vat.SelectedIndex = System.Math.Max(0, Array.IndexOf(Rates, input.VatPercent));
         due.Fill(input.DueOn?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "");
         notes.Fill(input.Notes);
+        notes.Input.ScrollBars = ScrollBars.None;
         SetContent(Ui.Stack(Theme.Space, Ui.Field("Giảm giá cho khách", discount), Ui.Field("VAT", vat),
             Ui.Field("Hẹn giao", due), Ui.Field("Ghi chú", notes)));
         AddConfirm("Xong");

@@ -217,8 +217,7 @@ internal sealed class ViewPanel : Panel
     /// <summary>A long line about a letter goes on below, in place of part of the picture.</summary>
     private void FitCaption()
     {
-        var lines = Painting.Measure(caption.Text, Theme.Small, System.Math.Max(50, caption.Width - 4)).Height
-            > Theme.Small.Height * 1.5 ? 2 : 1;
+        var lines = Painting.Measure(caption.Text, Theme.Small).Width > caption.Width ? 2 : 1;
         caption.Height = Theme.Small.Height * lines + 10;
     }
 
