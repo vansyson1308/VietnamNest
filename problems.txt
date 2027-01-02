@@ -1,0 +1,122 @@
+TestHost: english menuStrip1 [1024x24]: &1 undo
+TestHost: english  [874x496]: undo
+TestHost-tabControl12: english menuStrip1 [1024x24]: &1 undo
+TestHost-tabControl12: english  [874x496]: undo
+EditNestForm: english  [874x496]: undo
+Form: english layoutTable/detailsTable/customerValue [795x22]: Synthetic customer
+Form: english ReleasePanel/layoutTable/statusLabel [866x22]: Đã tạo đủ các bản xếp nhưng chưa ghi nhận được đợt phát lệnh: Synthetic release post failure. Bấm Thử lại để ghi; không phải tạo lại các bản xếp.
+DrawingSetsForm: english detailsTable/factsTable/materialValue [288x22]: Synthetic Steel Grade A
+DrawingSetsForm: english layoutTable/detailsTable/customerValue [525x22]: Synthetic customer
+EditNestForm: english  [874x496]: lead-in panel
+CutSimulatorForm: english TabPage/TableLayoutPanel/BufferedLabel [338x34]: square
+EditNestForm: english  [874x496]: undo
+EditNestForm: english  [874x496]: undo *
+FillRemainingSpaceForm: english TableLayoutPanel/Panel/Label [396x888]: Mark & Label 1 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 2 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 3 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 4 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 5 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 6 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 7 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 8 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 9 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 10 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 11 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 12 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 13 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 14 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 15 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 16 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 17 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 18 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 19 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 20 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 21 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 22 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 23 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 24 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 25 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 26 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 27 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 28 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 29 không có trong danh sách: bản vẽ không có diện tích.\nMark & Label 30 không có trong danh sách: bản vẽ không có diện tích.
+SavedNestsForm: english SplitterPanel/TableLayoutPanel/Label [694x23]: Đã tạo bản sao của Job, tên là Job - Bản sao. Không tải được bản xếp từ máy chủ: offline
+SavedNestsForm: english SplitterPanel/TableLayoutPanel/Label [694x23]: Đã tạo bản sao của Job, tên là Job - Bản sao. Danh sách chưa hiện bản này vì cách tìm, sắp xếp hoặc trang đang xem.
+SavedNestsForm: english SplitterPanel/TableLayoutPanel/Label [694x23]: Không tạo được bản sao: Chưa lưu được gì. 507: the disk is full
+ImportFilesToLibraryForm: english batchGroup/batchTable/materialBox [137x23]: Synthetic Steel
+ImportFilesToLibraryForm: english batchGroup/batchTable/materialBox [137x23]: Synthetic Aluminum
+CostEstimateForm: english  [1044x619]: Dự toán - undo
+DrawingLibraryForm: english layoutTable/filterTable/filterLabel [405x22]: Đang hiện bản vẽ hợp với bản xếp này: 0.25 Synthetic Steel Grade A
+DrawingLibraryForm: english detailsTable/factsTable/materialValue [288x22]: Synthetic Steel Grade A
+OperationProgressForm: english  [396x167]: Expand Spacing
+TestViewer: english SplitterPanel/gridPanel/Label [732x663]: Đang tính các cách ghép cặp khít cho first...
+BomImportForm: english tblSource/pnlJob/lblNestNames [262x21]: Tên bản xếp có dạng "Frame A - 0.25 Stainless"
+BomImportForm: english tblSource/pnlJob/lblNestNames [217x21]: Tên bản xếp có dạng " - 0.25 Stainless"
+BomImportForm: english tblSource/pnlJob/lblNestNames [223x21]: Tên bản xếp có dạng " - 0.375 Stainless"
+BomImportForm: english tblSource/pnlJob/lblNestNames [221x21]: Tên bản xếp có dạng " - 0.25 Steel A36"
+BomImportForm: english tblSource/pnlJob/lblNestNames [226x21]: Tên bản xếp có dạng " - 0.25 Aluminum"
+BomImportForm: english tblSource/pnlJob/lblNestNames [300x21]: Tên bản xếp có dạng "Acceptance job - 0.25 Stainless"
+EditNestForm: english  [874x496]: Acceptance job - 0.25 Stainless
+BomImportForm: english tblSource/pnlJob/lblNestNames [232x21]: Tên bản xếp có dạng " - 0.125 Aluminum"
+BomImportForm: english tblSource/pnlJob/lblNestNames [228x21]: Tên bản xếp có dạng " - 0.236 Steel A36"
+BomImportForm: english tblSource/pnlJob/lblNestNames [263x21]: Tên bản xếp có dạng "Frame B - 0.5 Aluminum"
+EditNestForm: english  [874x496]: Frame B - 0.5 Aluminum
+MainForm: english menuStrip1 [1024x24]: &Close
+MainForm: english menuStrip1 [1024x24]: &Restore
+EditNestForm: english  [874x496]: Metadata palette
+EditNestForm: english  [874x496]: focus traversal
+EditNestForm: english  [1044x600]: focus traversal
+EditNestForm: english SplitterPanel/Panel/Label [347x30]: Focus regression
+EditNestForm: english  [1044x700]: library add
+EditNestForm: english  [874x496]: expand job
+EditNestForm: english  [874x496]: fix job
+EditNestForm: english  [874x496]: fix job *
+LedgerCodeConflictForm: english Panel/headline [506x61]: 1 mã hàng trên bản xếp này không còn trống. Đơn hàng khác có thể cắt mất chính tấm đó.\nBỏ mã thì cách xếp vẫn giữ nguyên; MaterialLedger sẽ tìm tấm theo khổ.\nThe ledger was not checked
+LedgerCodeConflictForm: english Panel/acknowledgeBox [536x28]: Post với các mã này dù tấm có thể đã bị lấy
+LedgerCodeConflictForm: english Panel/FlowLayoutPanel/proceedButton [82x28]: Post, giữ mã
+LedgerCodeConflictForm: english Panel/FlowLayoutPanel/removeButton [79x28]: Post, bỏ mã
+PostHost: english menuStrip1 [1024x24]: &1 posted job
+PostHost: english  [874x496]: posted job
+PostHost: english statusStrip1 [1024x24]: Table 1 chưa có bộ xuất máy: chọn trong danh sách, hoặc đặt ở Công cụ > Cấu hình máy.
+EditNestForm: english  [874x496]: other
+BomImportForm: english tblSource/pnlJob/lblNestNames [196x21]: Tên bản xếp có dạng " - 0.25 Steel"
+Host: english  [1040x744]: OpenNest - [ - 0.25 Steel *]
+Host: english statusStrip1 [1024x24]: Vật liệu: Steel · 0.25 in
+Host: english menuStrip1 [1024x24]: &Close
+Host: english menuStrip1 [1024x24]: &Restore
+Host: english menuStrip1 [1024x24]: &1  - 0.25 Steel
+Host: english  [1040x636]:  - 0.25 Steel *
+Host: english  [1040x744]: OpenNest - [ - 0.25 Steel]
+Host: english  [1040x636]:  - 0.25 Steel
+Host: english  [1040x744]: OpenNest - [Frame - 0.25 Steel]
+Host: english menuStrip1 [1024x24]: &1 Frame - 0.25 Steel
+Host: english  [1040x636]: Frame - 0.25 Steel
+Host: english menuStrip1 [1024x24]: &2 Frame - 0.5 Steel *
+Host: english  [874x496]: Frame - 0.5 Steel *
+Host: english  [1040x744]: OpenNest - [Frame - 0.25 Steel *]
+Host: english menuStrip1 [1024x24]: &1 Frame - 0.25 Steel *
+Host: english  [1040x636]: Frame - 0.25 Steel *
+Host: english menuStrip1 [1024x24]: &2 Frame - 0.5 Steel
+Host: english  [874x496]: Frame - 0.5 Steel
+Host: english statusStrip1 [1024x24]: Vật liệu: Synthetic Steel SYN-1 · 0.25 in
+EditNestForm: english  [874x496]: list job
+EditNestForm: english  [874x496]: enabled job
+EditNestForm: english  [874x496]: view failure
+EditNestForm: english  [874x496]: printout job
+EditNestForm: english  [874x496]: action job
+EditNestForm: english  [874x496]: filling job
+EditNestForm: english  [874x496]: view job
+EditNestForm: english  [874x496]: state job
+EditNestForm: english  [874x496]: busy job
+EditNestForm: english  [874x496]: label job
+TestEditNestForm: english  [874x496]: export job
+TestEditNestForm: english  [874x496]: saved-job
+Host: english  [1040x744]: OpenNest - [undo]
+Host: english menuStrip1 [1024x24]: &1 undo
+Host: english  [1040x636]: undo
+EditNestForm: english  [874x496]: other *
+EditNestForm: english  [874x496]: undo (Chỉ xem)
+EditDrawingForm: english  [656x607]: Thuộc tính bản vẽ - square
+EditNestForm: english  [874x496]: renamed
+EditNestForm: english  [874x496]: cut-offs *
+EditNestForm: english  [874x496]: saved
+EditNestForm: english  [874x496]: one plate
+EditNestForm: english  [874x496]: empty
+EditNestForm: english  [874x496]: interior empty
+EditNestInfoForm: english nestGroup/nestTable/customerBox [169x24]: someone
+EditNestForm: english  [874x496]: undo (Chỉ xem) *
+DrawingLibraryForm: english detailsTable/factsTable/customerValue [288x22]: Synthetic customer
+DrawingLibraryForm: english SplitterPanel/detailsTable/detailNameLabel [374x26]: SYN-EXPORT
+DrawingLibraryForm: english rootTable/layoutTable/statusLabel [867x20]: Đã xuất 'SYN-EXPORT' bản sửa 2 ra C:\Users\runneradmin\AppData\Local\Temp\opennest-library-export-412fd882b9db48148ac3a2c8ffa0b7ba\one.svg.
+DrawingLibraryForm: english detailsTable/factsTable/materialValue [288x22]: Other Steel Grade B
+EditLibraryDrawingForm: english detailsGroup/detailsTable/customerBox [402x25]: Synthetic customer
+EditLibraryDrawingForm: english detailsGroup/detailsTable/materialBox [402x25]: Synthetic Steel
+EditLibraryDrawingForm: english detailsGroup/detailsTable/gradeBox [402x25]: Grade A
+EditLibraryDrawingForm: english detailsGroup/detailsTable/gradeBox [402x25]: Grade B
+EditLibraryDrawingForm: english detailsGroup/detailsTable/gradeBox [402x25]: Grade C
+DrawingLibraryGridForm: english tilePanel/DrawingTile/Label [178x20]: MISSING
+PostVerificationForm: english banner/detailLabel [793x37]: Không kiểm tra xong được. Hủy, sửa lỗi rồi thử lại.\nA task was canceled.
+MachineConfigForm: english Panel/TableLayoutPanel/ComboBox [180x23]: Air
+MachineConfigForm: english Panel/TableLayoutPanel/ComboBox [59x23]: Air
+SetValueForm: english tableLayoutPanel1/checkBoxOption [321x21]: Calculated distance (selection size + part spacing)
+ShopRatesForm: english sourceLabel [768x18]: Saved on this PC.
+SaveToDrawingLibraryForm: english layoutTable/saveAsBox [479x25]: Bản sửa 2 của 'SYN-101' (Synthetic customer), Synthetic Steel Grade A 0.25 Laser, lưu 01/10/2026
+SaveToDrawingLibraryForm: cut layoutTable/saveAsBox [479x25]: Bản sửa 2 của 'SYN-101' (Synthetic customer), Synthetic Steel Grade A 0.25 Laser, lưu 01/10/2026
+SaveToDrawingLibraryForm: english layoutTable/saveAsBox [479x25]: Bản sửa 3 của 'SYN-101' (Synthetic customer), Synthetic Steel Grade A 0.25 Laser, lưu 01/10/2026
+SaveToDrawingLibraryForm: cut layoutTable/saveAsBox [479x25]: Bản sửa 3 của 'SYN-101' (Synthetic customer), Synthetic Steel Grade A 0.25 Laser, lưu 01/10/2026
+DimensionCheckForm: english  [656x339]: Kiểm kích thước - plate
+TimingForm: english  [1044x619]: Thời gian cắt - undo
+TimingForm: english Panel/TableLayoutPanel/processLabel [236x35]: Thông số cắt từ Laser 1 cho Mild Steel A36 0.25 in
+HoleTableForm: english  [296x339]: Bảng lỗ - holes
