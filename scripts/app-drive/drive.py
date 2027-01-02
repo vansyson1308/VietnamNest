@@ -464,10 +464,8 @@ def het_han(stage):
     app.click("Mở đơn")
     app.click("Không lưu", inside=app.message()) if app.has("Không lưu", timeout=2) else None
     app.shot("4-don-cu", settle=1)
-    lay_out_again(app)
-    save_and_print(app)
-    time.sleep(3)
-    close_readers()
+    for paper in ("Báo giá", "Phiếu sản xuất", "Phiếu cắt từng tấm"):
+        print_again(app, paper)
     app.click("Xuất file cắt")
     refuse_key(app, "5-chan-xuat-file")
     if (app.data / "file-cat").exists():
@@ -500,10 +498,13 @@ def refuse_key(app, shot):
     app.click("Để sau", inside=dialog)
 
 
-def lay_out_again(app):
-    """An old order may open with its sheets, or ask for them to be laid out anew."""
-    if not app.has("Lưu và in báo giá", enabled=True, timeout=5):
-        lay_out(app)
+def print_again(app, paper):
+    """Prints a paper of the order that is open, from the menu of the print button."""
+    app.click("In")
+    app.click(re.compile(f"^{paper}"), "MenuItem")
+    app.wait(f"in {paper.lower()}", lambda: list((app.data / "ban-in").rglob(f"*{paper}*.pdf")), timeout=30)
+    time.sleep(3)
+    close_readers()
 
 
 NEXT_LASER = re.compile("^(Tới dòng còn thiếu|Đúng hết|Xếp tấm)$")
