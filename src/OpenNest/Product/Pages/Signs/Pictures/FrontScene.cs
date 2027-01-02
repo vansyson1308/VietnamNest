@@ -20,6 +20,7 @@ internal sealed class FrontScene : Scene
     // Sides are drawn no deeper than this on screen, so thick letters stay readable.
     private const float MostDepth = 14;
     private const float CrowdedStep = 22;
+    private const int GlowSteps = 16;
 
     private readonly SignBuild build;
     private readonly bool isNight;
@@ -128,10 +129,10 @@ internal sealed class FrontScene : Scene
             return;
         var reach = System.Math.Clamp((float)(letters.Height * map.Scale * 0.12), 6, 46);
         using var outline = ShapePainter.ToPath(build.Artwork.Outline.Paths, map);
-        for (var i = 1; i <= 6; i++)
+        for (var i = 1; i <= GlowSteps; i++)
         {
-            using var pen = new Pen(Color.FromArgb(Light == Lighting.Halo ? 34 : 18, SignColors.WarmLight),
-                reach * 2 * i / 6)
+            using var pen = new Pen(Color.FromArgb(Light == Lighting.Halo ? 15 : 8, SignColors.Glow),
+                reach * 2 * i / GlowSteps)
             { LineJoin = LineJoin.Round };
             graphics.DrawPath(pen, outline);
         }

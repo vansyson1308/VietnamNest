@@ -14,6 +14,7 @@ public static class SignColors
 {
     public static readonly Color MilkyWhite = Color.FromArgb(250, 250, 246);
     public static readonly Color WarmLight = Color.FromArgb(255, 236, 190);
+    public static readonly Color Glow = Color.FromArgb(255, 205, 120);
 
     public static IReadOnlyList<NamedColor> Choices { get; } =
     [
