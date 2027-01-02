@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Works out forty quotes by hand, in exact fractions, and writes quotes.json for QuotesByHandTests.
+"""Works out forty quotes by hand and sixty drawn by lot, in exact fractions, and writes quotes.json for QuotesByHandTests.
 
 The prices below are typed in from the market studies, and every rule is written here anew from what a shop
 would do on paper. Nothing is taken from the program under test. Run from this folder: python3 quotes.py
 """
 import json
 import math
+import random
 from fractions import Fraction as F
 from pathlib import Path
 
@@ -339,10 +340,34 @@ def sign_quotes():
          extras=[("Khung sắt hộp", 1_850_000, 1_200_000), ("Hẹn giờ", 165_000, 90_000)])
 
 
+def drawn_quotes(count=60):
+    """Jobs drawn by lot, sizes to half a millimeter, so that amounts end in every kind of half."""
+    lot = random.Random(2701)
+    sizes = {"thep-2": [(1250, 2500), (1500, 3000)], "thep-3": [(1250, 2500), (1500, 6000)], "thep-6": [(2000, 6000)],
+             "inox-304-2b-1": [(1220, 2440), (1000, 2000)], "nhom-5052-2": [(1250, 2500)], "mica-sua-5": [(1220, 2440)],
+             "mica-trong-3": [(1220, 2440)], "alu-3": [(1220, 2440)], "formex-5": [(1220, 2440)]}
+    for number in range(1, count + 1):
+        materials = lot.sample(list(sizes), lot.choice([1, 1, 2, 3]))
+        items = []
+        for _ in range(lot.randint(1, 12)):
+            width, height = (F(lot.randint(160, 900), 2) for _ in range(2))
+            holes = [(F(lot.randint(4, 40), 2), F(lot.randint(4, 70), 2)) for _ in range(lot.randint(0, 3))]
+            items.append((lot.choice(materials), lot.randint(1, 60), width, height, *holes))
+        used = list(dict.fromkeys(item[0] for item in items))
+        charge = lot.choice(["used", "used", "whole", "whole", "supplied"])
+        sheets = [(m, *lot.choice(sizes[m]), lot.randint(1, 4)) for m in used] if charge == "whole" else None
+        extras = [(f"Việc thêm {i + 1}", lot.randint(20_000, 900_000), lot.randint(0, 15_000))
+                  for i in range(lot.randint(0, 2))]
+        laser(f"drawn by lot {number:02}", items, charge, sheets, lot.random() < 0.3, lot.choice([None, 0, 8, 10]),
+              lot.choice([0, 200_000, 1_000_000]), lot.choice([0, 10, 15, 17]), extras)
+
+
 if __name__ == "__main__":
     laser_quotes(), sign_quotes()
+    assert len(QUOTES) == 40
+    drawn_quotes()
     assert in_words(18_601_000) == "Mười tám triệu sáu trăm lẻ một nghìn đồng chẵn"
     assert in_words(1_000_005_021) == "Một tỷ không trăm lẻ năm nghìn không trăm hai mươi mốt đồng"
-    text = ",\n".join(json.dumps(quote, ensure_ascii=False) for quote in QUOTES)
+    text = ",\n".join(json.dumps(quote, ensure_ascii=False, default=float) for quote in QUOTES)
     (Path(__file__).parent / "quotes.json").write_text(f"[\n{text}\n]\n", encoding="utf-8")
     print(len(QUOTES), "quotes")

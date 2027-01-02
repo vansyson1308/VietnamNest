@@ -9,7 +9,7 @@ using VietnamNest.Shop.Tests.Documents;
 
 namespace VietnamNest.Shop.Tests.Pricing;
 
-/// <summary>Forty quotes that quotes.py worked out on its own, held against the app and the printed paper.</summary>
+/// <summary>A hundred quotes that quotes.py worked out on its own, held against the app and the printed paper.</summary>
 public class QuotesByHandTests
 {
     private static readonly PriceBook Sample = SamplePrices.Create();
