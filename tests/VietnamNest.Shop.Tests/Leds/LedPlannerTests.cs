@@ -88,6 +88,28 @@ public class LedPlannerTests(ITestOutputHelper output)
         Assert.Equal(20, only.Y, 0);
     }
 
+    [Theory]
+    [InlineData(200)]
+    [InlineData(260)]
+    public void Plan_LightsTheTipsOfAStar(double height)
+    {
+        var star = SignSamples.Star(height);
+        var plan = Plan(star, 80);
+        Assert.Empty(plan.Dark);
+        Assert.True(plan.Layout.Positions.Count >= 2);
+        CheckSides(star, plan.Layout, $"star {height}");
+    }
+
+    // A wide, short mark such as the accent of an 800 mm letter: one module in a corner of it is not enough.
+    [Fact]
+    public void Plan_LightsBothEndsOfAWideAccent()
+    {
+        var mark = Region.From([[new(0, 150), new(130, 150), new(205, 0), new(125, 0)]]);
+        var plan = Plan(mark, 80);
+        Assert.Empty(plan.Dark);
+        CheckSides(mark, plan.Layout, "accent");
+    }
+
     [Fact]
     public void Plan_SplitsRunsByLengthAndDistance()
     {
@@ -127,8 +149,22 @@ public class LedPlannerTests(ITestOutputHelper output)
     {
         foreach (var point in Ruler.PointsToLight(shape, pitch, Math.Max(5, shape.Height / 90)))
         {
-            var nearest = layout.Positions.Min(position => Distance(position.X, position.Y, point.x, point.y));
+            var nearest = layout.Positions.Min(position => FromLeds(position, point.x, point.y));
             Assert.True(nearest <= 0.8 * pitch, $"{what}: {point.x:0}, {point.y:0} is {nearest:0.0} mm away");
+        }
+    }
+
+    private static void CheckSides(Region shape, LedLayout layout, string what)
+    {
+        for (var x = shape.MinX; x < shape.MaxX; x += 5)
+        {
+            for (var y = shape.MinY; y < shape.MaxY; y += 5)
+            {
+                if (!shape.Contains(x, y) || Ruler.ToEdge(shape, x, y).Distance < 20)
+                    continue;
+                var nearest = layout.Positions.Min(position => FromLeds(position, x, y));
+                Assert.True(nearest <= 82, $"{what}: {x:0}, {y:0} is {nearest:0.0} mm away");
+            }
         }
     }
 
@@ -163,6 +199,14 @@ public class LedPlannerTests(ITestOutputHelper output)
 
     private static Region Body(LedPosition position) =>
         Region.Rectangle(-37.5, -6, 75, 12).Rotate(position.Radians).Move(position.X, position.Y);
+
+    // The three LEDs of a 75 mm module stand 25 mm apart.
+    private static double FromLeds(LedPosition position, double x, double y)
+    {
+        var (sin, cos) = Math.SinCos(position.Radians);
+        var along = Math.Clamp((x - position.X) * cos + (y - position.Y) * sin, -25, 25);
+        return Distance(position.X + along * cos, position.Y + along * sin, x, y);
+    }
 
     private static double Distance(double ax, double ay, double bx, double by) =>
         Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));

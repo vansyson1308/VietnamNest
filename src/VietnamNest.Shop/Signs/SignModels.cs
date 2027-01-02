@@ -199,6 +199,11 @@ public sealed record ReturnStrip
     public required double LengthMm { get; init; }
     public required double HeightMm { get; init; }
 
+    /// <summary>
+    /// How much of the length, at its end, laps over the start of the wall. Zero where the ends meet.
+    /// </summary>
+    public double JoinMm { get; init; }
+
     /// <summary>Distances from the strip's start where it bends, with the angle in degrees (positive bends left).</summary>
     public IReadOnlyList<StripBend> Bends { get; init; } = [];
 }

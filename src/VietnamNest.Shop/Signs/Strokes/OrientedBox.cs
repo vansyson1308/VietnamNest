@@ -22,6 +22,14 @@ internal readonly struct OrientedBox
     /// <summary>From the center to a corner.</summary>
     public double Reach => Math.Sqrt(halfLength * halfLength + halfWidth * halfWidth);
 
+    /// <summary>From a point to the long middle line of the box, cut off this far from the center.</summary>
+    public double DistanceToAxis(double x, double y, double halfSpan)
+    {
+        var (along, across) = ((x - X) * cos + (y - Y) * sin, (y - Y) * cos - (x - X) * sin);
+        var beyond = Math.Max(0, Math.Abs(along) - halfSpan);
+        return Math.Sqrt(beyond * beyond + across * across);
+    }
+
     /// <summary>True when a value read at every corner is at least this much.</summary>
     public bool CornersAreAll(Func<double, double, double> valueAt, double least)
     {

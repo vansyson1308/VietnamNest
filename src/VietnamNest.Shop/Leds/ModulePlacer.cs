@@ -28,6 +28,7 @@ internal sealed class ModulePlacer
     private readonly Func<double, double, double> depthAt;
     private readonly double lattice;
     private readonly List<OrientedBox> modules = [];
+    private readonly NearbyGrid moduleGrid;
     private readonly Dictionary<(int, int), List<OrientedBox>> spots = [];
     private double clearance;
 
@@ -38,7 +39,17 @@ internal sealed class ModulePlacer
         depthAt = map.Field.At;
         clearance = fit.Clearance;
         targets = new LightTargets(map, fit.Pitch);
+        moduleGrid = new NearbyGrid(2 * fit.Pitch);
         lattice = Math.Max(fit.Pitch / 12, map.Field.Step);
+    }
+
+    // Modules are spread by their middles, but a face only looks dark far from every LED of a module.
+    private List<(double X, double Y)> DarkPoints()
+    {
+        var half = fit.Length * ModuleFit.LedSpanShare / 2;
+        return targets.DarkOnes().Where(point => !moduleGrid.Around(point.X, point.Y, point.Reach + half)
+            .Any(near => modules[near].DistanceToAxis(point.X, point.Y, half) <= point.Reach))
+            .Select(point => (point.X, point.Y)).ToList();
     }
 
     private double ClosestCenters => ModuleFit.ClosestShare * 1.001 * fit.Pitch;
@@ -49,7 +60,7 @@ internal sealed class ModulePlacer
         if (2 * map.Field.Deepest >= fit.NarrowestStroke)
             placer.Run();
         var isTight = placer.modules.Any(module => !map.Field.Edges.Clears(module, fit.Clearance));
-        return new ModulePlacement(placer.modules, placer.targets.DarkPoints(), isTight);
+        return new ModulePlacement(placer.modules, placer.DarkPoints(), isTight);
     }
 
     private void Run()
@@ -225,13 +236,14 @@ internal sealed class ModulePlacer
 
     private bool IsFree(in OrientedBox box)
     {
-        foreach (var module in modules)
+        var bodies = 2 * box.Reach + 2 * fit.Gap;
+        foreach (var near in moduleGrid.Around(box.X, box.Y, Math.Max(bodies, ClosestCenters)))
         {
+            var module = modules[near];
             var (dx, dy) = (module.X - box.X, module.Y - box.Y);
             var squared = dx * dx + dy * dy;
             if (squared < ClosestCenters * ClosestCenters)
                 return false;
-            var bodies = 2 * box.Reach + 2 * fit.Gap;
             if (squared < bodies * bodies && box.IsWithin(module, fit.Gap))
                 return false;
         }
@@ -240,6 +252,7 @@ internal sealed class ModulePlacer
 
     private void Add(OrientedBox box)
     {
+        moduleGrid.Add(modules.Count, box.X, box.Y);
         modules.Add(box);
         targets.Light(box.X, box.Y);
     }
@@ -255,13 +268,15 @@ internal sealed class ModulePlacer
 
     private void FillDark()
     {
-        var hopeless = new HashSet<int>();
-        while (targets.FirstDark(hopeless) is { } dark)
+        // A module only lights, and only blocks: a target passed once needs no second look.
+        var from = 0;
+        while (targets.NextDark(from) is { } dark)
         {
+            from = dark;
             if (BestSpotFor(dark) is { } spot)
                 Add(spot);
-            else
-                hopeless.Add(dark);
+            if (targets.IsDark(dark))
+                from++;
         }
     }
 
@@ -292,6 +307,7 @@ internal sealed class ModulePlacer
     {
         var kept = boxes.ToList();
         modules.Clear();
+        moduleGrid.Clear();
         targets.Reset();
         kept.ForEach(Add);
     }
@@ -300,8 +316,8 @@ internal sealed class ModulePlacer
     private OrientedBox? BestSpotFor(int dark)
     {
         var at = targets[dark];
-        var reach = targets.Reach;
-        List<(double X, double Y)>? nearby = null;
+        var reach = targets.ReachOf(dark);
+        List<(double X, double Y, double Reach)>? nearby = null;
         OrientedBox? best = null;
         var bestValue = 0.0;
         var (fromColumn, toColumn) = LatticeRange(at.X - map.Field.Center.x, reach);
@@ -315,8 +331,8 @@ internal sealed class ModulePlacer
                     continue;
                 if (FirstFree(SpotsAt(column, row)) is not { } box)
                     continue;
-                nearby ??= targets.DarkWithin(at.X, at.Y, 2 * reach);
-                var lit = nearby.Count(point => Square(point.X - x) + Square(point.Y - y) <= reach * reach);
+                nearby ??= targets.DarkWithin(at.X, at.Y, reach + targets.LongestReach);
+                var lit = nearby.Count(point => Square(point.X - x) + Square(point.Y - y) <= Square(point.Reach));
                 var value = lit + 0.3 * Math.Min(1, map.Field.At(x, y) / fit.Pitch);
                 if (value > bestValue)
                     (best, bestValue) = (box, value);

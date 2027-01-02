@@ -36,6 +36,7 @@ internal sealed class MachineMemory(ShopFolder folder)
         return last.Choice with
         {
             MaterialId = material.Id,
+            Color = "",
             Settings = last.Choice.Settings with
             {
                 Overwrite = false,

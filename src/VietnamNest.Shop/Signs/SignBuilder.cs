@@ -16,7 +16,7 @@ public static class SignBuilder
     {
         var context = new SignContext(spec, artwork, prices);
         options ??= new SignBuildOptions();
-        var groups = PieceGroup.Find(artwork, pieceNames, options.CodePrefix);
+        var groups = PieceGroup.Find(artwork, pieceNames, options.CodePrefix, options.LetterAt);
         if (groups.Count == 0)
             return Nothing(context);
         var readings = PieceReading.ReadAll(groups, context);
@@ -30,6 +30,7 @@ public static class SignBuilder
             parts.AddRange(WithPrefix(CutOutPanel.Cut(context, notices), options.CodePrefix));
             notices.AddRange(words.ForPanelWebs(artwork.Outline));
             leds = context.Module is null ? null : BoxLeds.Plan(context);
+            notices.AddRange(words.ForDarkBox(leds));
         }
         else
         {
@@ -37,6 +38,7 @@ public static class SignBuilder
             leds = LetterLeds(context, readings);
         }
         notices.AddRange(words.ForSides());
+        notices.AddRange(words.ForThinFaces());
         notices.AddRange(words.ForLeds(leds));
         return new SignBuild
         {
@@ -70,7 +72,7 @@ public static class SignBuilder
     private static void CutLetters(SignContext context, SignBuildOptions options, PieceReading[] readings,
         List<CutPart> parts, List<ReturnStrip> strips, List<Notice> notices)
     {
-        var cutter = new LayerCutter(context, options);
+        var cutter = new LayerCutter(context, options, readings);
         foreach (var reading in readings)
         {
             parts.AddRange(cutter.Cut(reading));

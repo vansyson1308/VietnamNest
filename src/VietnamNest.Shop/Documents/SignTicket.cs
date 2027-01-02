@@ -77,7 +77,7 @@ internal sealed class SignTicket(SignBuild sign, PriceBook prices, string number
         // Layers and sides of a letter go by the code of its piece; what is left is panels and what backs them.
         foreach (var part in sign.Parts.Where(part => !pieces.Groups.Any(group => IsOf(group, part))))
         {
-            var name = $"{part.Name}, {OrderText.MaterialName(part.MaterialId, prices)}";
+            var name = $"{part.Name}, {OrderText.MaterialName(part.MaterialId, prices, part.Color)}";
             table.Row([part.Id, name, OrderText.PartSize(part.Shape), $"{part.Quantity * Spec.Quantity}"],
                 boldColumn: 0);
         }
@@ -114,6 +114,8 @@ internal sealed class SignTicket(SignBuild sign, PriceBook prices, string number
         flow.Heading("Thành chữ");
         flow.Paragraph("Điểm gấp đo từ đầu dải, góc + gập sang trái, góc − gập sang phải, nhìn thẳng vào mặt chữ.",
             TextStyle.Small);
+        if (sign.Returns.Max(strip => strip.JoinMm) is > 0 and var join)
+            flow.Paragraph($"Chiều dài đã cộng {PriceText.Number(join)} mm chồng mí ở cuối dải.", TextStyle.Small);
         flow.Gap(1);
         var table = new PrintTable(flow,
         [

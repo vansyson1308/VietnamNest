@@ -28,6 +28,9 @@ public sealed record OffcutProposal
 {
     public required string MaterialId { get; init; }
 
+    /// <summary>As <see cref="CutPart.Color"/>.</summary>
+    public string Color { get; init; } = "";
+
     /// <summary>The <see cref="CutSheet.Number"/> it comes from.</summary>
     public required int SheetNumber { get; init; }
 
@@ -79,6 +82,7 @@ public static class OffcutPlanner
         return kept.Select((shape, index) => new OffcutProposal
         {
             MaterialId = sheet.Stock.MaterialId,
+            Color = sheet.Stock.Color,
             SheetNumber = sheet.Number,
             OnSheet = shape,
             Cuts = CutsAround(shape, sheet, kept.Take(index)),

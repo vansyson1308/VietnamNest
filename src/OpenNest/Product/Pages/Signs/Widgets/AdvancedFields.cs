@@ -120,9 +120,15 @@ internal sealed class AdvancedFields : StackGrid
         back.Picked += (_, _) =>
         {
             var id = ((SheetMaterial)back.SelectedValue!).Id;
-            EditSpec(spec => spec with
+            EditSpec(spec =>
             {
-                Construction = MaterialChoices.WithMaterial(spec.Construction, BackOf(spec.Construction)!.Role, id),
+                var changed = MaterialChoices.WithMaterial(spec.Construction, BackOf(spec.Construction)!.Role, id);
+                var colored = MaterialChoices.ColoredSheetOf(changed, session.Prices);
+                return spec with
+                {
+                    Construction = changed,
+                    FaceColor = MaterialChoices.ColorFor(colored, spec.FaceColor),
+                };
             });
         };
         depth.ValueChanged += (_, _) => EditNumber(depth, (spec, mm) => spec with { ReturnDepthMm = mm }, "depth");

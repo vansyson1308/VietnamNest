@@ -22,12 +22,14 @@ internal sealed class SheetShares(PriceBook prices, int signCount)
             if (prices.Material(plan.MaterialId) is not { } material
                 || SheetPricing.PerSquareMeter(material, plan) <= 0)
                 continue;
-            var kept = leftovers.Where(piece => piece.MaterialId == material.Id).Sum(piece => piece.ValueVnd);
-            var lines = Split(SheetPricing.Opened(material, plan), material, kept, AreasOf(plan));
+            var kept = leftovers.Where(piece => piece.MaterialId == material.Id && piece.Color == plan.Color)
+                .Sum(piece => piece.ValueVnd);
+            var name = SheetColors.NameOf(material, plan.Color);
+            var lines = Split(SheetPricing.Opened(material, plan), name, kept, AreasOf(plan));
             for (var sign = 0; sign < signCount; sign++)
             {
                 if (lines[sign].Count > 0)
-                    shares[sign][material.Id] = lines[sign];
+                    shares[sign][material.Id] = [.. shares[sign].GetValueOrDefault(material.Id, []), .. lines[sign]];
             }
         }
         return shares;
@@ -41,7 +43,7 @@ internal sealed class SheetShares(PriceBook prices, int signCount)
         return areas;
     }
 
-    private List<CostLine>[] Split(IReadOnlyList<OpenedSheets> opened, SheetMaterial material, long kept,
+    private List<CostLine>[] Split(IReadOnlyList<OpenedSheets> opened, string material, long kept,
         double[] areas)
     {
         var lines = areas.Select(_ => new List<CostLine>()).ToArray();
@@ -51,13 +53,13 @@ internal sealed class SheetShares(PriceBook prices, int signCount)
             if (users is [var only])
                 lines[only].Add(new CostLine(CostGroup.Sheet, sheets.Name, "tấm", sheets.Count, sheets.PriceVnd));
             else
-                {
+            {
                 AddShares(CostGroup.Sheet, $"{sheets.Name}, {sheets.Count} tấm dùng chung",
                     sheets.Count * sheets.PriceVnd);
             }
         }
         if (kept > 0)
-            AddShares(CostGroup.Offcut, $"Trừ tấm thừa {material.Name} cất lại kho", -kept);
+            AddShares(CostGroup.Offcut, $"Trừ tấm thừa {material} cất lại kho", -kept);
         return lines;
 
         void AddShares(CostGroup group, string name, long vnd)

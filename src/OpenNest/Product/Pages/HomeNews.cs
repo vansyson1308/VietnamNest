@@ -60,7 +60,8 @@ internal sealed record HomeNews
             .Where(due => due.DaysLeft <= DaysAhead)
             .OrderBy(due => due.DaysLeft).ThenBy(due => due.Order.Number, StringComparer.Ordinal).ToList(),
         Offcuts = shelf.Items.Where(item => item.UsedAt is null && item.ReservedBy is null)
-            .Select(item => new ShelfPiece(item, prices.Material(item.MaterialId)?.Name ?? item.MaterialId,
+            .Select(item => new ShelfPiece(item,
+                SheetColors.NameOf(prices.Material(item.MaterialId)?.Name ?? item.MaterialId, item.Color),
                 OffcutStore.ToStock(item, prices).PriceVnd))
             .OrderByDescending(piece => piece.ValueVnd).ThenByDescending(piece => piece.Offcut.Shape.Area)
             .Take(MostPieces).ToList(),

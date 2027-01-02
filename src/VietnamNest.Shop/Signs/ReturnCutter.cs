@@ -28,6 +28,7 @@ internal static class ReturnCutter
                     Glyph = use.Glyph,
                     LengthMm = sections[i].LengthMm,
                     HeightMm = context.DepthMm,
+                    JoinMm = sections[i].JoinMm,
                     Bends = sections[i].Bends,
                 }));
                 number++;

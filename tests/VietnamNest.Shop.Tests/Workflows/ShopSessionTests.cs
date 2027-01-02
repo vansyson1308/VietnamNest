@@ -164,6 +164,38 @@ public sealed class ShopSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Each_Color_Gets_Sheets_Files_Cost_And_Leftovers_Of_Its_Own()
+    {
+        var red = ShopFloor.Sign("cat-phang", ("MO", 200)) with { FaceColor = "Đỏ" };
+        var blue = ShopFloor.Sign("cat-phang", ("AN", 200)) with { FaceColor = "xanh dương" };
+        var core = ShopFloor.Sign("mica-formex", ("I", 200)) with { FaceColor = "đỏ" };
+        var layout = await LayOut(red, blue, core);
+        OrderChecks.HoldsEveryPiece(layout);
+        var faces = layout.Plans.Where(plan => plan.MaterialId == "mica-mau-2").ToList();
+        Assert.Equal(["xanh dương", "đỏ"], faces.Select(plan => plan.Color).Order(StringComparer.Ordinal));
+        foreach (var (color, signs) in new[] { ("đỏ", "AC"), ("xanh dương", "B") })
+        {
+            var plan = faces.Single(plan => plan.Color == color);
+            Assert.Equal(1, plan.Sheets[0].Number);
+            Assert.Equal(signs, string.Concat(plan.Sheets.SelectMany(sheet => sheet.Parts)
+                .Select(part => part.Part.Id[0]).Distinct().Order()));
+            Assert.Contains($"Mica {color} 2 mm", plan.Sheets[0].Stock.Name);
+        }
+        var files = OrderChecks.ExportsRight(Session, layout);
+        Assert.Equal(3, files.Select(choice => choice.Settings.FileCode).Distinct().Count());
+        var paid = layout.Signs.Sum(sign => sign.Estimate.Cost.Lines
+            .Where(line => line.Group == CostGroup.Sheet).Sum(line => line.AmountVnd));
+        Assert.Equal(layout.Plans.Sum(plan => plan.Sheets.Sum(sheet => sheet.Stock.PriceVnd)), paid);
+
+        Session.MarkCut(Save(layout), layout, layout.Offcuts);
+        var again = Assert.Single((await LayOut(blue)).Plans);
+        var used = Session.Offcuts.Load().Value.Items.Single(item => item.Id == again.Sheets[0].Stock.OffcutId);
+        Assert.Equal("xanh dương", used.Color);
+        var green = Assert.Single((await LayOut(blue with { FaceColor = "xanh lá" })).Plans);
+        Assert.Null(green.Sheets[0].Stock.OffcutId);
+    }
+
+    [Fact]
     public async Task Order_Stays_Uncut_When_The_Shelf_Refuses()
     {
         var spec = ShopFloor.Sign("cat-phang", ("N", 200));

@@ -69,7 +69,7 @@ internal sealed class CuttingSheets(Order order, IReadOnlyList<CutPlan> plans, P
     }
 
     private string Title(CutPlan plan, CutSheet sheet) =>
-        $"{OrderText.MaterialName(plan.MaterialId, prices)}, tấm {sheet.Number}/{plan.Sheets.Count}";
+        $"{OrderText.MaterialName(plan.MaterialId, prices, plan.Color)}, tấm {sheet.Number}/{plan.Sheets.Count}";
 
     private double DrawHead(PrintPage page, CutPlan plan, CutSheet sheet)
     {

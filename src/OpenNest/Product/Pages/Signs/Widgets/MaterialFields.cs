@@ -45,8 +45,7 @@ internal sealed class MaterialFields : StackGrid
             front.SetItems(MaterialChoices.For(spec.Construction, layer, prices), material => material.Name);
             front.Select(prices.Material(layer.MaterialId));
         }
-        var takesColor = MaterialChoices.TakesColor(prices.Material(layer?.MaterialId ?? ""));
-        color.Visible = takesColor;
+        color.Visible = MaterialChoices.TakesColor(MaterialChoices.ColoredSheetOf(spec.Construction, prices));
         color.Show(spec.FaceColor);
         leds.Visible = spec.Construction.Lighting != Lighting.None;
         module.SetItems(prices.LedModules, item => item.Name);
@@ -60,10 +59,12 @@ internal sealed class MaterialFields : StackGrid
         desk.Edit(input => input.WithSpec(spec =>
         {
             var role = MaterialChoices.FrontOf(spec.Construction)!.Role;
+            var changed = MaterialChoices.WithMaterial(spec.Construction, role, material.Id);
+            var colored = MaterialChoices.ColoredSheetOf(changed, session.Prices);
             return spec with
             {
-                Construction = MaterialChoices.WithMaterial(spec.Construction, role, material.Id),
-                FaceColor = MaterialChoices.ColorFor(material, spec.FaceColor),
+                Construction = changed,
+                FaceColor = MaterialChoices.ColorFor(colored, spec.FaceColor),
                 Panel = role == LayerRole.Panel && spec.Panel is { } panel
                     ? panel with { MaterialId = material.Id }
                     : spec.Panel,

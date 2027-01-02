@@ -199,8 +199,7 @@ internal sealed class ViewPanel : Panel
         if (View == SignView.Sheets)
         {
             return sheets.Selected is { } sheet
-                ? new SheetScene(sheet, desk.Layout?.Offcuts ?? [], session.Prices,
-                    desk.ColorsOn(sheet.Stock.MaterialId).FirstOrDefault() ?? "")
+                ? new SheetScene(sheet, desk.Layout?.Offcuts ?? [], session.Prices)
                 : null;
         }
         if (desk.Draft is not { Build: { Artwork.Glyphs.Count: > 0 } build })

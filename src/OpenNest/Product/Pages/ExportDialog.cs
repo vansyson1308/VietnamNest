@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using VietnamNest.Shop.Cutting.Export;
+using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Storage;
 using VietnamNest.Shop.Workflows;
@@ -53,7 +54,7 @@ internal sealed class ExportDialog : ShopDialog
     {
         this.writeFiles = writeFiles;
         rows = session.DefaultMachines(layout, orderNumber)
-            .Select(choice => new MachineRow(choice, session, SheetCount(layout, choice.MaterialId))).ToList();
+            .Select(choice => new MachineRow(choice, session, SheetCount(layout, choice))).ToList();
         folder.Fill(startFolder);
         withTicket.Checked = offersTicket;
         var browse = new QuietButton("Chọn...", IconKind.Folder);
@@ -94,8 +95,9 @@ internal sealed class ExportDialog : ShopDialog
     private static bool IsFolder(string text) =>
         Path.IsPathFullyQualified(text) && text.IndexOfAny(Path.GetInvalidPathChars()) < 0;
 
-    private static int SheetCount(JobLayout layout, string materialId) =>
-        layout.Plans.Where(plan => plan.MaterialId == materialId).Sum(plan => plan.Sheets.Count);
+    private static int SheetCount(JobLayout layout, MachineChoice choice) => layout.Plans
+        .Where(plan => plan.MaterialId == choice.MaterialId && plan.Color == choice.Color)
+        .Sum(plan => plan.Sheets.Count);
 
     private async void Write()
     {
@@ -185,7 +187,8 @@ internal sealed class ExportDialog : ShopDialog
         public MachineRow(MachineChoice choice, ShopSession session, int sheets)
         {
             (this.session, Choice) = (session, choice);
-            material = session.Prices.Material(choice.MaterialId)?.Name ?? choice.MaterialId;
+            material = SheetColors.NameOf(session.Prices.Material(choice.MaterialId)?.Name ?? choice.MaterialId,
+                choice.Color);
             isRouterAsked = choice.Settings.Router is not null;
             turns = new CheckBox
             {

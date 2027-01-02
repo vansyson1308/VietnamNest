@@ -33,14 +33,14 @@ internal sealed class SheetBar : Panel
         if (sheets.SequenceEqual(shown))
             return;
         sheets = shown;
-        var counts = shown.GroupBy(sheet => sheet.Stock.MaterialId)
+        var counts = shown.GroupBy(sheet => (sheet.Stock.MaterialId, sheet.Stock.Color))
             .ToDictionary(group => group.Key, group => group.Count());
         choice.SetItems(Enumerable.Range(0, shown.Count), i =>
         {
             var stock = shown[i].Stock;
-            var name = prices.Material(stock.MaterialId)?.Name ?? stock.MaterialId;
+            var name = SheetColors.NameOf(prices.Material(stock.MaterialId)?.Name ?? stock.MaterialId, stock.Color);
             var kind = stock.OffcutId is null ? "" : ", tấm thừa";
-            return $"{name}, tấm {shown[i].Number}/{counts[stock.MaterialId]}{kind}, "
+            return $"{name}, tấm {shown[i].Number}/{counts[(stock.MaterialId, stock.Color)]}{kind}, "
                 + $"dùng {PriceText.Number(shown[i].Usage * 100, 0)}%";
         });
         choice.Enabled = shown.Count > 0;

@@ -37,6 +37,9 @@ public sealed record CutPart
     /// <summary>The <see cref="Pricing.SheetMaterial.Id"/> it is cut from.</summary>
     public required string MaterialId { get; init; }
 
+    /// <summary>The color to buy when the material comes in many; empty when the material says enough.</summary>
+    public string Color { get; init; } = "";
+
     /// <summary>False keeps the piece as drawn: brushed or printed sheets.</summary>
     public bool MayTurn { get; init; } = true;
 }
@@ -47,6 +50,9 @@ public sealed record SheetStock
     public required string Id { get; init; }
     public required string Name { get; init; }
     public required string MaterialId { get; init; }
+
+    /// <summary>As <see cref="CutPart.Color"/>.</summary>
+    public string Color { get; init; } = "";
 
     /// <summary>Along X on the machine: the long side, for example 2440.</summary>
     public required double LengthMm { get; init; }
@@ -95,9 +101,12 @@ public sealed record CutSheet(int Number, SheetStock Stock, IReadOnlyList<Placed
 /// <summary>A part that did not fit, with how many copies were left out.</summary>
 public sealed record UnplacedPart(CutPart Part, int Quantity, string Reason);
 
-/// <summary>The sheets to cut for one material.</summary>
+/// <summary>The sheets to cut for one material, in one color.</summary>
 public sealed record CutPlan(string MaterialId, IReadOnlyList<CutSheet> Sheets, IReadOnlyList<UnplacedPart> Unplaced)
 {
+    /// <summary>As <see cref="CutPart.Color"/>.</summary>
+    public string Color { get; init; } = "";
+
     public bool IsComplete => Unplaced.Count == 0;
     public double CutLengthMm => Sheets.Sum(sheet => sheet.CutLengthMm);
     public int PierceCount => Sheets.Sum(sheet => sheet.PierceCount);

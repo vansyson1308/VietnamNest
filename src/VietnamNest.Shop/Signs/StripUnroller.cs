@@ -3,7 +3,11 @@ using Clipper2Lib;
 namespace VietnamNest.Shop.Signs;
 
 /// <summary>One side wall laid flat, cut into lengths that fit the sheet.</summary>
-internal sealed record FlatStrip(double LengthMm, IReadOnlyList<StripBend> Bends);
+internal sealed record FlatStrip(double LengthMm, IReadOnlyList<StripBend> Bends)
+{
+    /// <summary>As <see cref="ReturnStrip.JoinMm"/>.</summary>
+    public double JoinMm { get; init; }
+}
 
 /// <summary>
 /// Lays the wall along one boundary flat. The wall stands just inside the letter, so its length is that of
@@ -11,10 +15,11 @@ internal sealed record FlatStrip(double LengthMm, IReadOnlyList<StripBend> Bends
 /// </summary>
 internal static class StripUnroller
 {
-    /// <summary>How much two lengths of one wall overlap where they join.</summary>
+    /// <summary>How much two lengths of one wall, or the two ends of a coil strip, overlap where they join.</summary>
     public const double OverlapMm = 15;
 
     private const double ClearOfBend = 20;
+    private const double LeastBetweenBends = 1;
 
     // Points this close belong to one rounded corner when they turn enough together.
     private const double CornerLength = 3;
@@ -23,6 +28,9 @@ internal static class StripUnroller
     // A very sharp corner is flattened by hand, so it takes no more than this many thicknesses.
     private const double SharpestShare = 4;
 
+    /// <param name="longest">
+    /// The longest strip a sheet gives; null for thin coil, whose end is glued over its own start.
+    /// </param>
     public static IReadOnlyList<FlatStrip> Unroll(PathD boundary, double thickness, double? longest)
     {
         var points = WithoutRepeats(boundary);
@@ -36,9 +44,29 @@ internal static class StripUnroller
             .Select(corner => new StripBend(distances[corner.Index], corner.Turn * 180 / Math.PI))
             .OrderBy(bend => bend.AtMm)
             .ToList();
-        return longest is { } most && length > most
-            ? SplitToFit(length, bends, most)
-            : [new FlatStrip(length, bends)];
+        bends = JoinClose(bends, Math.Max(LeastBetweenBends, thickness));
+        if (longest is not { } most)
+        {
+            // The end goes on round the corner it meets its start at.
+            var atSeam = corners.Where(corner => corner.Index == seam)
+                .Select(corner => new StripBend(length, corner.Turn * 180 / Math.PI));
+            return [new FlatStrip(length + OverlapMm, [.. bends, .. atSeam]) { JoinMm = OverlapMm }];
+        }
+        return length > most ? SplitToFit(length, bends, most) : [new FlatStrip(length, bends)];
+    }
+
+    /// <summary>Two corners closer than the wall is thick are bent as one.</summary>
+    private static List<StripBend> JoinClose(List<StripBend> bends, double least)
+    {
+        var joined = new List<StripBend>();
+        foreach (var bend in bends)
+        {
+            if (joined.Count > 0 && bend.AtMm - joined[^1].AtMm < least)
+                joined[^1] = new StripBend((joined[^1].AtMm + bend.AtMm) / 2, joined[^1].Degrees + bend.Degrees);
+            else
+                joined.Add(bend);
+        }
+        return joined;
     }
 
     private static List<PointD> WithoutRepeats(PathD boundary)

@@ -20,14 +20,32 @@ internal sealed record PieceGroup(string Code, Region Shape, double HeightMm, Li
     // Edges this close are the same edge cut twice.
     private const double SameWithin = 0.02;
 
+    private Func<double, Region?>? LetterAt { get; init; }
+
+    // Which piece of its letter it is.
+    private int Index { get; init; }
+
     public PieceUse First => Uses[0];
+
+    /// <summary>The shape once its letter is drawn this many times as high.</summary>
+    public Region ShapeAt(double scale)
+    {
+        if (scale == 1)
+            return Shape;
+        var scaled = Shape.Scale(scale);
+        if (LetterAt?.Invoke(scale * HeightMm)?.Pieces() is not { } pieces || Index >= pieces.Count)
+            return scaled;
+        var drawn = pieces[Index].Move(-pieces[Index].MinX, -pieces[Index].MinY);
+        return AreSame(drawn, scaled, scale * SameWithin) ? drawn : scaled;
+    }
 
     /// <param name="pieceNames">
     /// For each letter, the names of its pieces in the order of <see cref="Region.Pieces"/>.
     /// </param>
     /// <param name="codePrefix">Put in front of every code.</param>
+    /// <param name="letterAt">See <see cref="SignBuildOptions.LetterAt"/>.</param>
     public static List<PieceGroup> Find(SignArtwork artwork, IReadOnlyList<IReadOnlyList<string>>? pieceNames,
-        string codePrefix = "")
+        string codePrefix = "", Func<SignGlyph, double, Region?>? letterAt = null)
     {
         var groups = new List<PieceGroup>();
         for (var glyph = 0; glyph < artwork.Glyphs.Count; glyph++)
@@ -41,29 +59,37 @@ internal sealed record PieceGroup(string Code, Region Shape, double HeightMm, Li
                 var piece = pieces[i];
                 var use = new PieceUse(glyph, drawn.Text, names[i], pieces.Count == 1, piece == body,
                     piece.MinX, piece.MinY);
-                Add(groups, piece.Move(-piece.MinX, -piece.MinY), drawn.HeightMm, use,
-                    $"{codePrefix}{glyph + 1}-{i + 1}");
+                var group = new PieceGroup($"{codePrefix}{glyph + 1}-{i + 1}",
+                    piece.Move(-piece.MinX, -piece.MinY), drawn.HeightMm, [use])
+                {
+                    Index = i,
+                    LetterAt = letterAt is null ? null : height => letterAt(drawn, height),
+                };
+                Add(groups, group);
             }
         }
         return groups;
     }
 
-    public static bool AreSame(Region a, Region b)
+    public static bool AreSame(Region a, Region b) => AreSame(a, b, SameWithin);
+
+    private static bool AreSame(Region a, Region b, double within)
     {
-        var limit = SameWithin * a.Perimeter;
-        return Math.Abs(a.Width - b.Width) <= SameWithin
-            && Math.Abs(a.Height - b.Height) <= SameWithin
+        var limit = within * a.Perimeter;
+        return Math.Abs(a.Width - b.Width) <= within
+            && Math.Abs(a.Height - b.Height) <= within
             && Math.Abs(a.Area - b.Area) <= limit
             && a.Area + b.Area - 2 * a.Intersect(b).Area <= limit;
     }
 
-    private static void Add(List<PieceGroup> groups, Region shape, double height, PieceUse use, string code)
+    private static void Add(List<PieceGroup> groups, PieceGroup added)
     {
-        var same = groups.Find(group => Math.Abs(group.HeightMm - height) < SameWithin && AreSame(group.Shape, shape));
+        var same = groups.Find(group => Math.Abs(group.HeightMm - added.HeightMm) < SameWithin
+            && AreSame(group.Shape, added.Shape));
         if (same is null)
-            groups.Add(new PieceGroup(code, shape, height, [use]));
+            groups.Add(added);
         else
-            same.Uses.Add(use);
+            same.Uses.Add(added.First);
     }
 
     private static IReadOnlyList<string> NamesOf(IReadOnlyList<Region> pieces, IReadOnlyList<string>? given)
