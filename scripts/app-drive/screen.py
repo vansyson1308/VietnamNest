@@ -267,6 +267,11 @@ class AppUnderTest:
     def pick(self, box_name, item, timeout=10, **where):
         """Opens a drop-down and picks an item."""
         self.click(box_name, kind="ComboBox", **where)
+        if isinstance(item, str) and not self.has(item, "ListItem", timeout=1):
+            # Further down a long list: typed in the search box on top of it, as a person would.
+            send_text(item)
+            time.sleep(0.3)
+            self._note(f"gõ tìm {item!r}")
         self.click(item, kind="ListItem", timeout=timeout)
 
     def choose_file(self, title, path):
