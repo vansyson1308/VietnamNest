@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using OpenNest.Data;
+using OpenNest.Desktop;
 using OpenNest.Forms;
 using OpenNest.Geometry;
 
@@ -17,6 +19,11 @@ namespace OpenNest.Translated
         // machines/vietnam/laser-fiber-1530.json
         private static readonly Guid SampleMachine = new("5d1c6a10-1530-4b3e-9a51-0f1530fbe001");
 
+        // No shop here has these controls, and a file for the wrong machine is worse than none. Options
+        // puts them back in the menus; the shop's own machines are under File, Export for the shop's machine.
+        private static readonly string[] ForeignPosts =
+            ["Cincinnati CL-707", "Cincinnati CI Fiber", "Hypertherm Phoenix", "Amada AMNC-F"];
+
         internal static void Prepare() => Prepare(AppDataDirectory.Path, MachineConfigForm.MachineLibraryDirectory);
 
         internal static void Prepare(string settings, string machineLibrary)
@@ -26,6 +33,7 @@ namespace OpenNest.Translated
                 var machine = AddSampleMachine(Path.Combine(settings, "Machines"), machineLibrary);
                 AddNestDefaults(Path.Combine(settings, Path.GetFileName(NestDefaults.DefaultPath)), machine);
                 AddShopRates(Path.Combine(settings, Path.GetFileName(ShopRates.DefaultPath)));
+                HideForeignPosts(Path.Combine(settings, Path.GetFileName(UserSettingsFile.DefaultPath)));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -55,6 +63,18 @@ namespace OpenNest.Translated
                 EdgeSpacing = new Spacing(10, 10, 10, 10),
                 MachineId = machine,
             }.Save(path);
+        }
+
+        private static void HideForeignPosts(string path)
+        {
+            if (!File.Exists(path))
+            {
+                UserSettingsFile.Write(path, new Dictionary<string, string>
+                {
+                    [nameof(Properties.Settings.HiddenPostProcessors)] =
+                        PostProcessorVisibility.FormatHidden(ForeignPosts),
+                });
+            }
         }
 
         private static void AddShopRates(string path)

@@ -31,6 +31,18 @@ public sealed class FirstStartTests : IDisposable
     }
 
     [Fact]
+    public void Prepare_LeavesPostsForMachinesNoShopHereHasOffTheMenus()
+    {
+        FirstStart.Prepare(settings, MachineConfigForm.MachineLibraryDirectory);
+
+        var stored = UserSettingsFile.Read(Path.Combine(settings, "user-settings.json"));
+        var hidden = PostProcessorVisibility.ParseHidden(stored["HiddenPostProcessors"]);
+        var loaded = PostProcessorLoader.Load(PostProcessorLoader.DefaultDirectory).PostProcessors;
+        Assert.NotEmpty(loaded);
+        Assert.Empty(PostProcessorVisibility.Shown(loaded, hidden).Select(post => post.Name));
+    }
+
+    [Fact]
     public void SampleLaser_GivesSheetsSpacingAndWeightInMetricUnits()
     {
         FirstStart.Prepare(settings, MachineConfigForm.MachineLibraryDirectory);
