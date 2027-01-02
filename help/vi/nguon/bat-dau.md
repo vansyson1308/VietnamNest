@@ -33,7 +33,7 @@ App chạy trên Windows 10 và 11, bản 64-bit. Không cần CorelDRAW, không
 3 400 569
 4 550 612
 5 900 184
-6 1333 34
+6 1180 34
 
 1. Tên, địa chỉ, điện thoại, mã số thuế: in ở đầu báo giá và mọi phiếu.
 2. Thông tin chuyển khoản và điều kiện: in ở cuối báo giá. [[Dùng câu mẫu]] điền sẵn vài dòng để sửa lại.
@@ -57,8 +57,8 @@ Chi tiết từng bước ở [Làm biển chữ nổi](lam-bien.html). Xưởng
 
 !! trang-chu.png | Trang chủ khi đã có đơn
 1 250 326
-2 962 276
-3 962 492
+2 952 276
+3 952 492
 
 1. [[Đơn gần đây]], lọc theo trạng thái. Bấm đúp để mở.
 2. [[Sắp đến hạn giao]]: đơn trễ và đơn phải giao trong 7 ngày tới.

@@ -2,14 +2,14 @@ Tên: Bảng giá và lãi lỗ
 Ngắn: Bảng giá và lãi lỗ
 Tóm: Sửa giá theo xưởng, thử ngay trên một biển mẫu, hiểu lãi lỗ tính từ đâu.
 
-!! bang-gia-sua.png | Trang Bảng giá, đang sửa giá một tấm
+!! bang-gia-sua.png | Trang Bảng giá
 1 240 186
 2 240 234
-3 709 617
-4 1060 180
-5 1206 34
-6 1115 102
-7 886 34
+3 695 332
+4 1046 180
+5 1195 34
+6 1103 102
+7 874 34
 
 1. Bảy nhóm giá: [[Tấm]], [[Thành chữ]], [[LED và nguồn]], [[Công thợ]], [[Giá bán biển]], [[Giá cắt laser]], [[Chung]].
 2. Tìm dòng, [[Thêm dòng]], [[Xoá dòng]].

@@ -7,7 +7,7 @@ Tóm: Tấm thừa có mã, có kệ, đơn sau tự dùng trước.
 2 240 202
 3 1138 314
 4 1138 426
-5 1237 34
+5 1177 34
 6 923 639
 
 1. [[Trong kho]] và [[Đã dùng]].
@@ -32,7 +32,7 @@ Ghi mã lên tấm ngay lúc đó bằng bút dầu, hoặc in tem dán.
 2 32 152
 3 32 231
 4 32 517
-5 392 608
+5 372 608
 
 1. Vật liệu.
 2. [[Hình chữ nhật]] hoặc [[Hình chữ L]].

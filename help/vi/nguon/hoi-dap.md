@@ -72,8 +72,8 @@ App rải theo bước LED và báo chỗ module không vừa. Số khởi đầ
 
 !! gioi-thieu.png | Cửa sổ Giới thiệu, bản dùng thử
 1 20 222
-2 376 224
-3 210 343
+2 370 224
+3 204 343
 
 1. Mã máy. Gửi mã này cho nơi bán.
 2. [[Nhập khoá bản quyền]]: dán cả dòng bắt đầu bằng `VN1-`. Không cần mạng.

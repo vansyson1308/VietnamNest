@@ -41,8 +41,8 @@ Kéo thanh cuộn bên trái xuống để chọn màu, vật liệu, module LED
 Bấm [[Nhập logo]], hoặc kéo file vào trang. App đọc DXF, DWG, SVG, PDF, AI. File CorelDRAW thì trong Corel xuất ra SVG hoặc PDF trước.
 
 !! bien-logo.png | Nhập logo: gõ chiều cao thật
-1 628 340
-2 628 398
+1 22 376
+2 20 421
 
 1. [[Cao thật cả hình]]: gõ chiều cao logo trên biển. Nhiều file không ghi cỡ thật, nên luôn kiểm ô này.
 2. Tích ô này khi logo có nhiều màu dán chồng lên nhau, mỗi màu cắt riêng.
@@ -54,7 +54,7 @@ App đo từng nét và từng dấu. Chữ tô đỏ là không làm được t
 !! bien-chon-chu.png | Bấm vào một chữ để xem số đo của chữ đó
 cat 550 100 498 597
 1 800 412
-2 588 668
+2 766 669
 
 1. Bấm vào một chữ.
 2. Dòng dưới cùng ghi cỡ chữ, nét hẹp nhất, số LED, mét thành, và chữ phải cao bao nhiêu thì làm được.
@@ -93,7 +93,7 @@ Bấm [[Xếp tấm]]. Máy tính xếp vài giây tới vài chục giây cho m
 
 !! bien-tam.png | Thẻ Tấm sau khi xếp xong
 cat 550 100 498 440
-1 575 158
+1 905 158
 2 920 300
 3 963 156
 
@@ -112,10 +112,10 @@ Các biển trong cùng một đơn xếp chung tấm. Trong kho có tấm thừ
 ## 7. Xuất file cắt {#xuat-file}
 
 !! bien-xuat-file.png | Chọn máy cho từng vật liệu
-1 24 144
-2 24 178
-3 24 366
-4 536 497
+1 280 112
+2 20 177
+3 24 364
+4 535 495
 
 1. Dạng file cho máy cắt vật liệu này. App nhớ cho lần sau.
 2. Tích khi trên máy, cạnh dài của tấm nằm theo trục Y. Bàn 1325 thường như vậy.
@@ -133,7 +133,7 @@ Bấm [[Đã cắt xong]]. Bỏ dấu ở tấm không giữ. Đơn chuyển san
 ## Chỉnh kỹ hơn {#chinh-ky}
 
 !! bien-chinh-ky.png | Phần Chỉnh kỹ hơn, kéo xuống dưới cùng bên trái
-cat 224 100 326 585
+cat 224 113 326 572
 
 Để trống là app tự tính. Chỉ sửa khi có lý do.
 

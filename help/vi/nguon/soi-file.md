@@ -5,13 +5,13 @@ Tóm: App tìm nét hở, nét trùng, sai cỡ, chữ chưa chuyển đường 
 Một nét hở hay hai nét đè nhau là đủ hỏng chi tiết. Mở thẻ [[Soi file]] trong trang Báo giá laser trước khi báo giá.
 
 !! laser-soi.png | Thẻ Soi file
-1 243 138
-2 576 138
-3 757 138
+1 224 138
+2 556 138
+3 736 138
 4 438 407
-5 665 288
-6 665 454
-7 665 620
+5 652 288
+6 652 454
+7 650 620
 
 1. File đang xem.
 2. [[File cần xem tiếp]]: nhảy qua các file còn lỗi, bỏ qua file sạch.

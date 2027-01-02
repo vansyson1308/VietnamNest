@@ -19,8 +19,8 @@ App đoán vật liệu, độ dày, số lượng từ tên file. Ví dụ `m�
 
 !! laser-file.png | Mỗi hình trong file thành một dòng
 1 226 242
-2 401 149
-3 242 607
+2 389 149
+3 228 607
 4 1009 593
 5 1009 250
 
@@ -49,9 +49,9 @@ Chấn, sơn, vận chuyển: bấm [[Thêm việc khác]].
 ## 4. Xếp tấm {#xep-tam}
 
 !! laser-tam.png | Thẻ Tấm cắt sau khi xếp
-1 243 138
-2 787 138
-3 232 655
+1 228 138
+2 774 138
+3 219 655
 4 1009 593
 
 1. Xem từng tấm. App ghi khổ tấm, số chi tiết, mét cắt, số lỗ đột.
@@ -72,12 +72,12 @@ Chấn, sơn, vận chuyển: bấm [[Thêm việc khác]].
 ## 6. Khách chốt thì xuất file {#xuat}
 
 !! laser-xuat-file.png | Chọn máy cho từng vật liệu
-1 24 116
-2 24 336
-3 24 381
-4 455 491
+1 280 113
+2 24 364
+3 20 409
+4 535 536
 
-1. Dạng file cho máy cắt vật liệu này. Dòng chữ nhỏ ghi dạng đó dùng cho phần mềm nào.
+1. Dạng file cho máy cắt vật liệu này. Dòng chữ nhỏ ghi dạng đó dùng cho phần mềm nào. Bàn máy dài theo trục Y thì tích [[Cạnh dài tấm nằm dọc theo trục Y]].
 2. Thư mục hoặc USB.
 3. In kèm phiếu cắt: hình từng tấm có đánh số, để thợ đứng máy đánh dấu.
 4. [[Xuất file]]. Đơn chuyển sang [[Đang làm]].

@@ -8,10 +8,10 @@ Hầu hết đơn không cần cửa sổ này. Nút [[Xếp tấm]] ở trang L
 
 !! nang-cao.png | Cửa sổ xếp tấm nâng cao
 1 24 148
-2 52 100
-3 382 50
+2 95 100
+3 310 66
 4 440 200
-5 24 605
+5 72 605
 
 1. Nhập bản vẽ vào danh sách.
 2. Danh sách bản vẽ và danh sách tấm.
