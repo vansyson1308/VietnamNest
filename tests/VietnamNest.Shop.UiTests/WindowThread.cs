@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using OpenNest.Product;
 
@@ -14,6 +15,9 @@ internal static class WindowThread
     /// <summary>What failed while windows handled messages, where a test cannot catch it.</summary>
     [ThreadStatic]
     private static Exception? crash;
+
+    /// <summary>The last place a test waited at, to say where one got stuck.</summary>
+    private static string lastWait = "";
 
     public static void Run(Action test)
     {
@@ -36,13 +40,15 @@ internal static class WindowThread
         };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(LongestSeconds)), "The test is stuck, probably behind a dialog.");
+        Assert.True(thread.Join(TimeSpan.FromSeconds(LongestSeconds)), $"Stuck after {lastWait}.");
         failure?.Throw();
     }
 
     /// <summary>Lets windows paint and background results arrive until the condition holds.</summary>
-    public static void WaitUntil(Func<bool> condition, int seconds = 30)
+    public static void WaitUntil(Func<bool> condition, int seconds = 30,
+        [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
     {
+        lastWait = $"{Path.GetFileName(file)}:{line}";
         var until = DateTime.UtcNow.AddSeconds(seconds);
         while (!condition())
         {

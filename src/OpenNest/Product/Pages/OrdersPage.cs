@@ -15,7 +15,7 @@ namespace OpenNest.Product.Pages;
 /// <summary>Every order: find one, see what it is worth, move it along, print its papers again.</summary>
 internal sealed class OrdersPage : ShopPage
 {
-    private const int DetailWidth = 380;
+    private const int DetailWidth = 372;
     private const int WaitWhileTyping = 250;
 
     /// <summary>More rows than anyone scrolls through; filling thousands would hold the window up.</summary>
@@ -26,7 +26,7 @@ internal sealed class OrdersPage : ShopPage
     private readonly BackgroundRead orderRead;
     private readonly BackgroundRead work;
     private readonly BackgroundRead printing;
-    private readonly TextField search = new("Tìm số đơn, tên khách, điện thoại, tên biển");
+    private readonly TextField search = new("Tìm số đơn, tên khách, điện thoại, tên biển") { Icon = IconKind.Search };
     private readonly ChoiceBox status = new() { Width = 180 };
     private readonly QuietButton bin = new("Đơn đã xoá", IconKind.Trash);
     private readonly ShopGrid list = new();
@@ -110,9 +110,9 @@ internal sealed class OrdersPage : ShopPage
     private void BuildList()
     {
         list.Dock = DockStyle.Fill;
+        list.RowTemplate.Height = CustomerCell.RowHeight;
         list.AddText("number", "Số đơn", 116);
-        list.AddText("customer", "Khách", 110, fill: 10);
-        list.AddText("title", "Nội dung", 110, fill: 11);
+        list.AddPainted("customer", "Khách và nội dung", 200, CustomerCell.Draw, fill: 10);
         list.AddText("total", "Tổng tiền", 120, isRight: true);
         list.AddText("due", "Hạn giao", 100);
         list.AddPainted("status", "Trạng thái", 124, (graphics, box, tag) =>
@@ -181,7 +181,7 @@ internal sealed class OrdersPage : ShopPage
         var today = DateOnly.FromDateTime(DateTime.Today);
         foreach (var order in found.Orders.Take(MostShown))
         {
-            var row = list.AddRow(order, order.Number, StatusText.CustomerOf(order), order.Title,
+            var row = list.AddRow(order, order.Number, StatusText.CustomerOf(order),
                 VietnameseMoney.Format(order.TotalVnd), DueOf(order, today), StatusText.Of(order.Status));
             row.Cells["due"].ToolTipText = order.DueOn?.ToString("dd/MM/yyyy") ?? "";
             if (IsLate(order, today))

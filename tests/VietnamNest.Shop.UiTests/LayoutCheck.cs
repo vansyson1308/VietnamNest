@@ -18,8 +18,13 @@ internal static class LayoutCheck
 
     private static void Visit(Control parent, List<string> problems)
     {
-        if (!parent.Visible || parent is DataGridView or Toast)
+        if (!parent.Visible || parent is Toast)
             return;
+        if (parent is DataGridView grid)
+        {
+            CheckColumns(grid, problems);
+            return;
+        }
         CheckText(parent, problems);
         var children = parent.Controls.Cast<Control>().Where(IsShown).ToList();
         foreach (var child in children)
@@ -31,6 +36,23 @@ internal static class LayoutCheck
         {
             foreach (var other in children.Skip(i + 1).Where(other => Overlap(children[i], other)))
                 problems.Add($"{PathOf(children[i])} {children[i].Bounds} covers {PathOf(other)} {other.Bounds}");
+        }
+    }
+
+    /// <summary>Every column is in view without scrolling sideways, and its title is not cut off.</summary>
+    private static void CheckColumns(DataGridView grid, List<string> problems)
+    {
+        var width = grid.Columns.GetColumnsWidth(DataGridViewElementStates.Visible);
+        if (width > grid.DisplayRectangle.Width + 1)
+            problems.Add($"{PathOf(grid)} has {width} px of columns in {grid.DisplayRectangle.Width}");
+        if (!grid.ColumnHeadersVisible)
+            return;
+        foreach (DataGridViewColumn column in grid.Columns)
+        {
+            var style = grid.ColumnHeadersDefaultCellStyle;
+            var needed = TextRenderer.MeasureText(column.HeaderText, style.Font).Width + style.Padding.Horizontal;
+            if (needed > column.Width)
+                problems.Add($"{PathOf(grid)} column \"{column.HeaderText}\" is {column.Width} and needs {needed}");
         }
     }
 

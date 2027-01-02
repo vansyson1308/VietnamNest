@@ -15,10 +15,12 @@ internal class InputBox : UserControl
 {
     private const int SidePadding = 10;
     private const int ErrorGap = 4;
+    private const int IconSize = 16;
 
     private readonly string unit;
     private string? error;
     private int fieldHeight = Theme.FieldHeight;
+    private IconKind? icon;
 
     public InputBox(string unit = "")
     {
@@ -48,6 +50,17 @@ internal class InputBox : UserControl
     {
         get => Input.PlaceholderText;
         set => Input.PlaceholderText = value;
+    }
+
+    /// <summary>Drawn at the left inside the frame, such as the glass of a search field.</summary>
+    public IconKind? Icon
+    {
+        set
+        {
+            icon = value;
+            PlaceInput();
+            Invalidate();
+        }
     }
 
     /// <summary>What is wrong with the value, or null. Setting it changes the control's height.</summary>
@@ -127,6 +140,11 @@ internal class InputBox : UserControl
         var frame = new Rectangle(0, 0, Width, fieldHeight);
         var border = error is not null ? Theme.Problem : Input.Focused ? Theme.Accent : Theme.FieldBorder;
         Painting.Box(graphics, frame, Input.BackColor, border);
+        if (icon is { } kind)
+        {
+            Icons.Draw(graphics, kind, new RectangleF(SidePadding, (fieldHeight - IconSize) / 2f, IconSize, IconSize),
+                Theme.Muted);
+        }
         if (unit.Length > 0)
         {
             var box = new Rectangle(Width - UnitWidth() - SidePadding, 0, UnitWidth(), fieldHeight);
@@ -153,10 +171,11 @@ internal class InputBox : UserControl
     private void PlaceInput()
     {
         var right = unit.Length == 0 ? SidePadding : UnitWidth() + SidePadding + 4;
-        var width = System.Math.Max(10, Width - SidePadding - right);
+        var left = icon is null ? SidePadding : SidePadding + IconSize + 6;
+        var width = System.Math.Max(10, Width - left - right);
         if (Input.Multiline)
-            Input.SetBounds(SidePadding, 8, width, fieldHeight - 16);
+            Input.SetBounds(left, 8, width, fieldHeight - 16);
         else
-            Input.SetBounds(SidePadding, (fieldHeight - Input.PreferredHeight) / 2, width, Input.PreferredHeight);
+            Input.SetBounds(left, (fieldHeight - Input.PreferredHeight) / 2, width, Input.PreferredHeight);
     }
 }

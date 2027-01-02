@@ -17,7 +17,7 @@ internal sealed class OffcutsPage : ShopPage
     private readonly BackgroundRead read;
     private readonly BackgroundRead work;
     private readonly BackgroundRead printing;
-    private readonly TextField search = new("Tìm mã tấm, vật liệu, kệ, số đơn");
+    private readonly TextField search = new("Tìm mã tấm, vật liệu, kệ, số đơn") { Icon = IconKind.Search };
     private readonly ChoiceBox material = new() { Width = 260 };
     private readonly TabStrip view = new();
     private readonly ShopGrid list = new() { MultiSelect = true };
