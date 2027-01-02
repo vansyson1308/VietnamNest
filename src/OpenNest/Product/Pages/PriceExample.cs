@@ -34,7 +34,7 @@ internal sealed class PriceExample(ShopSession session)
     public static string SignTitle => $"Biển \"{Text}\", chữ cao {LetterHeight:0} mm";
     public static string CuttingTitle => "Cắt 20 mặt bích 200 × 200, thép 3 mm";
 
-    /// <summary>Every way of selling the sign, then its cost. What the typing changed shows the old amount too.</summary>
+    /// <summary>Every way of selling the sign, then its cost. Changed amounts show the old one too.</summary>
     public IReadOnlyList<AmountRow> ForSign(PriceBook edited, string constructionId, CustomerKind customer)
     {
         var sign = BuildOf(constructionId);

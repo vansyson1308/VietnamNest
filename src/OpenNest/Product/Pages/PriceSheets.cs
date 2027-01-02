@@ -376,7 +376,7 @@ internal static class PriceSheets
                 (current, value) => current with { RushPercent = value }),
             Percent("Hao hụt tấm", book.WastePercent, "% diện tích chi tiết", 0, 500,
                 (current, value) => current with { WastePercent = value }),
-            Percent("Cộng vào giá tấm khi bán kèm cắt", book.MaterialMarkupPercent, "%", 0, 500,
+            Percent("Cộng vào giá tấm khi bán kèm cắt", book.MaterialMarkupPercent, "% giá tấm", 0, 500,
                 (current, value) => current with { MaterialMarkupPercent = value }),
             Percent("Chi phí chung: thuê xưởng, điện, hao máy", book.OverheadPercent, "% giá vốn trực tiếp", 0, 500,
                 (current, value) => current with { OverheadPercent = value }),
