@@ -2,9 +2,9 @@
  {
   "name": "nhanh",
   "failure": null,
-  "seconds": 24.3,
+  "seconds": 30.2,
   "notes": [
-   "4 thao tác, 18.0 s từ lúc mở app, BG-2701-001 Báo giá.pdf"
+   "4 thao tác, 22.8 s từ lúc mở app, BG-2701-001 Báo giá.pdf"
   ],
   "runs": [
    {
@@ -17,19 +17,19 @@
     "times": [
      [
       "mở app",
-      1.71
+      2.33
      ],
      [
       "tính giá",
-      1.21
+      2.74
      ],
      [
       "xếp tấm",
-      8.83
+      10.78
      ],
      [
       "ra PDF báo giá",
-      0.48
+      0.02
      ]
     ]
    }
@@ -51,7 +51,7 @@
     "CÀ PHÊ MINH ANH",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ M có khe chỉ rộng 1.4 mm, dao 3 mm không lọt. Cắt bằng laser, hoặc chữ phải cao từ 650 mm.",
+    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn.",
     "Font Arial Bold",
     "Ghi file cho máy cắt vào USB hoặc thư mục.",
     "Giá bán",
@@ -84,7 +84,7 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 3.145.000 đ. Theo cm chiều cao chữ 4.320.000 đ. Theo chữ 2.780.000 đ. Theo giá vốn cộng lãi 2.605.000 đ",
+    "Theo m² khung bao 3.145.000 đ. Theo cm chiều cao chữ 4.320.000 đ. Theo chữ 2.780.000 đ. Theo giá vốn cộng lãi 2.764.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -127,7 +127,7 @@
     "CÀ PHÊ MINH ANH",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ M có khe chỉ rộng 1.4 mm, dao 3 mm không lọt. Cắt bằng laser, hoặc chữ phải cao từ 650 mm.",
+    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn.",
     "Font Arial Bold",
     "Ghi file cho máy cắt vào USB hoặc thư mục.",
     "Giá bán",
@@ -160,7 +160,7 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 3.145.000 đ. Theo cm chiều cao chữ 4.320.000 đ. Theo chữ 2.780.000 đ. Theo giá vốn cộng lãi 2.605.000 đ",
+    "Theo m² khung bao 3.145.000 đ. Theo cm chiều cao chữ 4.320.000 đ. Theo chữ 2.780.000 đ. Theo giá vốn cộng lãi 2.764.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -192,11 +192,11 @@
  {
   "name": "bien",
   "failure": null,
-  "seconds": 81.1,
+  "seconds": 98.7,
   "notes": [
-   "2 file cắt: 01F5T01.dxf, 01M3T01.dxf",
-   "đơn sau dùng tấm: ['42e0be21aa344fac87f843b7b0cafe91', 'b7edb00c2c5042a9abc3b8980a6d8c73', None]",
-   "22 thao tác cả luồng, handle (89, 322), 219 MB"
+   "3 file cắt: 01F5T01.dxf, 01M3T01.dxf, DOC TRUOC KHI CAT.txt",
+   "đơn sau dùng tấm: ['c2816d2dbc544ca9a310265ecaefb4d4', '7a0ecaddef0343038182258e37f070fa', None]",
+   "22 thao tác cả luồng, handle (89, 324), 246 MB"
   ],
   "runs": [
    {
@@ -227,35 +227,35 @@
     "times": [
      [
       "mở app",
-      0.52
+      0.77
      ],
      [
       "tính giá",
-      1.26
+      5.13
      ],
      [
       "xếp tấm",
-      23.31
+      23.59
      ],
      [
       "ra PDF báo giá",
-      0.04
+      0.87
      ],
      [
       "ghi file",
-      0.22
+      0.47
      ],
      [
       "tính giá",
-      0.79
+      0.54
      ],
      [
       "xếp tấm",
-      8.17
+      12.67
      ],
      [
       "ra PDF báo giá",
-      0.02
+      0.05
      ]
     ]
    }
@@ -359,7 +359,7 @@
     "Close",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
+    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 410 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 340 mm, hoặc dùng module dài không quá 30 mm, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
     "Font Arial Bold",
     "Giá bán",
     "Giá mẫu, sửa ở trang Bảng giá.",
@@ -390,7 +390,7 @@
     "System",
     "Số bộ giống nhau",
     "TRÀ SỮA NGỌC ÁNH",
-    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 2.733.000 đ",
+    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 2.906.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -413,6 +413,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "0/4-xep-tam": [
@@ -430,7 +431,7 @@
     "Close",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
+    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 410 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 340 mm, hoặc dùng module dài không quá 30 mm, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
     "Font Arial Bold",
     "Giá bán",
     "Giá mẫu, sửa ở trang Bảng giá.",
@@ -463,7 +464,7 @@
     "System",
     "Số bộ giống nhau",
     "TRÀ SỮA NGỌC ÁNH",
-    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.018.000 đ",
+    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.230.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -504,7 +505,7 @@
     "Close",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
+    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 410 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 340 mm, hoặc dùng module dài không quá 30 mm, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
     "Font Arial Bold",
     "Ghi file cho máy cắt vào USB hoặc thư mục.",
     "Giá bán",
@@ -538,7 +539,7 @@
     "System",
     "Số bộ giống nhau",
     "TRÀ SỮA NGỌC ÁNH",
-    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.018.000 đ",
+    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.230.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -572,7 +573,7 @@
     "Biển 1: TRÀ SỮA NGỌC ÁNH",
     "Báo giá laser",
     "Bảng giá",
-    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-bien-33nrktk8\\a\\xuong\\file-cat\\BG-2701-001",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-bien-x3tc3i__\\a\\xuong\\file-cat\\BG-2701-001",
     "Cao chữ dòng 1",
     "Cao thật cả hình",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
@@ -586,7 +587,7 @@
     "Có tấm nền phía sau chữ",
     "Cạnh dài tấm nằm dọc theo trục Y",
     "Cả đơn",
-    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
+    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 410 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 340 mm, hoặc dùng module dài không quá 30 mm, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
     "Font Arial Bold",
     "Formex 5 mm, 1 tấm",
     "Ghi file cho máy cắt vào USB hoặc thư mục.",
@@ -627,7 +628,7 @@
     "System",
     "Số bộ giống nhau",
     "TRÀ SỮA NGỌC ÁNH",
-    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.018.000 đ",
+    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.230.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -676,7 +677,7 @@
     "Close",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
+    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 410 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 340 mm, hoặc dùng module dài không quá 30 mm, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
     "Font Arial Bold",
     "Giá bán",
     "Giá mẫu, sửa ở trang Bảng giá.",
@@ -709,7 +710,7 @@
     "System",
     "Số bộ giống nhau",
     "TRÀ SỮA NGỌC ÁNH",
-    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.018.000 đ",
+    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.230.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -757,9 +758,9 @@
     "Close",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
+    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 410 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 340 mm, hoặc dùng module dài không quá 30 mm, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
     "Font Arial Bold",
-    "Formex 5 mm, tấm 1: 475 x 1220 mm, khoảng 26.281 đ",
+    "Formex 5 mm, tấm 1: 2440 x 175 mm, khoảng 19.365 đ",
     "Giá bán",
     "Giá mẫu, sửa ở trang Bảng giá.",
     "Giảm giá, VAT, hẹn giao",
@@ -778,7 +779,7 @@
     "Lắp đặt, khung sắt...",
     "Mica sáng mặt, chân formex",
     "Mica trắng sữa 3 mm, 1220 x 2440 mm: 17 chi tiết, dùng 19% tấm, cắt 21.3 m",
-    "Mica trắng sữa 3 mm, tấm 1: 1500 x 1220 mm, khoảng 548.361 đ",
+    "Mica trắng sữa 3 mm, tấm 1: 1375 x 1220 mm, khoảng 502.664 đ",
     "Minimize",
     "Module LED",
     "Mặt chữ",
@@ -791,7 +792,7 @@
     "System",
     "Số bộ giống nhau",
     "TRÀ SỮA NGỌC ÁNH",
-    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.018.000 đ",
+    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.230.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -835,7 +836,7 @@
     "Close",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
+    "Dấu của chữ À, Ọ, Á quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 410 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn. Chữ Ữ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 340 mm, hoặc dùng module dài không quá 30 mm, hoặc chọn kiểu chữ không đèn. Dấu ngã của chữ Ữ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
     "Font Arial Bold",
     "Giá bán",
     "Giá mẫu, sửa ở trang Bảng giá.",
@@ -869,7 +870,7 @@
     "System",
     "Số bộ giống nhau",
     "TRÀ SỮA NGỌC ÁNH",
-    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.018.000 đ",
+    "Theo m² khung bao 4.320.000 đ. Theo cm chiều cao chữ 4.680.000 đ. Theo chữ 3.080.000 đ. Theo giá vốn cộng lãi 3.230.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -897,7 +898,7 @@
     "Ẩn giá vốn (F8)"
    ],
    "0/10-kho": [
-    "2 tấm, khoảng 574.642 đ",
+    "2 tấm, khoảng 522.029 đ",
     "Báo giá laser",
     "Bảng giá",
     "Close",
@@ -995,7 +996,7 @@
     "System",
     "Số bộ giống nhau",
     "T-001: 2 chi tiết, dùng 5% tấm, cắt 3.1 m",
-    "Theo m² khung bao 377.000 đ. Theo cm chiều cao chữ 720.000 đ. Theo chữ 530.000 đ. Theo giá vốn cộng lãi 654.000 đ",
+    "Theo m² khung bao 377.000 đ. Theo cm chiều cao chữ 720.000 đ. Theo chữ 530.000 đ. Theo giá vốn cộng lãi 832.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -1004,7 +1005,7 @@
     "Tên khách",
     "Tấm",
     "Tấm đang xem",
-    "Tổng 792.000 đ",
+    "Tổng 915.200 đ",
     "Tự đặt giá",
     "Vertical",
     "VietnamNest",
@@ -1022,7 +1023,7 @@
    ],
    "0/12-don-hang": [
     "BG-2701-002",
-    "Biển “AN”, Mica sáng mặt, chân formex, 2 chữ cao 300 mm, khung 572 x 300 mm 720.000 đ, Thuế GTGT 10% 72.000 đ, Tổng cộng 792.000 đ, Giá vốn 457.281 đ, Lãi trước thuế 262.719 đ (36%), Tính bằng giá mẫu",
+    "Biển “AN”, Mica sáng mặt, chân formex, 2 chữ cao 300 mm, khung 572 x 300 mm 832.000 đ, Thuế GTGT 10% 83.200 đ, Tổng cộng 915.200 đ, Giá vốn 582.095 đ, Lãi trước thuế 249.905 đ (30%), Tính bằng giá mẫu",
     "Báo giá laser",
     "Bảng giá",
     "Chưa có số điện thoại",
@@ -1074,11 +1075,11 @@
  {
   "name": "laser",
   "failure": null,
-  "seconds": 65.6,
+  "seconds": 73.6,
   "notes": [
    "BG-2701-001 Báo giá.pdf",
-   "21 thao tác, file: ['01I1T01.dxf', '01T3T01.dxf', '01T5T01.dxf', 'Phieu cat BG-2701-001.pdf']",
-   "handle (120, 228), 211 MB"
+   "21 thao tác, file: ['01I1T01.dxf', '01T3T01.dxf', '01T5T01.dxf', 'DOC TRUOC KHI CAT.txt', 'Phieu cat BG-2701-001.pdf']",
+   "handle (119, 224), 198 MB"
   ],
   "runs": [
    {
@@ -1108,26 +1109,26 @@
     "times": [
      [
       "mở app",
-      0.39
+      0.71
      ],
      [
       "đọc file",
-      0.32
+      0.6
      ],
      [
       "xếp tấm",
-      11.98
+      10.31
      ],
      [
       "ra PDF",
-      0.05
+      0.03
      ]
     ]
    }
   ],
   "texts": {
    "0/1-da-doc": [
-    "1.040.765 đ",
+    "1.125.152 đ",
     "5 file không dùng được, không có trong giá. Bấm vào dòng đỏ để xem lý do. Còn 4 điều cần xem. Bấm vào đây để đọc.",
     "Báo giá laser",
     "Báo giá mới",
@@ -1151,11 +1152,11 @@
     "Close",
     "Các chi tiết cần cắt",
     "Còn 1 dòng chưa đủ vật liệu, độ dày. Xem dòng tô đỏ.",
-    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. Chiết khấu 7.5% -76.715. VAT 10% 94.615",
+    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. VAT 10% 102.287",
     "Dán số lượng từ Excel",
     "File hỏng hoặc lưu kiểu lạ, không đọc được. Mở bằng phần mềm đã vẽ rồi lưu lại DXF bản 2000 hoặc 2004.",
     "Giới thiệu",
-    "Gồm VAT 10%, lãi chừng 120.016 đ (13%)",
+    "Gồm VAT 10%, lãi chừng 216.698 đ (21%)",
     "Hướng dẫn",
     "Hẹn giao",
     "Kho tấm thừa",
@@ -1256,7 +1257,7 @@
     "Độ dày"
    ],
    "0/2-chon-vat-lieu": [
-    "1.045.624 đ",
+    "1.130.404 đ",
     "3 dòng đoán theo tên file, ô tô vàng. Xem lại rồi bấm Đúng hết.",
     "5 file không dùng được, không có trong giá. Bấm vào dòng đỏ để xem lý do. Còn 5 điều cần xem. Bấm vào đây để đọc.",
     "Báo giá laser",
@@ -1279,10 +1280,11 @@
     "Chỉ lưu",
     "Close",
     "Các chi tiết cần cắt",
-    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Thép SS400 3 mm, phần dùng cộng 15% hao hụt 2.475. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. Chiết khấu 7.5% -77.073. VAT 10% 95.057",
+    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Thép SS400 3 mm, phần dùng cộng 15% hao hụt 2.475. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. VAT 10% 102.764",
     "Dán số lượng từ Excel",
+    "File hỏng hoặc lưu kiểu lạ, không đọc được. Mở bằng phần mềm đã vẽ rồi lưu lại DXF bản 2000 hoặc 2004.",
     "Giới thiệu",
-    "Gồm VAT 10%, lãi chừng 121.514 đ (13%)",
+    "Gồm VAT 10%, lãi chừng 218.657 đ (21%)",
     "Hướng dẫn",
     "Hẹn giao",
     "Kho tấm thừa",
@@ -1384,7 +1386,7 @@
     "Độ dày"
    ],
    "0/3-soi": [
-    "1.045.624 đ",
+    "1.130.404 đ",
     "3 dòng đoán theo tên file, ô tô vàng. Xem lại rồi bấm Đúng hết.",
     "Báo giá laser",
     "Báo giá mới",
@@ -1395,15 +1397,16 @@
     "Chỉ lưu",
     "Chỉnh",
     "Close",
-    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Thép SS400 3 mm, phần dùng cộng 15% hao hụt 2.475. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. Chiết khấu 7.5% -77.073. VAT 10% 95.057",
+    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Thép SS400 3 mm, phần dùng cộng 15% hao hụt 2.475. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. VAT 10% 102.764",
     "Cỡ thật",
     "Cỡ thật của hình",
     "Dán số lượng từ Excel",
     "File cần xem tiếp",
+    "File hỏng hoặc lưu kiểu lạ, không đọc được. Mở bằng phần mềm đã vẽ rồi lưu lại DXF bản 2000 hoặc 2004.",
     "File sạch, cắt được.",
     "File đang xem",
     "Giới thiệu",
-    "Gồm VAT 10%, lãi chừng 121.514 đ (13%)",
+    "Gồm VAT 10%, lãi chừng 218.657 đ (21%)",
     "Hoặc gõ bề ngang thật",
     "Hướng dẫn",
     "Hẹn giao",
@@ -1439,7 +1442,7 @@
    ],
    "0/4-cho-ho": [
     "1 chỗ cần xem",
-    "1.045.624 đ",
+    "1.130.404 đ",
     "3 dòng đoán theo tên file, ô tô vàng. Xem lại rồi bấm Đúng hết.",
     "Báo giá laser",
     "Báo giá mới",
@@ -1450,14 +1453,14 @@
     "Chỉ lưu",
     "Chỉnh",
     "Close",
-    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Thép SS400 3 mm, phần dùng cộng 15% hao hụt 2.475. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. Chiết khấu 7.5% -77.073. VAT 10% 95.057",
+    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Thép SS400 3 mm, phần dùng cộng 15% hao hụt 2.475. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. VAT 10% 102.764",
     "Cỡ thật",
     "Cỡ thật của hình",
     "Dán số lượng từ Excel",
     "File cần xem tiếp",
     "File đang xem",
     "Giới thiệu",
-    "Gồm VAT 10%, lãi chừng 121.514 đ (13%)",
+    "Gồm VAT 10%, lãi chừng 218.657 đ (21%)",
     "Hoặc gõ bề ngang thật",
     "Hướng dẫn",
     "Hẹn giao",
@@ -1494,7 +1497,7 @@
     "Đơn hàng"
    ],
    "0/4-sau-noi": [
-    "1.072.354 đ",
+    "1.159.301 đ",
     "4 dòng đoán theo tên file, ô tô vàng. Xem lại rồi bấm Đúng hết.",
     "Báo giá laser",
     "Báo giá mới",
@@ -1505,7 +1508,7 @@
     "Chỉ lưu",
     "Chỉnh",
     "Close",
-    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 293.700. Thép SS400 3 mm, phần dùng cộng 15% hao hụt 2.475. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. Chiết khấu 7.5% -79.043. VAT 10% 97.487",
+    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 293.700. Thép SS400 3 mm, phần dùng cộng 15% hao hụt 2.475. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. VAT 10% 105.391",
     "Cỡ thật",
     "Cỡ thật của hình",
     "Dán số lượng từ Excel",
@@ -1513,7 +1516,7 @@
     "File sạch, cắt được.",
     "File đang xem",
     "Giới thiệu",
-    "Gồm VAT 10%, lãi chừng 125.689 đ (13%)",
+    "Gồm VAT 10%, lãi chừng 226.420 đ (21%)",
     "Hoặc gõ bề ngang thật",
     "Hướng dẫn",
     "Hẹn giao",
@@ -1549,7 +1552,7 @@
     "Đơn hàng"
    ],
    "0/5-san-sang": [
-    "1.072.354 đ",
+    "1.159.301 đ",
     "Báo giá laser",
     "Báo giá mới",
     "Bảng giá",
@@ -1559,7 +1562,7 @@
     "Chỉ lưu",
     "Chỉnh",
     "Close",
-    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 293.700. Thép SS400 3 mm, phần dùng cộng 15% hao hụt 2.475. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. Chiết khấu 7.5% -79.043. VAT 10% 97.487",
+    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 293.700. Thép SS400 3 mm, phần dùng cộng 15% hao hụt 2.475. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. VAT 10% 105.391",
     "Cỡ thật",
     "Cỡ thật của hình",
     "Dán số lượng từ Excel",
@@ -1567,7 +1570,7 @@
     "File sạch, cắt được.",
     "File đang xem",
     "Giới thiệu",
-    "Gồm VAT 10%, lãi chừng 125.689 đ (13%)",
+    "Gồm VAT 10%, lãi chừng 226.420 đ (21%)",
     "Hoặc gõ bề ngang thật",
     "Hướng dẫn",
     "Hẹn giao",
@@ -1605,7 +1608,7 @@
    ],
    "0/6-tam": [
     "1250 × 2500 mm, 21 chi tiết, cắt 14.7 m, 77 lỗ đột. Bấm vào chi tiết để xem tên.",
-    "5.143.725 đ",
+    "5.878.543 đ",
     "Báo giá laser",
     "Báo giá mới",
     "Bảng giá",
@@ -1613,11 +1616,11 @@
     "Chép tin nhắn",
     "Chỉ lưu",
     "Close",
-    "Cất kho tấm thừa 2085 × 1250 mm, trị giá 1.534.430 đ",
-    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. Chiết khấu 12.5% -668.016. VAT 10% 467.611",
+    "Cất kho tấm thừa 2075 × 1250 mm, trị giá 1.527.071 đ",
+    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. VAT 10% 534.413",
     "Dán số lượng từ Excel",
     "Giới thiệu",
-    "Gồm VAT 10%, lỗ chừng 658.662 đ (14%)",
+    "Gồm VAT 10%, lãi chừng 616.120 đ (12%)",
     "Hướng dẫn",
     "Hẹn giao",
     "Kho tấm thừa",
@@ -1653,12 +1656,12 @@
    ],
    "0/7-xuat": [
     "1250 × 2500 mm, 21 chi tiết, cắt 14.7 m, 77 lỗ đột. Bấm vào chi tiết để xem tên.",
-    "5.143.725 đ",
+    "5.878.543 đ",
     "Báo giá BG-2701-001",
     "Báo giá laser",
     "Báo giá mới",
     "Bảng giá",
-    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-laser-fw6in8nb\\usb",
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-laser-fpzih1hm\\usb",
     "Chiết khấu",
     "Chép tin nhắn",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
@@ -1666,12 +1669,12 @@
     "Chọn...",
     "Close",
     "Cạnh dài tấm nằm dọc theo trục Y",
-    "Cất kho tấm thừa 2085 × 1250 mm, trị giá 1.534.430 đ",
-    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. Chiết khấu 12.5% -668.016. VAT 10% 467.611",
+    "Cất kho tấm thừa 2075 × 1250 mm, trị giá 1.527.071 đ",
+    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. VAT 10% 534.413",
     "Dán số lượng từ Excel",
     "Ghi vào",
     "Giới thiệu",
-    "Gồm VAT 10%, lỗ chừng 658.662 đ (14%)",
+    "Gồm VAT 10%, lãi chừng 616.120 đ (12%)",
     "Hướng dẫn",
     "Hẹn giao",
     "Inox 304 2B 1.5 mm, 1 tấm",
@@ -1715,14 +1718,13 @@
     "Xuất file cắt",
     "Xếp tấm nâng cao",
     "Điện thoại",
-    "Đã lưu BG-2701-001.",
     "Đóng",
     "Đơn hàng"
    ],
    "0/8-da-xuat": [
     "01T5T01.dxf   Tấm 1: Thép SS400 5 mm, 1250 x 2500 mm\n01T3T01.dxf   Tấm 1: Thép SS400 3 mm, 1250 x 2500 mm\n01I1T01.dxf   Tấm 1: Inox 304 2B 1.5 mm, 1000 x 2000 mm",
     "1250 × 2500 mm, 21 chi tiết, cắt 14.7 m, 77 lỗ đột. Bấm vào chi tiết để xem tên.",
-    "5.143.725 đ",
+    "5.878.543 đ",
     "Báo giá BG-2701-001",
     "Báo giá laser",
     "Báo giá mới",
@@ -1733,12 +1735,12 @@
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước. DXF laser kim loại: chưa thử trên máy thật. Xem lại hình trong phần mềm máy rồi cắt thử một chi tiết. Trong CypCut gán lớp KHAC vào lớp 15 (khắc trước), lớp CAT vào lớp cắt của vật liệu. File không có đường vào dao và chưa bù mạch cắt: để CypCut thêm, đừng bù hai lần.",
     "Chỉ lưu",
     "Close",
-    "Cất kho tấm thừa 2085 × 1250 mm, trị giá 1.534.430 đ",
-    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. Chiết khấu 12.5% -668.016. VAT 10% 467.611",
+    "Cất kho tấm thừa 2075 × 1250 mm, trị giá 1.527.071 đ",
+    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. VAT 10% 534.413",
     "Cắt xong thì bấm để nhập tấm thừa vào kho.",
     "Dán số lượng từ Excel",
     "Giới thiệu",
-    "Gồm VAT 10%, lỗ chừng 658.662 đ (14%)",
+    "Gồm VAT 10%, lãi chừng 616.120 đ (12%)",
     "Hướng dẫn",
     "Hẹn giao",
     "Kho tấm thừa",
@@ -1779,7 +1781,7 @@
    ],
    "0/9-da-cat": [
     "1250 × 2500 mm, 21 chi tiết, cắt 14.7 m, 77 lỗ đột. Bấm vào chi tiết để xem tên.",
-    "5.143.725 đ",
+    "5.878.543 đ",
     "Báo giá BG-2701-001",
     "Báo giá laser",
     "Báo giá mới",
@@ -1788,11 +1790,11 @@
     "Chép tin nhắn",
     "Chưa cắt",
     "Close",
-    "Cất kho tấm thừa 2085 × 1250 mm, trị giá 1.534.430 đ",
-    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. Chiết khấu 12.5% -668.016. VAT 10% 467.611",
+    "Cất kho tấm thừa 2075 × 1250 mm, trị giá 1.527.071 đ",
+    "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. VAT 10% 534.413",
     "Dán số lượng từ Excel",
     "Giới thiệu",
-    "Gồm VAT 10%, lỗ chừng 658.662 đ (14%)",
+    "Gồm VAT 10%, lãi chừng 616.120 đ (12%)",
     "Hoàn tác",
     "Hướng dẫn",
     "Hẹn giao",
@@ -1833,7 +1835,7 @@
  {
   "name": "sao-luu",
   "failure": null,
-  "seconds": 51.6,
+  "seconds": 54.7,
   "notes": [],
   "runs": [
    {
@@ -1841,7 +1843,7 @@
      "bấm Làm biển",
      "gõ 'TIỆM VÀNG AN'",
      "bấm Xếp tấm",
-     "bấm Xuất file cắt",
+     "bấm Lưu và in báo giá",
      "bấm Thông tin xưởng",
      "bấm Sao lưu ra file",
      "chọn 1 file",
@@ -1859,19 +1861,19 @@
     "times": [
      [
       "mở app",
-      0.38
+      0.69
      ],
      [
       "tính giá",
-      1.07
+      2.45
      ],
      [
       "xếp tấm",
-      12.02
+      9.9
      ],
      [
       "ra PDF báo giá",
-      0.04
+      0.03
      ],
      [
       "sao lưu",
@@ -1879,7 +1881,7 @@
      ],
      [
       "khôi phục",
-      0.01
+      0.02
      ]
     ]
    }
@@ -1973,7 +1975,7 @@
     "Dùng câu mẫu",
     "Email",
     "File cắt ra đúng dạng máy này đọc. Lúc xuất vẫn đổi được.",
-    "File sao lưu ngày 02/01/2027 05:26, 1 đơn. Thay toàn bộ dữ liệu hiện tại bằng file này? Dữ liệu hiện tại được cất lại trước.",
+    "File sao lưu ngày 02/01/2027 06:10, 1 đơn. Thay toàn bộ dữ liệu hiện tại bằng file này? Dữ liệu hiện tại được cất lại trước.",
     "Formex",
     "Giới thiệu",
     "Gỗ, MDF",
@@ -2115,7 +2117,7 @@
    ],
    "0/6-con-don": [
     "BG-2701-001",
-    "Biển “TIỆM VÀNG AN”, Mica sáng mặt, chân formex, 10 chữ cao 300 mm, khung 2992 x 460 mm 3.031.000 đ, Thuế GTGT 10% 303.100 đ, Tổng cộng 3.334.100 đ, Giá vốn 1.539.637 đ, Lãi trước thuế 1.491.363 đ (49%), Tính bằng giá mẫu",
+    "Biển “TIỆM VÀNG AN”, Mica sáng mặt, chân formex, 10 chữ cao 300 mm, khung 2992 x 460 mm 3.031.000 đ, Thuế GTGT 10% 303.100 đ, Tổng cộng 3.334.100 đ, Giá vốn 1.694.486 đ, Lãi trước thuế 1.336.514 đ (44%), Tính bằng giá mẫu",
     "Báo giá laser",
     "Bảng giá",
     "Chưa có số điện thoại",
@@ -2159,7 +2161,7 @@
  {
   "name": "tat-ngang",
   "failure": null,
-  "seconds": 26.5,
+  "seconds": 34.7,
   "notes": [],
   "runs": [
    {
@@ -2174,15 +2176,15 @@
     "times": [
      [
       "mở app",
-      0.38
+      0.7
      ],
      [
       "tính giá",
-      1.1
+      3.98
      ],
      [
       "đọc file",
-      0.25
+      0.51
      ]
     ]
    },
@@ -2195,11 +2197,11 @@
     "times": [
      [
       "mở app",
-      0.55
+      0.66
      ],
      [
       "mở lại báo giá",
-      0.18
+      0.4
      ]
     ]
    }
@@ -2218,7 +2220,7 @@
     "Chữ dòng 1",
     "Chữ trên biển",
     "Close",
-    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 05:26 ngày 02/01, chưa lưu.",
+    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 06:10 ngày 02/01, chưa lưu.",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
     "Font Arial Bold",
@@ -2272,6 +2274,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "1/2-bien-da-ve": [
@@ -2286,9 +2289,8 @@
     "Chừa mép tấm",
     "Chữ dòng 1",
     "Chữ trên biển",
-    "Chữ Ở, Ờ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 320 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn. Dấu của chữ Ở, Ì, Ờ, Ồ quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 860 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.",
     "Close",
-    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 05:26 ngày 02/01, chưa lưu.",
+    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 06:10 ngày 02/01, chưa lưu.",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
     "Font Arial Bold",
@@ -2321,7 +2323,6 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 2.968.000 đ. Theo cm chiều cao chữ 3.960.000 đ. Theo chữ 2.560.000 đ. Theo giá vốn cộng lãi 2.232.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -2335,7 +2336,6 @@
     "Vật liệu",
     "Vật liệu mặt chữ",
     "Xem ban đêm",
-    "Xem giá vốn",
     "Xếp lên tấm để biết đúng giá vốn.",
     "Xếp tấm",
     "Xếp tấm nâng cao",
@@ -2344,6 +2344,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "1/3-con-laser": [
@@ -2366,7 +2367,7 @@
     "Cắt Thép SS400 5 mm 93.400. Đột lỗ Thép SS400 5 mm 51.000. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 211.035. VAT 10% 35.544",
     "Dán số lượng từ Excel",
     "Giới thiệu",
-    "Gồm VAT 10%, lãi chừng 113.498 đ (32%)",
+    "Gồm VAT 10%, lãi chừng 65.179 đ (18%)",
     "Hướng dẫn",
     "Hẹn giao",
     "Kho tấm thừa",
@@ -2417,7 +2418,7 @@
  {
   "name": "hai-cua-so",
   "failure": null,
-  "seconds": 7.6,
+  "seconds": 9.0,
   "notes": [
    "lần mở thứ hai tự nhường và gọi cửa sổ cũ lên"
   ],
@@ -2432,7 +2433,7 @@
     "times": [
      [
       "mở app",
-      0.38
+      0.68
      ]
     ]
    }
@@ -2453,7 +2454,7 @@
     "Close",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ Ộ quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 860 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ M có khe chỉ rộng 1.4 mm, dao 3 mm không lọt. Cắt bằng laser, hoặc chữ phải cao từ 650 mm.",
+    "Dấu của chữ Ộ quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 600 mm, hoặc cắt dấu đặc không đèn.",
     "Font Arial Bold",
     "Giá bán",
     "Giá mẫu, sửa ở trang Bảng giá.",
@@ -2484,14 +2485,14 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 823.000 đ. Theo cm chiều cao chữ 1.080.000 đ. Theo chữ 750.000 đ. Theo giá vốn cộng lãi 815.000 đ",
+    "Theo m² khung bao 823.000 đ. Theo cm chiều cao chữ 1.080.000 đ. Theo chữ 750.000 đ. Theo giá vốn cộng lãi 999.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
     "Tin Zalo",
     "Trang chủ",
     "Tên khách",
-    "Tổng 905.300 đ",
+    "Tổng 1.188.000 đ",
     "Tự đặt giá",
     "Vertical",
     "VietnamNest",
@@ -2507,6 +2508,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ]
   }
@@ -2514,11 +2516,11 @@
  {
   "name": "nang-cao",
   "failure": null,
-  "seconds": 60.1,
+  "seconds": 73.3,
   "notes": [
-   "file cho máy: ['223T01.dxf']",
+   "file cho máy: ['223T01.dxf', 'DOC TRUOC KHI CAT.txt']",
    "cài đặt: ['Machines', 'defaults.json', 'engine-selection.json', 'shop-rates.json', 'user-settings.json', 'xuat-xep-tam.json']",
-   "handle (132, 108), 314 MB"
+   "handle (133, 107), 219 MB"
   ],
   "runs": [
    {
@@ -2560,15 +2562,15 @@
     "times": [
      [
       "mở app",
-      0.38
+      0.68
      ],
      [
       "mở cửa sổ xếp",
-      0.17
+      0.38
      ],
      [
       "xếp xong",
-      0.22
+      0.46
      ]
     ]
    }
@@ -3758,7 +3760,7 @@
     "Ẩn bản vẽ đã xếp đủ"
    ],
    "0/6-dang-xep": [
-    "0:00",
+    "0:01",
     "Báo giá cắt laser",
     "Báo giá laser",
     "Bản vẽ (2)",
@@ -3957,7 +3959,7 @@
     "Bản xếp",
     "Bảng giá",
     "Bố trí: đạt",
-    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-nang-cao-6ljtia4g\\usb",
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-nang-cao-70j0yrct\\usb",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
     "Chọn",
     "Chọn...",
@@ -4293,7 +4295,7 @@
  {
   "name": "go-bay",
   "failure": null,
-  "seconds": 29.7,
+  "seconds": 36.6,
   "notes": [],
   "runs": [
    {
@@ -4315,11 +4317,11 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.68
      ],
      [
       "tính giá",
-      0.23
+      0.49
      ]
     ]
    }
@@ -4369,14 +4371,14 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 377.000 đ. Theo cm chiều cao chữ 720.000 đ. Theo chữ 530.000 đ. Theo giá vốn cộng lãi 594.000 đ",
+    "Theo m² khung bao 377.000 đ. Theo cm chiều cao chữ 720.000 đ. Theo chữ 530.000 đ. Theo giá vốn cộng lãi 776.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
     "Tin Zalo",
     "Trang chủ",
     "Tên khách",
-    "Tổng 792.000 đ",
+    "Tổng 853.600 đ",
     "Tự đặt giá",
     "Vertical",
     "VietnamNest",
@@ -4393,6 +4395,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "0/1-cao-1": [
@@ -4440,14 +4443,14 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 377.000 đ. Theo cm chiều cao chữ 720.000 đ. Theo chữ 530.000 đ. Theo giá vốn cộng lãi 594.000 đ",
+    "Theo m² khung bao 377.000 đ. Theo cm chiều cao chữ 720.000 đ. Theo chữ 530.000 đ. Theo giá vốn cộng lãi 776.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
     "Tin Zalo",
     "Trang chủ",
     "Tên khách",
-    "Tổng 792.000 đ",
+    "Tổng 853.600 đ",
     "Tự đặt giá",
     "Vertical",
     "VietnamNest",
@@ -4463,6 +4466,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "0/1-cao-2": [
@@ -4510,14 +4514,14 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 377.000 đ. Theo cm chiều cao chữ 720.000 đ. Theo chữ 530.000 đ. Theo giá vốn cộng lãi 594.000 đ",
+    "Theo m² khung bao 377.000 đ. Theo cm chiều cao chữ 720.000 đ. Theo chữ 530.000 đ. Theo giá vốn cộng lãi 776.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
     "Tin Zalo",
     "Trang chủ",
     "Tên khách",
-    "Tổng 792.000 đ",
+    "Tổng 853.600 đ",
     "Tự đặt giá",
     "Vertical",
     "VietnamNest",
@@ -4533,6 +4537,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "0/1-cao-3": [
@@ -4561,7 +4566,6 @@
     "In",
     "Kho tấm thừa",
     "Khách lẻ",
-    "Không có bậc giá theo chữ cho chữ cao 999 mm, nên bỏ cách tính này.",
     "Kiểu chữ",
     "Line down",
     "Line up",
@@ -4581,7 +4585,7 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 4.185.000 đ. Theo cm chiều cao chữ 2.398.000 đ. Theo giá vốn cộng lãi 2.234.000 đ",
+    "Theo m² khung bao 4.185.000 đ. Theo cm chiều cao chữ 2.398.000 đ. Theo giá vốn cộng lãi 2.309.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -4604,6 +4608,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "0/1-cao-4": [
@@ -4651,7 +4656,7 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 4.185.000 đ. Theo cm chiều cao chữ 2.398.000 đ. Theo giá vốn cộng lãi 2.234.000 đ",
+    "Theo m² khung bao 4.185.000 đ. Theo cm chiều cao chữ 2.398.000 đ. Theo giá vốn cộng lãi 2.309.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -4674,6 +4679,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "0/1-cao-5": [
@@ -4722,7 +4728,7 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 4.185.000 đ. Theo cm chiều cao chữ 2.398.000 đ. Theo giá vốn cộng lãi 2.234.000 đ",
+    "Theo m² khung bao 4.185.000 đ. Theo cm chiều cao chữ 2.398.000 đ. Theo giá vốn cộng lãi 2.309.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -4745,6 +4751,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "0/1-cao-6": [
@@ -4792,14 +4799,14 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 377.000 đ. Theo cm chiều cao chữ 720.000 đ. Theo chữ 530.000 đ. Theo giá vốn cộng lãi 594.000 đ",
+    "Theo m² khung bao 377.000 đ. Theo cm chiều cao chữ 720.000 đ. Theo chữ 530.000 đ. Theo giá vốn cộng lãi 776.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
     "Tin Zalo",
     "Trang chủ",
     "Tên khách",
-    "Tổng 792.000 đ",
+    "Tổng 853.600 đ",
     "Tự đặt giá",
     "Vertical",
     "VietnamNest",
@@ -4815,6 +4822,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "0/2-chu-la": [
@@ -4832,7 +4840,7 @@
     "Close",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dòng 1: font Arial không có 😀, ㊙. Chọn font khác hoặc đổi chữ. Ký hiệu ́ rộng 30.9 mm nhưng module 75 × 12 mm không nằm lọt. Chữ phải cao từ 780 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
+    "Dòng 1: font Arial không có 😀, ㊙. Chọn font khác hoặc đổi chữ. Ký hiệu ́ rộng 30.9 mm nhưng module 75 × 12 mm không nằm lọt. Chữ phải cao từ 370 mm, hoặc dùng module dài không quá 50 mm, hoặc chọn kiểu chữ không đèn. Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.",
     "Font Arial Bold",
     "Giá bán",
     "Giá mẫu, sửa ở trang Bảng giá.",
@@ -4862,7 +4870,7 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 39.210.000 đ. Theo cm chiều cao chữ 43.200.000 đ. Theo chữ 27.890.000 đ. Theo giá vốn cộng lãi 30.783.000 đ",
+    "Theo m² khung bao 39.210.000 đ. Theo cm chiều cao chữ 43.200.000 đ. Theo chữ 27.890.000 đ. Theo giá vốn cộng lãi 30.827.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -4885,6 +4893,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)",
     "😀 ㊙ ́ WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
    ],
@@ -4893,7 +4902,7 @@
     "Báo giá laser",
     "Bảng giá",
     "Close",
-    "Cỡ tính bằng mm. Kim loại mua theo cân thì để trống Giá một tấm và điền Giá mỗi kg.",
+    "Cỡ tính bằng mm. Kim loại mua theo cân thì để trống Giá một tấm và điền Giá mỗi kg. Ô nền cam là số ước chừng, chưa có nguồn: sửa trước.",
     "Dài",
     "Dài Row 1",
     "Dài Row 10",
@@ -6216,7 +6225,7 @@
     "Rộng Row 99",
     "System",
     "Số thay đổi ngay khi sửa bảng bên trái. Chưa lưu thì đơn hàng vẫn dùng giá cũ.",
-    "Theo m² khung bao 1.887.000 đ, Theo cm chiều cao chữ 2.520.000 đ, Theo chữ 1.680.000 đ, Theo giá vốn cộng lãi 1.526.000 đ, Giá vốn 1.067.516 đ",
+    "Theo m² khung bao 1.887.000 đ, Theo cm chiều cao chữ 2.520.000 đ, Theo chữ 1.680.000 đ, Theo giá vốn cộng lãi 1.706.000 đ, Giá vốn 1.193.923 đ",
     "Thành tiền tấm",
     "Thành tiền tấm Row 1",
     "Thành tiền tấm Row 10",
@@ -6666,7 +6675,7 @@
     "Xuất ra Excel",
     "Xếp tấm nâng cao",
     "Đang dùng giá mẫu lấy từ thị trường. Sửa cho đúng giá xưởng rồi bấm nút bên phải, báo giá sẽ không còn ghi \"giá mẫu\".",
-    "Đây là giá của xưởng em",
+    "Đây là giá của xưởng",
     "Đơn hàng"
    ],
    "0/4-trang-chu": [
@@ -6708,7 +6717,7 @@
  {
   "name": "man-nho",
   "failure": null,
-  "seconds": 70.5,
+  "seconds": 85.0,
   "notes": [],
   "runs": [
    {
@@ -6738,23 +6747,23 @@
     "times": [
      [
       "mở app",
-      0.42
+      0.7
      ],
      [
       "tính giá",
-      1.07
+      2.44
      ],
      [
       "xếp tấm",
-      8.6
+      11.48
      ],
      [
       "ra PDF báo giá",
-      0.03
+      0.12
      ],
      [
       "đọc file",
-      0.29
+      0.52
      ]
     ]
    }
@@ -6816,7 +6825,7 @@
     "CÀ PHÊ MINH ANH",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ M có khe chỉ rộng 1.4 mm, dao 3 mm không lọt. Cắt bằng laser, hoặc chữ phải cao từ 650 mm.",
+    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn.",
     "Font Arial Bold",
     "Ghi file cho máy cắt vào USB hoặc thư mục.",
     "Giá bán",
@@ -6848,7 +6857,7 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 3.145.000 đ. Theo cm chiều cao chữ 4.320.000 đ. Theo chữ 2.780.000 đ. Theo giá vốn cộng lãi 2.605.000 đ",
+    "Theo m² khung bao 3.145.000 đ. Theo cm chiều cao chữ 4.320.000 đ. Theo chữ 2.780.000 đ. Theo giá vốn cộng lãi 2.764.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -6875,7 +6884,7 @@
     "Ẩn giá vốn (F8)"
    ],
    "0/1280-3": [
-    "1.040.765 đ",
+    "1.125.152 đ",
     "5 file không dùng được, không có trong giá. Bấm vào dòng đỏ để xem lý do. Còn 4 điều cần xem. Bấm vào đây để đọc.",
     "Báo giá laser",
     "Báo giá mới",
@@ -6899,10 +6908,10 @@
     "Close",
     "Các chi tiết cần cắt",
     "Còn 1 dòng chưa đủ vật liệu, độ dày. Xem dòng tô đỏ.",
-    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. Chiết khấu 7.5% -76.715. VAT 10% 94.615",
+    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. VAT 10% 102.287",
     "Dán số lượng từ Excel",
     "Giới thiệu",
-    "Gồm VAT 10%, lãi chừng 120.016 đ (13%)",
+    "Gồm VAT 10%, lãi chừng 216.698 đ (21%)",
     "Hướng dẫn",
     "Hẹn giao",
     "Kho tấm thừa",
@@ -7004,7 +7013,7 @@
    ],
    "0/1280-4": [
     "BG-2701-001",
-    "Biển “CÀ PHÊ MINH ANH”, Mica sáng mặt, chân formex, 12 chữ cao 300 mm, khung 3728 x 383 mm 3.145.000 đ, Thuế GTGT 10% 314.500 đ, Tổng cộng 3.459.500 đ, Giá vốn 1.822.809 đ, Lãi trước thuế 1.322.191 đ (42%), Tính bằng giá mẫu",
+    "Biển “CÀ PHÊ MINH ANH”, Mica sáng mặt, chân formex, 12 chữ cao 300 mm, khung 3728 x 383 mm 3.145.000 đ, Thuế GTGT 10% 314.500 đ, Tổng cộng 3.459.500 đ, Giá vốn 1.934.668 đ, Lãi trước thuế 1.210.332 đ (38%), Tính bằng giá mẫu",
     "Báo giá laser",
     "Bảng giá",
     "Chưa có số điện thoại",
@@ -7081,7 +7090,7 @@
     "Báo giá laser",
     "Bảng giá",
     "Close",
-    "Cỡ tính bằng mm. Kim loại mua theo cân thì để trống Giá một tấm và điền Giá mỗi kg.",
+    "Cỡ tính bằng mm. Kim loại mua theo cân thì để trống Giá một tấm và điền Giá mỗi kg. Ô nền cam là số ước chừng, chưa có nguồn: sửa trước.",
     "Dài",
     "Dài Row 1",
     "Dài Row 10",
@@ -8404,7 +8413,7 @@
     "Rộng Row 99",
     "System",
     "Số thay đổi ngay khi sửa bảng bên trái. Chưa lưu thì đơn hàng vẫn dùng giá cũ.",
-    "Theo m² khung bao 1.887.000 đ, Theo cm chiều cao chữ 2.520.000 đ, Theo chữ 1.680.000 đ, Theo giá vốn cộng lãi 1.526.000 đ, Giá vốn 1.067.516 đ",
+    "Theo m² khung bao 1.887.000 đ, Theo cm chiều cao chữ 2.520.000 đ, Theo chữ 1.680.000 đ, Theo giá vốn cộng lãi 1.706.000 đ, Giá vốn 1.193.923 đ",
     "Thành tiền tấm",
     "Thành tiền tấm Row 1",
     "Thành tiền tấm Row 10",
@@ -8854,7 +8863,7 @@
     "Xuất ra Excel",
     "Xếp tấm nâng cao",
     "Đang dùng giá mẫu lấy từ thị trường. Sửa cho đúng giá xưởng rồi bấm nút bên phải, báo giá sẽ không còn ghi \"giá mẫu\".",
-    "Đây là giá của xưởng em",
+    "Đây là giá của xưởng",
     "Đơn hàng"
    ],
    "0/1280-7": [
@@ -8965,7 +8974,7 @@
     "CÀ PHÊ MINH ANH",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn. Chữ M có khe chỉ rộng 1.4 mm, dao 3 mm không lọt. Cắt bằng laser, hoặc chữ phải cao từ 650 mm.",
+    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn.",
     "Font Arial Bold",
     "Ghi file cho máy cắt vào USB hoặc thư mục.",
     "Giá bán",
@@ -8997,7 +9006,7 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 3.145.000 đ. Theo cm chiều cao chữ 4.320.000 đ. Theo chữ 2.780.000 đ. Theo giá vốn cộng lãi 2.605.000 đ",
+    "Theo m² khung bao 3.145.000 đ. Theo cm chiều cao chữ 4.320.000 đ. Theo chữ 2.780.000 đ. Theo giá vốn cộng lãi 2.764.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -9024,7 +9033,7 @@
     "Ẩn giá vốn (F8)"
    ],
    "0/1024-3": [
-    "1.040.765 đ",
+    "1.125.152 đ",
     "5 file không dùng được, không có trong giá. Bấm vào dòng đỏ để xem lý do. Còn 4 điều cần xem. Bấm vào đây để đọc.",
     "Báo giá laser",
     "Báo giá mới",
@@ -9050,10 +9059,10 @@
     "Column right",
     "Các chi tiết cần cắt",
     "Còn 1 dòng chưa đủ vật liệu, độ dày. Xem dòng tô đỏ.",
-    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. Chiết khấu 7.5% -76.715. VAT 10% 94.615",
+    "Cắt Thép SS400 5 mm 139.900. Đột lỗ Thép SS400 5 mm 64.600. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, phần dùng cộng 15% hao hụt 275.880. Inox 304 2B 1.5 mm, phần dùng cộng 15% hao hụt 483.560. VAT 10% 102.287",
     "Dán số lượng từ Excel",
     "Giới thiệu",
-    "Gồm VAT 10%, lãi chừng 120.016 đ (13%)",
+    "Gồm VAT 10%, lãi chừng 216.698 đ (21%)",
     "Horizontal",
     "Hướng dẫn",
     "Hẹn giao",
@@ -9157,7 +9166,7 @@
    ],
    "0/1024-4": [
     "BG-2701-001",
-    "Biển “CÀ PHÊ MINH ANH”, Mica sáng mặt, chân formex, 12 chữ cao 300 mm, khung 3728 x 383 mm 3.145.000 đ, Thuế GTGT 10% 314.500 đ, Tổng cộng 3.459.500 đ, Giá vốn 1.822.809 đ, Lãi trước thuế 1.322.191 đ (42%), Tính bằng giá mẫu",
+    "Biển “CÀ PHÊ MINH ANH”, Mica sáng mặt, chân formex, 12 chữ cao 300 mm, khung 3728 x 383 mm 3.145.000 đ, Thuế GTGT 10% 314.500 đ, Tổng cộng 3.459.500 đ, Giá vốn 1.934.668 đ, Lãi trước thuế 1.210.332 đ (38%), Tính bằng giá mẫu",
     "Báo giá laser",
     "Bảng giá",
     "Chưa có số điện thoại",
@@ -9234,7 +9243,7 @@
     "Báo giá laser",
     "Bảng giá",
     "Close",
-    "Cỡ tính bằng mm. Kim loại mua theo cân thì để trống Giá một tấm và điền Giá mỗi kg.",
+    "Cỡ tính bằng mm. Kim loại mua theo cân thì để trống Giá một tấm và điền Giá mỗi kg. Ô nền cam là số ước chừng, chưa có nguồn: sửa trước.",
     "Dài",
     "Dài Row 1",
     "Dài Row 10",
@@ -10557,7 +10566,7 @@
     "Rộng Row 99",
     "System",
     "Số thay đổi ngay khi sửa bảng bên trái. Chưa lưu thì đơn hàng vẫn dùng giá cũ.",
-    "Theo m² khung bao 1.887.000 đ, Theo cm chiều cao chữ 2.520.000 đ, Theo chữ 1.680.000 đ, Theo giá vốn cộng lãi 1.526.000 đ, Giá vốn 1.067.516 đ",
+    "Theo m² khung bao 1.887.000 đ, Theo cm chiều cao chữ 2.520.000 đ, Theo chữ 1.680.000 đ, Theo giá vốn cộng lãi 1.706.000 đ, Giá vốn 1.193.923 đ",
     "Thành tiền tấm",
     "Thành tiền tấm Row 1",
     "Thành tiền tấm Row 10",
@@ -11007,7 +11016,7 @@
     "Xuất ra Excel",
     "Xếp tấm nâng cao",
     "Đang dùng giá mẫu lấy từ thị trường. Sửa cho đúng giá xưởng rồi bấm nút bên phải, báo giá sẽ không còn ghi \"giá mẫu\".",
-    "Đây là giá của xưởng em",
+    "Đây là giá của xưởng",
     "Đơn hàng"
    ],
    "0/1024-7": [
@@ -11063,7 +11072,7 @@
  {
   "name": "dong-mo",
   "failure": null,
-  "seconds": 55.2,
+  "seconds": 65.6,
   "notes": [],
   "runs": [
    {
@@ -11071,7 +11080,7 @@
      "bấm Làm biển",
      "gõ 'NHÀ THUỐC ĐỨC TÍN'",
      "bấm Xếp tấm",
-     "bấm Lưu và in báo giá",
+     "bấm Xuất file cắt",
      "bấm Đơn mới",
      "gõ 'CHƯA LƯU'",
      "phím %{F4}"
@@ -11079,23 +11088,23 @@
     "times": [
      [
       "mở app",
-      0.38
+      0.72
      ],
      [
       "tính giá",
-      1.27
+      4.32
      ],
      [
       "xếp tấm",
-      16.66
+      17.28
      ],
      [
       "ra PDF báo giá",
-      0.13
+      0.71
      ],
      [
       "tính giá",
-      1.11
+      1.76
      ]
     ]
    },
@@ -11113,7 +11122,7 @@
     "times": [
      [
       "mở app",
-      0.49
+      0.66
      ]
     ]
    }
@@ -11133,7 +11142,7 @@
     "Chừa mép tấm",
     "Chữ dòng 1",
     "Chữ trên biển",
-    "Chữ Ư có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn.",
+    "Chữ Ư có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 340 mm, hoặc dùng module dài không quá 30 mm, hoặc chọn kiểu chữ không đèn.",
     "Close",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
@@ -11167,7 +11176,7 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 1.519.000 đ. Theo cm chiều cao chữ 2.520.000 đ. Theo chữ 1.630.000 đ. Theo giá vốn cộng lãi 1.368.000 đ",
+    "Theo m² khung bao 1.519.000 đ. Theo cm chiều cao chữ 2.520.000 đ. Theo chữ 1.630.000 đ. Theo giá vốn cộng lãi 1.561.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -11190,6 +11199,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)",
     "Ở lại"
    ],
@@ -11234,7 +11244,7 @@
    ],
    "1/3-don-hang": [
     "BG-2701-001",
-    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.057.209 đ, Lãi trước thuế 1.579.791 đ (43%), Tính bằng giá mẫu",
+    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.167.254 đ, Lãi trước thuế 1.469.746 đ (40%), Tính bằng giá mẫu",
     "Báo giá laser",
     "Bảng giá",
     "Chưa có số điện thoại",
@@ -11275,13 +11285,13 @@
    ],
    "1/4-gioi-thieu": [
     "BG-2701-001",
-    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.057.209 đ, Lãi trước thuế 1.579.791 đ (43%), Tính bằng giá mẫu",
+    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.167.254 đ, Lãi trước thuế 1.469.746 đ (40%), Tính bằng giá mẫu",
     "Báo giá laser",
     "Báo giá, vật tư và file cắt cho xưởng biển quảng cáo và xưởng cắt laser.",
     "Bản quyền",
     "Bản thử nghiệm: dùng đủ chức năng, không giới hạn ngày, chưa phải bản bán.",
     "Bảng giá",
-    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-dong-mo-977qm4ul\\a\\xuong",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-dong-mo-05d6wxua\\a\\xuong",
     "Chưa có số điện thoại",
     "Chọn một đơn để xem.",
     "Close",
@@ -11326,7 +11336,7 @@
    ],
    "1/5-huong-dan": [
     "BG-2701-001",
-    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.057.209 đ, Lãi trước thuế 1.579.791 đ (43%), Tính bằng giá mẫu",
+    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.167.254 đ, Lãi trước thuế 1.469.746 đ (40%), Tính bằng giá mẫu",
     "Báo giá laser",
     "Bảng giá",
     "Chưa có số điện thoại",
@@ -11374,7 +11384,7 @@
  {
   "name": "chu-to",
   "failure": null,
-  "seconds": 20.8,
+  "seconds": 24.4,
   "notes": [
    "màn (1920, 1080), cỡ chữ 150% (answer 0, range 0..3)",
    "trả lại 100% (answer 0, range 0..3), (1366, 768)"
@@ -11389,11 +11399,11 @@
     "times": [
      [
       "mở app",
-      0.44
+      0.72
      ],
      [
       "tính giá",
-      1.18
+      2.24
      ]
     ]
    }
@@ -11449,7 +11459,7 @@
     "CÀ PHÊ",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.",
+    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn.",
     "Font Arial Bold",
     "Giá bán",
     "Giá mẫu, sửa ở trang Bảng giá.",
@@ -11479,7 +11489,7 @@
     "Restore",
     "System",
     "Số bộ giống nhau",
-    "Theo m² khung bao 1.302.000 đ. Theo cm chiều cao chữ 1.800.000 đ. Theo chữ 1.190.000 đ. Theo giá vốn cộng lãi 1.100.000 đ",
+    "Theo m² khung bao 1.302.000 đ. Theo cm chiều cao chữ 1.800.000 đ. Theo chữ 1.190.000 đ. Theo giá vốn cộng lãi 1.288.000 đ",
     "Thêm biển",
     "Thêm dòng",
     "Thông tin xưởng",
@@ -11502,6 +11512,7 @@
     "Đơn hàng",
     "Đơn mới",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn giá vốn (F8)"
    ],
    "0/3-nang-cao": [
@@ -11529,7 +11540,7 @@
     "Cắt ngắn/nối dài đường xả",
     "Cửa sổ",
     "Document Window",
-    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 580 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.",
+    "Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn.",
     "Font Arial Bold",
     "Ghi kích thước",
     "Giá bán",
@@ -11577,7 +11588,7 @@
     "Số bộ giống nhau",
     "Sửa",
     "Sửa bản vẽ trong bộ chuyển đổi",
-    "Theo m² khung bao 1.302.000 đ. Theo cm chiều cao chữ 1.800.000 đ. Theo chữ 1.190.000 đ. Theo giá vốn cộng lãi 1.100.000 đ",
+    "Theo m² khung bao 1.302.000 đ. Theo cm chiều cao chữ 1.800.000 đ. Theo chữ 1.190.000 đ. Theo giá vốn cộng lãi 1.288.000 đ",
     "Thu nhỏ",
     "Thêm biển",
     "Thêm dòng",
@@ -11622,6 +11633,7 @@
     "Đơn mới",
     "Đường xả tấm",
     "Địa chỉ...",
+    "Ướm lên ảnh",
     "Ẩn bản vẽ đã xếp đủ",
     "Ẩn giá vốn (F8)"
    ]
