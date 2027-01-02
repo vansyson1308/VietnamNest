@@ -1,3 +1,4 @@
+using Clipper2Lib;
 using VietnamNest.Shop.Shapes;
 
 namespace VietnamNest.Shop.Signs.Strokes;
@@ -50,6 +51,23 @@ internal sealed class EdgeIndex
             }
         }
         return true;
+    }
+
+    /// <summary>True when a boundary runs between two points.</summary>
+    public bool CrossesBetween(PointD from, PointD to)
+    {
+        var (left, right) = (Column(Math.Min(from.x, to.x)), Column(Math.Max(from.x, to.x)));
+        var (bottom, top) = (Row(Math.Min(from.y, to.y)), Row(Math.Max(from.y, to.y)));
+        for (var row = bottom; row <= top; row++)
+        {
+            for (var column = left; column <= right; column++)
+            {
+                if (buckets[row * columns + column] is { } bucket
+                    && bucket.Exists(index => Edges[index].Crosses(from, to)))
+                    return true;
+            }
+        }
+        return false;
     }
 
     private bool Clears(List<int> bucket, in OrientedBox box, double limit)

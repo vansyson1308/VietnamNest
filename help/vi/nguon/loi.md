@@ -12,6 +12,7 @@ Câu báo lỗi trong app luôn ghi việc cần làm. Bảng dưới nói thêm
 | "module ... không nằm lọt" | Chọn module LED ngắn hơn ở ô [[Module LED]]. Dấu nhỏ thì cắt đặc, không lắp đèn |
 | "mất hẳn khi thu vào" | Nét mảnh hơn khe lọt lòng. Tăng chiều cao chữ |
 | "sát hoặc chồng lên nhau" | Hai chữ dính nhau, không làm rời từng chữ được. Bấm [[Chỉnh kỹ hơn]], gõ số app gợi ý vào [[Giãn giữa các chữ]] hoặc [[Cách dòng dưới]], hoặc chọn font khác |
+| "mép mica độn để dán chỗ hẹp nhất chỉ còn" | Biển khoét nền: hai dòng chữ quá gần nên hai tấm mica sau lưng thiếu chỗ dán. Bấm [[Chỉnh kỹ hơn]], gõ số app gợi ý vào [[Cách dòng dưới]] |
 | "có góc cách module LED hơn ... mm" | Góc đó sẽ hơi tối. Giảm [[Bước LED]] hoặc chọn module ngắn hơn |
 | "phải ghép từ ... tấm" | Nền biển dài hơn khổ tấm. Xem chỗ ghép ở thẻ [[Tấm]], hoặc thêm khổ tấm lớn trong bảng giá |
 | "bị xếp chung tấm" vì hai màu | Hai màu dùng chung một loại vật liệu. Tách mỗi màu một đơn, hoặc thêm tấm màu đó vào bảng giá |

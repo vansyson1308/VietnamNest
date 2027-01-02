@@ -139,10 +139,8 @@ internal sealed class InstallTemplate
         var (x, y) = (at.PageX(place.Middle.x), at.PageY(place.Middle.y));
         if (place.PointsTo is { } target)
         {
-            var (toX, toY) = (at.PageX(target.x), at.PageY(target.y));
-            var half = PrintText.Width(place.Text, place.Style) / 2 + 0.5;
-            page.Line(Math.Clamp(toX, x - half, x + half), y + Math.Sign(toY - y) * place.Style.CapitalMm, toX, toY,
-                Ink.Muted, 0.2);
+            var start = place.LineStart(target);
+            page.Line(at.PageX(start.x), at.PageY(start.y), at.PageX(target.x), at.PageY(target.y), Ink.Muted, 0.2);
         }
         page.TextAt(place.Text, x, y, place.Style, TextAnchor.Center);
     }

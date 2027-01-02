@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Shapes;
@@ -96,6 +97,26 @@ public sealed class CutOutPanelLinesTests : IDisposable
 
         double BareAt(double across, double up) => wanted.Subtract(acrylic.Move(across, up)).Area;
     }
+
+    // The two sheets meet halfway between the letters: 7 mm apart, each has 3 mm left to be glued by.
+    [Fact]
+    public void CloseLines_AreToldTheirNarrowRim_AndTheAdvisedGapWidensIt()
+    {
+        var clear = NarrowestBetweenLines(Draft("HH", "HH", 100)) - 100;
+        var notice = Assert.Single(Draft("HH", "HH", 7 - clear).Notices, IsAboutRim);
+        Assert.Contains("chỉ còn 3 mm", notice.Text);
+        var advised = double.Parse(Regex.Match(notice.Text, @"dòng dưới từ (-?\d+) mm").Groups[1].Value);
+        var asTold = Draft("HH", "HH", advised);
+        Assert.DoesNotContain(asTold.Notices, IsAboutRim);
+        Assert.InRange(NarrowestBetweenLines(asTold), 11, 12.5);
+        Assert.DoesNotContain(Draft("HH", "HH", 60).Notices, IsAboutRim);
+    }
+
+    private static bool IsAboutRim(Notice notice) => notice.Text.Contains("mép mica độn");
+
+    private static double NarrowestBetweenLines(SignBuild build) =>
+        build.Artwork.Glyphs.Where(glyph => glyph.Line == 0).Min(glyph => glyph.Shape.MinY)
+        - build.Artwork.Glyphs.Where(glyph => glyph.Line == 1).Max(glyph => glyph.Shape.MaxY);
 
     // A stem on the left, flat feet and a flat head: the acrylic ends 12 mm beside them, and above or below the line.
     private static double BackedBy(Region sheet, Region line) =>

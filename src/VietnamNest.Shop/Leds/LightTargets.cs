@@ -76,6 +76,18 @@ internal sealed class LightTargets
         Watch(firstOnOutline);
     }
 
+    /// <summary>Every point of the grid between the edge and the targets half a pitch from it.</summary>
+    public static IEnumerable<(double X, double Y)> PointsInsideEdge(DistanceField field, double pitch) =>
+        NodesBetween(field, 0, pitch / 2, 1).Select(field.PositionOf).Select(at => (at.x, at.y));
+
+    /// <summary>Adds points to treat as the edge. Modules laid before have to light everything anew.</summary>
+    public void AddToOutline(IReadOnlyList<(double X, double Y)> more)
+    {
+        var from = points.Count;
+        points.AddRange(more);
+        Watch(from);
+    }
+
     public void Light(in OrientedBox module)
     {
         foreach (var i in grid.Around(module.X, module.Y, LongestReach))

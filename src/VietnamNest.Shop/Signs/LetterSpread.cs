@@ -10,14 +10,16 @@ internal sealed class LetterSpread
     private const int MostAttempts = 20;
 
     private readonly Func<IReadOnlyList<SignLine>, SignArtwork>? redraw;
+    private readonly double linesApartMm;
 
+    /// <param name="linesApartMm">Letters of two lines that are closer than this count as touching.</param>
     public LetterSpread(IReadOnlyList<SignLine> lines, SignArtwork artwork,
-        Func<IReadOnlyList<SignLine>, SignArtwork>? redraw)
+        Func<IReadOnlyList<SignLine>, SignArtwork>? redraw, double linesApartMm = LetterClearance.LeastMm)
     {
         this.redraw = redraw;
-        var touching = LetterClearance.FindTouching(artwork.Glyphs);
-        InLine = touching.Where(pair => pair.AreOnOneLine).ToList();
-        AcrossLines = touching.Where(pair => !pair.AreOnOneLine).ToList();
+        this.linesApartMm = linesApartMm;
+        InLine = TouchingIn(artwork, true);
+        AcrossLines = TouchingIn(artwork, false);
         if (InLine.Count > 0)
         {
             (SpacingMm, lines) = Part(lines, artwork, InLine, line => line.LetterSpacingMm,
@@ -47,8 +49,9 @@ internal sealed class LetterSpread
 
     private static (int, int) Pair(TouchingLetters pair) => (pair.First, pair.Second);
 
-    private static List<TouchingLetters> TouchingIn(SignArtwork artwork, bool onOneLine) =>
-        LetterClearance.FindTouching(artwork.Glyphs).Where(pair => pair.AreOnOneLine == onOneLine).ToList();
+    private List<TouchingLetters> TouchingIn(SignArtwork artwork, bool onOneLine) =>
+        LetterClearance.FindTouching(artwork.Glyphs, onOneLine ? LetterClearance.LeastMm : linesApartMm)
+            .Where(pair => pair.AreOnOneLine == onOneLine).ToList();
 
     private (double Mm, IReadOnlyList<SignLine> Lines) Part(IReadOnlyList<SignLine> lines, SignArtwork artwork,
         IReadOnlyList<TouchingLetters> touching, Func<SignLine, double> spaceOf,

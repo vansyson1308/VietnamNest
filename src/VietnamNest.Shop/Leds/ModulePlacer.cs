@@ -16,6 +16,10 @@ internal sealed class ModulePlacer
     private const double MostWorthMoving = 0.25;
     private const int FewModules = 3;
 
+    // In a small piece the place of the first module decides whether the others still fit.
+    private const int MostToStartOver = 4;
+    private const int StartsTried = 12;
+
     // Share of the pitch between the middle and the chord of a bend where a module sits best.
     private static readonly double[] ChordShares = [0.5, 0.3, 0.8, 0];
 
@@ -60,8 +64,14 @@ internal sealed class ModulePlacer
 
     private List<(double X, double Y)> DimTips() => targets.DarkOnes().Where(targets.IsOnOutline)
         .Select(target => targets[target])
-        .Where(tip => modules.Min(module => module.DistanceTo(tip.X, tip.Y)) > ModuleFit.FurthestShare * fit.Pitch)
-        .ToList();
+        .Where(IsFarFromBodies).ToList();
+
+    private bool IsFarFromBodies((double X, double Y) point)
+    {
+        var most = ModuleFit.FurthestShare * fit.Pitch;
+        return !moduleGrid.Around(point.X, point.Y, most + fit.Length)
+            .Any(near => modules[near].DistanceTo(point.X, point.Y) <= most);
+    }
 
     private double ClosestCenters => ModuleFit.ClosestShare * 1.001 * fit.Pitch;
 
@@ -71,7 +81,9 @@ internal sealed class ModulePlacer
         if (2 * map.Field.Deepest >= fit.NarrowestStroke)
         {
             placer.Run();
+            placer.TryOtherStarts();
             placer.LightTips();
+            placer.LightGaps();
         }
         var isTight = placer.modules.Any(module => !map.Field.Edges.Clears(module, fit.Clearance));
         return new ModulePlacement(placer.modules, placer.DarkPoints(), isTight)
@@ -93,6 +105,34 @@ internal sealed class ModulePlacer
         Repair();
     }
 
+    private void TryOtherStarts()
+    {
+        if (modules.Count is 0 or > MostToStartOver || DarkPoints().Count == 0)
+            return;
+        var laid = modules.ToList();
+        var spotsToStart = AllSpots();
+        var tries = Math.Min(StartsTried, spotsToStart.Count);
+        for (var i = 0; i < tries; i++)
+        {
+            Restore([spotsToStart[i * spotsToStart.Count / tries]]);
+            FillDark();
+            if (DarkPoints().Count == 0)
+                return;
+        }
+        Restore(laid);
+    }
+
+    // Every way a module fits into the piece, from one end of it to the other.
+    private List<OrientedBox> AllSpots()
+    {
+        var (columns, rows) = ((int)(map.Field.Edges.Width / 2 / lattice), (int)(map.Field.Edges.Height / 2 / lattice));
+        var places =
+            from row in Enumerable.Range(-rows, 2 * rows + 1)
+            from column in Enumerable.Range(-columns, 2 * columns + 1)
+            select SpotsAt(column, row);
+        return [.. places.SelectMany(boxes => boxes)];
+    }
+
     // Rows stop short of corners and pointed ends; a module more, or one moved, reaches most of them.
     private void LightTips()
     {
@@ -106,6 +146,19 @@ internal sealed class ModulePlacer
         if (DarkPoints().Count == 0)
             return;
         Restore(laid);
+        FillDark();
+    }
+
+    // In a wide stroke the edge and the middle can both be lit, and a spot between them not.
+    private void LightGaps()
+    {
+        if (DarkPoints().Count > 0)
+            return;
+        var gaps = LightTargets.PointsInsideEdge(map.Field, fit.Pitch).Where(IsFarFromBodies).ToList();
+        if (gaps.Count == 0)
+            return;
+        targets.AddToOutline(gaps);
+        Restore(modules);
         FillDark();
     }
 

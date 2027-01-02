@@ -29,6 +29,10 @@ internal static class NarrowSpots
         return NarrowestWhere(least, width => openings.Offset(width / 2).Pieces().Count < apart);
     }
 
+    /// <summary>How far apart two shapes are, or null when it is at least this much.</summary>
+    public static double? FindDistance(Region first, Region second, double least) =>
+        NarrowestWhere(least, width => !first.Offset(width).Intersect(second).IsEmpty);
+
     /// <summary>The narrowest stroke, or null when every stroke is at least this wide.</summary>
     public static double? FindStroke(Region shape, double least) => Narrowest(least, width =>
         shape.Subtract(shape.Offset(-width / 2).Offset(width / 2)));

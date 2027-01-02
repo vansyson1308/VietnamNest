@@ -1,12 +1,24 @@
 using Clipper2Lib;
 using VietnamNest.Shop.Shapes;
+using VietnamNest.Shop.Signs.Strokes;
 
 namespace VietnamNest.Shop.Documents;
 
 /// <summary>Where the code of one piece is printed on the install template.</summary>
 /// <param name="Middle">In sign coordinates.</param>
 /// <param name="PointsTo">On the piece, when the code stands too far from it to be plain.</param>
-internal sealed record CodePlace(string Text, TextStyle Style, PointD Middle, PointD? PointsTo = null);
+internal sealed record CodePlace(string Text, TextStyle Style, PointD Middle, PointD? PointsTo = null)
+{
+    private const double LineGap = 0.5;
+
+    /// <summary>Where the line to the piece leaves the code, just clear of its letters.</summary>
+    public PointD LineStart(PointD target)
+    {
+        var half = PrintText.Width(Text, Style) / 2 + LineGap;
+        return new(Math.Clamp(target.x, Middle.x - half, Middle.x + half),
+            Middle.y + Math.Sign(target.y - Middle.y) * Style.CapitalMm);
+    }
+}
 
 /// <summary>
 /// Gives every loose piece a place for its code: inside it, as large as fits clear of its holes, else beside it,
@@ -24,6 +36,9 @@ internal static class CodePlaces
 
     // Further from its piece than this, a code gets a line to it.
     private const double PlainlyNear = 4;
+
+    // So does one with another piece about as near: the eye takes it for the code of either.
+    private const double PlainlyNearer = 1;
 
     /// <summary>No code stands further from its piece than this, its own length included.</summary>
     public const double Reach = Furthest + 60;
@@ -71,15 +86,24 @@ internal static class CodePlaces
     {
         var text = TextOf(piece);
         var style = new TextStyle(Sizes[^1], true, Ink.Black);
+        CodePlace? acrossOthers = null;
         for (var distance = FirstStep; distance <= Furthest; distance += Step)
         {
             foreach (var middle in Around(Bounds.Of(piece.Shape), BoxAt(default, text, style), distance))
             {
                 var box = BoxAt(middle, text, style);
-                if (IsFree(box.Grow(Clearance), pieces, taken, paper))
-                    return new CodePlace(text, style, middle, IsPlainlyOf(piece, box) ? null : Nearest(piece, middle));
+                if (!IsFree(box.Grow(Clearance), pieces, taken, paper))
+                    continue;
+                if (IsPlainlyOf(piece, box, pieces))
+                    return new CodePlace(text, style, middle);
+                var place = new CodePlace(text, style, middle, NearestPoint(piece, middle));
+                if (!IsLineOverOthers(place, piece, pieces))
+                    return place;
+                acrossOthers ??= place;
             }
         }
+        if (acrossOthers is not null)
+            return acrossOthers;
         // A sign this crowded has no free paper: the piece's own middle is at least the right place.
         var bounds = Bounds.Of(piece.Shape);
         return new CodePlace(text, style, new((bounds.MinX + bounds.MaxX) / 2, (bounds.MinY + bounds.MaxY) / 2));
@@ -109,11 +133,40 @@ internal static class CodePlaces
     private static bool AreOver(Bounds a, Bounds b) =>
         a.MinX < b.MaxX && a.MaxX > b.MinX && a.MinY < b.MaxY && a.MaxY > b.MinY;
 
-    private static bool IsPlainlyOf(SignPiece piece, Bounds box) =>
-        !piece.Shape.Intersect(AreaOf(box.Grow(PlainlyNear))).IsEmpty;
+    // Near its own piece, and no other piece just as near.
+    private static bool IsPlainlyOf(SignPiece piece, Bounds box, IReadOnlyList<SignPiece> pieces)
+    {
+        var own = DistanceTo(piece, box);
+        return own <= PlainlyNear
+            && pieces.All(other => other == piece || DistanceTo(other, box) >= own + PlainlyNearer);
+    }
+
+    private static double DistanceTo(SignPiece piece, Bounds box)
+    {
+        var bounds = Bounds.Of(piece.Shape);
+        // Far enough to settle the question without looking at every edge.
+        if (!AreOver(bounds, box.Grow(PlainlyNear + PlainlyNearer)))
+            return double.MaxValue;
+        var code = new OrientedBox((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, 0, box.Width, box.Height);
+        return Math.Sqrt(EdgesOf(piece).Min(edge => code.SquaredDistanceTo(edge)));
+    }
+
+    private static bool IsLineOverOthers(CodePlace place, SignPiece own, IReadOnlyList<SignPiece> pieces)
+    {
+        var target = place.PointsTo!.Value;
+        var start = place.LineStart(target);
+        return pieces.Any(piece => piece != own && EdgesOf(piece).Any(edge => edge.Crosses(start, target)));
+    }
+
+    private static IEnumerable<Edge> EdgesOf(SignPiece piece) => piece.Shape.Paths.SelectMany(path =>
+        path.Select((point, i) => (From: point, To: path[(i + 1) % path.Count]))
+            .Select(side => new Edge(side.From.x, side.From.y, side.To.x, side.To.y)));
 
     private static Region AreaOf(Bounds box) => Region.Rectangle(box.MinX, box.MinY, box.Width, box.Height);
 
-    private static PointD Nearest(SignPiece piece, PointD from) => piece.Shape.Paths.SelectMany(path => path)
-        .MinBy(point => Math.Pow(point.x - from.x, 2) + Math.Pow(point.y - from.y, 2));
+    private static PointD NearestPoint(SignPiece piece, PointD from)
+    {
+        var (x, y) = EdgesOf(piece).MinBy(edge => edge.SquaredDistanceTo(from.x, from.y)).Nearest(from.x, from.y);
+        return new(x, y);
+    }
 }
