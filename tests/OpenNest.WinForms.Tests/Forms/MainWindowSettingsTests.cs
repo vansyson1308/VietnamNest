@@ -28,6 +28,14 @@ public class MainWindowSettingsTests
         Assert.True(
             MainWindowSettings.IsRestorableSize(new Size(width, height), Minimum, ScreenSize));
 
+    [Theory]
+    [InlineData(1300, 700, 166, 68)] // Saved on a larger screen: only its corner would show.
+    [InlineData(-900, -40, 0, 0)]    // Saved on a screen that is gone.
+    [InlineData(100, 50, 100, 50)]
+    public void AWindowIsMovedBackOntoTheScreen(int x, int y, int expectedX, int expectedY) =>
+        Assert.Equal(new Rectangle(expectedX, expectedY, 1200, 660),
+            MainWindowSettings.Inside(new Rectangle(x, y, 1200, 660), new Rectangle(0, 0, 1366, 728)));
+
     [Fact]
     public void ANormalWindowSavesItsBounds()
     {
