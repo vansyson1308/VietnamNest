@@ -44,7 +44,7 @@ internal static class WindowThread
         };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(LongestSeconds)), $"Stuck after {lastWait}.");
+        Assert.True(thread.Join(TimeSpan.FromSeconds(LongestSeconds)), $"Stuck after {lastWait}. {BusyWatch.Report()}");
         failure?.Throw();
     }
 
@@ -81,6 +81,7 @@ internal static class WindowThread
     private static void Pump()
     {
         messages = 0;
+        BusyWatch.Clear();
         Application.DoEvents();
         ThrowCrash();
         Thread.Sleep(5);

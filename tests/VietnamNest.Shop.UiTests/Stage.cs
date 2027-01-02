@@ -31,6 +31,7 @@ internal sealed class Stage : IDisposable
         content.Dock = DockStyle.None;
         content.Bounds = new Rectangle(Point.Empty, size);
         window.Controls.Add(content);
+        BusyWatch.Follow(content);
         window.Show();
         WindowThread.Settle();
     }

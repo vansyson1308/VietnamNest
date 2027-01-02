@@ -21,7 +21,7 @@ internal sealed class OrderDetail : Card
     private readonly Label customer = Ui.Text("", Theme.BodyBold);
     private readonly Label contact = Ui.Muted("");
     private readonly ChoiceBox status = new() { Width = 170 };
-    private readonly ShapeThumbnail picture = new() { Height = 92, Visible = false };
+    private readonly ShapeThumbnail picture = new() { Height = 80, Visible = false };
     private readonly AmountRows summary = new();
     private readonly PrimaryButton open = new("Mở đơn", IconKind.Edit);
     private readonly QuietButton print = new("In", IconKind.Print);
@@ -32,6 +32,7 @@ internal sealed class OrderDetail : Card
     private readonly TableLayoutPanel statusRow;
     private readonly TableLayoutPanel actions;
     private readonly TableLayoutPanel content;
+    private bool hasPicture;
 
     public OrderDetail()
     {
@@ -93,9 +94,21 @@ internal sealed class OrderDetail : Card
         if (Order is null)
             return;
         picture.Show(shape);
-        picture.Visible = !shape.IsEmpty;
+        hasPicture = !shape.IsEmpty;
+        FitPicture();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        FitPicture();
+    }
+
+    private void FitPicture()
+    {
+        picture.Visible = hasPicture;
         var room = ClientSize.Height - Padding.Vertical;
-        if (content.GetPreferredSize(new Size(content.Width, 0)).Height > room)
+        if (hasPicture && content.GetPreferredSize(new Size(content.Width, 0)).Height > room)
             picture.Visible = false;
     }
 
@@ -125,7 +138,7 @@ internal sealed class OrderDetail : Card
     {
         SuspendLayout();
         content.Visible = hasOrder;
-        picture.Visible = false;
+        picture.Visible = hasPicture = false;
         empty.Visible = !hasOrder;
         statusRow.Visible = summary.Visible = actions.Visible = mayChange;
         bringBack.Visible = isRemoved;

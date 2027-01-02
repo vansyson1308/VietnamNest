@@ -47,7 +47,7 @@ internal sealed class TileButton : Button
         TextRenderer.DrawText(graphics, detail, Theme.Body, new Rectangle(TextLeft + 1, middle + 4, width, 26),
             isPrimary ? Color.FromArgb(0xDD, 0xE8, 0xF3) : Theme.Muted, Painting.OneLine);
         if (Focused && ShowFocusCues)
-            Painting.FocusRing(graphics, ClientRectangle);
+            Painting.FocusRing(graphics, ClientRectangle, isPrimary);
     }
 
     protected override void OnMouseEnter(EventArgs e)
