@@ -3,6 +3,7 @@ using VietnamNest.Shop.Fonts;
 
 namespace VietnamNest.Shop.Tests.Fonts;
 
+[Collection(TimedTests.Name)]
 public class DamagedFontTests
 {
     private const string Letters = "HAếộƯđg%";

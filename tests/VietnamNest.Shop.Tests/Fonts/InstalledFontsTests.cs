@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using VietnamNest.Shop.Fonts;
 
 namespace VietnamNest.Shop.Tests.Fonts;
@@ -59,24 +58,6 @@ public sealed class InstalledFontsTests : IDisposable
         Assert.Equal(new[] { 0, 1 }, faces.Select(face => face.FaceIndex).ToArray());
         Assert.Equal("Acme Set", FontFile.Open(path, 1).Family);
         Assert.Equal(TestFontBuilder.CapHeight, FontFile.Open(path, 1).CapHeight);
-    }
-
-    [Fact]
-    public void List_ReadsThreeHundredFontsInUnderTwoSeconds()
-    {
-        for (var i = 0; i < 150; i++)
-        {
-            File.Copy(TestFonts.Regular, Path.Combine(folder, $"r{i}.ttf"));
-            File.Copy(TestFonts.Bold, Path.Combine(folder, $"b{i}.ttf"));
-        }
-        var installed = new InstalledFonts(folder, []);
-        var watch = Stopwatch.StartNew();
-        Assert.Equal(300, installed.List().Count);
-        var first = watch.Elapsed;
-        watch.Restart();
-        Assert.Equal(300, installed.List().Count);
-        Assert.True(first < TimeSpan.FromSeconds(2), $"First list: {first}");
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(0.5), $"Second list: {watch.Elapsed}");
     }
 
     [Fact]

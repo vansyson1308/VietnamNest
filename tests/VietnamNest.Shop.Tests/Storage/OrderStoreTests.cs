@@ -5,6 +5,7 @@ using VietnamNest.Shop.Storage;
 
 namespace VietnamNest.Shop.Tests.Storage;
 
+[Collection(TimedTests.Name)]
 public sealed class OrderStoreTests : IDisposable
 {
     private readonly TestFolder folder = new();

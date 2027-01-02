@@ -11,6 +11,7 @@ using VietnamNest.Shop.Workflows;
 
 namespace VietnamNest.Shop.Tests.LaserQuotes;
 
+[Collection(TimedTests.Name)]
 public class LaserDeskTests
 {
     private static readonly PriceBook Prices = SamplePrices.Create();
