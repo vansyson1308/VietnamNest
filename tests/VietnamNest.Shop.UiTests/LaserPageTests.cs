@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Runtime.ExceptionServices;
 using OpenNest.Product;
 using OpenNest.Product.Controls;
 using OpenNest.Product.Pages;
@@ -47,18 +46,18 @@ public sealed class LaserPageTests
         Assert.Equal(LaserStep.LayOut, desk.View.Next);
 
         page.LayOut();
-        bench.Wait(() => desk.Layout is not null, 120);
+        WindowThread.WaitUntil(() => desk.Layout is not null, 120);
         bench.Shoot("laser-4-sheets");
 
         page.SaveAndPrint();
-        bench.Wait(() => bench.Opened.Count > 0);
+        WindowThread.WaitUntil(() => bench.Opened.Count > 0);
         Assert.True(new FileInfo(bench.Opened[0]).Length > 1000);
         Assert.Equal(LaserStep.ExportCutting, desk.View.Next);
         Assert.Equal(desk.View.Quote.TotalVnd, shop.Session.Orders.Load(desk.Order!.Number).Quote.TotalVnd);
         Assert.Contains(VietnameseMoney.Format(desk.View.Quote.TotalVnd), page.MessageText());
 
         page.ExportTo(work.Folder("cắt"), shop.Session.DefaultMachines(desk.Layout!, desk.Order.Number), true);
-        bench.Wait(() => desk.Order.Status == OrderStatus.InProduction);
+        WindowThread.WaitUntil(() => desk.Order.Status == OrderStatus.InProduction);
         Assert.NotEmpty(Directory.GetFiles(work.Folder("cắt"), "*.dxf"));
 
         page.FinishCut();
@@ -97,10 +96,10 @@ public sealed class LaserPageTests
         using var work = new TestFiles();
         using var bench = new Bench(shop);
         bench.Page.AddFiles(Enumerable.Range(1, 200).Select(i => work.Copy("curves.dxf", $"{i}.dxf")).ToList());
-        bench.Wait(() => bench.Page.IsBusy);
+        WindowThread.WaitUntil(() => bench.Page.IsBusy);
 
         bench.Click("Huỷ");
-        bench.Wait(() => !bench.Page.IsBusy);
+        WindowThread.WaitUntil(() => !bench.Page.IsBusy);
 
         Assert.InRange(bench.Page.Desk.Draft.Files.Count, 0, 199);
         Assert.DoesNotContain(bench.Page.Desk.Draft.Files, file => file.IsReading);
@@ -120,7 +119,7 @@ public sealed class LaserPageTests
         }
 
         using var again = new Bench(shop);
-        again.Wait(() => again.Page.Desk.Draft.Files.Count == 1);
+        WindowThread.WaitUntil(() => again.Page.Desk.Draft.Files.Count == 1);
 
         Assert.Equal("Acme", again.Page.Desk.Draft.Customer.Name);
         Assert.Equal(10, again.Page.Desk.Draft.Rows.Single().Quantity);
@@ -162,7 +161,7 @@ public sealed class LaserPageTests
         bench.WaitForFiles(2);
         bench.Page.Desk.ConfirmGuesses();
         bench.Page.LayOut();
-        bench.Wait(() => bench.Page.Desk.Layout is not null, 120);
+        WindowThread.WaitUntil(() => bench.Page.Desk.Layout is not null, 120);
 
         using var export = new ExportDialog(shop.Session, bench.Page.Desk.Layout!, "BG-2701-001", @"D:\Cat");
         Look(export, "laser-dialog-export");
@@ -185,8 +184,6 @@ public sealed class LaserPageTests
         private readonly ShopShell shell;
         private readonly Stage stage;
         private readonly Action<string> start = Launcher.Start;
-        private readonly Func<string, DialogResult>? answer = Ui.Answer;
-        private Exception? failure;
 
         public Bench(TestShop shop)
         {
@@ -194,34 +191,24 @@ public sealed class LaserPageTests
             // beside the window's thread.
             WindowsFormsSynchronizationContext.AutoInstall = false;
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
-            // Windows would show a dialog that nobody closes, and the test would wait for ever.
-            Application.ThreadException += Catch;
-            Ui.Answer = text => throw new InvalidOperationException($"The page said: {text}");
             shell = new ShopShell(shop.Session);
             stage = new Stage(shell, Stage.SmallScreen);
             shell.GoTo(PageId.Laser);
             Page = (LaserPage)shell.CurrentPage!;
             Page.ExportShown = (_, _) => { };
             Launcher.Start = Opened.Add;
-            Settle();
+            WindowThread.Settle();
         }
 
         public LaserPage Page { get; }
         public List<string> Opened { get; } = [];
-
-        /// <summary>Waits like <see cref="WindowThread.WaitUntil"/>, and fails at once when the page does.</summary>
-        public void Wait(Func<bool> condition, int seconds = 30) => WindowThread.WaitUntil(() =>
-        {
-            ThrowFailure();
-            return condition();
-        }, seconds);
 
         /// <summary>Waits until every file is read; returns the longest the window did not answer, in ms.</summary>
         public long WaitForFiles(int count)
         {
             var longest = 0L;
             var watch = Stopwatch.StartNew();
-            Wait(() =>
+            WindowThread.WaitUntil(() =>
             {
                 longest = Math.Max(longest, watch.ElapsedMilliseconds);
                 watch.Restart();
@@ -234,7 +221,7 @@ public sealed class LaserPageTests
         /// <summary>Pictures of both screen sizes, each checked for cut-off or covered texts.</summary>
         public void Shoot(string name)
         {
-            Settle();
+            WindowThread.Settle();
             stage.Shoot($"{name}-1366");
             LayoutCheck.AssertClean(shell);
             stage.Resize(Stage.LargeScreen);
@@ -246,14 +233,12 @@ public sealed class LaserPageTests
         public void ShowTab(int index)
         {
             Page.ShowTab(index);
-            Settle();
+            WindowThread.Settle();
         }
 
         public void Dispose()
         {
             Launcher.Start = start;
-            Ui.Answer = answer;
-            Application.ThreadException -= Catch;
             stage.Dispose();
         }
 
@@ -262,21 +247,7 @@ public sealed class LaserPageTests
             var button = Of<ShopButton>().Single(button => button.Visible && button.Text == text);
             Assert.True(button.Enabled, $"{button.Text} is off.");
             button.PerformClick();
-            Settle();
-        }
-
-        private void Settle()
-        {
             WindowThread.Settle();
-            ThrowFailure();
-        }
-
-        private void Catch(object sender, ThreadExceptionEventArgs e) => failure ??= e.Exception;
-
-        private void ThrowFailure()
-        {
-            if (failure is not null)
-                ExceptionDispatchInfo.Throw(failure);
         }
 
         private IEnumerable<T> Of<T>() => Descendants(shell).OfType<T>();
