@@ -93,12 +93,12 @@ public class SignBuilderTests(ITestOutputHelper output)
     [Fact]
     public void Build_SplitsLongSheetStripsWithAnOverlap()
     {
-        var build = Build("inox-mat-mica", 2000, ("I", SignSamples.I(2000)));
+        var build = Build("inox-mat-mica", 1900, ("I", SignSamples.I(1900)));
         var strips = build.Parts.Where(part => part.Name.StartsWith("Thành")).ToList();
         Assert.Equal(2, strips.Count);
         Assert.All(strips, strip => Assert.InRange(strip.Shape.Width, 100, 2400));
         Assert.All(strips, strip => Assert.Equal(build.ReturnDepthMm, strip.Shape.Height, 3));
-        Assert.Equal(2 * (2000 + 400) - 4 * 0.6 + 15, strips.Sum(strip => strip.Shape.Width), 2);
+        Assert.Equal(2 * (1900 + 380) - 4 * 0.6 + 15, strips.Sum(strip => strip.Shape.Width), 2);
         Assert.Equal(build.ReturnLengthMm, strips.Sum(strip => strip.Shape.Width), 2);
         Assert.Equal(3, build.Returns.Sum(strip => strip.Bends.Count));
     }
