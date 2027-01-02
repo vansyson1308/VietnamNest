@@ -187,10 +187,6 @@ public sealed class LaserPageTests
 
         public Bench(TestShop shop)
         {
-            // Windows Forms takes its context away after every DoEvents, and awaited work would then go on
-            // beside the window's thread.
-            WindowsFormsSynchronizationContext.AutoInstall = false;
-            SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             shell = new ShopShell(shop.Session);
             stage = new Stage(shell, Stage.SmallScreen);
             shell.GoTo(PageId.Laser);
