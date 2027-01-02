@@ -20,8 +20,7 @@ internal sealed class LaserRowsGrid : ShopGrid
 {
     private const string Picture = "col-picture";
     private const string NameColumn = "col-name";
-    private const string Kind = "col-kind";
-    private const string Thickness = "col-thickness";
+    private const string Material = "col-material";
     private const string QuantityColumn = "col-quantity";
     private const int PictureSize = 44;
     private const int MostPieces = 100_000;
@@ -36,15 +35,15 @@ internal sealed class LaserRowsGrid : ShopGrid
         MultiSelect = true;
         ReadOnly = false;
         RowTemplate.Height = 54;
-        AddText(Picture, "", 60);
-        AddText(NameColumn, "Chi tiết", 170, 1);
-        AddText(Kind, "Vật liệu", 126);
-        AddText(Thickness, "Dày", 72, isRight: true);
-        AddText(QuantityColumn, "SL", 62, isRight: true);
+        // Together they fit beside the scroll bar on a screen 1366 wide.
+        AddText(Picture, "", 58);
+        AddText(NameColumn, "Chi tiết", 150, 1);
+        AddText(Material, "Vật liệu", 126);
+        AddText(QuantityColumn, "SL", 60, isRight: true);
         AddText("meters", "Mét cắt", 74, isRight: true);
         AddText("pierces", "Lỗ đột", 64, isRight: true);
         AddText("weight", "Nặng", 82, isRight: true);
-        AddText("money", "Tiền cắt", 104, isRight: true);
+        AddText("money", "Tiền cắt", 102, isRight: true);
         foreach (DataGridViewColumn column in Columns)
             column.ReadOnly = column.Name != QuantityColumn;
         ((DataGridViewTextBoxColumn)Columns[QuantityColumn]!).MaxInputLength = 8;
@@ -156,18 +155,33 @@ internal sealed class LaserRowsGrid : ShopGrid
     protected override void OnCellPainting(DataGridViewCellPaintingEventArgs e)
     {
         var name = e.ColumnIndex < 0 ? "" : Columns[e.ColumnIndex].Name;
-        if (e.RowIndex < 0 || e.RowIndex >= rows.Count || e.Graphics is null || name is not (Picture or NameColumn))
+        if (e.RowIndex < 0 || e.RowIndex >= rows.Count || e.Graphics is null
+            || name is not (Picture or NameColumn or Material))
         {
             base.OnCellPainting(e);
             return;
         }
         e.Paint(e.CellBounds, DataGridViewPaintParts.Background | DataGridViewPaintParts.SelectionBackground
             | DataGridViewPaintParts.Border);
+        var view = rows[e.RowIndex];
         if (name == Picture)
-            DrawPicture(e.Graphics, e.CellBounds, rows[e.RowIndex]);
-        else
-            DrawName(e.Graphics, e.CellBounds, rows[e.RowIndex]);
+            DrawPicture(e.Graphics, e.CellBounds, view);
+        else if (name == Material)
+            DrawMaterial(e.Graphics, e.CellBounds, view);
+        else if (view.Row is not null)
+            DrawName(e.Graphics, e.CellBounds, view);
         e.Handled = true;
+    }
+
+    /// <summary>A file without pieces leaves its other cells empty, so what is wrong gets the whole line.</summary>
+    protected override void OnRowPostPaint(DataGridViewRowPostPaintEventArgs e)
+    {
+        base.OnRowPostPaint(e);
+        if (e.RowIndex >= rows.Count || rows[e.RowIndex] is not { Row: null } view)
+            return;
+        var name = GetColumnDisplayRectangle(Columns[NameColumn]!.Index, false);
+        DrawName(e.Graphics, Rectangle.FromLTRB(name.Left, e.RowBounds.Top, ClientSize.Width, e.RowBounds.Bottom),
+            view);
     }
 
     protected override void OnCellToolTipTextNeeded(DataGridViewCellToolTipTextNeededEventArgs e)
@@ -204,8 +218,7 @@ internal sealed class LaserRowsGrid : ShopGrid
         : column switch
         {
             NameColumn => view.Name,
-            Kind => row.Kind ?? row.MaterialId ?? "Chọn",
-            Thickness => row.ThicknessMm is { } thickness ? $"{PriceText.Number(thickness)} mm" : "Chọn",
+            Material => $"{KindOf(row)}, {ThicknessOf(row)}",
             QuantityColumn => row.Quantity.ToString(CultureInfo.InvariantCulture),
             "meters" => PriceText.Number(view.CutMeters),
             "pierces" => view.Pierces.ToString(CultureInfo.InvariantCulture),
@@ -219,13 +232,17 @@ internal sealed class LaserRowsGrid : ShopGrid
     {
         if (view.Row is not { } row)
             return view.State == RowState.Unreadable ? Theme.ProblemSoft : null;
-        var isMaterial = column is Kind or Thickness;
-        if (isMaterial && row.MaterialId is null && (column == Thickness || row.Kind is null))
+        if (column == Material && row.MaterialId is null)
             return Theme.ProblemSoft;
-        return (isMaterial && row.MaterialIsGuess) || (column == QuantityColumn && row.QuantityIsGuess)
+        return (column == Material && row.MaterialIsGuess) || (column == QuantityColumn && row.QuantityIsGuess)
             ? Theme.WarningSoft
             : null;
     }
+
+    private static string KindOf(LaserRow row) => row.Kind ?? row.MaterialId ?? "Chọn vật liệu";
+
+    private static string ThicknessOf(LaserRow row) =>
+        row.ThicknessMm is { } thickness ? $"{PriceText.Number(thickness)} mm" : "Chọn độ dày";
 
     private void DrawPicture(Graphics graphics, Rectangle cell, LaserRowView view)
     {
@@ -240,10 +257,25 @@ internal sealed class LaserRowsGrid : ShopGrid
     private static void DrawName(Graphics graphics, Rectangle cell, LaserRowView view)
     {
         var (note, color) = NoteOf(view);
+        DrawLines(graphics, cell, (view.Name, Theme.BodyBold, Theme.Text), (note, Theme.Small, color));
+    }
+
+    private static void DrawMaterial(Graphics graphics, Rectangle cell, LaserRowView view)
+    {
+        if (view.Row is not { } row)
+            return;
+        DrawLines(graphics, cell,
+            (KindOf(row), Theme.Body, row.Kind is null && row.MaterialId is null ? Theme.Problem : Theme.Text),
+            (ThicknessOf(row), Theme.Small, row.ThicknessMm is null ? Theme.Problem : Theme.Text));
+    }
+
+    private static void DrawLines(Graphics graphics, Rectangle cell, (string Text, Font Font, Color Color) first,
+        (string Text, Font Font, Color Color) second)
+    {
         var box = new Rectangle(cell.X + 6, cell.Y + 6, cell.Width - 10, 22);
-        TextRenderer.DrawText(graphics, view.Name, Theme.BodyBold, box, Theme.Text, Painting.OneLine);
+        TextRenderer.DrawText(graphics, first.Text, first.Font, box, first.Color, Painting.OneLine);
         box.Offset(0, 21);
-        TextRenderer.DrawText(graphics, note, Theme.Small, box, color, Painting.OneLine);
+        TextRenderer.DrawText(graphics, second.Text, second.Font, box, second.Color, Painting.OneLine);
     }
 
     private static (string Note, Color Color) NoteOf(LaserRowView view) => view.State switch
