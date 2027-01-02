@@ -79,6 +79,11 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
                 VietnameseMoney.Format(line.UnitPriceVnd), VietnameseMoney.Format(line.AmountVnd),
             ]);
         }
+        if (order.Laser is { Items.Count: > 0 } laser)
+        {
+            flow.Gap(1.5);
+            flow.Paragraph(OrderText.SheetTerms(laser.SheetCharge), TextStyle.Small);
+        }
     }
 
     private void DrawTotals(PaperFlow flow)

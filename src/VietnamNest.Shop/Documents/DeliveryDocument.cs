@@ -61,6 +61,7 @@ internal sealed class DeliveryDocument(Order order, ShopProfile shop)
             .. order.Signs.Select(sign => new Goods(OrderText.SignName(sign), "bộ", sign.Quantity)),
             .. laser.Items.Select(item =>
                 new Goods($"{item.Name}, {OrderText.PartSize(item.Shape)}", "cái", item.Quantity)),
+            .. OrderText.TypedLines(order).Select(line => new Goods(line.Description, line.Unit, line.Quantity)),
         ];
     }
 }

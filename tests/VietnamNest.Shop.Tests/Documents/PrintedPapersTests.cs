@@ -241,6 +241,31 @@ public class PrintedPapersTests
         Assert.DoesNotContain("Cắt Thép", page.AllText);
     }
 
+    /// <summary>A worker who is not told bends nothing, and lays a sheet of the shop's own on the machine.</summary>
+    [Fact]
+    public void Papers_Of_A_Cutting_Order_Name_The_Typed_Work_And_Whose_Sheet_It_Is()
+    {
+        var bend = QuoteBuilder.Extra("Chấn 4 đường", 80_000, 35_000);
+        var order = WithLines(new QuoteLine { Description = "Cắt Thép 3 mm", Unit = "m", Quantity = 12.5 }, bend) with
+        {
+            Laser = new LaserJob
+            {
+                Items = [new LaserItem { Name = "Đế", Shape = Region.Rectangle(0, 0, 60, 40), MaterialId = "thep-3" }],
+                SheetCharge = SheetCharge.CustomerSupplied,
+                Rush = true,
+                Extras = [bend],
+            },
+        };
+        var ticket = InOneLine(Ticket(order));
+        Assert.Contains("Chấn 4 đường", ticket);
+        Assert.Contains("Của khách mang đến", ticket);
+        Assert.Contains("Có, làm trước", ticket);
+        Assert.DoesNotMatch(new Regex(@"\d\s?đ\b"), ticket);
+        var note = InOneLine(Print(file => ShopDocuments.WriteDeliveryNote(order, Workshop, file)));
+        Assert.Contains("Chấn 4 đường", note);
+        Assert.Contains("giá chỉ gồm công cắt", InOneLine(Quote(order)));
+    }
+
     [Fact]
     public void WriteCuttingSheets_PrintsAPageForEverySheetWithEveryPiece()
     {

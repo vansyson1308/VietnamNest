@@ -16,6 +16,12 @@ internal sealed class TicketDocument(Order order, ShopProfile shop, IReadOnlyLis
             OrderText.Labeled("Giao ngày", OrderText.Date(order.DueOn)));
         flow.Fact("Khách hàng", order.Customer.Name);
         flow.Fact("Ghi chú", order.Notes);
+        if (order.Laser is { Items.Count: > 0 } laser)
+        {
+            flow.Fact("Lấy gấp", laser.Rush ? "Có, làm trước" : "");
+            flow.Fact("Tấm", laser.SheetCharge == SheetCharge.CustomerSupplied ? "Của khách mang đến" : "");
+        }
+        flow.Fact("Làm thêm", string.Join("; ", OrderText.TypedLines(order).Select(NameOf)));
         flow.Gap(2);
         DrawWarnings(flow);
         DrawMaterials(flow);
@@ -26,6 +32,10 @@ internal sealed class TicketDocument(Order order, ShopProfile shop, IReadOnlyLis
         flow.Signatures("GIAO VIỆC", "CẮT", "RÁP, LẮP ĐÈN", "KIỂM TRƯỚC KHI GIAO");
         flow.Finish($"Phiếu sản xuất {order.Number}. File máy chưa thử trên máy thật: cắt thử trên tấm bỏ trước.");
     }
+
+    private static string NameOf(QuoteLine line) => line.Quantity == 1
+        ? line.Description
+        : $"{line.Description} ({PriceText.Number(line.Quantity)} {line.Unit})";
 
     private void DrawWarnings(PaperFlow flow)
     {
