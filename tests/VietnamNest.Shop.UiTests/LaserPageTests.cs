@@ -174,6 +174,10 @@ public sealed class LaserPageTests
 
         public Bench(TestShop shop)
         {
+            // Windows Forms takes its context away after every DoEvents, and awaited work would then go on
+            // beside the window's thread.
+            WindowsFormsSynchronizationContext.AutoInstall = false;
+            SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             // Windows would show a dialog that nobody closes, and the test would wait for ever.
             Application.ThreadException += Catch;
             Ui.Answer = text => throw new InvalidOperationException($"The page said: {text}");

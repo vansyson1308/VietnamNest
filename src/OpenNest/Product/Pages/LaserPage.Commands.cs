@@ -41,6 +41,9 @@ internal sealed partial class LaserPage
         }
     }
 
+    /// <summary>Not awaited by anyone, and a fault in it must still reach the window.</summary>
+    private async void ReadFiles() => await reader.ReadWaitingAsync();
+
     internal void LayOut() => Run(async () =>
     {
         var job = desk.Draft.ToJob();

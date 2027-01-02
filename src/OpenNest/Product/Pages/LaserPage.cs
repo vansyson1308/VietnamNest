@@ -197,7 +197,7 @@ internal sealed partial class LaserPage : ShopPage
         autosave.Stop();
         autosave.Start();
         if (!busy.IsBusy && desk.Draft.Files.Any(file => file.IsReading))
-            _ = reader.ReadWaitingAsync();
+            ReadFiles();
     }
 
     private void ShowDesk()
