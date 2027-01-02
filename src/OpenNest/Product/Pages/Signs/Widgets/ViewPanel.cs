@@ -33,6 +33,7 @@ internal sealed class ViewPanel : Panel
         Dock = DockStyle.Top,
     };
     private readonly CheckBox night = new() { Text = "Xem ban đêm", AutoSize = true, Font = Theme.Small };
+    private readonly LinkButton tryOnPhoto = new("Ướm lên ảnh", IconKind.Photo);
     private readonly SheetBar sheets = new();
     private readonly LinkButton layOutAgain = new("Xếp lại");
     private readonly ShapeView canvas = new() { Dock = DockStyle.Fill };
@@ -58,9 +59,12 @@ internal sealed class ViewPanel : Panel
         below.Padding = new Padding(0, 4, 0, 0);
         sheets.Dock = DockStyle.Fill;
         layOutAgain.Dock = DockStyle.Right;
+        tryOnPhoto.Dock = DockStyle.Right;
+        Ui.Tip(tryOnPhoto, "Xem biển trên ảnh mặt tiền của khách, đúng cỡ thật");
         night.Location = new System.Drawing.Point(2, 9);
         tools.Controls.Add(sheets);
         tools.Controls.Add(layOutAgain);
+        tools.Controls.Add(tryOnPhoto);
         tools.Controls.Add(night);
         Controls.Add(canvas);
         Controls.Add(strips);
@@ -78,6 +82,9 @@ internal sealed class ViewPanel : Panel
 
     /// <summary>The person asks for the sheets to be laid out once more.</summary>
     public event EventHandler? LayOutClicked;
+
+    /// <summary>The person wants to see the sign on a photo of the customer's house.</summary>
+    public event EventHandler? PhotoClicked;
 
     public BusyBar Busy { get; } = new();
 
@@ -118,7 +125,8 @@ internal sealed class ViewPanel : Panel
         sheets.Show(AllSheets(), session.Prices);
         sheets.Visible = View == SignView.Sheets;
         layOutAgain.Visible = View == SignView.Sheets && desk.Layout is not null && !desk.IsLayingOut;
-        night.Visible = View == SignView.Front;
+        night.Visible = tryOnPhoto.Visible = View == SignView.Front;
+        tryOnPhoto.Enabled = desk.Draft is { Build.Artwork.Glyphs.Count: > 0 } && !desk.IsWorking;
         tools.Visible = View is SignView.Front or SignView.Sheets;
         strips.Visible = View == SignView.Sides;
         canvas.Visible = View != SignView.Sides;
@@ -135,6 +143,7 @@ internal sealed class ViewPanel : Panel
         night.CheckedChanged += (_, _) => ShowItem();
         sheets.Picked += (_, _) => ShowItem();
         layOutAgain.Click += (_, _) => LayOutClicked?.Invoke(this, EventArgs.Empty);
+        tryOnPhoto.Click += (_, _) => PhotoClicked?.Invoke(this, EventArgs.Empty);
         canvas.ShapeClicked += Pick;
         canvas.SizeChanged += (_, _) => FitScene(keepView: true);
         canvas.PaintOver += (graphics, map) =>

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using VietnamNest.Shop.Mockups;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Signs;
@@ -25,6 +26,9 @@ public sealed record SignItem
     /// <summary>For one copy, with <see cref="PriceMethod.Own"/>.</summary>
     public long OwnPriceVnd { get; init; }
 
+    /// <summary>The sign on a photo of the customer's house, or null.</summary>
+    public SignMockup? Mockup { get; init; }
+
     /// <summary>What to call it on its tab.</summary>
     public string Title => QuoteBuilder.NameOf(Spec) is { Length: > 0 } name ? name
         : Spec.Artwork is { } artwork ? artwork.FileName : "Biển mới";
@@ -46,6 +50,9 @@ public sealed record SignInput
     public DateOnly? DueOn { get; init; }
 
     public SignItem Item => Items[System.Math.Clamp(Current, 0, Items.Count - 1)];
+    public IReadOnlyList<OrderMockup> Mockups => Items.Select((item, i) => (item.Mockup, Sign: i))
+        .Where(item => item.Mockup is not null).Select(item => new OrderMockup(item.Sign, item.Mockup!)).ToList();
+
     public IReadOnlyList<SignSpec> Specs => Items.Select(item => item.Spec).ToList();
 
     public SignInput WithItem(SignItem item) =>

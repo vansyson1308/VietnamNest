@@ -235,6 +235,7 @@ internal sealed partial class SignPage : ShopPage
         tabs.CloseClicked += index => desk.Edit(input => input.Remove(index));
         inputs.ImportClicked += (_, _) => ChooseDrawing();
         view.LayOutClicked += (_, _) => LayOut();
+        view.PhotoClicked += (_, _) => TryOnPhoto();
         // Only a way of pricing picked by hand is the shop's own habit.
         prices.Options.Picked += method => Remember(preferences with { Method = method });
         prices.StepButton.Click += (_, _) => RunStep();

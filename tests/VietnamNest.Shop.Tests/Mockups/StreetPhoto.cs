@@ -14,6 +14,9 @@ internal sealed class StreetPhoto
     private const float ShopHeight = 9800;
     private const int SamplesAcross = 2;
 
+    private const float CableAway = 2200;
+    private const float LowCable = 3200;
+
     private static readonly Vector3 Sun = Vector3.Normalize(new Vector3(-0.55f, 0.9f, 1));
     private static readonly Vector3 Plaster = new(0.72f, 0.66f, 0.53f);
     private static readonly Vector3 Concrete = new(0.52f, 0.51f, 0.48f);
@@ -36,6 +39,7 @@ internal sealed class StreetPhoto
     ];
 
     private readonly double focal;
+    private PixelImage? taken;
     private readonly Matrix4x4 turn;
 
     /// <param name="yaw">Degrees the camera looks to the right of straight at the wall.</param>
@@ -70,7 +74,17 @@ internal sealed class StreetPhoto
     public WallFrame FrameOf(double left, double bottom, double right, double top) =>
         new(Project(left, top), Project(right, top), Project(right, bottom), Project(left, bottom));
 
+    /// <summary>A point of the lower cable on the photo, at this distance along the street.</summary>
+    public PixelPoint CableAt(double x) => Project(x, LowCable + Sag((float)x), CableAway);
+
+    /// <summary>Takes a while the first time.</summary>
     public PixelImage Take()
+    {
+        lock (Blocks)
+            return taken ??= Expose();
+    }
+
+    private PixelImage Expose()
     {
         var image = new PixelImage(Width, Height);
         Parallel.For(0, Height, y =>
@@ -142,8 +156,16 @@ internal sealed class StreetPhoto
     }
 
     /// <summary>How far something is from a point in the scene; infinite when nothing is there.</summary>
-    private static float Nearest(Vector3 from, Vector3 ray) => Blocks
-        .Select(block => block.Meet(from, ray)?.Far ?? float.PositiveInfinity).Min();
+    private static float Nearest(Vector3 from, Vector3 ray)
+    {
+        var nearest = float.PositiveInfinity;
+        foreach (var block in Blocks)
+        {
+            if (block.Meet(from, ray) is { } hit)
+                nearest = Math.Min(nearest, hit.Far);
+        }
+        return nearest;
+    }
 
     private static Vector3 ShopColor(float x, float y)
     {
@@ -190,13 +212,15 @@ internal sealed class StreetPhoto
     /// <summary>Two hanging cables 2.2 m in front of the wall, the way they cross most Vietnamese fronts.</summary>
     private bool CrossesCable(Vector3 ray)
     {
-        var far = (2200 - Eye.Z) / ray.Z;
+        var far = (CableAway - Eye.Z) / ray.Z;
         var at = Eye + ray * far;
-        return far > 0 && (IsOn(3650, 14) || IsOn(3820, 9));
+        return far > 0 && (IsOn(LowCable, 14) || IsOn(LowCable + 140, 9));
 
         bool IsOn(float height, float half) =>
-            MathF.Abs(at.Y - height - MathF.Pow((at.X - 2000) / 5200, 2) * 420) < half;
+            MathF.Abs(at.Y - height - Sag(at.X)) < half;
     }
+
+    private static float Sag(float x) => MathF.Pow((x - 2000) / 5200, 2) * 420;
 
     private static void Write(PixelImage image, int x, int y, Vector3 light)
     {

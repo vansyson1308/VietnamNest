@@ -51,13 +51,14 @@ public class MockupRendererTests
         var photo = MockupSamples.Plain(Street.Width, Street.Height, new Rgb(0, 255, 0));
         var drawn = Draw(photo, mockup, build, new Rgb(250, 20, 250));
         // The leftmost and rightmost letters' straight strokes: from the first solid pixel on, no green.
+        // Shaded wall is still nothing but green.
         var gaps = 0;
         var row = (int)Street.Project(1400, 3600).Y;
         foreach (var y in Enumerable.Range(row - 40, 80))
         {
             var solid = Enumerable.Range(0, drawn.Width).Where(x => !IsGreen(drawn, x, y)).ToList();
             foreach (var run in Runs(solid).Where(run => run.Count > 6))
-                gaps += run.Skip(2).SkipLast(2).Count(x => GreenShareAt(drawn, x, y) > 0.1);
+                gaps += run.Skip(2).SkipLast(2).Count(x => GreenShareAt(drawn, x, y) > 0.12);
         }
         Assert.Equal(0, gaps);
 
@@ -94,8 +95,8 @@ public class MockupRendererTests
     {
         var photo = Street.Take();
         var mockup = MockupSamples.On(Street) with { IsNight = true };
-        var drawn = Draw(photo, mockup, MockupSamples.Build("mica-sang-nhom", 800, ("I", SignSamplesI(800))),
-            new Rgb(250, 250, 246));
+        var build = MockupSamples.Build("mica-sang-nhom", 800, ("I", SignSamplesI(800)));
+        var drawn = Draw(photo, mockup, build, new Rgb(250, 250, 246));
         var far = Street.Project(400, 1200);
         Assert.True(Shine(drawn, far) < 0.6 * Shine(photo, far));
         var face = Shine(drawn, Street.Project(2250, 3750, 80));
@@ -125,9 +126,10 @@ public class MockupRendererTests
         var photo = Street.Take();
         var build = MockupSamples.Build("alu-khoet", 500, ("L", SignSampleL(500)));
         var bare = Draw(photo, MockupSamples.On(Street), build);
-        var cable = Enumerable.Range(-9, 19).Select(i => Street.Project(2100 + i * 100, CableAt(2100 + i * 100), 2200))
-            .ToList();
-        var brushed = Draw(photo, MockupSamples.On(Street) with { Covers = [new CoverStroke(cable, 14, false)] }, build);
+        // From where the camera stands, this piece of the cable crosses the middle of the panel.
+        var cable = Enumerable.Range(-9, 19).Select(i => Street.CableAt(473 + i * 50)).ToList();
+        var mockup = MockupSamples.On(Street) with { Covers = [new CoverStroke(cable, 14, false)] };
+        var brushed = Draw(photo, mockup, build);
         var on = cable[9];
         Assert.True(Shine(photo, on) < 70, "the sample must be on the cable");
         Assert.True(Shine(bare, on) > 110);
@@ -135,8 +137,6 @@ public class MockupRendererTests
         // Wall under the brush but beside the cable does not come through.
         var beside = on with { Y = on.Y + 9 };
         Assert.InRange(Shine(brushed, beside) - Shine(bare, beside), -12, 12);
-
-        static double CableAt(double x) => 3650 + Math.Pow((x - 2000) / 5200, 2) * 420;
     }
 
     [Fact]
@@ -145,9 +145,9 @@ public class MockupRendererTests
         var straight = new StreetPhoto(1600, 1200, new Vector3(2250, 3700, 7000), 0, 0);
         var photo = MockupSamples.Plain(1600, 1200, Wall);
         var old = new PixelImage(1, 1);
-        foreach (var (x, y) in from x in Enumerable.Range(0, 30) from y in Enumerable.Range(0, 30) select (x, y))
+        foreach (var (x, y) in from x in Enumerable.Range(0, 60) from y in Enumerable.Range(0, 60) select (x, y))
         {
-            var at = straight.Project(1000 + x * 8, 3600 + y * 8);
+            var at = straight.Project(1000 + x * 4, 3600 + y * 4);
             var i = ((int)at.Y * 1600 + (int)at.X) * 4;
             old.Pixels.CopyTo(photo.Pixels, i);
         }
@@ -233,21 +233,22 @@ public class MockupRendererTests
     private static double Shine(PixelImage image, PixelPoint at) =>
         MockupSamples.Brightness(MockupSamples.At(image, at));
 
-    /// <summary>From 0 on the gray wall to 1 on the red sheet, in amounts of light.</summary>
+    /// <summary>From 0 on the gray wall to 1 on the red sheet, in amounts of light, which add up.</summary>
     private static double RednessAt(PixelImage image, int x, int row)
     {
-        var (wall, sheet) = (Share(Wall), Share(MockupSamples.At(image, Street.Project(2250, 3750, 2))));
-        return Math.Clamp((Share(MockupSamples.At(image, new PixelPoint(x, row))) - wall) / (sheet - wall), 0, 1);
+        var share = Redness(MockupSamples.At(image, new PixelPoint(x, row)))
+            / Redness(MockupSamples.At(image, Street.Project(2250, 3750, 2)));
+        // A shade on the wall is a little blue, which is not the sheet's doing.
+        return share < 0.04 ? 0 : Math.Min(1, share);
 
-        // Blue and green sink from the wall to the sheet; shades on the wall sink far less.
-        static double Share(Rgb color) => Math.Pow(color.G / 255.0, 2.2) / Math.Pow(Math.Max(1, (int)color.R) / 255.0, 2.2);
+        static double Redness(Rgb color) => Math.Pow(color.R / 255.0, 2.2) - Math.Pow(color.G / 255.0, 2.2);
     }
 
-    private static bool IsGreen(PixelImage image, int x, int y) => GreenShareAt(image, x, y) > 0.9;
+    private static bool IsGreen(PixelImage image, int x, int y) => GreenShareAt(image, x, y) > 0.97;
 
     private static double GreenShareAt(PixelImage image, int x, int y)
     {
         var color = MockupSamples.At(image, new PixelPoint(x, y));
-        return (color.G - Math.Max(color.R, color.B)) / 255.0;
+        return (color.G - Math.Max(color.R, color.B)) / Math.Max(1.0, color.G);
     }
 }

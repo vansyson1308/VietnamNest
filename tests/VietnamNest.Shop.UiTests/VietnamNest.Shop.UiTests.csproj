@@ -15,6 +15,10 @@
     <ProjectReference Include="../../src/OpenNest/OpenNest.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The made-up street that mockups are tried on. -->
+    <Compile Include="../VietnamNest.Shop.Tests/Mockups/StreetPhoto.cs" Link="Mockups/StreetPhoto.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Free fonts already shipped with the reports, so signs look the same on every computer. -->
     <None Include="../../src/OpenNest.Reporting/Fonts/*.ttf" LinkBase="Fonts" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
