@@ -39,7 +39,7 @@ internal static class CutOutPanel
         return BackgroundPanel.Divide(frame, sheet, spec.MaterialId, context, notices)
             .Concat(CounterParts(counters, spec.MaterialId, context))
             .Concat(context.Construction.Layers.Where(layer => layer.Role == LayerRole.Diffuser)
-                .SelectMany(layer => Diffusers(layer, frame, counters, context)));
+                .SelectMany(layer => Diffusers(layer, frame, counters, context, notices)));
     }
 
     private static double OffsetOf(SignContext context, LayerRole role) =>
@@ -80,11 +80,11 @@ internal static class CutOutPanel
     }
 
     private static IEnumerable<CutPart> Diffusers(SignLayer layer, Region frame, List<Counter> counters,
-        SignContext context)
+        SignContext context, List<Notice> notices)
     {
         var inside = frame.Offset(-PlayMm, CornerStyle.Sharp);
         var taken = Region.Empty;
-        var number = 0;
+        var (number, isJointed) = (0, false);
         foreach (var cluster in Clusters(layer, context))
         {
             var letters = Region.UnionAll(cluster.Select(glyph => Filled(glyph.Shape)));
@@ -93,7 +93,10 @@ internal static class CutOutPanel
                 .Offset(-JoinGap / 2, CornerStyle.Sharp);
             var shape = Filled(joined).Intersect(inside).Subtract(taken.Offset(PlayMm));
             taken = taken.Union(shape);
-            foreach (var piece in shape.Pieces())
+            var whole = shape.Pieces();
+            var pieces = whole.SelectMany(piece => SheetJoints.Split(piece, layer.MaterialId, context.Prices)).ToList();
+            isJointed |= pieces.Count > whole.Count;
+            foreach (var piece in pieces)
             {
                 var behind = cluster.Where(glyph => !glyph.Shape.Intersect(piece).IsEmpty).Select(glyph => glyph.Text);
                 yield return new CutPart
@@ -106,6 +109,11 @@ internal static class CutOutPanel
                     MayTurn = context.Prices.Material(layer.MaterialId)?.PartsMayTurn ?? true,
                 };
             }
+        }
+        if (isJointed)
+        {
+            notices.Add(new Notice(NoticeLevel.Warning, "Mica độn lớn hơn khổ tấm đang có, phải chắp mảnh sau tấm "
+                + "nền. Muốn liền một tấm thì thêm khổ lớn hơn vào Bảng giá."));
         }
     }
 
@@ -138,9 +146,13 @@ internal static class CutOutPanel
         Region.From(new PathsD(shape.Paths.Where(path => Clipper.Area(path) > 0)));
 
     private static List<MarkPath> CounterMarks(Region piece, List<Counter> counters) => counters
-        .Where(counter => piece.Contains((counter.Shape.MinX + counter.Shape.MaxX) / 2,
-            (counter.Shape.MinY + counter.Shape.MaxY) / 2))
-        .SelectMany(counter => counter.Shape.Offset(-HiddenBy).Move(-piece.MinX, -piece.MinY).Paths)
-        .Select(path => new MarkPath(path, true))
+        .SelectMany(counter => counter.Shape.Offset(-HiddenBy).Paths)
+        .SelectMany(path => path.Exists(point => !piece.Contains(point.x, point.y))
+            ? SheetJoints.OnPiece(new MarkPath([.. path, path[0]], false), piece)
+            : [new MarkPath(path, true)])
+        .Select(mark => mark with
+        {
+            Points = new PathD(mark.Points.Select(point => new PointD(point.x - piece.MinX, point.y - piece.MinY))),
+        })
         .ToList();
 }

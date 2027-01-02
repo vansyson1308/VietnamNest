@@ -19,6 +19,7 @@ internal static class StripUnroller
     public const double OverlapMm = 15;
 
     private const double ClearOfBend = 20;
+    private const double LeastBetweenBends = 1;
 
     // Points this close belong to one rounded corner when they turn enough together.
     private const double CornerLength = 3;
@@ -43,6 +44,7 @@ internal static class StripUnroller
             .Select(corner => new StripBend(distances[corner.Index], corner.Turn * 180 / Math.PI))
             .OrderBy(bend => bend.AtMm)
             .ToList();
+        bends = JoinClose(bends, Math.Max(LeastBetweenBends, thickness));
         if (longest is not { } most)
         {
             // The end goes on round the corner it meets its start at.
@@ -51,6 +53,20 @@ internal static class StripUnroller
             return [new FlatStrip(length + OverlapMm, [.. bends, .. atSeam]) { JoinMm = OverlapMm }];
         }
         return length > most ? SplitToFit(length, bends, most) : [new FlatStrip(length, bends)];
+    }
+
+    /// <summary>Two corners closer than the wall is thick are bent as one.</summary>
+    private static List<StripBend> JoinClose(List<StripBend> bends, double least)
+    {
+        var joined = new List<StripBend>();
+        foreach (var bend in bends)
+        {
+            if (joined.Count > 0 && bend.AtMm - joined[^1].AtMm < least)
+                joined[^1] = new StripBend((joined[^1].AtMm + bend.AtMm) / 2, joined[^1].Degrees + bend.Degrees);
+            else
+                joined.Add(bend);
+        }
+        return joined;
     }
 
     private static List<PointD> WithoutRepeats(PathD boundary)

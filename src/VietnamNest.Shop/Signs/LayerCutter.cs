@@ -9,6 +9,7 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
 {
     private readonly HashSet<string> codes = [];
     private readonly List<Loss> losses = [];
+    private readonly List<(PieceReading Reading, SignLayer Layer)> jointed = [];
 
     /// <summary>A layer that did not stay whole when it was drawn in.</summary>
     private sealed record Loss(PieceReading Reading, SignLayer Layer, int PieceCount);
@@ -16,10 +17,26 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
     public IEnumerable<CutPart> Cut(PieceReading reading) =>
         context.Construction.Layers.SelectMany(layer => Cut(reading, layer));
 
-    /// <summary>What broke up or vanished in everything cut so far, one sentence for each layer.</summary>
-    public IEnumerable<Notice> Losses() => losses
-        .GroupBy(loss => (loss.Layer, IsGone: loss.PieceCount == 0, loss.Reading.Group.First.IsBody))
-        .Select(same => Report([.. same]));
+    /// <summary>
+    /// What broke up, vanished or had to be jointed in everything cut so far, one sentence for each layer.
+    /// </summary>
+    public IEnumerable<Notice> Losses()
+    {
+        var notices = losses
+            .GroupBy(loss => (loss.Layer, IsGone: loss.PieceCount == 0, loss.Reading.Group.First.IsBody))
+            .Select(same => Report([.. same]));
+        return jointed.Count == 0 ? notices : notices.Append(ReportJoints());
+    }
+
+    private Notice ReportJoints()
+    {
+        var layers = jointed.Select(item => PartNames.OfLayer(item.Layer.Role)).Distinct().ToList();
+        var layer = string.Join(", ", layers.Skip(1).Select(LowerFirst).Prepend(layers[0]));
+        var readings = jointed.Select(item => item.Reading).Distinct().ToList();
+        return SignNotices.About(context, readings, NoticeLevel.Warning,
+            $"{layer} của {LowerFirst(PartNames.OfPieces(readings.Select(reading => reading.Group)))} lớn hơn khổ tấm "
+            + "đang có, phải chắp mảnh khi ráp. Muốn liền một tấm thì thêm khổ lớn hơn vào Bảng giá.");
+    }
 
     private Notice Report(List<Loss> same)
     {
@@ -35,15 +52,19 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
             : $"{part} vỡ thành {pieces} khi thu vào {inset} mm vì có chỗ nét quá hẹp. "
                 + $"Dán ghép lại khi ráp, hoặc {height}.";
         var level = pieceCount == 0 && first.Group.First.IsBody ? NoticeLevel.Problem : NoticeLevel.Warning;
-        return SignNotices.About(same.Select(loss => loss.Reading), level, text);
+        return SignNotices.About(context, same.Select(loss => loss.Reading), level, text);
     }
 
     private List<CutPart> Cut(PieceReading reading, SignLayer layer)
     {
         var group = reading.Group;
-        var pieces = Outline(reading, layer).Pieces();
-        if (layer.OffsetMm < 0 && pieces.Count != 1 && layer.Role != LayerRole.Rim)
-            losses.Add(new Loss(reading, layer, pieces.Count));
+        var whole = Outline(reading, layer).Pieces();
+        if (layer.OffsetMm < 0 && whole.Count != 1 && layer.Role != LayerRole.Rim)
+            losses.Add(new Loss(reading, layer, whole.Count));
+        var pieces = whole.SelectMany(piece => SheetJoints.Split(piece, layer.MaterialId, context.Prices)).ToList();
+        var isJointed = pieces.Count > whole.Count;
+        if (isJointed)
+            jointed.Add((reading, layer));
         var code = UniqueCode($"{group.Code}-{PartNames.CodeOf(layer.Role)}");
         var marks = MarksFor(reading, layer, code);
         return pieces.Select((piece, i) =>
@@ -52,7 +73,7 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
             return new CutPart
             {
                 Id = code + suffix,
-                Name = NameOf(group, layer.Role, pieces, i),
+                Name = NameOf(group, layer.Role, pieces, i, isJointed),
                 Shape = piece.Move(-piece.MinX, -piece.MinY),
                 Marks = OnPiece(marks, piece),
                 Quantity = group.Uses.Count,
@@ -72,12 +93,13 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
     }
 
     // A rim falls apart into one ring per boundary; anything else should have stayed whole.
-    private static string NameOf(PieceGroup group, LayerRole role, IReadOnlyList<Region> pieces, int index)
+    private static string NameOf(PieceGroup group, LayerRole role, IReadOnlyList<Region> pieces, int index,
+        bool isJointed)
     {
         var layer = PartNames.OfLayer(role);
         if (pieces.Count == 1)
             return PartNames.OfPart(layer, group);
-        if (role != LayerRole.Rim)
+        if (role != LayerRole.Rim || isJointed)
             return PartNames.OfPart(layer, group, $"phần {index + 1}/{pieces.Count}");
         var isOuter = pieces[index] == pieces.MaxBy(piece => piece.Width);
         return PartNames.OfPart(layer, group, isOuter ? "vòng ngoài" : "vòng trong");
@@ -121,7 +143,7 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
         mark with { Points = new PathD(mark.Points.Select(point => new PointD(-point.x, point.y))) };
 
     private static List<MarkPath> OnPiece(List<MarkPath> marks, Region piece) => marks
-        .Where(mark => mark.Points.All(point => piece.Contains(point.x, point.y)))
+        .SelectMany(mark => SheetJoints.OnPiece(mark, piece))
         .Select(mark => mark with
         {
             Points = new PathD(mark.Points.Select(point => new PointD(point.x - piece.MinX, point.y - piece.MinY))),

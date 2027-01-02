@@ -24,12 +24,27 @@ internal sealed class SignNotices(SignContext context)
     // Modules with one or two LEDs are sold from about 20 mm long.
     private static readonly double[] ShorterLengths = [60, 50, 40, 30, 20];
 
-    /// <summary>One sentence about several pieces that have the same trouble.</summary>
-    public static Notice About(IEnumerable<PieceReading> readings, NoticeLevel level, string text) => new(level, text)
+    /// <summary>
+    /// One sentence about several pieces that have the same trouble. With more than one line of text it says
+    /// which line, since the same letter may be fine in another.
+    /// </summary>
+    public static Notice About(SignContext context, IEnumerable<PieceReading> readings, NoticeLevel level, string text)
     {
-        Glyphs = readings.SelectMany(reading => reading.Group.Uses).Select(use => use.Glyph).Distinct().Order()
-            .ToList(),
-    };
+        var glyphs = readings.SelectMany(reading => reading.Group.Uses).Select(use => use.Glyph).Distinct().Order()
+            .ToList();
+        var lines = glyphs.Select(glyph => context.Artwork.Glyphs[glyph].Line).Distinct().ToList();
+        var named = HasLines(context) && lines is [var line]
+            ? $"Dòng {line + 1}: {char.ToLowerInvariant(text[0])}{text[1..]}"
+            : text;
+        return new Notice(level, named) { Glyphs = glyphs };
+    }
+
+    private static bool HasLines(SignContext context) =>
+        context.Artwork.Glyphs.Select(glyph => glyph.Line).Distinct().Skip(1).Any();
+
+    // Lines of different heights need different heights, so each gets its own sentence.
+    private int LineOf(PieceReading reading) =>
+        HasLines(context) ? context.Artwork.Glyphs[reading.Group.First.Glyph].Line : 0;
 
     public IEnumerable<Notice> ForPieces(IReadOnlyList<PieceReading> readings)
     {
@@ -37,16 +52,18 @@ internal sealed class SignNotices(SignContext context)
         var narrow = readings.Except(dark).Where(reading => reading.IsTooNarrow).ToList();
         var tight = readings.Except(dark).Except(narrow)
             .Where(reading => reading.Modules is { IsTight: true }).ToList();
-        foreach (var same in dark.GroupBy(reading => (HasModules(reading), reading.Group.First.IsBody)))
+        foreach (var same in dark.GroupBy(reading =>
+            (HasModules(reading), reading.Group.First.IsBody, LineOf(reading))))
             yield return ForDarkPieces([.. same]);
-        foreach (var same in narrow.GroupBy(reading => (reading.Group.First.IsBody, IsThinAllOver(reading))))
+        foreach (var same in narrow.GroupBy(reading =>
+            (reading.Group.First.IsBody, IsThinAllOver(reading), LineOf(reading))))
             yield return ForNarrowStrokes([.. same]);
         if (tight.Count > 0)
             yield return ForTightModules(tight);
         var small = readings.Where(reading => SizeOf(reading) < SmallestLoosePieceMm).ToList();
         if (small.Count > 0)
             yield return ForSmallPieces(small);
-        if (!context.Construction.IsPanel && ForNarrowGaps(readings) is { } gaps)
+        foreach (var gaps in context.Construction.IsPanel ? [] : ForNarrowGaps(readings))
             yield return gaps;
     }
 
@@ -169,7 +186,7 @@ internal sealed class SignNotices(SignContext context)
             choices.Add(module);
         choices.Add(isBody ? "chọn kiểu chữ không đèn" : "cắt dấu đặc không đèn");
         var isHopeless = isBody && !HasModules(same[0]);
-        return About(same, isHopeless ? NoticeLevel.Problem : NoticeLevel.Warning,
+        return About(context, same, isHopeless ? NoticeLevel.Problem : NoticeLevel.Warning,
             $"{LedTrouble(same)} {PartNames.Capitalize(string.Join(", hoặc ", choices))}.");
     }
 
@@ -217,35 +234,36 @@ internal sealed class SignNotices(SignContext context)
         var level = same[0].Group.First.IsBody && IsThinAllOver(same[0]) ? NoticeLevel.Problem : NoticeLevel.Warning;
         var height = PartNames.Capitalize(
             context.TallEnough(same.Select(reading => (reading.Group, reading.StrokeHeightMm))));
-        return About(same, level,
+        return About(context, same, level,
             $"{PartNames.OfPieces(same.Select(reading => reading.Group))} có nét chỉ rộng "
             + $"{Range(same.Select(reading => reading.NarrowestStrokeMm))} mm, {trouble} (cần từ {least} mm). "
             + $"{height}, hoặc {otherwise}.");
     }
 
-    private Notice ForTightModules(List<PieceReading> same) => About(same, NoticeLevel.Info,
+    private Notice ForTightModules(List<PieceReading> same) => About(context, same, NoticeLevel.Info,
         $"{PartNames.OfPieces(same.Select(reading => reading.Group))} hẹp, có module LED nằm cách thành dưới "
         + $"{PartNames.Mm(context.Rules.EdgeClearanceMm)} mm. Dán đúng theo dấu khắc trên đáy.");
 
-    private static Notice ForSmallPieces(List<PieceReading> same)
+    private Notice ForSmallPieces(List<PieceReading> same)
     {
         var smallest = same.MinBy(SizeOf)!.Group.Shape;
         var least = same.Count == 1 ? "chỉ" : "nhỏ nhất";
-        return About(same, NoticeLevel.Warning,
+        return About(context, same, NoticeLevel.Warning,
             $"{PartNames.OfPieces(same.Select(reading => reading.Group))} {least} {PartNames.Mm(smallest.Width)} × "
             + $"{PartNames.Mm(smallest.Height)} mm, dễ rơi mất khi cắt. Chừa cầu nối hoặc cắt dư vài cái.");
     }
 
-    private Notice? ForNarrowGaps(IReadOnlyList<PieceReading> readings)
+    private IEnumerable<Notice> ForNarrowGaps(IReadOnlyList<PieceReading> readings) => readings
+        .AsParallel().AsOrdered()
+        .Select(reading => (Reading: reading, Gap: NarrowSpots.FindGap(reading.Group.Shape, UsualBitMm)))
+        .Where(found => found.Gap is not null)
+        .AsSequential().GroupBy(found => LineOf(found.Reading)).Select(same => ForNarrowGaps([.. same]));
+
+    private Notice ForNarrowGaps(List<(PieceReading Reading, double? Gap)> gaps)
     {
-        var gaps = readings.AsParallel().AsOrdered()
-            .Select(reading => (Reading: reading, Gap: NarrowSpots.FindGap(reading.Group.Shape, UsualBitMm)))
-            .Where(found => found.Gap is not null).ToList();
-        if (gaps.Count == 0)
-            return null;
         var needed = context.TallEnough(gaps.Select(found => (found.Reading.Group,
             Math.Ceiling(found.Reading.Group.HeightMm * UsualBitMm / found.Gap!.Value / 10) * 10)));
-        return About(gaps.Select(found => found.Reading), NoticeLevel.Warning,
+        return About(context, gaps.Select(found => found.Reading), NoticeLevel.Warning,
             $"{PartNames.OfPieces(gaps.Select(found => found.Reading.Group))} có khe chỉ rộng "
             + $"{Range(gaps.Select(found => found.Gap!.Value))} mm, dao 3 mm không lọt. "
             + $"Cắt bằng laser, hoặc {needed}.");

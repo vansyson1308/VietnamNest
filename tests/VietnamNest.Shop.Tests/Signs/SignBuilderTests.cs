@@ -278,6 +278,59 @@ public class SignBuilderTests(ITestOutputHelper output)
             && notice.Text.Contains("cao từ 410 mm"));
     }
 
+    [Theory]
+    [InlineData(20)]
+    [InlineData(12)]
+    public void Build_DoesNotTakeTheBottomOfAVForASlit(double degrees)
+    {
+        // As in the middle of an M: no bit reaches the bottom, however large the letter.
+        var half = Math.Tan(degrees * Math.PI / 360) * 250;
+        var letter = Region.Rectangle(0, 0, 300, 300)
+            .Subtract(Region.From([[new(150, 50), new(150 + half, 300), new(150 - half, 300)]]));
+        Assert.Empty(Build("mica-formex", 300, ("M", letter)).Notices);
+    }
+
+    [Fact]
+    public void Build_SaysWhichLineIsInTrouble()
+    {
+        var (large, small) = (SignSamples.I(400), SignSamples.I(60));
+        var artwork = new SignArtwork(
+        [
+            new SignGlyph { Text = "I", Line = 0, Shape = large.Move(0, 200), HeightMm = 400 },
+            new SignGlyph { Text = "I", Line = 1, Shape = small, HeightMm = 60 },
+        ]);
+        var build = SignBuilder.Build(SignSamples.Spec("mica-sang-nhom"), artwork, SignSamples.Prices);
+        var notice = Assert.Single(build.Notices, notice => notice.Level == NoticeLevel.Problem);
+        Assert.StartsWith("Dòng 2: chữ I", notice.Text);
+        Assert.Equal([1], notice.Glyphs);
+    }
+
+    [Theory]
+    [InlineData("mica-sang-formex")]
+    [InlineData("inox-hat-chan")]
+    [InlineData("alu-khoet")]
+    public void Build_JointsPartsNoSheetHolds(string kind)
+    {
+        var prices = SamplePrices.Create();
+        var artwork = SignSamples.Row(1500, ("E", SignSamples.E(1500)), ("O", SignSamples.O(1500)));
+        var build = SignBuilder.Build(SignSamples.Spec(kind), artwork, prices);
+        foreach (var part in build.Parts)
+        {
+            var sizes = prices.Material(part.MaterialId)!.Sizes;
+            Assert.Contains(sizes, size => (part.Shape.Width <= size.LengthMm && part.Shape.Height <= size.WidthMm)
+                || (part.MayTurn && part.Shape.Height <= size.LengthMm && part.Shape.Width <= size.WidthMm));
+        }
+        Assert.Contains(build.Notices, notice => notice.Text.Contains("phải chắp mảnh"));
+        if (kind != "mica-sang-formex")
+            return;
+        var faces = build.Parts.Where(part => part.Name.StartsWith("Mặt")).ToList();
+        Assert.Equal(artwork.Outline.Area, faces.Sum(part => part.Shape.Area), 0);
+        Assert.Contains(faces, part => part.Name.StartsWith("Mặt chữ E, phần 1/2"));
+        var crosses = build.Parts.Where(part => part.Name.StartsWith("Đáy")).SelectMany(part => part.Marks)
+            .Where(mark => mark.Points.Count == 2).Sum(mark => Region.PathLength([.. mark.Points]) / 2);
+        Assert.InRange(crosses, 20 * build.Leds!.Positions.Count, 22 * build.Leds.Positions.Count + 400);
+    }
+
     [Fact]
     public void Build_WarnsAboutSlitsABitCannotEnter()
     {

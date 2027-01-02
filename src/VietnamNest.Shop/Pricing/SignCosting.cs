@@ -8,6 +8,7 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
     IReadOnlyDictionary<string, IReadOnlyList<CostLine>>? sheetLines = null)
 {
     private const double SameHeightMm = 0.5;
+    private const double SmallestFramedM2 = 1;
 
     private readonly int copies = Math.Max(1, build.Spec.Quantity);
     private readonly List<CostLine> lines = [];
@@ -19,7 +20,20 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
         AddReturns();
         AddLeds();
         AddWork();
+        NoteFrame();
         return new SignCost { Lines = lines, Notices = notices, OverheadPercent = prices.OverheadPercent };
+    }
+
+    /// <summary>The price of a panel includes its steel frame, which nothing here counts.</summary>
+    private void NoteFrame()
+    {
+        var panel = build.Artwork.Glyphs.Count == 0 ? null
+            : build.Spec.Construction.IsPanel ? BackgroundPanel.SizeOf(build.Spec, build.Artwork) : build.Spec.Panel;
+        if (panel is not null && SheetPricing.ToSquareMeters(panel.WidthMm * panel.HeightMm) >= SmallestFramedM2)
+        {
+            notices.Add(new Notice(NoticeLevel.Info,
+                "Giá vốn chưa có khung sắt đỡ tấm nền, nên lãi thật thấp hơn số đang hiện."));
+        }
     }
 
     private void AddSheets()
