@@ -54,8 +54,7 @@ internal sealed partial class SignPage : ShopPage
         prices = new PricePanel(desk, Session) { Dock = DockStyle.Fill };
         leftFrame = Frame(inputs, DockStyle.Left);
         rightFrame = Frame(prices, DockStyle.Right);
-        Header.Visible = false;
-        Body.Padding = new Padding(Theme.Space, 12, Theme.Space, 12);
+        HideHeader(new Padding(Theme.Space, 12, Theme.Space, 12));
         Arrange();
         Listen();
         Refill();

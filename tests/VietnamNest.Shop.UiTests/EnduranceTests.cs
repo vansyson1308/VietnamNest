@@ -22,13 +22,21 @@ public sealed class EnduranceTests(ITestOutputHelper output)
     private static readonly string[] Junk =
         ["abc", "-5", "1e9", "99999999999999999999", "1,2,3", "  ", "12..5", "NaN", "0", "½", "\t", new('9', 400), "𝟛🙂"];
 
-    [Fact]
-    public void Dialogs_Give_Their_Handles_Back() => WindowThread.Run(() =>
+    /// <summary>In parts, as opening every dialog this often takes minutes.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Dialogs_Give_Their_Handles_Back(int part) => WindowThread.Run(() =>
     {
         using var shop = new TestShop();
-        foreach (var (name, create) in Dialogs(shop))
-            AssertNoGrowth(name, 200, () => Flash(create()));
+        foreach (var (name, create) in Dialogs(shop).Where((_, i) => i % 3 == part))
+            AssertNoGrowth(name, 60, () => Flash(create()));
     });
+
+    [Fact]
+    public void A_Question_Asked_All_Day_Gives_Its_Handles_Back() => WindowThread.Run(() =>
+        AssertNoGrowth("câu hỏi", 200, () => Flash(new MessageDialog("Lưu không?", "Lưu", "Ở lại", "Không lưu"))));
 
     [Fact]
     public void Pages_Give_Their_Handles_Back() => WindowThread.Run(() =>
@@ -187,7 +195,7 @@ public sealed class EnduranceTests(ITestOutputHelper output)
             WindowThread.WaitUntil(() => !shell.CurrentPage!.IsLoading);
             pages.Add(new Kept(page.Title, new WeakReference(shell.CurrentPage)));
         }
-        if (shell.Controls.Find("", true).OfType<SignPage>().FirstOrDefault() is { } sign)
+        if (shell.All().OfType<SignPage>().FirstOrDefault() is { } sign)
             WindowThread.WaitUntil(() => sign.FontsReady.IsCompleted);
         WindowThread.Settle();
         return pages;

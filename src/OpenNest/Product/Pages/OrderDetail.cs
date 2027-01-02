@@ -51,8 +51,10 @@ internal sealed class OrderDetail : Card
             bringBack);
         content.Dock = DockStyle.Top;
         empty.Dock = DockStyle.Top;
-        Controls.Add(content);
-        Controls.Add(empty);
+        var inside = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+        inside.Controls.Add(content);
+        inside.Controls.Add(empty);
+        Controls.Add(inside);
         Show(null, false);
         Privacy.Changed += PrivacyChanged;
     }

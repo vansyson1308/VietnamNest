@@ -160,12 +160,30 @@ internal static class Ui
     }
 }
 
-/// <summary>A table layout that does not flicker.</summary>
+/// <summary>A table layout that does not flicker and keeps the height its texts need.</summary>
 internal sealed class LayoutGrid : TableLayoutPanel
 {
+    private (Size Size, int Needed) lastAsked;
+
     public LayoutGrid()
     {
         DoubleBuffered = true;
         Margin = new Padding(0);
+    }
+
+    /// <summary>
+    /// A docked table is given its height before the texts in it wrap at the new width, and nothing asks
+    /// again, so the last line could be cut off.
+    /// </summary>
+    protected override void OnLayout(LayoutEventArgs e)
+    {
+        base.OnLayout(e);
+        if (!AutoSize || Dock is not (DockStyle.Top or DockStyle.Bottom) || !IsHandleCreated || Width == 0)
+            return;
+        var needed = GetPreferredSize(new Size(Width, 0)).Height;
+        if (needed == Height || lastAsked == (Size, needed))
+            return;
+        lastAsked = (Size, needed);
+        BeginInvoke(() => Parent?.PerformLayout(this, nameof(PreferredSize)));
     }
 }

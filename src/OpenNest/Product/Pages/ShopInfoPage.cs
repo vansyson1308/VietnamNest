@@ -158,7 +158,7 @@ internal sealed class ShopInfoPage : ShopPage
         var stack = Ui.Stack(Theme.Gap, [.. rows]);
         stack.Dock = DockStyle.Top;
         top.Controls.Add(stack);
-        var side = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0) };
+        var side = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0), AutoScroll = true };
         var backup = BackupCard();
         side.Controls.Add(backup);
         side.Controls.Add(new Panel { Dock = DockStyle.Top, Height = Theme.Space });

@@ -120,7 +120,7 @@ internal sealed class PricesPage : ShopPage
         tabs.SetNames(PriceSheets.Tabs.Select(tab => tab.Name));
         customers.SetNames(["Bán khách lẻ", "Bán thợ"]);
         var tools = Ui.Columns(Theme.Gap, [1, 0, 0, 0], search, customers, add, remove);
-        var top = Ui.Stack(Theme.Space - 4, Ui.Row(0, tabs), tools, hint);
+        var top = Ui.Stack(Theme.Space - 4, tabs, tools, hint);
         top.Dock = DockStyle.Top;
         top.Padding = new Padding(0, 0, 0, Theme.Gap);
         problem.Visible = false;

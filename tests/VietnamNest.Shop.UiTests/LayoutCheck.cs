@@ -95,7 +95,7 @@ internal static class LayoutCheck
                     problems.Add($"{PathOf(box)} has no name for screen readers");
                 break;
             case TabStrip tabs:
-                CheckSize(tabs, tabs.GetPreferredSize(Size.Empty), problems);
+                CheckSize(tabs, new Size(tabs.SmallestWidth, tabs.Height), problems);
                 break;
             case NavButton button:
                 CheckSize(button, button.GetPreferredSize(Size.Empty), problems);

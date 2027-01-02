@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace OpenNest.Product.Controls;
@@ -10,7 +11,12 @@ namespace OpenNest.Product.Controls;
 internal class ShopGrid : DataGridView
 {
     private readonly Dictionary<string, Action<Graphics, Rectangle, object?>> painters = [];
+    private readonly Dictionary<DataGridViewColumn, int> wanted = [];
     private string emptyText = "";
+
+    /// <summary>How small columns may get on a narrow screen. Names end in dots; amounts must stay whole.</summary>
+    private const double LeastOfName = 0.55;
+    private const double LeastOfAmount = 0.82;
 
     public ShopGrid()
     {
@@ -118,7 +124,48 @@ internal class ShopGrid : DataGridView
             column.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             column.FillWeight = fill;
         }
+        wanted[column] = width;
         Columns.Add(column);
+        FitColumns();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        FitColumns();
+    }
+
+    /// <summary>Makes columns narrower where they would not fit, so nobody has to scroll sideways.</summary>
+    private void FitColumns()
+    {
+        // The base class sizes itself before the field exists.
+        if (wanted is null || wanted.Count == 0 || Width <= 0)
+            return;
+        foreach (var removed in wanted.Keys.Where(column => column.DataGridView is null).ToList())
+            wanted.Remove(removed);
+        var shown = wanted.Where(pair => pair.Key.Visible).ToList();
+        var missing = shown.Sum(pair => pair.Value) + SystemInformation.VerticalScrollBarWidth - ClientSize.Width;
+        var names = shown.Where(pair => pair.Key.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill).ToList();
+        missing = Shrink(names, LeastOfName, missing);
+        Shrink(shown.Except(names).ToList(), LeastOfAmount, missing);
+    }
+
+    /// <summary>Takes the missing width from these columns and returns what is still missing.</summary>
+    private static int Shrink(List<KeyValuePair<DataGridViewColumn, int>> columns, double least, int missing)
+    {
+        var total = columns.Sum(pair => pair.Value);
+        if (total == 0)
+            return missing;
+        var share = System.Math.Clamp(1 - (double)System.Math.Max(0, missing) / total, least, 1);
+        foreach (var (column, width) in columns)
+        {
+            var given = (int)System.Math.Ceiling(width * share);
+            if (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill)
+                column.MinimumWidth = given;
+            else if (column.Width != given)
+                (column.MinimumWidth, column.Width) = (System.Math.Min(given, 60), given);
+        }
+        return missing - (int)(total * (1 - share));
     }
 
     /// <summary>The object given to the selected row, or null.</summary>

@@ -15,6 +15,7 @@ internal sealed class NavButton : Button
     private readonly IconKind icon;
     private bool isHot;
     private bool isCurrent;
+    private bool isNarrow;
 
     public NavButton(string text, IconKind icon)
     {
@@ -42,8 +43,21 @@ internal sealed class NavButton : Button
         }
     }
 
-    public override Size GetPreferredSize(Size proposedSize) =>
-        new(TextLeft + Painting.Measure(Text, Theme.BodyBold).Width + Theme.Gap, Height);
+    /// <summary>Shows the icon only, with the name as its tooltip.</summary>
+    public bool IsNarrow
+    {
+        get => isNarrow;
+        set
+        {
+            isNarrow = value;
+            Ui.Tip(this, value ? Text : "");
+            Invalidate();
+        }
+    }
+
+    public override Size GetPreferredSize(Size proposedSize) => isNarrow
+        ? new Size(Height, Height)
+        : new(TextLeft + Painting.Measure(Text, Theme.BodyBold).Width + Theme.Gap, Height);
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -52,10 +66,14 @@ internal sealed class NavButton : Button
         if (isCurrent || isHot)
             Painting.Box(graphics, ClientRectangle, isCurrent ? Theme.AccentSoft : Theme.Page, Color.Transparent);
         var color = isCurrent ? Theme.Accent : Theme.Text;
-        Icons.Draw(graphics, icon, new RectangleF(14, (Height - IconSize) / 2f, IconSize, IconSize),
+        var iconLeft = isNarrow ? (Width - IconSize) / 2f : 14;
+        Icons.Draw(graphics, icon, new RectangleF(iconLeft, (Height - IconSize) / 2f, IconSize, IconSize),
             isCurrent ? Theme.Accent : Theme.Muted);
-        TextRenderer.DrawText(graphics, Text, isCurrent ? Theme.BodyBold : Theme.Body,
-            new Rectangle(TextLeft - 4, 0, Width - TextLeft, Height), color, Painting.OneLine);
+        if (!isNarrow)
+        {
+            TextRenderer.DrawText(graphics, Text, isCurrent ? Theme.BodyBold : Theme.Body,
+                new Rectangle(TextLeft - 4, 0, Width - TextLeft, Height), color, Painting.OneLine);
+        }
         if (Focused && ShowFocusCues)
             Painting.FocusRing(graphics, ClientRectangle);
     }

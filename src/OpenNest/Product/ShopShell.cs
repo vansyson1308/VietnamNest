@@ -14,11 +14,18 @@ namespace OpenNest.Product;
 internal sealed class ShopShell : UserControl, IShopHost
 {
     private const int SideWidth = 208;
+    private const int NarrowSideWidth = 65;
+
+    /// <summary>Below this the side bar shows icons only and leaves its room to the page.</summary>
+    private const int NarrowBelow = 1200;
 
     private readonly Dictionary<PageId, ShopPage> pages = [];
     private readonly Dictionary<PageId, NavButton> buttons = [];
     private readonly Panel area = new() { Dock = DockStyle.Fill, BackColor = Theme.Page };
     private readonly Toast toast = new();
+    private readonly List<NavButton> sideButtons = [];
+    private readonly Control brand = Brand();
+    private readonly SidePanel side;
 
     public ShopShell(ShopSession session)
     {
@@ -27,7 +34,8 @@ internal sealed class ShopShell : UserControl, IShopHost
         Font = Theme.Body;
         BackColor = Theme.Page;
         Controls.Add(area);
-        Controls.Add(SideBar());
+        side = SideBar();
+        Controls.Add(side);
         Controls.Add(toast);
     }
 
@@ -68,6 +76,7 @@ internal sealed class ShopShell : UserControl, IShopHost
     protected override void OnSizeChanged(EventArgs e)
     {
         base.OnSizeChanged(e);
+        FitSideBar();
         if (toast.Visible)
             toast.Place();
     }
@@ -118,25 +127,36 @@ internal sealed class ShopShell : UserControl, IShopHost
         return page;
     }
 
-    private Control SideBar()
+    private void FitSideBar()
     {
-        var top = Ui.Stack(4, [Brand(), .. ShopPages.All.Select(PageButton)]);
+        var isNarrow = Width > 0 && Width < NarrowBelow;
+        if (side is null || isNarrow == side.Width < SideWidth)
+            return;
+        side.Width = isNarrow ? NarrowSideWidth : SideWidth;
+        brand.Visible = !isNarrow;
+        foreach (var button in sideButtons)
+            button.IsNarrow = isNarrow;
+    }
+
+    private SidePanel SideBar()
+    {
+        var top = Ui.Stack(4, [brand, .. ShopPages.All.Select(PageButton)]);
         top.Dock = DockStyle.Top;
         var bottom = Ui.Stack(4,
             LinkButton("Xếp tấm nâng cao", IconKind.Advanced, () => AdvancedRequested?.Invoke(this, EventArgs.Empty)),
             LinkButton("Hướng dẫn", IconKind.Help, () => HelpRequested?.Invoke(this, EventArgs.Empty)),
             LinkButton("Giới thiệu", IconKind.About, () => AboutRequested?.Invoke(this, EventArgs.Empty)));
         bottom.Dock = DockStyle.Bottom;
-        var side = new SidePanel
+        var panel = new SidePanel
         {
             Dock = DockStyle.Left,
             Width = SideWidth,
             BackColor = Theme.Surface,
             Padding = new Padding(12, Theme.Space, 13, Theme.Space),
         };
-        side.Controls.Add(top);
-        side.Controls.Add(bottom);
-        return side;
+        panel.Controls.Add(top);
+        panel.Controls.Add(bottom);
+        return panel;
     }
 
     private static Control Brand()
@@ -153,10 +173,11 @@ internal sealed class ShopShell : UserControl, IShopHost
         return button;
     }
 
-    private static NavButton LinkButton(string text, IconKind icon, Action onClick)
+    private NavButton LinkButton(string text, IconKind icon, Action onClick)
     {
         var button = new NavButton(text, icon);
         button.Click += (_, _) => onClick();
+        sideButtons.Add(button);
         return button;
     }
 
