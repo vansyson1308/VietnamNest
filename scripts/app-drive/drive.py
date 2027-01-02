@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import customer_files  # noqa: E402
 import english  # noqa: E402
-from screen import AppUnderTest, DriveError, close_readers, set_scale, set_screen  # noqa: E402
+from screen import AppUnderTest, DriveError, browser_is_open, close_readers, set_scale, set_screen  # noqa: E402
 
 SCENARIOS = {}
 ENGLISH = english.english_words()
@@ -399,9 +399,16 @@ def dong_mo(stage):
     again.click("Giới thiệu")
     again.shot("4-gioi-thieu")
     again.keys("{ESC}")
+    close_readers()
     again.click("Hướng dẫn")
+    again.keys("%{F4}", wait=5)
+    if browser_is_open():
+        raise DriveError("closing the guide while it loads opened it in the browser")
+    again.click("Hướng dẫn")
+    again.window("Hướng dẫn VietnamNest$")
     again.shot("5-huong-dan", settle=2)
-    again.keys("{ESC}")
+    again.keys("%{F4}")
+    again.no_window("Hướng dẫn")
     if again.close() != 0:
         raise DriveError(f"ended with {again.process.returncode}")
 

@@ -377,3 +377,9 @@ def close_readers():
     """Closes the PDF reader and folder windows the app opened."""
     subprocess.run(["taskkill", "/f", "/im", "msedge.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(0.5)
+
+
+def browser_is_open():
+    found = subprocess.run(["tasklist", "/fi", "imagename eq msedge.exe", "/nh"], capture_output=True, text=True,
+                           errors="replace").stdout
+    return "msedge.exe" in found
