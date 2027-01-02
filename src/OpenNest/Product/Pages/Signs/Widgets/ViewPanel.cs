@@ -87,6 +87,13 @@ internal sealed class ViewPanel : Panel
         set => night.Checked = value;
     }
 
+    /// <summary>The caption gets its height first, so the picture is given what is left.</summary>
+    protected override void OnLayout(LayoutEventArgs e)
+    {
+        FitCaption();
+        base.OnLayout(e);
+    }
+
     private SignView View => (SignView)views.SelectedIndex;
     private int? PickedGlyph => picked as int?;
 
@@ -129,7 +136,6 @@ internal sealed class ViewPanel : Panel
         sheets.Picked += (_, _) => ShowItem();
         layOutAgain.Click += (_, _) => LayOutClicked?.Invoke(this, EventArgs.Empty);
         canvas.ShapeClicked += Pick;
-        caption.SizeChanged += (_, _) => FitCaption();
         canvas.SizeChanged += (_, _) => FitScene(keepView: true);
         canvas.PaintOver += (graphics, map) =>
         {
@@ -217,7 +223,7 @@ internal sealed class ViewPanel : Panel
     /// <summary>A long line about a letter goes on below, in place of part of the picture.</summary>
     private void FitCaption()
     {
-        var lines = Painting.Measure(caption.Text, Theme.Small).Width > caption.Width ? 2 : 1;
+        var lines = Painting.Measure(caption.Text, Theme.Small).Width > Width ? 2 : 1;
         caption.Height = Theme.Small.Height * lines + 10;
     }
 
