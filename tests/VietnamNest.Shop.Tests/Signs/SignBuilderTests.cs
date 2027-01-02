@@ -134,6 +134,23 @@ public class SignBuilderTests(ITestOutputHelper output)
             notice => notice.Text.Contains("tấm nền giữa hai nét chữ"));
     }
 
+    [Fact]
+    public void Build_AdvisesOnAThinStripByWhereItIs()
+    {
+        var stem = Region.Rectangle(0, 0, 60, 300);
+        var notched = stem.Union(stem.Move(63, 0)).Union(Region.Rectangle(0, 0, 123, 60));
+        Assert.Equal("Làm chữ to hơn hoặc đổi font.", AdviceOf(new SignArtwork([Glyph(notched, 0)])));
+        Assert.Equal("Giãn chữ ra hoặc làm chữ to hơn.",
+            AdviceOf(new SignArtwork([Glyph(stem, 0), Glyph(stem, 63)])));
+
+        static SignGlyph Glyph(Region shape, double x) =>
+            new() { Text = "U", Shape = shape.Move(x, 0), HeightMm = 300 };
+
+        static string AdviceOf(SignArtwork artwork) => SignBuilder
+            .Build(SignSamples.Spec("alu-khoet"), artwork, SignSamples.Prices).Notices
+            .Select(notice => notice.Text).Single(text => text.Contains("tấm nền giữa hai nét")).Split("gãy. ")[1];
+    }
+
     // A letter of a serif font: modules fit the stems, no wall fits the hairline between them.
     [Fact]
     public void Build_TellsOfAHairlineInALetterThatIsPartlyLit()

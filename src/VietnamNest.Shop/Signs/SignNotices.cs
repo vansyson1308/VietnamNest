@@ -213,9 +213,13 @@ internal sealed class SignNotices(SignContext context)
         {
             yield return new Notice(NoticeLevel.Warning,
                 $"Có chỗ tấm nền giữa hai nét chữ chỉ còn {PartNames.Mm(web)} mm, dễ cong gãy. "
-                + "Giãn chữ ra hoặc làm chữ to hơn.");
+                + (IsWithinALetter(web) ? "Làm chữ to hơn hoặc đổi font." : "Giãn chữ ra hoặc làm chữ to hơn."));
         }
     }
+
+    // Spacing the letters out does nothing for the notch of an M.
+    private bool IsWithinALetter(double web) => context.Artwork.Glyphs
+        .Any(glyph => NarrowSpots.FindGap(glyph.Shape, NarrowestWebMm) is { } gap && gap <= web + 0.1);
 
     /// <summary>The box behind a cut-out panel: letters the rows of modules do not reach.</summary>
     public IEnumerable<Notice> ForDarkBox(LedLayout? leds)
