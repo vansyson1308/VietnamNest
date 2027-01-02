@@ -1,3 +1,4 @@
+using Clipper2Lib;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Shapes;
@@ -61,7 +62,7 @@ internal sealed class OffcutLabels(IReadOnlyList<Offcut> items, PriceBook prices
     private static string ShapeNote(Region shape)
     {
         var bounds = shape.Width * shape.Height;
-        if (shape.Paths is not [{ Count: 6 } corners])
+        if (shape.Paths is not [var outline] || CornersOf(outline) is not { Count: 6 } corners)
             return "Không vuông, xem hình";
         var inner = corners.FirstOrDefault(corner => corner.x > shape.MinX + 0.5 && corner.x < shape.MaxX - 0.5
             && corner.y > shape.MinY + 0.5 && corner.y < shape.MaxY - 0.5);
@@ -76,6 +77,13 @@ internal sealed class OffcutLabels(IReadOnlyList<Offcut> items, PriceBook prices
         }
         return "Không vuông, xem hình";
     }
+
+    /// <summary>The points where the outline turns; others lie along a straight side.</summary>
+    private static List<PointD> CornersOf(PathD outline) => outline.Where((point, i) =>
+    {
+        var (before, after) = (outline[(i + outline.Count - 1) % outline.Count], outline[(i + 1) % outline.Count]);
+        return Math.Abs((point.x - before.x) * (after.y - point.y) - (point.y - before.y) * (after.x - point.x)) > 1;
+    }).ToList();
 
     private static double DrawLine(PrintPage page, string text, Box box, double top, double width, TextStyle style)
     {
