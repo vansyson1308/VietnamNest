@@ -58,6 +58,25 @@ public sealed class PriceEditorTests
         Assert.DoesNotContain(other, list => list.PerSquareMeterVnd == 3_000_000);
     }
 
+    /// <summary>The indoor 4 mm alu panel has no published price, the milky acrylic has.</summary>
+    [Fact]
+    public void Assumed_Sample_Numbers_Are_Marked_Until_They_Are_Typed_Over()
+    {
+        Assert.True(editor.Line("alu-trong-nha-4/0")!.Cells[4].IsGuess);
+        Assert.False(editor.Line("mica-sua-3/0")!.Cells[4].IsGuess);
+        Assert.Contains("ước chừng", editor.Sheet.Hint);
+        Assert.Null(editor.Type("alu-trong-nha-4/0", 4, "530k"));
+        Assert.False(editor.Line("alu-trong-nha-4/0")!.Cells[4].IsGuess);
+        foreach (var tab in new[] { PriceTab.Work, PriceTab.Signs, PriceTab.Cutting, PriceTab.General })
+        {
+            editor.Tab = tab;
+            Assert.Contains(editor.Sheet.Lines, line => line.Cells.Any(cell => cell.IsGuess));
+        }
+
+        var own = new PriceEditor(SamplePrices.Create() with { IsSample = false });
+        Assert.DoesNotContain("ước chừng", own.Sheet.Hint);
+    }
+
     [Fact]
     public void General_Tax_May_Be_Left_Blank()
     {

@@ -140,7 +140,7 @@ internal sealed class SvgFileReader
 
     private void Walk(XElement element, Affine map, Look look)
     {
-        if (styles.Of(element, "display") == "none")
+        if (styles.Of(element, "display") == "none" || Number(styles.Of(element, "opacity")) == 0)
         {
             if (element.Name.LocalName == "g")
                 drawing.SkipHidden(LayerName(element) ?? "ẩn");

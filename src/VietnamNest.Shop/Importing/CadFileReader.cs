@@ -131,13 +131,11 @@ internal sealed class CadFileReader
                 case RasterImage or PdfUnderlay:
                     drawing.Images++;
                     break;
-                case ACadSharp.Entities.Region:
-                    drawing.Skip("vùng REGION. Trong CAD dùng lệnh Explode rồi lưu lại");
-                    break;
-                case ModelerGeometry or Face3D or Mesh or PolyfaceMesh:
+                case Solid3D or Face3D or Mesh or PolyfaceMesh:
                     drawing.Skip("khối 3D. Xuất lại bản vẽ phẳng 2D nếu đó là hình cần cắt");
                     break;
                 case ProxyEntity or UnknownEntity:
+                    // REGION is among them.
                     drawing.Skip("đối tượng lạ không đọc được. Trong CAD dùng lệnh Explode rồi lưu lại");
                     break;
                 default:
