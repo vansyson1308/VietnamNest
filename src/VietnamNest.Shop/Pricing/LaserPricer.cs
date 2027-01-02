@@ -300,8 +300,12 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
 
     private long WithOverhead(double cost) => SheetPricing.Round(cost * (1 + prices.OverheadPercent / 100));
 
-    /// <summary>Two decimals, so the customer can multiply the line out and get the same amount.</summary>
-    private static double ToCents(double quantity) => Math.Round(quantity, 2, MidpointRounding.AwayFromZero);
+    /// <summary>
+    /// Two decimals, so the customer can multiply the line out and get the same amount. A piece too small for
+    /// that counts as 0.01: nothing is given away.
+    /// </summary>
+    private static double ToCents(double quantity) =>
+        quantity > 0 ? Math.Max(0.01, Math.Round(quantity, 2, MidpointRounding.AwayFromZero)) : 0;
 
     private void Report(NoticeLevel level, string text) => notices.Add(new Notice(level, text));
 }

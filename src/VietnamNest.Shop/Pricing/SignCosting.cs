@@ -153,8 +153,9 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
         }
     }
 
-    private double QuantityOf(WorkRate rate) => copies * rate.Unit switch
+    private double QuantityOf(WorkRate rate) => rate.Unit == RateUnit.PerDesign ? 1 : copies * rate.Unit switch
     {
+        RateUnit.PerPanelSquareMeter => PanelSquareMeters(),
         RateUnit.PerLetter => SignLetters.Count(build.Artwork),
         RateUnit.PerMeterOfCut => PartsFor(rate).Sum(part => part.Shape.Perimeter * part.Quantity) / 1000,
         RateUnit.PerMeterOfReturn => build.ReturnLengthMm / 1000,
@@ -164,6 +165,14 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
         RateUnit.PerHour => MachineHours(PartsFor(rate)),
         _ => 0,
     };
+
+    private double PanelSquareMeters()
+    {
+        if (build.Artwork.Glyphs.Count == 0 || (build.Spec.Panel is null && !build.Spec.Construction.IsPanel))
+            return 0;
+        var panel = BackgroundPanel.SizeOf(build.Spec, build.Artwork);
+        return SheetPricing.ToSquareMeters(panel.WidthMm * panel.HeightMm);
+    }
 
     private IEnumerable<CutPart> PartsFor(WorkRate rate) => build.Parts.Where(part =>
         rate.Families.Count == 0 || prices.Material(part.MaterialId) is { } material && rate.IsFor(material.Family));

@@ -372,13 +372,15 @@ public static class SamplePrices
             Families = [.. Enum.GetValues<MaterialFamily>().Except(CutByFiber)],
         },
         new("nhan-file-cat", "Nhận file, lên tấm, nhặt và soạn hàng cắt", RateUnit.PerCuttingJob, 50_000),
-        new("ra-file", "Ra file, chỉnh mẫu theo ý khách", RateUnit.PerSign, 100_000),
+        new("ra-file", "Ra file, chỉnh mẫu theo ý khách", RateUnit.PerDesign, 100_000),
         new("uon-thanh", "Uốn và dán thành formex, nhôm", RateUnit.PerMeterOfReturn, 15_000)
             { Constructions = FormexOrAluminumSides },
         new("han-inox", "Bẻ, hàn, mài thành inox", RateUnit.PerMeterOfReturn, 30_000)
             { Constructions = StainlessLetters },
         new("han-ton", "Bẻ, hàn, mài thành tôn", RateUnit.PerMeterOfReturn, 20_000) { Constructions = SteelLetters },
         new("son-ton", "Sơn chữ tôn, gồm sơn", RateUnit.PerMeterOfReturn, 8_000) { Constructions = SteelLetters },
+        // About 3.5 kg of 25 x 25 steel tube a square meter at 20,000, and 40 minutes of welding and riveting.
+        new("khung-nen", "Khung sắt hộp, ốp tấm nền", RateUnit.PerPanelSquareMeter, 120_000),
         new("keo", "Keo và vật tư phụ", RateUnit.PerMeterOfReturn, 1_500),
         new("rap-chu", "Ráp và làm sạch chữ", RateUnit.PerLetter, 15_000),
         new("gan-led", "Gắn LED, đi dây", RateUnit.PerLedModule, 700),

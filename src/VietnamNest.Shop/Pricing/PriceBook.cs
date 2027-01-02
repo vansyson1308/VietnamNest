@@ -102,6 +102,12 @@ public enum RateUnit
 
     /// <summary>Once for a cutting job, however small: taking in the files, loading the sheet, sorting.</summary>
     PerCuttingJob,
+
+    /// <summary>Once for a sign, however many copies are made of it: drawing it up, the files.</summary>
+    PerDesign,
+
+    /// <summary>The background panel with its frame, or the panel the letters are cut out of.</summary>
+    PerPanelSquareMeter,
 }
 
 /// <summary>What one step costs the shop.</summary>
