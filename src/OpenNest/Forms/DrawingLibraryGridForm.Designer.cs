@@ -26,7 +26,7 @@ namespace OpenNest.Forms
             checkAllButton = new System.Windows.Forms.Button();
             stopButton = new System.Windows.Forms.Button();
             copyButton = new System.Windows.Forms.Button();
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             tilePanel = new System.Windows.Forms.FlowLayoutPanel();
             problemList = new System.Windows.Forms.ListView();
             problemNameColumn = new System.Windows.Forms.ColumnHeader();

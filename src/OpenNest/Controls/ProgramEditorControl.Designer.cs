@@ -16,7 +16,7 @@ namespace OpenNest.Controls
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            mainSplit = new System.Windows.Forms.SplitContainer();
+            mainSplit = new OpenNest.Controls.SteadySplitContainer();
             contourPanel = new System.Windows.Forms.Panel();
             contourList = new System.Windows.Forms.ListBox();
             contourMenu = new System.Windows.Forms.ContextMenuStrip(components);
@@ -25,7 +25,7 @@ namespace OpenNest.Controls
             menuMoveDown = new System.Windows.Forms.ToolStripMenuItem();
             menuSequence = new System.Windows.Forms.ToolStripMenuItem();
             reverseButton = new System.Windows.Forms.Button();
-            rightSplit = new System.Windows.Forms.SplitContainer();
+            rightSplit = new OpenNest.Controls.SteadySplitContainer();
             preview = new EntityView();
             editorPanel = new System.Windows.Forms.Panel();
             gcodeEditor = new System.Windows.Forms.RichTextBox();

@@ -122,6 +122,10 @@ def desktop_name():
     return buffer.value
 
 
+# The folder in the app's settings folder where it writes its errors.
+LOGS = "nhat-ky"
+
+
 def require_hidden():
     """Stops unless running on a hidden desktop, so a flow never drives the visible one."""
     if desktop_name().lower() == "default" and not os.environ.get("OPENNEST_CAPTURE_VISIBLE"):
@@ -155,7 +159,7 @@ def seed_appdata(target, server_url=None, settings=None, files=None):
         shutil.rmtree(target)
     if source.is_dir():
         # SharedSettings caches the shared server's settings; a capture must not see them.
-        shutil.copytree(source, target, ignore=shutil.ignore_patterns("SharedSettings", "*.bak*", "*.tmp"))
+        shutil.copytree(source, target, ignore=shutil.ignore_patterns("SharedSettings", LOGS, "*.bak*", "*.tmp"))
     else:
         target.mkdir(parents=True)
     storage = '{ "mode": 0 }'

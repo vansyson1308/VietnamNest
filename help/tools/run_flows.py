@@ -141,6 +141,12 @@ def manifests_by_source():
     return found
 
 
+def app_errors(app):
+    """What the app wrote to its error log, which goes away with its private settings folder."""
+    logs = sorted(Path(app.appdata).glob(f"{hidden.LOGS}/*.txt")) if app else []
+    return "\n".join(log.read_text(encoding="utf-8-sig", errors="replace") for log in logs)
+
+
 # ---------------------------------------------------------------- running
 
 class Runner:
@@ -319,6 +325,9 @@ class Runner:
             for i, (kind, fields) in enumerate(steps, 1):
                 print(f"  {i}. {kind} {fields if fields else ''}")
                 self.step(kind, fields)
+        except (FlowError, SystemExit):
+            print(app_errors(self.app), file=sys.stderr)
+            raise
         finally:
             if self.app:
                 self.app.close()
