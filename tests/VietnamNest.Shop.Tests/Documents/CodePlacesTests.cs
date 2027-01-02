@@ -31,6 +31,20 @@ public class CodePlacesTests
         }
     }
 
+    // Beside the foot of an L is far from its stem: the line is for the piece, not for the box around it.
+    [Fact]
+    public void Find_DrawsALineToAPieceThatOnlyItsBoxBringsNear()
+    {
+        var thin = Region.Rectangle(0, 0, 3, 300).Union(Region.Rectangle(0, 0, 100, 3));
+        var block = Region.Rectangle(-200, -200, 190, 700);
+        SignPiece[] pieces = [new("1", "", 0, true, true, thin), new("2", "", 1, true, true, block)];
+        var paper = new Bounds(-200, -2, 200, 302);
+        var place = CodePlaces.Find(pieces, [[], []], paper)[0]!;
+        var distance = thin.Paths.SelectMany(path => path)
+            .Min(point => Math.Abs(point.x - place.Middle.x) + Math.Abs(point.y - place.Middle.y));
+        Assert.True(place.PointsTo is not null || distance < 20, $"{place.Middle}");
+    }
+
     private static Bounds BoxOf(CodePlace place)
     {
         var (width, height) = (PrintText.Width(place.Text, place.Style), place.Style.CapitalMm);

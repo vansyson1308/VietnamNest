@@ -75,8 +75,9 @@ internal static class CodePlaces
         {
             foreach (var middle in Around(Bounds.Of(piece.Shape), BoxAt(default, text, style), distance))
             {
-                if (IsFree(BoxAt(middle, text, style).Grow(Clearance), pieces, taken, paper))
-                    return new CodePlace(text, style, middle, distance > PlainlyNear ? Nearest(piece, middle) : null);
+                var box = BoxAt(middle, text, style);
+                if (IsFree(box.Grow(Clearance), pieces, taken, paper))
+                    return new CodePlace(text, style, middle, IsPlainlyOf(piece, box) ? null : Nearest(piece, middle));
             }
         }
         // A sign this crowded has no free paper: the piece's own middle is at least the right place.
@@ -101,12 +102,17 @@ internal static class CodePlaces
         if (box.MinX < paper.MinX || box.MaxX > paper.MaxX || box.MinY < paper.MinY || box.MaxY > paper.MaxY
             || taken.Exists(other => AreOver(box, other)))
             return false;
-        var area = Region.Rectangle(box.MinX, box.MinY, box.Width, box.Height);
+        var area = AreaOf(box);
         return !pieces.Any(piece => AreOver(box, Bounds.Of(piece.Shape)) && !piece.Shape.Intersect(area).IsEmpty);
     }
 
     private static bool AreOver(Bounds a, Bounds b) =>
         a.MinX < b.MaxX && a.MaxX > b.MinX && a.MinY < b.MaxY && a.MaxY > b.MinY;
+
+    private static bool IsPlainlyOf(SignPiece piece, Bounds box) =>
+        !piece.Shape.Intersect(AreaOf(box.Grow(PlainlyNear))).IsEmpty;
+
+    private static Region AreaOf(Bounds box) => Region.Rectangle(box.MinX, box.MinY, box.Width, box.Height);
 
     private static PointD Nearest(SignPiece piece, PointD from) => piece.Shape.Paths.SelectMany(path => path)
         .MinBy(point => Math.Pow(point.x - from.x, 2) + Math.Pow(point.y - from.y, 2));
