@@ -776,6 +776,14 @@ class ImmutableTagCollisions(unittest.TestCase):
 
 
 class WorkflowBehavior(unittest.TestCase):
+    def test_base_images_have_the_dotnet_version_the_projects_target(self):
+        root = pathlib.Path(__file__).resolve().parents[1]
+        dockerfile = (root / "src/OpenNest.Server/Dockerfile").read_text()
+        props = (root / "Directory.Build.props").read_text()
+        for image in ("sdk", "aspnet"):
+            self.assertIn(f"mcr.microsoft.com/dotnet/{image}:{release.DOTNET_TAG}\n", dockerfile)
+        self.assertIn(f"<NetVersion>net{release.DOTNET_TAG}</NetVersion>", props)
+
     def test_only_a_manual_dispatch_from_master_publishes_to_ghcr(self):
         workflow = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows/server-image.yml"
         publish = workflow.read_text().split("\n  publish:\n", 1)[1].split("\n  verify-published:\n", 1)[0]
