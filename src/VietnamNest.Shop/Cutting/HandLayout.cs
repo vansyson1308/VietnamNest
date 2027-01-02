@@ -139,7 +139,8 @@ public static class HandLayout
             var chains = ShapeBuilder.GetShapes(lines[false]);
             Shape = Region.From(new PathsD(chains.Where(chain => chain.IsClosed()).Select(chain => Path(chain, scale))),
                 FillRule.EvenOdd);
-            Marks = ShapeBuilder.GetShapes(lines[true]).Select(chain => new MarkPath(Path(chain, scale), chain.IsClosed()))
+            Marks = ShapeBuilder.GetShapes(lines[true])
+                .Select(chain => new MarkPath(Path(chain, scale), chain.IsClosed()))
                 .ToList();
             Notices = NoticesOf(drawing.Name, chains, moves).ToList();
         }
@@ -169,7 +170,7 @@ public static class HandLayout
             }
         }
 
-        /// <summary>The corners once around: where a chain comes back to its start, that corner is not repeated.</summary>
+        /// <summary>The corners once around: the start of a closed chain is not repeated at its end.</summary>
         private static PathD Path(OpenNest.Geometry.Shape chain, double scale)
         {
             var points = new PathD(chain.ToPolygonWithTolerance(ChordMm / scale).Vertices.Select(point =>

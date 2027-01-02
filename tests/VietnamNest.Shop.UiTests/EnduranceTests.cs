@@ -20,7 +20,9 @@ public sealed class EnduranceTests(ITestOutputHelper output)
     private const int Allowed = 25;
 
     private static readonly string[] Junk =
-        ["abc", "-5", "1e9", "99999999999999999999", "1,2,3", "  ", "12..5", "NaN", "0", "½", "\t", new('9', 400), "𝟛🙂"];
+    [
+        "abc", "-5", "1e9", "99999999999999999999", "1,2,3", "  ", "12..5", "NaN", "0", "½", "\t", new('9', 400), "𝟛🙂",
+    ];
 
     /// <summary>In parts, as opening every dialog this often takes minutes.</summary>
     [Theory]
@@ -106,8 +108,8 @@ public sealed class EnduranceTests(ITestOutputHelper output)
             sign.Inputs.ShowMore(true);
         }
         WindowThread.Settle();
-        var fields = shell.CurrentPage!.All().OfType<InputBox>().Where(field => field is { Visible: true, Enabled: true })
-            .ToList();
+        var fields = shell.CurrentPage!.All().OfType<InputBox>()
+            .Where(field => field is { Visible: true, Enabled: true }).ToList();
         Assert.NotEmpty(fields);
         foreach (var field in fields)
             TypeJunk(field);
