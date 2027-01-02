@@ -60,7 +60,8 @@ internal sealed class SignNotices(SignContext context)
         var tight = readings.Except(dark).Except(narrow)
             .Where(reading => reading.Modules is { IsTight: true }).ToList();
         foreach (var same in dark.GroupBy(reading =>
-            (HasModules(reading), reading.Group.First.IsBody, reading.IsTooNarrow, LineOf(reading))))
+            (HasModules(reading), reading.Group.First.IsBody, reading.IsTooNarrow,
+                reading.SmallestHeightMm is null, LineOf(reading))))
             yield return ForDarkPieces([.. same], readings);
         foreach (var same in narrow.GroupBy(reading =>
             (reading.Group.First.IsBody, IsThinAllOver(reading), LineOf(reading))))
@@ -88,18 +89,43 @@ internal sealed class SignNotices(SignContext context)
                 yield return ForTouching(shapes, "Gộp lại hoặc tách ra trong phần mềm vẽ rồi nhập lại file.");
             yield break;
         }
-        var spread = new LetterSpread(context.Spec.Lines, context.Artwork, redraw);
+        var spread = new LetterSpread(context.Spec.Lines, context.Artwork, redraw,
+            context.Construction.IsPanel ? CutOutPanel.SeamedLettersApartMm : LetterClearance.LeastMm);
         if (spread.InLine.Count > 0)
         {
             yield return ForTouching(spread.InLine, "Bấm Chỉnh kỹ hơn, đặt Giãn giữa các chữ từ "
                 + $"{PartNames.Mm(spread.SpacingMm)} mm, hoặc chọn phông khác.{ForJoinedScript(spread.InLine)}");
         }
         if (spread.AcrossLines.Count > 0)
-        {
-            yield return ForTouching(spread.AcrossLines,
-                $"Bấm Chỉnh kỹ hơn, đặt Cách dòng dưới từ {PartNames.Mm(spread.GapMm)} mm.");
-        }
+            yield return ForCloseLines(spread);
     }
+
+    private Notice ForCloseLines(LetterSpread spread)
+    {
+        var advice = $"Bấm Chỉnh kỹ hơn, đặt Cách dòng dưới từ {PartNames.Mm(spread.GapMm)} mm.";
+        if (!context.Construction.IsPanel)
+            return ForTouching(spread.AcrossLines, advice);
+        var apart = spread.AcrossLines.Select(pair => (Pair: pair, Mm: DistanceBetween(pair))).ToList();
+        var touching = apart.Where(close => close.Mm < LetterClearance.LeastMm).Select(close => close.Pair).ToList();
+        return touching.Count > 0
+            ? ForTouching(touching, advice)
+            : ForNarrowRim(spread.AcrossLines, CutOutPanel.GluedRimMm(apart.Min(close => close.Mm)), advice);
+    }
+
+    private double DistanceBetween(TouchingLetters pair) => NarrowSpots.FindDistance(
+        context.Artwork.Glyphs[pair.First].Shape, context.Artwork.Glyphs[pair.Second].Shape,
+        CutOutPanel.SeamedLettersApartMm) ?? CutOutPanel.SeamedLettersApartMm;
+
+    // The sheets of acrylic behind two lines meet halfway between the letters.
+    private static Notice ForNarrowRim(IReadOnlyList<TouchingLetters> close, double rim, string advice) =>
+        new(NoticeLevel.Warning,
+            $"Hai dòng chữ gần nhau, mép mica độn để dán chỗ hẹp nhất chỉ còn {PartNames.Mm(rim)} mm. {advice}")
+        {
+            Glyphs = LettersOf(close),
+        };
+
+    private static List<int> LettersOf(IReadOnlyList<TouchingLetters> pairs) =>
+        pairs.SelectMany(pair => new[] { pair.First, pair.Second }).Distinct().Order().ToList();
 
     // Where most neighbors touch, the font is one that writes them joined.
     private string ForJoinedScript(IReadOnlyList<TouchingLetters> touching)
@@ -123,7 +149,7 @@ internal sealed class SignNotices(SignContext context)
         return new Notice(level,
             $"{PartNames.Capitalize(listed)}{more} sát hoặc chồng lên nhau, {trouble}. {advice}")
         {
-            Glyphs = touching.SelectMany(pair => new[] { pair.First, pair.Second }).Distinct().Order().ToList(),
+            Glyphs = LettersOf(touching),
         };
     }
 
@@ -268,8 +294,12 @@ internal sealed class SignNotices(SignContext context)
         var line = all.Where(reading => LineOf(reading) == LineOf(same[0])
             && (reading.Group.First.IsBody || !first.First.IsBody)
             && (!IsDark(reading) || reading.SmallestHeightMm is not null)).ToList();
-        var least = same.Max(reading => reading.SmallestHeightMm!.Value / reading.Group.HeightMm);
-        return PieceReading.CommonLitScale(line, least, scale => context.RoundedScale(first, scale)) * first.HeightMm;
+        // Where nothing near their own height suits the whole line, the height the worst letter needs may.
+        return (CommonScaleFrom(same) ?? CommonScaleFrom(line)) * first.HeightMm;
+
+        double? CommonScaleFrom(List<PieceReading> needed) => PieceReading.CommonLitScale(line,
+            needed.Max(reading => reading.SmallestHeightMm / reading.Group.HeightMm) ?? 1,
+            scale => context.RoundedScale(first, scale));
     }
 
     /// <summary>Another module of the price book that lights these pieces, else how short one has to be.</summary>

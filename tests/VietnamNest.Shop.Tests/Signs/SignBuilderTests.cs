@@ -452,6 +452,28 @@ public class SignBuilderTests(ITestOutputHelper output)
             notice => notice.Text.Contains("cao từ"));
     }
 
+    // Strokes of 3 mm at 300 mm stay too thin for a module at any height advised. Those of 12 mm do not.
+    [Fact]
+    public void Build_TellsTheHeightOfOneLetterThoughAnotherHasNone()
+    {
+        var notices = Build("mica-sang-nhom", 300, ("I", Region.Rectangle(0, 0, 12, 300)),
+            ("l", Region.Rectangle(0, 0, 3, 300))).Notices.Where(notice => notice.Text.Contains("LED")).ToList();
+        Assert.Contains("cao từ", Assert.Single(notices, notice => notice.Text.StartsWith("Chữ I ")).Text);
+        Assert.DoesNotContain("cao từ", Assert.Single(notices, notice => notice.Text.StartsWith("Chữ l ")).Text);
+    }
+
+    [Fact]
+    public void Build_TellsAHeightThatSuitsTheWholeLineThoughItIsFarFromWhatOneLetterNeeds()
+    {
+        (string, Region)[] Letters(double scale) => [("I", Region.Rectangle(0, 0, 15.1 * scale, 300 * scale)),
+            ("l", Region.Rectangle(0, 0, 6 * scale, 300 * scale))];
+        var notice = Assert.Single(Build("mica-sang-nhom", 300, Letters(1)).Notices,
+            notice => notice.Text.StartsWith("Chữ I ") && notice.Text.Contains("LED"));
+        var advised = double.Parse(Regex.Match(notice.Text, "cao từ ([0-9]+) mm").Groups[1].Value);
+        Assert.DoesNotContain(Build("mica-sang-nhom", advised, Letters(advised / 300)).Notices,
+            notice => notice.Text.Contains("cao từ"));
+    }
+
     [Theory]
     [InlineData(300)]
     [InlineData(900)]

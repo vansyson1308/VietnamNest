@@ -50,12 +50,11 @@ internal sealed class StrokeSkeleton
         return links;
     }
 
-    // A cut thinner than the grid can lie between two nodes that are both inside.
-    private bool CrossesEdge(int node, int next)
-    {
-        var (from, to) = (field.PositionOf(node), field.PositionOf(next));
-        return field.NearestEdge(node).Crosses(from, to) || field.NearestEdge(next).Crosses(from, to);
-    }
+    // A cut thinner than the grid can lie between two nodes that are both inside. Neither need have an edge of
+    // that cut as its nearest one, but both are then close to some edge.
+    private bool CrossesEdge(int node, int next) =>
+        Math.Min(field[node], field[next]) <= field.Step
+        && field.Edges.CrossesBetween(field.PositionOf(node), field.PositionOf(next));
 
     private List<int> FindInside()
     {

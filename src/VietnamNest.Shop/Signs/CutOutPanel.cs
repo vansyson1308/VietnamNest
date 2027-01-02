@@ -20,8 +20,14 @@ internal static class CutOutPanel
     private const double HiddenBy = 0.5;
 
     // Acrylic kept around a letter before the letters next to it may have any.
-    private const double SeamRoom = 5;
+    public const double SeamRoom = 5;
     private const double SeamStep = 1;
+
+    /// <summary>Letters with sheets of their own have to stand this far apart for both to get that room.</summary>
+    public const double SeamedLettersApartMm = 2 * SeamRoom + PlayMm;
+
+    /// <summary>The acrylic each of two letters gets to be glued by, when a seam runs between them.</summary>
+    public static double GluedRimMm(double apart) => Math.Max(0, (apart - PlayMm) / 2);
 
     private sealed record Counter(Region Shape, string Text);
 

@@ -2,6 +2,7 @@ using VietnamNest.Shop.Leds;
 using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Signs.Strokes;
+using VietnamNest.Shop.Tests.Fonts;
 using VietnamNest.Shop.Tests.Signs;
 using Xunit.Abstractions;
 
@@ -139,6 +140,46 @@ public class LedPlannerTests(ITestOutputHelper output)
         var plan = Plan(mark, 80);
         Assert.Empty(plan.Dark);
         CheckSides(mark, plan.Layout, "accent");
+    }
+
+    // The breve of this letter was lit at 375 mm and dark at 400: the first module lay where no second one fits.
+    [Theory]
+    [InlineData(375)]
+    [InlineData(400)]
+    [InlineData(425)]
+    public void Plan_LightsABreveOnceItIsLargeEnough(double height)
+    {
+        foreach (var piece in TestFonts.Draw(TestFonts.Regular, 'ă', height).Pieces())
+        {
+            var plan = Plan(piece, 80);
+            Assert.Empty(plan.Dark);
+            CheckLight(piece, plan.Layout, 80, $"ă {height}");
+        }
+    }
+
+    // A letter of 2.1 m with thick and thin strokes: between the middle and the edge a spot was 181 mm from any LED.
+    [Fact]
+    public void Plan_LeavesNoUntoldDimSpotInAGiantLetter()
+    {
+        var letter = Region.From([[new(747, 29), new(456, 75), new(433, 127), new(818, 1982), new(1124, 0),
+            new(1262, 0), new(2324, 1971), new(1936, 150), new(1893, 83), new(1632, 0), new(2635, 0), new(2644, 29),
+            new(2430, 57), new(2398, 99), new(2770, 1934), new(2812, 2006), new(3079, 2100), new(2359, 2100),
+            new(1488, 485), new(1256, 2100), new(441, 2100), new(435, 2071), new(720, 2051), new(779, 1968),
+            new(374, 120), new(315, 68), new(6, 29), new(0, 0), new(741, 0)]]);
+        var fit = LedPlanner.FitFor(SignSamples.Led75, 200, Wall, new LedRules());
+        var placement = ModulePlacer.Place(new StrokeMap(letter, LedPlanner.StepFor(200)), fit);
+        Assert.Empty(placement.DarkPoints);
+        Assert.Empty(placement.DimTips);
+        for (var x = letter.MinX; x < letter.MaxX; x += 10)
+        {
+            for (var y = letter.MinY; y < letter.MaxY; y += 10)
+            {
+                if (!letter.Contains(x, y) || Ruler.ToEdge(letter, x, y).Distance < 8)
+                    continue;
+                var nearest = placement.Modules.Min(module => module.DistanceTo(x, y));
+                Assert.True(nearest <= 0.8 * 200 + 1, $"{x:0}, {y:0} is {nearest:0.0} mm away");
+            }
+        }
     }
 
     [Fact]

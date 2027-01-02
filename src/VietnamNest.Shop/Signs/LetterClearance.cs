@@ -17,15 +17,16 @@ internal static class LetterClearance
     /// <summary>Closer than this counts as touching: two sides would rub where they stand.</summary>
     public const double LeastMm = 1;
 
-    public static IReadOnlyList<TouchingLetters> FindTouching(IReadOnlyList<SignGlyph> glyphs)
+    public static IReadOnlyList<TouchingLetters> FindTouching(IReadOnlyList<SignGlyph> glyphs,
+        double leastMm = LeastMm)
     {
-        var grown = glyphs.Select(glyph => new Lazy<Region>(() => glyph.Shape.Offset(LeastMm))).ToList();
+        var grown = glyphs.Select(glyph => new Lazy<Region>(() => glyph.Shape.Offset(leastMm))).ToList();
         var found = new List<TouchingLetters>();
         for (var i = 0; i < glyphs.Count; i++)
         {
             for (var j = i + 1; j < glyphs.Count; j++)
             {
-                if (AreFarApart(glyphs[i].Shape, glyphs[j].Shape)
+                if (AreFarApart(glyphs[i].Shape, glyphs[j].Shape, leastMm)
                     || grown[i].Value.Intersect(glyphs[j].Shape).IsEmpty)
                     continue;
                 var between = glyphs[i].Line == glyphs[j].Line ? j - i : glyphs[j].Line - glyphs[i].Line;
@@ -37,8 +38,8 @@ internal static class LetterClearance
         return found;
     }
 
-    private static bool AreFarApart(Region a, Region b) => a.MaxX + LeastMm < b.MinX || b.MaxX + LeastMm < a.MinX
-        || a.MaxY + LeastMm < b.MinY || b.MaxY + LeastMm < a.MinY;
+    private static bool AreFarApart(Region a, Region b, double least) => a.MaxX + least < b.MinX
+        || b.MaxX + least < a.MinX || a.MaxY + least < b.MinY || b.MaxY + least < a.MinY;
 
     // The second letter moves to the right, or down with its line.
     private static double MoveApart(Region first, Region second, bool isOneLine)

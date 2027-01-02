@@ -45,6 +45,51 @@ public class CodePlacesTests
         Assert.True(place.PointsTo is not null || distance < 20, $"{place.Middle}");
     }
 
+    // With the dot of the next i nearer than its own, a code without a line names the wrong one.
+    [Theory]
+    [InlineData("iIlLiI", 80)]
+    [InlineData("iIlLiI", 90)]
+    [InlineData("Ngọc Diệp", 70)]
+    public void Find_LeavesNoCodeNearerToAnotherPiece(string text, double height)
+    {
+        var pieces = SignPieces.Of(DocumentSamples.Sign(text, height, "inox-hat-chan")).Placed;
+        var paper = pieces.Select(piece => Bounds.Of(piece.Shape)).Aggregate((all, one) => all.Include(one)).Grow(25);
+        var places = CodePlaces.Find(pieces, pieces.Select(_ => (IReadOnlyList<PointD>)[]).ToList(), paper);
+        for (var i = 0; i < pieces.Count; i++)
+        {
+            var (place, box) = (places[i]!, AreaOf(BoxOf(places[i]!)));
+            if (place.PointsTo is not null || !pieces[i].Shape.Intersect(box).IsEmpty)
+                continue;
+            var own = Apart(box, pieces[i].Shape);
+            Assert.All(pieces.Where(other => other != pieces[i]),
+                other => Assert.True(Apart(box, other.Shape) > own, $"{place.Text} is nearer to {other.Code}"));
+        }
+    }
+
+    // Straight up or down the line to the dot would run over a bar; from the right it does not.
+    [Fact]
+    public void Find_DrawsNoLineOverAnotherPiece()
+    {
+        var dot = Region.Rectangle(0, 0, 4, 4);
+        var bars = Region.Rectangle(-60, -5, 90, 3).Union(Region.Rectangle(-60, 6, 90, 3))
+            .Union(Region.Rectangle(-60, -5, 3, 14));
+        SignPiece[] pieces = [new("1", "", 0, true, true, dot), new("2", "", 1, true, true, bars)];
+        var place = CodePlaces.Find(pieces, [[], []], new Bounds(-100, -60, 160, 80))[0]!;
+        var target = Assert.NotNull(place.PointsTo);
+        var start = place.LineStart(target);
+        for (var share = 0.0; share < 1; share += 0.01)
+        {
+            Assert.False(bars.Contains(start.x + (target.x - start.x) * share,
+                start.y + (target.y - start.y) * share), $"{place.Middle} to {target}");
+        }
+    }
+
+    private static Region AreaOf(Bounds box) => Region.Rectangle(box.MinX, box.MinY, box.Width, box.Height);
+
+    // Found by growing the box until it meets the piece.
+    private static double Apart(Region box, Region piece) =>
+        0.1 * Enumerable.Range(1, 400).TakeWhile(i => box.Offset(0.1 * i).Intersect(piece).IsEmpty).Count();
+
     private static Bounds BoxOf(CodePlace place)
     {
         var (width, height) = (PrintText.Width(place.Text, place.Style), place.Style.CapitalMm);
