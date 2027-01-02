@@ -460,7 +460,11 @@
    "s": "gi"
   },
   "CostEstimateReport.cs": {
-   "{0}/h": "{0}/giờ"
+   "{0}/h": "{0}/giờ",
+   "No": "Không"
+  },
+  "PartLabelsForm.Designer.cs": {
+   "Printer offset (inches)": "Bù lệch máy in (mm)"
   }
  }
 }

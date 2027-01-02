@@ -57,9 +57,9 @@ steps:
   - click: {window: sim, at: [344, 171], wait: 0.3}
   - click: {window: sim, at: [344, 171], wait: 0.3}
   - wait: 2
-  - keys: {window: sim, control: Heat, type: ComboBox, text: "P"}
+  - keys: {window: sim, control: Heat, type: ComboBox, text: "{END}"}
   - wait: 3
   - capture: simulate-heat-peak
-  - keys: {window: sim, control: Heat, type: ComboBox, text: "N"}
+  - keys: {window: sim, control: Heat, type: ComboBox, text: "{UP}"}
   - wait: 3
   - capture: simulate-heat-now

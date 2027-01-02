@@ -53,8 +53,8 @@ namespace OpenNest.Forms
             barcodeBox.Checked = saved.Barcode;
             boxesPerPlateBox.Checked = saved.BoxLabelsPerPlate;
             ShowBoxWeight(saved.MaxBoxWeight);
-            offsetXBox.Value = (decimal)System.Math.Clamp(saved.OffsetX, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
-            offsetYBox.Value = (decimal)System.Math.Clamp(saved.OffsetY, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
+            ShowOffset(offsetXBox, saved.OffsetX);
+            ShowOffset(offsetYBox, saved.OffsetY);
             FillDrawings();
             for (var number = 1; number <= nest.Plates.Count; number++)
             {
@@ -95,8 +95,8 @@ namespace OpenNest.Forms
             sheetPicker.SetStart(saved.StartRow, saved.StartColumn);
             barcodeBox.Checked = saved.Barcode;
             ShowBoxWeight(saved.MaxBoxWeight);
-            offsetXBox.Value = (decimal)System.Math.Clamp(saved.OffsetX, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
-            offsetYBox.Value = (decimal)System.Math.Clamp(saved.OffsetY, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
+            ShowOffset(offsetXBox, saved.OffsetX);
+            ShowOffset(offsetYBox, saved.OffsetY);
             FillDrawings();
             tabs.SelectedTab = partsTab;
             updating = false;
@@ -167,8 +167,8 @@ namespace OpenNest.Forms
             StartColumn = sheetPicker.StartColumn,
             BoxLabelsPerPlate = boxesPerPlateBox.Checked,
             MaxBoxWeight = MaxBoxPounds,
-            OffsetX = (double)offsetXBox.Value,
-            OffsetY = (double)offsetYBox.Value,
+            OffsetX = OffsetInches(offsetXBox),
+            OffsetY = OffsetInches(offsetYBox),
         }).Remember(GridChoices());
 
         /// <summary>The choices for this print, drawings skipped once included.</summary>
@@ -391,6 +391,26 @@ namespace OpenNest.Forms
             boxWeightBox.Value = (decimal)shown;
         }
 
+        /// <summary>The printer offset is kept in inches and typed in millimeters in Vietnamese.</summary>
+        private static bool OffsetInMillimeters => Tr.Language == "vi";
+
+        private static double OffsetInches(NumericUpDown box) =>
+            OffsetInMillimeters ? (double)box.Value / 25.4 : (double)box.Value;
+
+        private static void ShowOffset(NumericUpDown box, double inches)
+        {
+            var shown = System.Math.Clamp(inches, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
+            if (OffsetInMillimeters)
+            {
+                box.Maximum = (decimal)(PartLabelOptions.MaximumOffset * 25.4);
+                box.Minimum = -box.Maximum;
+                box.DecimalPlaces = 1;
+                box.Increment = 0.1m;
+                shown = System.Math.Round(shown * 25.4, 2);
+            }
+            box.Value = (decimal)shown;
+        }
+
         private void boxWeightBox_ValueChanged(object sender, EventArgs e)
         {
             if (updating)
@@ -410,7 +430,7 @@ namespace OpenNest.Forms
         }
 
         private void alignmentButton_Click(object sender, EventArgs e) => ShowAlignmentPage?.Invoke(SelectedLayout,
-            (double)offsetXBox.Value, (double)offsetYBox.Value);
+            OffsetInches(offsetXBox), OffsetInches(offsetYBox));
 
         private sealed record PlateItem(int Number, string Text)
         {
