@@ -43,7 +43,9 @@ function Publish-App([string] $package) {
     $properties = @(
         "-p:Version=$Version", '-p:DebugType=None', '-p:DebugSymbols=false', '-p:InstallHelp=false',
         # Without this a build on a PC with no Python would quietly be in English.
-        '-p:RequireLocalizedTexts=true', "-p:LicensePublicKey=$LicensePublicKey")
+        '-p:RequireLocalizedTexts=true',
+        # Compiled ahead of time, the first sign after a start is priced in about half the time.
+        '-p:PublishReadyToRun=true', "-p:LicensePublicKey=$LicensePublicKey")
     Invoke-Checked 'Publish' {
         dotnet publish $project -c Release -r win-x64 --self-contained true -o $package @properties
     }
