@@ -15,6 +15,9 @@ internal sealed record AmountRow(string Text, string Amount)
     /// <summary>Larger, for the number the rest leads to.</summary>
     public bool IsTotal { get; init; }
 
+    /// <summary>A gray line under the amount, such as what it was before.</summary>
+    public string Detail { get; init; } = "";
+
     /// <summary>A thin line above it.</summary>
     public bool StartsGroup { get; init; }
 }
@@ -25,6 +28,7 @@ internal sealed class AmountRows : Control
     private const int RowHeight = 24;
     private const int TotalHeight = 38;
     private const int GroupGap = 9;
+    private const int DetailHeight = 20;
 
     private IReadOnlyList<AmountRow> rows = [];
 
@@ -40,7 +44,7 @@ internal sealed class AmountRows : Control
     {
         rows = shown.ToList();
         Height = rows.Sum(HeightOf);
-        AccessibleName = string.Join(", ", rows.Select(row => $"{row.Text} {row.Amount}"));
+        AccessibleName = string.Join(", ", rows.Select(row => $"{row.Text} {row.Amount} {row.Detail}".TrimEnd()));
         Invalidate();
     }
 
@@ -60,6 +64,11 @@ internal sealed class AmountRows : Control
             var height = row.IsTotal ? TotalHeight : RowHeight;
             DrawRow(graphics, row, top, height);
             top += height;
+            if (row.Detail.Length == 0)
+                continue;
+            TextRenderer.DrawText(graphics, row.Detail, Theme.Small, new Rectangle(0, top - 4, Width + 3, DetailHeight),
+                Theme.Warning, Painting.OneLine | TextFormatFlags.Right);
+            top += DetailHeight;
         }
     }
 
@@ -74,5 +83,6 @@ internal sealed class AmountRows : Control
     }
 
     private static int HeightOf(AmountRow row) =>
-        (row.IsTotal ? TotalHeight : RowHeight) + (row.StartsGroup ? GroupGap : 0);
+        (row.IsTotal ? TotalHeight : RowHeight) + (row.StartsGroup ? GroupGap : 0)
+        + (row.Detail.Length > 0 ? DetailHeight : 0);
 }

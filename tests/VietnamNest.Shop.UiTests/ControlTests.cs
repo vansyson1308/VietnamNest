@@ -90,6 +90,21 @@ public sealed class ControlTests
     });
 
     [Fact]
+    public void Toast_Offers_To_Take_A_Step_Back() => WindowThread.Run(() =>
+    {
+        using var holder = new Panel();
+        var toast = new Toast();
+        holder.Controls.Add(toast);
+        using var stage = new Stage(holder, new Size(700, 120));
+        var undone = false;
+        toast.Show("Đã xoá đơn BG-2701-003", "Hoàn tác", () => undone = true);
+        stage.Shoot("control-toast");
+        toast.Find<ShopButton>("Hoàn tác").PerformClick();
+        Assert.True(undone);
+        Assert.False(toast.Visible);
+    });
+
+    [Fact]
     public void Every_Control_Is_Clean_Side_By_Side() => WindowThread.Run(() =>
     {
         var wrong = new NumberBox("mm", 10, 100);

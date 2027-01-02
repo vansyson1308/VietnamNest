@@ -18,6 +18,8 @@ public sealed class PageWorkTests
         Edit(grid, row.Cells[4], "abc");
         Assert.Equal("1.100.000", row.Cells[4].Value);
         Assert.Equal(892_000, shop.Session.Prices.Material("mica-sua-3")!.Sizes[0].PriceVnd);
+        WindowThread.WaitUntil(() => shell.CurrentPage!.Find<AmountRows>().AccessibleName!.Contains("trước là"));
+        Stage.Shoot(shell, "prices-changed");
 
         Assert.True(shell.CurrentPage!.HandleShortcut(Keys.Control | Keys.S));
         Assert.Equal(1_100_000, shop.Session.Prices.Material("mica-sua-3")!.Sizes[0].PriceVnd);
