@@ -5,6 +5,7 @@ using static VietnamNest.Shop.Tests.Cutting.CutShapes;
 
 namespace VietnamNest.Shop.Tests.Cutting;
 
+[Collection(TimedTests.Name)]
 public class SheetNesterTests
 {
     [Fact]

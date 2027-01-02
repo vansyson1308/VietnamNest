@@ -14,7 +14,8 @@ internal sealed record PieceUse(int Glyph, string Text, string Name, bool IsWhol
 /// </summary>
 internal sealed record PieceGroup(string Code, Region Shape, double HeightMm, List<PieceUse> Uses)
 {
-    private const string BodyName = "thân chữ";
+    /// <summary>What the largest piece of a letter is called.</summary>
+    public const string BodyName = "thân chữ";
 
     // Edges this close are the same edge cut twice.
     private const double SameWithin = 0.02;
