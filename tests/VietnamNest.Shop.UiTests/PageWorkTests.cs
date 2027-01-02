@@ -130,7 +130,6 @@ public sealed class PageWorkTests
         }
         finally
         {
-            Ui.Answer = null;
             Launcher.Start = start;
         }
     });

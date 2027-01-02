@@ -1,4 +1,5 @@
 using System.Runtime.ExceptionServices;
+using OpenNest.Product;
 
 // Pages share fonts, tooltips and the screen, so they open one after another.
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
@@ -8,36 +9,34 @@ namespace VietnamNest.Shop.UiTests;
 /// <summary>Runs a test on a thread that may own windows, and waits for background work there.</summary>
 internal static class WindowThread
 {
-    private static readonly TimeSpan MostTime = TimeSpan.FromMinutes(3);
+    private const int LongestSeconds = 180;
+
+    /// <summary>What failed while windows handled messages, where a test cannot catch it.</summary>
+    [ThreadStatic]
+    private static Exception? crash;
 
     public static void Run(Action test)
     {
         ExceptionDispatchInfo? failure = null;
         var thread = new Thread(() =>
         {
-            Application.EnableVisualStyles();
-            // A window that asks or reports something would wait for a click that never comes.
-            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, threadScope: true);
-            OpenNest.Product.Ui.Answer = text => throw new InvalidOperationException($"Nobody answers: {text}");
-            // Without this every DoEvents takes the context away again, and awaited work would go on beside
-            // the window's thread instead of on it.
-            WindowsFormsSynchronizationContext.AutoInstall = false;
-            SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
-            OpenNest.Product.ProductLanguage.Apply();
             try
             {
+                Prepare();
                 test();
+                ThrowCrash();
             }
             catch (Exception error)
             {
                 failure = ExceptionDispatchInfo.Capture(error);
             }
-        });
+        })
+        {
+            IsBackground = true,
+        };
         thread.SetApartmentState(ApartmentState.STA);
-        thread.IsBackground = true;
         thread.Start();
-        if (!thread.Join(MostTime))
-            throw new TimeoutException($"The window's thread is stuck after {MostTime}.");
+        Assert.True(thread.Join(TimeSpan.FromSeconds(LongestSeconds)), "The test is stuck, probably behind a dialog.");
         failure?.Throw();
     }
 
@@ -48,8 +47,7 @@ internal static class WindowThread
         while (!condition())
         {
             Assert.True(DateTime.UtcNow < until, $"Still waiting after {seconds} s.");
-            Application.DoEvents();
-            Thread.Sleep(5);
+            Pump();
         }
     }
 
@@ -57,9 +55,31 @@ internal static class WindowThread
     public static void Settle()
     {
         for (var i = 0; i < 10; i++)
-        {
-            Application.DoEvents();
-            Thread.Sleep(5);
-        }
+            Pump();
+    }
+
+    private static void Prepare()
+    {
+        Application.EnableVisualStyles();
+        Application.ThreadException += (_, e) => crash ??= e.Exception;
+        // Without this every DoEvents takes the context away again, and awaited work would go on beside the
+        // window's thread instead of on it.
+        WindowsFormsSynchronizationContext.AutoInstall = false;
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+        ProductLanguage.Apply();
+        Ui.Answer = question => throw new InvalidOperationException($"Nobody is there to answer: {question}");
+    }
+
+    private static void Pump()
+    {
+        Application.DoEvents();
+        ThrowCrash();
+        Thread.Sleep(5);
+    }
+
+    private static void ThrowCrash()
+    {
+        if (crash is { } error)
+            ExceptionDispatchInfo.Throw(error);
     }
 }
