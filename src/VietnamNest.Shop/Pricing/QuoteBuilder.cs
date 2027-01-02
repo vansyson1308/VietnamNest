@@ -9,6 +9,9 @@ public sealed record SignOffer(SignBuild Build, SellingPrice Price);
 /// <summary>Turns chosen prices into the quote the customer gets.</summary>
 public static class QuoteBuilder
 {
+    /// <summary>The unit on every sign's line, and on no other.</summary>
+    public const string SignUnit = "bộ";
+
     private const string MinimumTopUp = "Bù cho đủ giá tối thiểu";
 
     public static Quote ForSigns(IReadOnlyList<SignOffer> signs, IReadOnlyList<QuoteLine> extras,
@@ -60,7 +63,7 @@ public static class QuoteBuilder
     private static QuoteLine LineOf(SignOffer offer) => new()
     {
         Description = Describe(offer.Build),
-        Unit = "bộ",
+        Unit = SignUnit,
         Quantity = offer.Price.Copies,
         UnitPriceVnd = offer.Price.UnitVnd,
         CostVnd = offer.Price.CostVnd,
@@ -73,7 +76,8 @@ public static class QuoteBuilder
         var title = name.Length > 0 ? $"Biển “{name}”" : "Biển chữ";
         var size = Size(build.Artwork.WidthMm, build.Artwork.HeightMm);
         var heights = letters.Count == 0 ? "" : $", {letters.Count} chữ cao {HeightRange(letters)} mm";
-        return $"{title}, {build.Spec.Construction.Name}{heights}, khung {size}{PanelOf(build)}";
+        var color = build.Spec.FaceColor.Length > 0 ? $", mặt màu {build.Spec.FaceColor}" : "";
+        return $"{title}, {build.Spec.Construction.Name}{color}{heights}, khung {size}{PanelOf(build)}";
     }
 
     private static string PanelOf(SignBuild build)

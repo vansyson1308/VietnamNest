@@ -43,6 +43,9 @@ public enum PriceMethod
     Letter,
     DevelopedArea,
     CostPlusMargin,
+
+    /// <summary>An amount the shop typed in, or agreed on earlier.</summary>
+    Own,
 }
 
 public enum PriceVerdict

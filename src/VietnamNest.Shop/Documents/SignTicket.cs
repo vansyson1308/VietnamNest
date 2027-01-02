@@ -33,6 +33,7 @@ internal sealed class SignTicket(SignBuild sign, PriceBook prices, string number
     {
         var letters = picture.Letters;
         flow.Fact("Kiểu chữ", Spec.Construction.Name);
+        flow.Fact("Màu mặt", Spec.FaceColor);
         foreach (var line in Spec.Artwork is null ? Spec.Lines : [])
         {
             if (string.IsNullOrWhiteSpace(line.Text))

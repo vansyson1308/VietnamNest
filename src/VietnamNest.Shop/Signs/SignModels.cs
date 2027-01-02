@@ -146,6 +146,9 @@ public sealed record SignSpec
 
     public required SignConstruction Construction { get; init; }
 
+    /// <summary>The color the customer asked for, such as "đỏ"; empty when the material says enough.</summary>
+    public string FaceColor { get; init; } = "";
+
     /// <summary>Height of the sides. Zero asks for the usual height for this letter size.</summary>
     public double ReturnDepthMm { get; init; }
 

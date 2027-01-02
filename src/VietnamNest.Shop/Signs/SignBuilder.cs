@@ -55,6 +55,10 @@ public static class SignBuilder
     private static IEnumerable<CutPart> WithPrefix(IEnumerable<CutPart> parts, string prefix) =>
         prefix.Length == 0 ? parts : parts.Select(part => part with { Id = $"{prefix}-{part.Id}" });
 
+    /// <summary>The panel a cut-out sign gets while the shop has not given its size.</summary>
+    public static PanelSpec UsualPanel(SignArtwork artwork, string materialId) => BackgroundPanel.UsualFor(artwork,
+        artwork.Glyphs.Select(glyph => glyph.HeightMm).DefaultIfEmpty().Max(), materialId);
+
     private static SignBuild Nothing(SignContext context) => new()
     {
         Spec = context.Spec,

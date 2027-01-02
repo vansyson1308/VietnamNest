@@ -186,6 +186,9 @@ public sealed record ImportedDrawing
     /// <summary>Lines to engrave, from every group meant for it.</summary>
     public IReadOnlyList<MarkPath> Marks { get; init; } = [];
 
+    /// <summary>The lines meant to be cut as the file holds them, faults and all, to compare with.</summary>
+    public IReadOnlyList<DrawnPath> Before { get; init; } = [];
+
     public UnitGuess Units { get; init; } = new();
 
     /// <summary>Bounds of everything that is cut or engraved; top is the smallest Y.</summary>

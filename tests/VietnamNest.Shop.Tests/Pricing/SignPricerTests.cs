@@ -34,6 +34,31 @@ public class SignPricerTests
         Assert.Equal(expected, quote.TotalVnd);
     }
 
+    /// <summary>Two letters 30 cm high: 220,000 each, and 158,000 each for another shop.</summary>
+    [Fact]
+    public void Reprice_Keeps_The_Cost_And_Takes_The_Other_List()
+    {
+        var build = SignSamples.Build(SignSamples.LitAcrylic, SignSamples.Letters(("A", 200, 300), ("N", 200, 300)));
+        var retail = SignPricer.Estimate(build, [], Sample, CustomerKind.Retail);
+        var trade = SignPricer.Reprice(build, retail.Cost, Sample, CustomerKind.Trade);
+        Assert.Equal(440_000, retail.Prices.Single(price => price.Method == PriceMethod.Letter).AmountVnd);
+        Assert.Equal(316_000, trade.Prices.Single(price => price.Method == PriceMethod.Letter).AmountVnd);
+        Assert.Equal(retail.Cost.TotalVnd, trade.Prices[0].CostVnd);
+    }
+
+    [Fact]
+    public void ForSigns_Names_The_Color_Only_When_One_Was_Picked()
+    {
+        var build = SignSamples.Build(SignSamples.LitAcrylic, SignSamples.Letters(("A", 200, 300)));
+        var price = SignPricer.Estimate(build, [], Sample, CustomerKind.Retail).Prices[0];
+        var red = build with { Spec = build.Spec with { FaceColor = "đỏ" } };
+        Assert.DoesNotContain("màu", Describe(build));
+        Assert.Contains(", mặt màu đỏ,", Describe(red));
+
+        string Describe(SignBuild sign) =>
+            QuoteBuilder.ForSigns([new SignOffer(sign, price)], [], Sample).Lines[0].Description;
+    }
+
     /// <summary>
     /// A published rooftop sign: 14.8 m² of face and 68.5 m of outline 0.2 m deep at 4.2 million, 1,200
     /// modules, five supplies, and the steel, anchors and work listed one by one.

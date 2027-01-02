@@ -7,6 +7,8 @@ namespace VietnamNest.Shop.Pricing;
 /// <summary>One drawing of a cutting job, measured and priced per piece. The price leaves the sheet out.</summary>
 public sealed record LaserItemPrice
 {
+    /// <summary>Its place in <see cref="LaserJob.Items"/>; prices come grouped by material.</summary>
+    public int ItemIndex { get; init; }
     public required string Name { get; init; }
     public required string MaterialName { get; init; }
     public required int Quantity { get; init; }
@@ -58,7 +60,8 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
 
     public LaserEstimate Run()
     {
-        foreach (var group in job.Items.GroupBy(item => item.MaterialId))
+        foreach (var group in job.Items.Select((item, index) => (Item: item, Index: index))
+            .GroupBy(pair => pair.Item.MaterialId))
         {
             if (prices.Material(group.Key) is { } material)
                 AddMaterial(material, [.. group]);
@@ -76,10 +79,10 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
         };
     }
 
-    private void AddMaterial(SheetMaterial material, IReadOnlyList<LaserItem> group)
+    private void AddMaterial(SheetMaterial material, IReadOnlyList<(LaserItem Item, int Index)> group)
     {
         var match = CutRateTable.Find(prices, material.Family, material.ThicknessMm);
-        var measured = group.Select(item => Measure(item, material, match?.Rate)).ToList();
+        var measured = group.Select(pair => Measure(pair.Item, pair.Index, material, match?.Rate)).ToList();
         items.AddRange(measured);
         if (match is null)
             ReportNoRate(material);
@@ -88,12 +91,13 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
         AddSheets(material, measured.Sum(item => item.AreaMm2 * item.Quantity));
     }
 
-    private static LaserItemPrice Measure(LaserItem item, SheetMaterial material, CutRate? rate)
+    private static LaserItemPrice Measure(LaserItem item, int index, SheetMaterial material, CutRate? rate)
     {
         var meters = item.Shape.Perimeter / 1000;
         var pierces = item.Shape.Paths.Count;
         return new LaserItemPrice
         {
+            ItemIndex = index,
             Name = item.Name,
             MaterialName = material.Name,
             Quantity = Math.Max(0, item.Quantity),

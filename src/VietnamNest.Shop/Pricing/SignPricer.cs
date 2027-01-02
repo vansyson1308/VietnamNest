@@ -12,14 +12,15 @@ public static class SignPricer
     /// </summary>
     public static SignEstimate Estimate(SignBuild build, IReadOnlyList<CutPlan> plans, PriceBook prices,
         CustomerKind customer, SheetCharge charge = SheetCharge.UsedArea) =>
-        Offer(build, Cost(build, plans, prices, charge), prices, customer);
+        Reprice(build, Cost(build, plans, prices, charge), prices, customer);
 
     /// <summary>For a sign whose share of the sheets is already worked out, line by line for each material.</summary>
     internal static SignEstimate Estimate(SignBuild build, IReadOnlyList<CutPlan> plans, PriceBook prices,
         CustomerKind customer, IReadOnlyDictionary<string, IReadOnlyList<CostLine>> sheetLines) =>
-        Offer(build, new SignCosting(build, plans, prices, SheetCharge.UsedArea, sheetLines).Run(), prices, customer);
+        Reprice(build, new SignCosting(build, plans, prices, SheetCharge.UsedArea, sheetLines).Run(), prices, customer);
 
-    private static SignEstimate Offer(SignBuild build, SignCost cost, PriceBook prices, CustomerKind customer)
+    /// <summary>The prices another customer group pays for a sign whose cost is already known.</summary>
+    public static SignEstimate Reprice(SignBuild build, SignCost cost, PriceBook prices, CustomerKind customer)
     {
         var selling = new SignSelling(build, cost, prices, customer);
         var offers = selling.Run();
