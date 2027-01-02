@@ -41,5 +41,18 @@ public sealed class ErrorLogTests : IDisposable
         Assert.Null(new ErrorLog(Path.Combine(blocker, "nhat-ky"), "1.0.0").Write(new IOException(), ""));
     }
 
+    [Fact]
+    public void WriteAbandoned_LeavesOutWorkThatWasToldToStop()
+    {
+        var stopped = new AggregateException(new OperationCanceledException(), new TaskCanceledException());
+        Assert.Null(Open().WriteAbandoned(stopped, ""));
+        Assert.False(Directory.Exists(Open().Folder));
+
+        var path = Open().WriteAbandoned(new AggregateException(stopped, new IOException("disk")), "Xếp tấm")!;
+        var text = File.ReadAllText(path);
+        Assert.Contains("System.IO.IOException: disk", text);
+        Assert.DoesNotContain("Canceled", text);
+    }
+
     private ErrorLog Open() => new(folder.PathOf("nhat-ky"), "9.8.7", folder.Clock);
 }

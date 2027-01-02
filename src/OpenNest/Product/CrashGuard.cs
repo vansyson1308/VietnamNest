@@ -25,7 +25,7 @@ internal static class CrashGuard
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             Report(e.ExceptionObject as Exception ?? new InvalidOperationException($"{e.ExceptionObject}"),
                 "Việc chạy nền", mustClose: e.IsTerminating);
-        TaskScheduler.UnobservedTaskException += (_, e) => Log.Write(e.Exception, "Việc chạy nền bị bỏ dở");
+        TaskScheduler.UnobservedTaskException += (_, e) => Log.WriteAbandoned(e.Exception, "Việc chạy nền bị bỏ dở");
     }
 
     /// <summary>Writes the error and shows it. An error while one is shown is only written.</summary>

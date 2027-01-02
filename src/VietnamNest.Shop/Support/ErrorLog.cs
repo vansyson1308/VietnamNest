@@ -42,6 +42,16 @@ public sealed class ErrorLog(string folder, string version, TimeProvider? clock 
         }
     }
 
+    /// <summary>
+    /// Adds what went wrong in background work nobody waited for. Work that was told to stop, as nesting is when
+    /// the order changes, did not go wrong.
+    /// </summary>
+    public string? WriteAbandoned(AggregateException error, string doing)
+    {
+        var faults = error.Flatten().InnerExceptions.Where(inner => inner is not OperationCanceledException).ToList();
+        return faults.Count == 0 ? null : Write(new AggregateException(faults), doing);
+    }
+
     private string Entry(Exception error, string doing, DateTimeOffset now) => string.Create(
         CultureInfo.InvariantCulture, $"""
         ==== {now:yyyy-MM-dd HH:mm:ss zzz}
