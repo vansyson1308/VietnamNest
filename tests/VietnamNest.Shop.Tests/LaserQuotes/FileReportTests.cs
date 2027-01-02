@@ -68,6 +68,17 @@ public class FileReportTests
     }
 
     [Fact]
+    public void Intake_Stopped_Halfway_Reports_One_Stop()
+    {
+        var desk = new LaserDesk(SamplePrices.Create());
+        desk.AddFiles(LaserIntake.FilesIn([Path.GetDirectoryName(Sample.PathOf("broken.dxf"))!]));
+        using var stop = new CancellationTokenSource();
+
+        Assert.ThrowsAny<OperationCanceledException>(() =>
+            LaserIntake.Read(desk.Draft.Files, desk.Materials, _ => stop.Cancel(), stop.Token));
+    }
+
+    [Fact]
     public void FilesIn_Looks_Through_Folders_But_Keeps_Odd_Files_Dropped_By_Hand()
     {
         var folder = Path.GetDirectoryName(Sample.PathOf("broken.dxf"))!;

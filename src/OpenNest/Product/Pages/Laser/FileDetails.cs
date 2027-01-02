@@ -142,7 +142,7 @@ internal sealed class FileDetails
 
     private static Label LayerName(ShapeGroup group)
     {
-        var name = group.Layer.Length > 0 ? group.Layer : "Không tên";
+        var name = group.Layer.Length > 0 ? $"Lớp {group.Layer}" : "Lớp không tên";
         var label = Ui.Text($"{name}{(group.IsDashed ? ", nét đứt" : "")}\n{Number(group.LengthMm / 1000)} m",
             Theme.Small);
         label.AutoEllipsis = true;

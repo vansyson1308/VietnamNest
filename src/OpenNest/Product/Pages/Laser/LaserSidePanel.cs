@@ -36,7 +36,6 @@ internal sealed class LaserSidePanel : Panel
     private readonly LinkButton todaysPrices = new("Tính lại theo giá hôm nay");
     private readonly Label total = Ui.Text("", Theme.Figure);
     private readonly Label totalNote = Ui.Muted("");
-    private readonly Label profit = Ui.Muted("");
     private readonly Label hint = Ui.Text("", Theme.Small, Theme.Muted);
     private readonly PrimaryButton main = new("Xếp tấm");
     private readonly LinkButton copy = new("Chép tin nhắn", IconKind.Copy);
@@ -52,7 +51,7 @@ internal sealed class LaserSidePanel : Panel
         charge.SetItems(Charges, item => item.Name);
         main.ButtonHeight = 44;
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(0, 0, 0, Theme.Gap) };
-        var cards = Ui.Stack(Theme.Gap + 4, Boxed(CustomerFields()), Boxed(ChargeFields()), Boxed(AmountFields()));
+        var cards = Ui.Stack(Theme.Gap + 4, Boxed(OrderFields()), Boxed(AmountFields()));
         cards.Dock = DockStyle.Top;
         scroll.Controls.Add(cards);
         var bottom = TotalCard();
@@ -123,11 +122,15 @@ internal sealed class LaserSidePanel : Panel
         return card;
     }
 
-    private Control CustomerFields() => Ui.Stack(Theme.Gap, Ui.Field("Khách", customer),
-        Ui.Columns(Theme.Gap, [3, 2], Ui.Field("Điện thoại", phone), Ui.Field("Hẹn giao", due)));
-
-    private Control ChargeFields() => Ui.Stack(Theme.Gap, Ui.Field("Tiền vật tư", charge),
-        Ui.Columns(Theme.Space, [2, 3], Ui.Field("Chiết khấu", discount), rush), extras, addExtra);
+    private Control OrderFields()
+    {
+        var reductions = Ui.Columns(Theme.Space, [2, 3], Ui.Field("Chiết khấu", discount), rush);
+        // On the line of the field beside it, not of that field and its label together.
+        rush.Margin = new Padding(0, 22, 0, 0);
+        return Ui.Stack(Theme.Gap, Ui.Field("Khách", customer),
+            Ui.Columns(Theme.Gap, [3, 2], Ui.Field("Điện thoại", phone), Ui.Field("Hẹn giao", due)),
+            Ui.Field("Tiền vật tư", charge), reductions, extras, addExtra);
+    }
 
     private Control AmountFields() => Ui.Stack(Theme.Gap, amounts, todaysPrices);
 
@@ -135,7 +138,7 @@ internal sealed class LaserSidePanel : Panel
     {
         var links = Ui.Row(0, copy, save, undoCut);
         var sum = Ui.Columns(0, [1], Ui.Text("Tổng", Theme.BodyBold, Theme.Muted), total);
-        var content = Ui.Stack(6, sum, totalNote, profit, hint, main, links);
+        var content = Ui.Stack(6, sum, totalNote, hint, main, links);
         total.Anchor = AnchorStyles.Right;
         main.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         var card = Boxed(content);
@@ -225,15 +228,20 @@ internal sealed class LaserSidePanel : Panel
     private void ShowTotal()
     {
         var quote = desk.View.Quote;
-        total.Text = VietnameseMoney.Format(quote.TotalVnd);
-        totalNote.Text = quote.VatPercent is > 0 and var percent ? $"Đã gồm VAT {percent}%" : "Chưa tách VAT";
-        profit.Visible = !Privacy.HidesCosts && quote.CostVnd > 0;
-        profit.Text = desk.View.Estimate.CostIsComplete || desk.View.ShowsSavedPrices
-            ? $"Lãi dự tính {VietnameseMoney.Format(quote.ProfitVnd)} ({PriceText.Number(quote.Margin * 100, 0)}%)"
-            : "Chưa tính được lãi, thiếu tốc độ cắt hoặc giá vốn.";
-        profit.ForeColor = quote.ProfitVnd < 0 ? Theme.Problem : Theme.Muted;
+        // One word, so the amount never breaks before its "đ".
+        total.Text = VietnameseMoney.Format(quote.TotalVnd).Replace(' ', '\u00A0');
+        var showsProfit = !Privacy.HidesCosts && quote.CostVnd > 0;
+        totalNote.Text = (quote.VatPercent is > 0 and var percent ? $"Đã gồm VAT {percent}%" : "Chưa tách VAT")
+            + (showsProfit ? ProfitOf(quote) : "");
+        totalNote.ForeColor = showsProfit && quote.ProfitVnd < 0 ? Theme.Problem : Theme.Muted;
         todaysPrices.Visible = desk.View is { ShowsSavedPrices: true, IsLocked: false };
     }
+
+    private string ProfitOf(Quote quote) => desk.View.Estimate.CostIsComplete || desk.View.ShowsSavedPrices
+        ? $", {(quote.ProfitVnd < 0 ? "lỗ" : "lãi")} dự tính "
+            + $"{VietnameseMoney.Format(System.Math.Abs(quote.ProfitVnd))} "
+            + $"({PriceText.Number(System.Math.Abs(quote.Margin) * 100, 0)}%)"
+        : ". Chưa tính được lãi, thiếu tốc độ cắt hoặc giá vốn.";
 
     private void ShowButtons()
     {

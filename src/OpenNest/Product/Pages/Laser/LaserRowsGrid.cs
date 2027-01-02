@@ -36,14 +36,14 @@ internal sealed class LaserRowsGrid : ShopGrid
         ReadOnly = false;
         RowTemplate.Height = 54;
         // Together they fit beside the scroll bar on a screen 1366 wide.
-        AddText(Picture, "", 58);
-        AddText(NameColumn, "Chi tiết", 150, 1);
-        AddText(Material, "Vật liệu", 126);
-        AddText(QuantityColumn, "SL", 60, isRight: true);
-        AddText("meters", "Mét cắt", 74, isRight: true);
-        AddText("pierces", "Lỗ đột", 64, isRight: true);
-        AddText("weight", "Nặng", 82, isRight: true);
-        AddText("money", "Tiền cắt", 102, isRight: true);
+        AddText(Picture, "", 56);
+        AddText(NameColumn, "Chi tiết", 180, 1);
+        AddText(Material, "Vật liệu", 118);
+        AddText(QuantityColumn, "SL", 54, isRight: true);
+        AddText("meters", "Mét cắt", 72, isRight: true);
+        AddText("pierces", "Lỗ đột", 72, isRight: true);
+        AddText("weight", "Nặng", 76, isRight: true);
+        AddText("money", "Tiền cắt", 96, isRight: true);
         foreach (DataGridViewColumn column in Columns)
             column.ReadOnly = column.Name != QuantityColumn;
         ((DataGridViewTextBoxColumn)Columns[QuantityColumn]!).MaxInputLength = 8;
@@ -222,10 +222,18 @@ internal sealed class LaserRowsGrid : ShopGrid
             QuantityColumn => row.Quantity.ToString(CultureInfo.InvariantCulture),
             "meters" => PriceText.Number(view.CutMeters),
             "pierces" => view.Pierces.ToString(CultureInfo.InvariantCulture),
-            "weight" => view.WeightKg > 0 ? $"{PriceText.Number(view.WeightKg, view.WeightKg < 10 ? 2 : 1)} kg" : "",
+            "weight" => WeightOf(view.WeightKg),
             "money" => view.CuttingVnd is { } money ? MoneyText.Format(money) : "",
             _ => "",
         };
+
+    private static string WeightOf(double kg) => kg switch
+    {
+        <= 0 => "",
+        < 0.1 => $"{PriceText.Number(kg * 1000, kg < 0.01 ? 1 : 0)} g",
+        < 10 => $"{PriceText.Number(kg)} kg",
+        _ => $"{PriceText.Number(kg, 1)} kg",
+    };
 
     /// <summary>Yellow for what the app guessed, red for what is missing; null for the usual color.</summary>
     private static Color? BackOf(LaserRowView view, string column)

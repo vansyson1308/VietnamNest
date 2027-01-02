@@ -81,7 +81,7 @@ internal sealed class LaserInspectView : Panel
             return;
         var isSameFile = file.Id == shownFile?.Id;
         (shownFile, shownDrawing, chosenIssue) = (file, drawing, null);
-        sides.Enabled = drawing is { Failed: false };
+        sides.Visible = drawing is { Failed: false };
         if (!isSameFile)
             sides.SelectedIndex = 0;
         ShowPicture(isSameFile);

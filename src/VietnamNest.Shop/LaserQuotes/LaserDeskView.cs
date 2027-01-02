@@ -95,12 +95,18 @@ public sealed record LaserDeskView
     public int Pierces { get; init; }
     public double WeightKg { get; init; }
 
-    /// <summary>The first notices, the last of them counting the rest when there are more.</summary>
+    /// <summary>
+    /// The first notices, the last of them counting the rest when there are more. That one can be clicked,
+    /// which <see cref="Notice.Glyphs"/> tells the list on screen.
+    /// </summary>
     public IReadOnlyList<Notice> TopNotices(int most) => Notices.Count <= most
         ? Notices
         :
         [
             .. Notices.Take(most - 1),
-            new Notice(Notices[most - 1].Level, $"Còn {Notices.Count - most + 1} điều nữa cần xem."),
+            new Notice(Notices[most - 1].Level, $"Còn {Notices.Count - most + 1} điều cần xem. Bấm vào đây để đọc.")
+            {
+                Glyphs = [0],
+            },
         ];
 }

@@ -6,13 +6,14 @@ using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using VietnamNest.Shop.LaserQuotes;
 using VietnamNest.Shop.Pricing;
+using VietnamNest.Shop.Signs;
 
 namespace OpenNest.Product.Pages.Laser;
 
 /// <summary>The table of pieces with one bar that changes every selected line at once.</summary>
 internal sealed class LaserRowsView : Panel
 {
-    private const int NoticesShown = 3;
+    private const int NoticesShown = 2;
 
     private readonly LaserDesk desk;
     private readonly IShopHost host;
@@ -54,6 +55,7 @@ internal sealed class LaserRowsView : Panel
         grid.RowActivated += (_, _) => InspectSelected();
         grid.DeletePressed += (_, _) => RemoveSelected();
         remove.Click += (_, _) => RemoveSelected();
+        notices.NoticeClicked += _ => Ui.Tell(this, string.Join("\n\n", desk.View.Notices.Select(one => one.Text)));
         inspect.Click += (_, _) => InspectSelected();
         kind.Picked += (_, _) => desk.SetKind(SelectedRowIds(), kind.SelectedText);
         thickness.Picked += (_, _) => desk.SetThickness(SelectedRowIds(), (double)thickness.SelectedValue!);
@@ -76,8 +78,6 @@ internal sealed class LaserRowsView : Panel
             kind.SetItems(desk.Materials.Kinds, name => name);
         }
         grid.Show(view.Rows, view.IsLocked);
-        notices.Show(view.TopNotices(NoticesShown));
-        belowGrid.Visible = notices.Notices.Count > 0;
         ShowSelection();
     }
 
@@ -116,6 +116,25 @@ internal sealed class LaserRowsView : Panel
         thickness.Select(Shared(rows.Select(row => row.ThicknessMm)));
         if (!quantity.Input.Focused)
             quantity.Value = Shared(rows.Select(row => (double?)row.Quantity));
+        ShowNotices(selected);
+    }
+
+    /// <summary>The table cuts long sentences off, so the line picked has its own in full here.</summary>
+    private void ShowNotices(IReadOnlyList<LaserRowView> selected)
+    {
+        NoticeLevel? level = selected is [var only]
+            ? only.State switch
+            {
+                RowState.Unreadable or RowState.Blocked => NoticeLevel.Problem,
+                RowState.Doubtful => NoticeLevel.Warning,
+                _ => null,
+            }
+            : null;
+        var view = desk.View;
+        notices.Show(level is { } worth
+            ? [new Notice(worth, $"{selected[0].Name}: {selected[0].Problem}"), .. view.TopNotices(NoticesShown - 1)]
+            : view.TopNotices(NoticesShown));
+        belowGrid.Visible = notices.Notices.Count > 0;
     }
 
     private void InspectSelected()
