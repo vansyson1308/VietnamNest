@@ -14,7 +14,8 @@ internal static class PanelSeams
         Region panel, string materialId, PriceBook prices, IEnumerable<Region> letters)
     {
         var (longSide, shortSide) = LargestSheet(materialId, prices);
-        var (width, height) = (panel.Width, panel.Height);
+        // Measured off a drawn rectangle, so a panel as large as the sheet may come out a hair larger.
+        var (width, height) = (Math.Round(panel.Width, 2), Math.Round(panel.Height, 2));
         if (Math.Max(width, height) <= longSide && Math.Min(width, height) <= shortSide)
             return ([(panel.MinX, panel.MaxX)], true);
         if (height > longSide)
