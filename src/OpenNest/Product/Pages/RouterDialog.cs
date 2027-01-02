@@ -20,6 +20,8 @@ internal sealed class RouterDialog : ShopDialog
     private readonly NumberBox safe = new("mm", 1, 100, 1);
     private readonly RouterSettings before;
 
+    protected internal override string HelpTopic => ShopHelp.Router;
+
     /// <param name="wasAsked">True when the shop has said before where it sets Z0.</param>
     public RouterDialog(string material, RouterSettings settings, bool wasAsked) : base($"Dao cắt {material}", 560)
     {

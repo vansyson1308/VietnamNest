@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mở file trên máy cắt của xưởng - Hướng dẫn VietnamNest</title>
+<link rel="stylesheet" href="giao-dien.css">
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Tới nội dung</a>
+<header>
+<a class="ten" href="index.html">VietnamNest<span>Hướng dẫn</span></a>
+<div class="tim" role="search">
+<input id="tim" type="search" placeholder="Tìm, ví dụ: nét hở, Z0, sao lưu"
+ aria-label="Tìm trong hướng dẫn" autocomplete="off" spellcheck="false">
+<ul id="thay" hidden></ul>
+</div>
+<button id="nut-in" type="button">In trang này</button>
+</header>
+<div class="khung-trang">
+<nav class="muc-luc" aria-label="Mục lục">
+<h2>Bắt đầu</h2>
+<ul>
+<li><a href="bat-dau.html">Bắt đầu trong 10 phút</a></li>
+</ul>
+<h2>Làm hằng ngày</h2>
+<ul>
+<li><a href="lam-bien.html">Làm biển chữ nổi</a></li>
+<li><a href="bao-gia-laser.html">Báo giá cắt laser</a></li>
+<li><a href="soi-file.html">Soi file lỗi</a></li>
+<li><a href="don-hang.html">Đơn hàng và bản in</a></li>
+<li><a href="duong-lap.html">Dưỡng lắp 1:1</a></li>
+</ul>
+<h2>Máy và xưởng</h2>
+<ul>
+<li><a href="may-cat.html" aria-current="page">Mở file trên máy cắt</a></li>
+<li><a href="bang-gia.html">Bảng giá và lãi lỗ</a></li>
+<li><a href="kho-tam-thua.html">Kho tấm thừa</a></li>
+<li><a href="xep-nang-cao.html">Xếp tấm nâng cao</a></li>
+<li><a href="sao-luu.html">Sao lưu, chuyển máy</a></li>
+</ul>
+<h2>Khi cần</h2>
+<ul>
+<li><a href="hoi-dap.html">Câu hỏi hay gặp</a></li>
+<li><a href="loi.html">Lỗi và cách xử lý</a></li>
+<li><a href="phim-tat.html">Phím tắt</a></li>
+</ul>
+</nav>
+<main id="noi-dung">
+<h1>Mở file trên máy cắt của xưởng</h1>
+<p class="tom">Chọn dạng file nào, mở ra sao trong RDWorks, LightBurn, CypCut, NcStudio, Mach3, RichAuto, và phải kiểm gì trước lần cắt đầu.</p>
+<nav class="trong-trang" aria-label="Trong trang này"><p>Trong trang này</p>
+<ul>
+<li><a href="#chon-dang">Chọn dạng file</a></li>
+<li><a href="#cat-thu">Kiểm trước lần cắt đầu</a></li>
+<li><a href="#rdworks">RDWorks (laser CO2, bộ Ruida)</a></li>
+<li><a href="#lightburn">LightBurn</a></li>
+<li><a href="#cypcut">CypCut, HypCut (laser fiber)</a></li>
+<li><a href="#dao">Dao và Z0 cho file G-code</a></li>
+<li><a href="#ncstudio">NcStudio</a></li>
+<li><a href="#mach3">Mach3</a></li>
+<li><a href="#richauto">RichAuto A11, A15, A18</a></li>
+<li><a href="#aspire">Aspire, ArtCAM, máy bẻ chữ</a></li>
+</ul></nav>
+<p class="o canh-bao"><strong class="nhan">Chú ý</strong> Mọi dạng file trong trang này <strong>chưa thử trên máy thật</strong>. Các bước dưới đây viết theo tài liệu của hãng. Tên lệnh ở máy xưởng có thể khác tuỳ bản. Luôn cắt thử một chi tiết trên mẩu thừa, có người đứng cạnh nút dừng.</p>
+<h2 id="chon-dang">Chọn dạng file</h2>
+<div class="bang"><table>
+<tr><th>Máy, phần mềm</th><th>Chọn trong app</th><th>Đuôi file</th></tr>
+<tr><td>Laser CO2 dùng RDWorks, LaserCAD</td><td><b class="nut">DXF laser mica</b></td><td>.dxf</td></tr>
+<tr><td>Laser dùng LightBurn</td><td><b class="nut">SVG LightBurn</b>, hoặc <b class="nut">DXF laser mica</b></td><td>.svg, .dxf</td></tr>
+<tr><td>Laser fiber dùng CypCut, HypCut, Weihong V15, Raytools</td><td><b class="nut">DXF laser kim loại</b></td><td>.dxf</td></tr>
+<tr><td>Aspire, ArtCAM, máy bẻ chữ, phần mềm cũ</td><td><b class="nut">DXF R12 nét liền</b></td><td>.dxf</td></tr>
+<tr><td>Phần mềm không nhận DXF nét liền, NcStudio mở thẳng DXF</td><td><b class="nut">DXF R12 nét rời</b></td><td>.dxf</td></tr>
+<tr><td>CNC router dùng NcStudio</td><td><b class="nut">G-code NcStudio</b></td><td>.nc</td></tr>
+<tr><td>CNC router dùng Mach3</td><td><b class="nut">G-code Mach3</b></td><td>.nc</td></tr>
+<tr><td>CNC router dùng tay cầm RichAuto A11, A15, A18</td><td><b class="nut">G-code RichAuto</b></td><td>.nc</td></tr>
+</table></div>
+<p>Chọn một lần ở <a href="bat-dau.html#thong-tin">Thông tin xưởng</a>, lúc xuất vẫn đổi được. Chưa chọn thì app để: mica và gỗ ra <b class="nut">DXF laser mica</b>, kim loại ra <b class="nut">DXF laser kim loại</b>, formex và alu ra <b class="nut">DXF R12 nét liền</b>.</p>
+<p class="o canh-bao"><strong class="nhan">Chú ý</strong> Không cắt formex (nhựa PVC) bằng laser: khói độc và ăn mòn máy. Cắt bằng CNC.</p>
+<h3 id="trong-file">Trong file có gì</h3>
+<ul>
+<li>Mỗi tấm một file. Tên file ngắn, không dấu, ví dụ <code>03M3T01.dxf</code>: đơn số 03, mica 3 mm, tấm 01.</li>
+<li>Lớp <code>CAT</code> màu đỏ là cắt đứt. Lớp <code>KHAC</code> màu xanh dương là khắc, ví dụ dấu vị trí LED trên đáy chữ.</li>
+<li>Kích thước là cỡ thật, chưa bù mạch cắt. Bù trong phần mềm máy, và chỉ bù một lần.</li>
+<li>File G-code thì ngược lại: đường dao đã bù nửa đường kính dao. Tắt bù dao trên máy.</li>
+</ul>
+<h2 id="cat-thu">Kiểm trước lần cắt đầu</h2>
+<p>Làm một lần cho mỗi máy, và làm lại khi đổi phần mềm máy.</p>
+<ol>
+<li>Mở file, xem cả tấm có nằm trong khổ bàn không.</li>
+<li>Đo một cạnh đã biết ngay trong phần mềm. App ghi cỡ từng chi tiết trên phiếu cắt. Sai 25.4 lần là nhầm inch.</li>
+<li>Đếm số chi tiết, đếm các dấu nhỏ. So với phiếu cắt.</li>
+<li>Xem lỗ trong có cắt trước viền ngoài không. Viền cắt trước thì chi tiết xê dịch, lỗ lệch.</li>
+<li>Chạy không tải: laser tắt tia, CNC nhấc dao cao trên tấm.</li>
+<li>Cắt một chi tiết trên mẩu thừa. Đo bằng thước kẹp, ghi lại.</li>
+<li>Chữ lọt lòng thì ướm thử mặt vào thành. Chật hay rộng thì chỉnh bù mạch cắt trong phần mềm máy.</li>
+</ol>
+<h2 id="rdworks">RDWorks (laser CO2, bộ Ruida)</h2>
+<ol>
+<li>Xuất bằng <b class="nut">DXF laser mica</b>.</li>
+<li>Trong RDWorks xem phần cài đặt nhập file, chọn đơn vị DXF là mm.</li>
+<li>Nhập file DXF.</li>
+<li>Lớp đỏ: đặt tốc độ, công suất cắt. Lớp xanh dương: đặt công suất khắc nhẹ.</li>
+<li>Bật cắt trong ra ngoài ("Inside to outside").</li>
+<li>Bù mạch cắt thì bù ở lớp đỏ.</li>
+<li>Đo một cạnh, chạy viền, cắt thử.</li>
+</ol>
+<p>Nét bị hở hoặc mất cung tròn thì xuất lại bằng <b class="nut">DXF R12 nét liền</b>. RDWorks lưu tên file tối đa 8 ký tự, tên file của app đã ngắn sẵn.</p>
+<h2 id="lightburn">LightBurn</h2>
+<ol>
+<li>Xuất bằng <b class="nut">SVG LightBurn</b>.</li>
+<li>Nhập file. Nét đỏ vào lớp 02, nét xanh dương vào lớp 01.</li>
+<li>Đo ngay một cạnh. Sai cỡ thì dùng <b class="nut">DXF laser mica</b> và chọn đơn vị mm trong cài đặt của LightBurn.</li>
+<li>Giữ mục cắt hình trong trước ("Cut inner shapes first").</li>
+<li>Đặt công suất, xem trước đường cắt, cắt thử.</li>
+</ol>
+<h2 id="cypcut">CypCut, HypCut (laser fiber)</h2>
+<ol>
+<li>Xuất bằng <b class="nut">DXF laser kim loại</b>.</li>
+<li>Mở file. CypCut tự nối nét, tự sắp thứ tự cắt.</li>
+<li>Gán lớp: <code>KHAC</code> vào lớp 15, lớp này khắc trước tiên. <code>CAT</code> vào lớp cắt của vật liệu.</li>
+<li>Đếm lại các lỗ nhỏ và dấu chữ. CypCut có mục tự xoá hình nhỏ khi mở file, có thể xoá mất dấu. Tắt mục đó rồi mở lại.</li>
+<li>Thêm đường vào dao và bù mạch cắt trong CypCut. File không có sẵn hai thứ này.</li>
+<li>Chạy mô phỏng, đi viền, cắt thử.</li>
+</ol>
+<p>Weihong V15 và Raytools XC3000 cũng mở DXF này. Cách gán lớp xem tài liệu của máy.</p>
+<h2 id="dao">Dao và Z0 cho file G-code</h2>
+<p>Chọn một trong ba dạng G-code thì app hỏi dao lần đầu. Sửa lại bằng <b class="nut">Dao và tốc độ...</b>.</p>
+<figure style="max-width:576px"><svg viewBox="0 0 576 512" role="img" aria-label="Dao cắt: phải tự chọn chỗ đặt Z0"><image href="anh/dao-cat.png" width="576" height="512"/><g class="so"><circle cx="32" cy="100" r="13.0"/><text x="32" y="105.2" font-size="15.0">1</text></g><g class="so"><circle cx="32" cy="179" r="13.0"/><text x="32" y="184.2" font-size="15.0">2</text></g><g class="so"><circle cx="32" cy="258" r="13.0"/><text x="32" y="263.2" font-size="15.0">3</text></g><g class="so"><circle cx="32" cy="337" r="13.0"/><text x="32" y="342.2" font-size="15.0">4</text></g><g class="so"><circle cx="462" cy="470" r="13.0"/><text x="462" y="475.2" font-size="15.0">5</text></g></svg><figcaption>Dao cắt: phải tự chọn chỗ đặt Z0</figcaption></figure>
+<ol>
+<li>Thợ đặt Z0 ở <b class="nut">Mặt trên tấm</b> hay <b class="nut">Mặt bàn máy</b>. App không chọn sẵn, vì chọn sai là dao cắm vào bàn.</li>
+<li>Độ dày tấm, đường kính dao, cắt quá đáy bao nhiêu.</li>
+<li>Sâu mỗi lớp, tốc độ cắt, tốc độ xuống dao.</li>
+<li>Vòng quay, số cầu nối giữ chi tiết, độ cao nhấc dao.</li>
+<li><b class="nut">Xong</b>.</li>
+</ol>
+<p>Số có sẵn là để bắt đầu thử với dao 3.175 mm trên máy 1325 nhẹ:</p>
+<div class="bang"><table>
+<tr><th>Vật liệu</th><th>Sâu mỗi lớp</th><th>Tốc độ cắt</th><th>Vòng quay</th></tr>
+<tr><td>Mica</td><td>1 mm</td><td>1000 mm/phút</td><td>18000</td></tr>
+<tr><td>Formex</td><td>2.5 mm</td><td>1600 mm/phút</td><td>16000</td></tr>
+<tr><td>Alu</td><td>1.7 mm</td><td>1100 mm/phút</td><td>18000</td></tr>
+<tr><td>Gỗ, MDF</td><td>1.5 mm</td><td>1500 mm/phút</td><td>18000</td></tr>
+</table></div>
+<p>Gốc X, Y đặt ở góc dưới bên trái tấm. Lỗ nhỏ hơn dao thì app không cắt và ghi tên chi tiết để khoan sau.</p>
+<h2 id="ncstudio">NcStudio</h2>
+<ol>
+<li>Xuất bằng <b class="nut">G-code NcStudio</b>.</li>
+<li>Chép file <code>.nc</code> vào máy, mở trong NcStudio.</li>
+<li>Xem chiều trục Z: số dương phải là nhấc dao lên. Một số máy đặt ngược.</li>
+<li>Đặt gốc X, Y ở góc dưới trái tấm. Đặt Z0 đúng chỗ đã chọn trong app.</li>
+<li>Xem trước đường chạy, so với hình trên phiếu cắt.</li>
+<li>Nâng Z0 lên cao hơn tấm vài cm, chạy không tải hết file.</li>
+<li>Đặt lại Z0, cắt thử một chi tiết.</li>
+</ol>
+<h2 id="mach3">Mach3</h2>
+<ol>
+<li>Xuất bằng <b class="nut">G-code Mach3</b>.</li>
+<li>Mach3 phải đang để đơn vị mm. Để inch thì máy chạy sai 25.4 lần.</li>
+<li>Nạp file, xem hình đường chạy.</li>
+<li>Đặt gốc X, Y, Z, rồi chạy không tải như phần NcStudio.</li>
+</ol>
+<h2 id="richauto">RichAuto A11, A15, A18</h2>
+<ol>
+<li>Xuất bằng <b class="nut">G-code RichAuto</b>, chép vào USB định dạng FAT32.</li>
+<li>Trên tay cầm, xem máy có đang bỏ qua lệnh F và S không. Đang bỏ qua thì máy chạy theo tốc độ trên tay cầm, không theo file.</li>
+<li>Tắt bù dao.</li>
+<li>Đặt gốc X, Y, Z.</li>
+<li>Chạy không tải, rồi cắt thử.</li>
+</ol>
+<p>Máy báo vượt giới hạn thì gốc đặt sai, hoặc tấm đang nằm ngang so với bàn. Xuất lại và tích <b class="nut">Cạnh dài tấm nằm dọc theo trục Y</b>.</p>
+<h2 id="aspire">Aspire, ArtCAM, máy bẻ chữ</h2>
+<p>Dùng <b class="nut">DXF R12 nét liền</b>, khi mở chọn mm. Trong Aspire hay ArtCAM, chọn nét ở lớp <code>CAT</code> rồi tạo đường dao như mọi khi. Bù dao làm ở đó.</p>
+<nav class="ke-tiep" aria-label="Trang trước, trang sau">
+<a rel="prev" href="duong-lap.html"><span>Trang trước</span>Dưỡng lắp 1:1</a>
+<a rel="next" href="bang-gia.html"><span>Trang sau</span>Bảng giá và lãi lỗ</a>
+</nav>
+</main>
+</div>
+<script src="tim-kiem.js"></script>
+<script src="trang.js"></script>
+</body>
+</html>

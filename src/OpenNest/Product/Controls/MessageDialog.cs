@@ -50,6 +50,22 @@ internal class ShopDialog : Form
         Controls.Add(frame);
     }
 
+    /// <summary>What F1 opens the guide at: unless a dialog names its own, the page it was opened from.</summary>
+    protected internal virtual string HelpTopic => Owner switch
+    {
+        ShopWindow window => window.Shell.HelpTopic,
+        ShopDialog dialog => dialog.HelpTopic,
+        _ => ShopHelp.TopicOf(null),
+    };
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData != Keys.F1)
+            return base.ProcessCmdKey(ref msg, keyData);
+        ShopHelp.Open(this, HelpTopic);
+        return true;
+    }
+
     /// <summary>
     /// Puts the content in. The window takes the height it needs; what a small screen has no room for
     /// scrolls, so the buttons can always be reached.

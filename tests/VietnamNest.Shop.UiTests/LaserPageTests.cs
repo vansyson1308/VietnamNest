@@ -29,7 +29,9 @@ public sealed class LaserPageTests
         Assert.Equal(RowState.Unreadable, desk.View.Rows[^1].State);
         Assert.Equal(LaserStep.ChooseMaterials, desk.View.Next);
 
+        Assert.Null(page.HelpTopic);
         bench.ShowTab(1);
+        Assert.Equal(ShopHelp.FileCheck, page.HelpTopic);
         bench.Shoot("laser-2-inspect");
         desk.ChangeReading(desk.Draft.Files[3].Id, choices => choices with { Scale = 25.4 });
         bench.WaitForFiles(5);

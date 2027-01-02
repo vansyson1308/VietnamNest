@@ -44,6 +44,8 @@ internal sealed class ExportDialog : ShopDialog
     private bool isWriting;
     private bool isWritten;
 
+    protected internal override string HelpTopic => ShopHelp.Machines;
+
     /// <param name="writeFiles">Writes the files and records it on the order.</param>
     public ExportDialog(ShopSession session, JobLayout layout, string? orderNumber, string startFolder,
         bool offersTicket, Func<CutFileRequest, Task<ExportResult>> writeFiles) : base("Xuất file cắt", 680)

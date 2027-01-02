@@ -11,6 +11,8 @@ internal sealed class LicenseKeyDialog : ShopDialog
 
     private readonly InputBox key = new() { Lines = KeyLines, Hint = "VN1-..." };
 
+    protected internal override string HelpTopic => ShopHelp.License;
+
     /// <param name="reason">Why the dialog opened by itself, shown first; blank when the user asked for it.</param>
     public LicenseKeyDialog(string reason = "") : base("Khoá bản quyền", 560)
     {

@@ -99,6 +99,29 @@ public sealed class OffcutStore(ShopFolder folder)
         return item with { ReservedBy = orderNumber };
     });
 
+    /// <summary>
+    /// Holds the offcuts an order's sheets are laid out on and frees those it no longer needs: two orders must
+    /// not plan on the same piece. What the order has cut stays as it is.
+    /// </summary>
+    public void Hold(Order order) => store.Change(shelf =>
+    {
+        var wanted = order.CutPlans.SelectMany(plan => plan.Sheets).Select(sheet => sheet.Stock.OffcutId)
+            .OfType<string>().ToHashSet();
+        var items = shelf.Items.Select(item =>
+        {
+            var isHeld = item.ReservedBy == order.Number;
+            if (isHeld && (item.UsedAt is not null || wanted.Contains(item.Id)))
+                return item;
+            if (isHeld)
+                return item with { ReservedBy = null };
+            if (!wanted.Contains(item.Id))
+                return item;
+            RequireFree(item, order.Number);
+            return item with { ReservedBy = order.Number };
+        }).ToList();
+        return (shelf with { Items = items }, true);
+    });
+
     /// <summary>Frees every piece an order holds and has not cut.</summary>
     public void ReleaseAll(string orderNumber) => store.Change(shelf => (shelf with
     {

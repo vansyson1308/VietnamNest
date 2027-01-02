@@ -1,0 +1,29 @@
+{
+  "topics": {
+    "home": "index.html",
+    "lam-bien": "lam-bien.html",
+    "bao-gia-laser": "bao-gia-laser.html",
+    "soi-file": "soi-file.html",
+    "may-cat": "may-cat.html",
+    "dao-va-z0": "may-cat.html#dao",
+    "don-hang": "don-hang.html",
+    "kho-tam-thua": "kho-tam-thua.html",
+    "bang-gia": "bang-gia.html",
+    "gia-von": "bang-gia.html#lai-lo",
+    "thong-tin-xuong": "bat-dau.html#thong-tin",
+    "duong-lap": "duong-lap.html",
+    "ban-quyen": "hoi-dap.html#ban-quyen",
+    "loi": "loi.html",
+    "first-nest": "xep-nang-cao.html#lam-thu",
+    "import-drawings": "xep-nang-cao.html#nhap",
+    "auto-nest": "xep-nang-cao.html#xep",
+    "post": "xep-nang-cao.html#xuat",
+    "support-grid": "xep-nang-cao.html#gian-do",
+    "sheet-cutoff": "xep-nang-cao.html#duong-xa",
+    "trim-extend-cutoff": "xep-nang-cao.html#duong-xa",
+    "cost-estimate": "xep-nang-cao.html#du-toan",
+    "cut-time": "xep-nang-cao.html#du-toan",
+    "shop-rates": "xep-nang-cao.html#du-toan",
+    "part-labels": "xep-nang-cao.html#tem"
+  }
+}

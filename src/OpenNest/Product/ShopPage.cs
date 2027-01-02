@@ -92,6 +92,9 @@ internal class ShopPage : UserControl
 
     protected Panel Body { get; }
 
+    /// <summary>The guide's topic for what is on screen, when the page's own is not close enough.</summary>
+    public virtual string? HelpTopic => null;
+
     /// <summary>True while something is read for this page; tests wait for it.</summary>
     internal bool IsLoading => reads.Any(read => read.IsRunning);
 

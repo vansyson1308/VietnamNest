@@ -81,6 +81,8 @@ internal sealed partial class LaserPage : ShopPage
         ShowTab(RowsTab);
     }
 
+    public override string? HelpTopic => tabs.SelectedIndex == InspectTab ? ShopHelp.FileCheck : null;
+
     public override bool CanClose()
     {
         if (busy.IsBusy && !Ui.Ask(this, "Đang chạy dở. Dừng lại và đóng app?", "Dừng và đóng", "Ở lại"))
