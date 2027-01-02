@@ -45,6 +45,9 @@ internal static class LayoutCheck
         }
     }
 
+    // A header cell keeps two pixels free on either side of its text, besides the padding of its style.
+    private const int HeaderMargins = 4;
+
     /// <summary>Every column is in view without scrolling sideways, and its title is not cut off.</summary>
     private static void CheckColumns(DataGridView grid, List<string> problems)
     {
@@ -56,8 +59,9 @@ internal static class LayoutCheck
         foreach (DataGridViewColumn column in grid.Columns)
         {
             var style = grid.ColumnHeadersDefaultCellStyle;
-            var needed = TextRenderer.MeasureText(column.HeaderText, style.Font).Width + style.Padding.Horizontal;
-            if (needed > column.Width)
+            var needed = TextRenderer.MeasureText(column.HeaderText, style.Font).Width + style.Padding.Horizontal
+                + HeaderMargins;
+            if (column.HeaderText.Length > 0 && column.Visible && needed > column.Width)
                 problems.Add($"{PathOf(grid)} column \"{column.HeaderText}\" is {column.Width} and needs {needed}");
         }
     }
