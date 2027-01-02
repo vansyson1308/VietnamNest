@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>$(NetVersion)</TargetFramework>
     <RootNamespace>OpenNest.Posts.HyperthermPhoenix</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
@@ -13,7 +13,7 @@
   </ItemGroup>
   <Target Name="CopyToPostsDir" AfterTargets="Build">
     <PropertyGroup>
-      <PostsDir>..\..\OpenNest\bin\$(Configuration)\net8.0-windows\Posts\</PostsDir>
+      <PostsDir>..\..\OpenNest\bin\$(Configuration)\$(NetVersion)-windows\Posts\</PostsDir>
       <ConfigJson>$(MSBuildProjectDirectory)\OpenNest.Posts.HyperthermPhoenix.json</ConfigJson>
       <DeployedConfigJson>$(PostsDir)OpenNest.Posts.HyperthermPhoenix.json</DeployedConfigJson>
     </PropertyGroup>

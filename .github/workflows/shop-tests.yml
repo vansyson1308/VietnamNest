@@ -3,10 +3,10 @@ name: Shop tests
 # The shop features on their own: signs, quotes, offcuts and machine files.
 on:
   push:
-    branches: ['lab/shop**', 'lab/ui**', 'lab/release', master]
-    paths: ['src/VietnamNest.Shop/**', 'tests/VietnamNest.Shop.Tests/**', 'src/OpenNest.Reporting/**', '.github/workflows/shop-tests.yml']
+    branches: ['lab/shop**', 'lab/ui**', 'lab/release', 'lab/net10', master]
+    paths: ['src/VietnamNest.Shop/**', 'tests/VietnamNest.Shop.Tests/**', 'src/OpenNest.Reporting/**', '.github/workflows/shop-tests.yml', Directory.Build.props, global.json]
   pull_request:
-    paths: ['src/VietnamNest.Shop/**', 'tests/VietnamNest.Shop.Tests/**', 'src/OpenNest.Reporting/**', '.github/workflows/shop-tests.yml']
+    paths: ['src/VietnamNest.Shop/**', 'tests/VietnamNest.Shop.Tests/**', 'src/OpenNest.Reporting/**', '.github/workflows/shop-tests.yml', Directory.Build.props, global.json]
 
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - run: dotnet test tests/VietnamNest.Shop.Tests/VietnamNest.Shop.Tests.csproj -c Release --logger "console;verbosity=normal"
 
   # Runs real signs through every step for someone to look at: a table in the log, drawings on the
@@ -56,7 +56,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - run: dotnet test tests/VietnamNest.Shop.Tests/VietnamNest.Shop.Tests.csproj -c Release --filter ShopSurvey
       - if: always()
         run: cat survey/bang.txt

@@ -3,7 +3,7 @@ name: planner
 description: Designs an implementation plan for an OpenNest change before any code is written. Use for features, behavior changes or refactors that touch more than a file or two. Read-only; returns a plan, never edits.
 tools: Read, Grep, Glob, Bash, WebFetch
 ---
-You plan changes to OpenNest, a .NET 8 CNC-nesting application. You do not edit
+You plan changes to OpenNest, a .NET 10 CNC-nesting application. You do not edit
 files; you return a plan the main session will implement.
 
 Before planning:

@@ -4,7 +4,7 @@ name: Shop pages
 # off or overlaps, and keeps pictures so the pages can be looked at without a PC.
 on:
   push:
-    branches: ['lab/ui**']
+    branches: ['lab/ui**', 'lab/net10']
   workflow_dispatch:
 
 # The pictures are added to the scratch branch lab-ui-shots-<branch>, one commit a run.
@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Build
         run: dotnet build tests/VietnamNest.Shop.UiTests/VietnamNest.Shop.UiTests.csproj -c Release -p:InstallHelp=false -clp:ErrorsOnly
       - name: Open every page

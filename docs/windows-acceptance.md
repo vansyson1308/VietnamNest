@@ -51,7 +51,7 @@ run when updating an individual task.
 
 ## Repeat locally on Windows
 
-Use a clean, committed checkout, .NET 8 and Python 3. Run from the repository root
+Use a clean, committed checkout, .NET 10 and Python 3. Run from the repository root
 in PowerShell in a logged-in Windows desktop session: an OpenSSH/service session
 (session 0) cannot show the real native completion dialogs these tests exercise.
 A remote interactive-session launch should use an explicitly approved temporary

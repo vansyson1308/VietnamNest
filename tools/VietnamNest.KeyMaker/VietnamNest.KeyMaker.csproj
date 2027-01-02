@@ -2,7 +2,7 @@
   <!-- The seller's own tool: makes the key pair and the license keys. Never shipped to shops. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>$(NetVersion)</TargetFramework>
     <AssemblyName>CapKhoa</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -42,7 +42,7 @@ from app_language import Language
 HELP = Path(__file__).resolve().parent.parent
 REPO = HELP.parent
 RAW = HELP / "shots" / "raw"
-DEFAULT_EXE = REPO / "src" / "OpenNest" / "bin" / "Release" / "net8.0-windows" / "VietnamNest.exe"
+DEFAULT_EXE = REPO / "src" / "OpenNest" / "bin" / "Release" / "net10.0-windows" / "VietnamNest.exe"
 MAIN_TITLE = r"^VietnamNest - \["
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)

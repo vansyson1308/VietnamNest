@@ -1,8 +1,8 @@
 # Build from the repository root: docker build -f src/OpenNest.Server/Dockerfile -t opennest-server .
 # Release builds pass --build-arg VERSION=X.Y.Z and SOURCE_REVISION=<full commit SHA>;
 # the defaults mark an unversioned development build. Base images may be pinned by digest.
-ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:8.0
-ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/aspnet:8.0
+ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:10.0
+ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/aspnet:10.0
 
 FROM ${SDK_IMAGE} AS build
 WORKDIR /src
@@ -17,7 +17,7 @@ COPY src/OpenNest.IO/OpenNest.IO.csproj src/OpenNest.IO/
 COPY src/OpenNest.Data/OpenNest.Data.csproj src/OpenNest.Data/
 COPY src/OpenNest.Core/OpenNest.Core.csproj src/OpenNest.Core/
 # The server answers in English: the image has no Python, so the build leaves the texts alone.
-COPY Directory.Build.targets ./
+COPY Directory.Build.props Directory.Build.targets ./
 COPY src/OpenNest.Localization/ src/OpenNest.Localization/
 RUN dotnet restore src/OpenNest.Server/OpenNest.Server.csproj \
     && dotnet restore src/OpenNest.Server.Worker/OpenNest.Server.Worker.csproj

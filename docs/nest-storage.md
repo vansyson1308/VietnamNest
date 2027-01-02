@@ -1443,7 +1443,7 @@ files of `OpenNest.Server`, `OpenNest.Server.Worker`, `OpenNest.Api`, `OpenNest.
 `OpenNest.IO`, `OpenNest.Data` and `OpenNest.Core` before restore and their source/resources before publish, including
 Data's embedded `Defaults/Generic-Laser.json`. The allowlist `.dockerignore` excludes
 other projects, host `bin`/`obj`, local databases, environment files, and launch
-settings. The server image uses the .NET 8 SDK to build and the .NET 8 ASP.NET
+settings. The server image uses the .NET 10 SDK to build and the .NET 10 ASP.NET
 runtime to run. The HTTP server references neither IO nor Engine; the image also
 carries the server nesting worker (`OpenNest.Server.Worker`, under `/app/worker`), which
 references Api, Engine and IO, so the Dockerfile and `.dockerignore` include those
@@ -1705,8 +1705,8 @@ backup is not a substitute for retaining the migrated volume during rollback.
 ## Isolated container smoke
 
 Prerequisites: a local Linux Docker daemon on the default Unix-socket context,
-Bash, Python 3, curl, GNU `timeout`, `mktemp`, `tar`, `cmp`, and a .NET SDK able to build `net8.0` projects
-(.NET 8 or newer). Restore needs NuGet access or cached packages. Run from the
+Bash, Python 3, curl, GNU `timeout`, `mktemp`, `tar`, `cmp`, and a .NET SDK able to build `net10.0` projects
+(.NET 10 or newer). Restore needs NuGet access or cached packages. Run from the
 repository root after building the image:
 
 ```sh

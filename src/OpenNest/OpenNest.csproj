@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>$(NetVersion)-windows</TargetFramework>
     <RootNamespace>OpenNest</RootNamespace>
     <AssemblyName>VietnamNest</AssemblyName>
     <!-- What Windows shows in the file's properties and the task manager. -->

@@ -155,7 +155,7 @@ def main(argv=None):
             project = ROOT / "src/OpenNest.Benchmark/OpenNest.Benchmark.csproj"
             run_process(["dotnet", "build", str(project), "-c", "Release",
                          "--disable-build-servers"], deadline, output / "build.log")
-            assembly = ROOT / "src/OpenNest.Benchmark/bin/Release/net8.0/OpenNest.Benchmark.dll"
+            assembly = ROOT / "src/OpenNest.Benchmark/bin/Release/net10.0/OpenNest.Benchmark.dll"
             command = ["dotnet", str(assembly), str(args.fixtures.resolve()),
                        "--engines", "Irregular", "--parallel", str(args.parallel),
                        "--progress", "--csv", str(output / "results.csv")]
