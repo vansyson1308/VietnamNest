@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng giá và lãi lỗ - Hướng dẫn VietnamNest</title>
+<link rel="stylesheet" href="giao-dien.css">
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Tới nội dung</a>
+<header>
+<a class="ten" href="index.html">VietnamNest<span>Hướng dẫn</span></a>
+<div class="tim" role="search">
+<input id="tim" type="search" placeholder="Tìm, ví dụ: nét hở, Z0, sao lưu"
+ aria-label="Tìm trong hướng dẫn" autocomplete="off" spellcheck="false">
+<ul id="thay" hidden></ul>
+</div>
+<button id="in" type="button">In trang này</button>
+</header>
+<div class="khung-trang">
+<nav class="muc-luc" aria-label="Mục lục">
+<h2>Bắt đầu</h2>
+<ul>
+<li><a href="bat-dau.html">Bắt đầu trong 10 phút</a></li>
+</ul>
+<h2>Làm hằng ngày</h2>
+<ul>
+<li><a href="lam-bien.html">Làm biển chữ nổi</a></li>
+<li><a href="bao-gia-laser.html">Báo giá cắt laser</a></li>
+<li><a href="soi-file.html">Soi file lỗi</a></li>
+<li><a href="don-hang.html">Đơn hàng và bản in</a></li>
+<li><a href="duong-lap.html">Dưỡng lắp 1:1</a></li>
+</ul>
+<h2>Máy và xưởng</h2>
+<ul>
+<li><a href="may-cat.html">Mở file trên máy cắt</a></li>
+<li><a href="bang-gia.html" aria-current="page">Bảng giá và lãi lỗ</a></li>
+<li><a href="kho-tam-thua.html">Kho tấm thừa</a></li>
+<li><a href="xep-nang-cao.html">Xếp tấm nâng cao</a></li>
+<li><a href="sao-luu.html">Sao lưu, chuyển máy</a></li>
+</ul>
+<h2>Khi cần</h2>
+<ul>
+<li><a href="hoi-dap.html">Câu hỏi hay gặp</a></li>
+<li><a href="loi.html">Lỗi và cách xử lý</a></li>
+<li><a href="phim-tat.html">Phím tắt</a></li>
+</ul>
+</nav>
+<main id="noi-dung">
+<h1>Bảng giá và lãi lỗ</h1>
+<p class="tom">Sửa giá theo xưởng, thử ngay trên một biển mẫu, hiểu lãi lỗ tính từ đâu.</p>
+<nav class="trong-trang" aria-label="Trong trang này"><p>Trong trang này</p>
+<ul>
+<li><a href="#sua-truoc">Sửa gì trước</a></li>
+<li><a href="#gia-ban">Giá bán biển</a></li>
+<li><a href="#gia-cat">Giá cắt laser</a></li>
+<li><a href="#lai-lo">Lãi lỗ tính thế nào</a></li>
+<li><a href="#xac-nhan">Bỏ dòng &quot;giá mẫu&quot; trên báo giá</a></li>
+<li><a href="#excel">Sửa bằng Excel</a></li>
+</ul></nav>
+<figure style="max-width:1366px"><svg viewBox="0 0 1366 697" role="img" aria-label="Trang Bảng giá, đang sửa giá một tấm"><image href="anh/bang-gia-sua.png" width="1366" height="697"/><g class="so"><circle cx="240" cy="186" r="20.6"/><text x="240" y="194.3" font-size="23.8">1</text></g><g class="so"><circle cx="240" cy="234" r="20.6"/><text x="240" y="242.3" font-size="23.8">2</text></g><g class="so"><circle cx="709" cy="617" r="20.6"/><text x="709" y="625.3" font-size="23.8">3</text></g><g class="so"><circle cx="1060" cy="180" r="20.6"/><text x="1060" y="188.3" font-size="23.8">4</text></g><g class="so"><circle cx="1206" cy="34" r="20.6"/><text x="1206" y="42.3" font-size="23.8">5</text></g><g class="so"><circle cx="1115" cy="102" r="20.6"/><text x="1115" y="110.3" font-size="23.8">6</text></g><g class="so"><circle cx="886" cy="34" r="20.6"/><text x="886" y="42.3" font-size="23.8">7</text></g></svg><figcaption>Trang Bảng giá, đang sửa giá một tấm</figcaption></figure>
+<ol>
+<li>Bảy nhóm giá: <b class="nut">Tấm</b>, <b class="nut">Thành chữ</b>, <b class="nut">LED và nguồn</b>, <b class="nut">Công thợ</b>, <b class="nut">Giá bán biển</b>, <b class="nut">Giá cắt laser</b>, <b class="nut">Chung</b>.</li>
+<li>Tìm dòng, <b class="nut">Thêm dòng</b>, <b class="nut">Xoá dòng</b>.</li>
+<li>Bấm đúp vào ô để sửa. Gõ <code>1100000</code>, <code>1.1tr</code> hay <code>250k</code> đều được. Gõ sai thì app báo đỏ và giữ giá cũ.</li>
+<li><b class="nut">Tính thử</b>: một biển mẫu đổi giá ngay khi sửa, kèm giá trước đó.</li>
+<li><b class="nut">Lưu bảng giá</b>. Chưa lưu thì đơn vẫn dùng giá cũ.</li>
+<li>Giá đã đúng của xưởng thì bấm <b class="nut">Đây là giá của xưởng em</b>.</li>
+<li><b class="nut">Nhập từ Excel</b>, <b class="nut">Xuất ra Excel</b>: sửa nhiều dòng thì làm trong Excel nhanh hơn.</li>
+</ol>
+<h2 id="sua-truoc">Sửa gì trước</h2>
+<p>Không cần sửa hết trong một buổi. Theo thứ tự này:</p>
+<ol>
+<li><b class="nut">Tấm</b>: các loại tấm xưởng hay mua. Kim loại mua theo cân thì điền <b class="nut">Giá mỗi kg</b>, để trống <b class="nut">Giá một tấm</b>.</li>
+<li><b class="nut">Giá bán biển</b>: giá đang báo khách. Cách nào xưởng không dùng thì để trống.</li>
+<li><b class="nut">Giá cắt laser</b>: giá mỗi mét và mỗi lỗ, theo độ dày.</li>
+<li><b class="nut">Chung</b>: đơn nhỏ nhất, lấy gấp, chi phí chung, lãi mong muốn.</li>
+<li><b class="nut">Công thợ</b> và <b class="nut">LED và nguồn</b>: để lãi tính sát hơn.</li>
+</ol>
+<h2 id="gia-ban">Giá bán biển</h2>
+<figure style="max-width:812px"><svg viewBox="224 140 812 545" role="img" aria-label="Mỗi kiểu chữ có giá theo m², theo cm cao và theo chữ"><image href="anh/bang-gia-ban.png" width="1366" height="697"/></svg><figcaption>Mỗi kiểu chữ có giá theo m², theo cm cao và theo chữ</figcaption></figure>
+<p>Xưởng mỗi nơi tính một kiểu, nên app tính mọi cách đã điền và đặt cạnh nhau:</p>
+<div class="bang"><table>
+<tr><th>Cách</th><th>Tính</th></tr>
+<tr><td><b class="nut">Theo m²</b></td><td>Dài nhân cao của cả cụm chữ</td></tr>
+<tr><td><b class="nut">Theo cm cao</b></td><td>Cộng chiều cao mọi chữ, nhân giá mỗi cm</td></tr>
+<tr><td><b class="nut">Theo chữ</b></td><td>Giá mỗi chữ theo bậc chiều cao</td></tr>
+<tr><td><b class="nut">Mặt và thành</b></td><td>Diện tích mặt cộng diện tích thành</td></tr>
+<tr><td><b class="nut">Vốn cộng lãi</b></td><td>Giá vốn cộng mức lãi mong muốn</td></tr>
+</table></div>
+<p>App chọn sẵn cách nằm giữa trong các cách đạt mức lãi mong muốn. Bấm cách khác là đổi.</p>
+<p><b class="nut">Bán khách lẻ</b> và <b class="nut">Bán thợ</b> là hai bảng riêng.</p>
+<h2 id="gia-cat">Giá cắt laser</h2>
+<p>Mỗi dòng là một vật liệu ở một độ dày. Độ dày nằm giữa hai dòng thì app lấy giá ở giữa và báo để xem lại. Cột tốc độ chỉ dùng để ước giờ máy, tính lãi. Chưa biết thì để trống.</p>
+<h2 id="lai-lo">Lãi lỗ tính thế nào</h2>
+<figure style="max-width:696px"><svg viewBox="0 0 696 682" role="img" aria-label="Bấm Xem giá vốn trong trang Làm biển"><image href="anh/gia-von.png" width="696" height="682"/></svg><figcaption>Bấm Xem giá vốn trong trang Làm biển</figcaption></figure>
+<ul>
+<li>Đã xếp tấm: tiền tấm là các tấm phải mở ra, trừ tấm thừa cất lại kho.</li>
+<li>Chưa xếp tấm: tiền tấm là số ước theo diện tích cộng hao hụt. Xếp tấm xong mới đúng.</li>
+<li>Chi phí chung là phần trăm trên các khoản phía trên: thuê xưởng, điện, hao máy.</li>
+<li>Lãi bằng giá bán trước thuế trừ giá vốn. Phần trăm lãi tính trên giá bán.</li>
+</ul>
+<p class="o canh-bao"><strong class="nhan">Chú ý</strong> Lãi chỉ đúng khi giá tấm, công thợ và chi phí chung là số thật của xưởng. Số mẫu của chi phí chung, hao hụt và lãi mong muốn là số tạm, không lấy từ xưởng nào.</p>
+<p>Thiếu giá nào thì app ghi "chưa tính đủ vốn". Bổ sung giá đó trong bảng.</p>
+<h2 id="xac-nhan">Bỏ dòng &quot;giá mẫu&quot; trên báo giá</h2>
+<p>Sửa xong thì bấm <b class="nut">Đây là giá của xưởng em</b>, rồi <b class="nut">Đúng, lưu lại</b>. Từ đó báo giá không còn ghi giá mẫu.</p>
+<h2 id="excel">Sửa bằng Excel</h2>
+<ol>
+<li><b class="nut">Xuất ra Excel</b>, mở file, sửa số.</li>
+<li>Giữ nguyên dòng tiêu đề và cột mã.</li>
+<li>Lưu và đóng file trong Excel, rồi <b class="nut">Nhập từ Excel</b>.</li>
+<li>Có ô sai thì app liệt kê từng ô, chưa đổi gì trong bảng giá.</li>
+<li>Xem lại rồi bấm <b class="nut">Lưu bảng giá</b>.</li>
+</ol>
+<nav class="ke-tiep" aria-label="Trang trước, trang sau">
+<a rel="prev" href="may-cat.html"><span>Trang trước</span>Mở file trên máy cắt</a>
+<a rel="next" href="kho-tam-thua.html"><span>Trang sau</span>Kho tấm thừa</a>
+</nav>
+</main>
+</div>
+<script src="tim-kiem.js"></script>
+<script src="trang.js"></script>
+</body>
+</html>

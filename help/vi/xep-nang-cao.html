@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xếp tấm nâng cao - Hướng dẫn VietnamNest</title>
+<link rel="stylesheet" href="giao-dien.css">
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Tới nội dung</a>
+<header>
+<a class="ten" href="index.html">VietnamNest<span>Hướng dẫn</span></a>
+<div class="tim" role="search">
+<input id="tim" type="search" placeholder="Tìm, ví dụ: nét hở, Z0, sao lưu"
+ aria-label="Tìm trong hướng dẫn" autocomplete="off" spellcheck="false">
+<ul id="thay" hidden></ul>
+</div>
+<button id="in" type="button">In trang này</button>
+</header>
+<div class="khung-trang">
+<nav class="muc-luc" aria-label="Mục lục">
+<h2>Bắt đầu</h2>
+<ul>
+<li><a href="bat-dau.html">Bắt đầu trong 10 phút</a></li>
+</ul>
+<h2>Làm hằng ngày</h2>
+<ul>
+<li><a href="lam-bien.html">Làm biển chữ nổi</a></li>
+<li><a href="bao-gia-laser.html">Báo giá cắt laser</a></li>
+<li><a href="soi-file.html">Soi file lỗi</a></li>
+<li><a href="don-hang.html">Đơn hàng và bản in</a></li>
+<li><a href="duong-lap.html">Dưỡng lắp 1:1</a></li>
+</ul>
+<h2>Máy và xưởng</h2>
+<ul>
+<li><a href="may-cat.html">Mở file trên máy cắt</a></li>
+<li><a href="bang-gia.html">Bảng giá và lãi lỗ</a></li>
+<li><a href="kho-tam-thua.html">Kho tấm thừa</a></li>
+<li><a href="xep-nang-cao.html" aria-current="page">Xếp tấm nâng cao</a></li>
+<li><a href="sao-luu.html">Sao lưu, chuyển máy</a></li>
+</ul>
+<h2>Khi cần</h2>
+<ul>
+<li><a href="hoi-dap.html">Câu hỏi hay gặp</a></li>
+<li><a href="loi.html">Lỗi và cách xử lý</a></li>
+<li><a href="phim-tat.html">Phím tắt</a></li>
+</ul>
+</nav>
+<main id="noi-dung">
+<h1>Xếp tấm nâng cao</h1>
+<p class="tom">Cửa sổ xếp hình riêng cho việc cần tự tay sắp chi tiết, cắt chung cạnh, đặt thứ tự cắt.</p>
+<nav class="trong-trang" aria-label="Trong trang này"><p>Trong trang này</p>
+<ul>
+<li><a href="#lam-thu">Làm thử một bản xếp</a></li>
+<li><a href="#nhap">Nhập bản vẽ</a></li>
+<li><a href="#xep">Xếp tự động và xếp tay</a></li>
+<li><a href="#duong-xa">Đường xả tấm</a></li>
+<li><a href="#gian-do">Giàn đỡ</a></li>
+<li><a href="#du-toan">Dự toán và thời gian cắt</a></li>
+<li><a href="#tem">Tem chi tiết</a></li>
+<li><a href="#xuat">Xuất file</a></li>
+</ul></nav>
+<p>Hầu hết đơn không cần cửa sổ này. Nút <b class="nut">Xếp tấm</b> ở trang Làm biển và Báo giá laser đã xếp sẵn. Mở <b class="nut">Xếp tấm nâng cao</b> ở góc dưới bên trái khi muốn tự kéo từng chi tiết.</p>
+<p class="o canh-bao"><strong class="nhan">Chú ý</strong> Cửa sổ này làm việc với file <code>.nest</code> riêng. Nó không nối với đơn hàng, báo giá và kho tấm thừa. Xếp ở đây thì giá trong đơn không đổi theo.</p>
+<figure style="max-width:1024px"><svg viewBox="0 0 1024 768" role="img" aria-label="Cửa sổ xếp tấm nâng cao"><image href="anh/nang-cao.png" width="1024" height="768"/><g class="so"><circle cx="24" cy="148" r="15.5"/><text x="24" y="154.2" font-size="17.9">1</text></g><g class="so"><circle cx="52" cy="100" r="15.5"/><text x="52" y="106.2" font-size="17.9">2</text></g><g class="so"><circle cx="382" cy="50" r="15.5"/><text x="382" y="56.2" font-size="17.9">3</text></g><g class="so"><circle cx="440" cy="200" r="15.5"/><text x="440" y="206.2" font-size="17.9">4</text></g><g class="so"><circle cx="24" cy="605" r="15.5"/><text x="24" y="611.2" font-size="17.9">5</text></g></svg><figcaption>Cửa sổ xếp tấm nâng cao</figcaption></figure>
+<ol>
+<li>Nhập bản vẽ vào danh sách.</li>
+<li>Danh sách bản vẽ và danh sách tấm.</li>
+<li><b class="nut">Cách xếp</b> và <b class="nut">Xếp tự động</b>.</li>
+<li>Tấm đang xem. Lăn chuột để phóng, giữ nút giữa để kéo.</li>
+<li>Tiến độ: xếp đủ chi tiết chưa, đã lập đường cắt chưa.</li>
+</ol>
+<h2 id="lam-thu">Làm thử một bản xếp</h2>
+<ol>
+<li><b class="nut">Tệp</b> &gt; <b class="nut">Mới</b>.</li>
+<li><b class="nut">Bản xếp</b> &gt; <b class="nut">Nhập bản vẽ</b>, chọn file DXF.</li>
+<li>Xem lại lớp và số lượng, bấm <b class="nut">Nhận</b>.</li>
+<li><b class="nut">Bản xếp</b> &gt; <b class="nut">Xếp tự động</b> &gt; <b class="nut">Bắt đầu xếp</b>.</li>
+<li><b class="nut">Tệp</b> &gt; <b class="nut">Xuất tấm...</b>, chọn DXF.</li>
+</ol>
+<h2 id="nhap">Nhập bản vẽ</h2>
+<p>Hộp <b class="nut">Chuyển đổi CAD</b> hiện từng file. Bỏ dấu lớp không cắt. Gõ số lượng ở ô <b class="nut">SL</b>. Cỡ hiện theo mm, thấy số quá nhỏ là file vẽ inch.</p>
+<h2 id="xep">Xếp tự động và xếp tay</h2>
+<ul>
+<li><b class="nut">Xếp tự động</b>: chọn số lượng, khổ tấm, góc xoay cho từng bản vẽ.</li>
+<li>Kéo bản vẽ từ danh sách vào tấm để đặt tay.</li>
+<li><b class="nut">Xem</b> &gt; <b class="nut">Kiểm tra chồng nhau</b> tô đỏ chỗ hai chi tiết đè lên nhau.</li>
+<li><b class="nut">Bản xếp</b> &gt; <b class="nut">Kiểm tra bản xếp...</b> trước khi xuất.</li>
+</ul>
+<div class="bang"><table>
+<tr><th>Phím</th><th>Việc</th></tr>
+<tr><td><kbd>X</kbd>, <kbd>Shift+X</kbd></td><td>Đẩy chi tiết sang trái, sang phải tới khi chạm</td></tr>
+<tr><td><kbd>Y</kbd>, <kbd>Shift+Y</kbd></td><td>Đẩy xuống, đẩy lên tới khi chạm</td></tr>
+<tr><td>Bấm nút giữa</td><td>Xoay 90°</td></tr>
+<tr><td><kbd>Shift</kbd> và lăn chuột</td><td>Xoay từng nấc</td></tr>
+<tr><td><kbd>F</kbd></td><td>Vừa khung nhìn</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Xoá chi tiết đang chọn</td></tr>
+<tr><td><kbd>Ctrl+Z</kbd>, <kbd>Ctrl+Y</kbd></td><td>Hoàn tác, làm lại</td></tr>
+</table></div>
+<h2 id="duong-xa">Đường xả tấm</h2>
+<p><b class="nut">Tấm</b> &gt; <b class="nut">Đường xả tấm</b> kẻ đường cắt rời phần tấm còn lại. Bấm phím cách để đổi dọc, ngang. Bấm chuột để đặt, <kbd>Esc</kbd> để dừng. <b class="nut">Cắt ngắn/nối dài đường xả</b> chỉnh chỗ hai đường gặp nhau.</p>
+<h2 id="gian-do">Giàn đỡ</h2>
+<p><b class="nut">Bản xếp</b> &gt; <b class="nut">Giàn đỡ...</b> khai khoảng cách nan của bàn máy. App dùng để biết chi tiết nào dễ lật và cần cầu nối.</p>
+<h2 id="du-toan">Dự toán và thời gian cắt</h2>
+<p><b class="nut">Bản xếp</b> &gt; <b class="nut">Dự toán...</b> tính theo <b class="nut">Công cụ</b> &gt; <b class="nut">Đơn giá xưởng...</b>. Đơn giá này khai riêng, không lấy từ trang Bảng giá. Báo giá cho khách thì dùng trang Làm biển hoặc Báo giá laser.</p>
+<h2 id="tem">Tem chi tiết</h2>
+<p><b class="nut">Tệp</b> &gt; <b class="nut">Tem chi tiết...</b> in tem tên, cỡ, số lượng cho từng loại chi tiết.</p>
+<h2 id="xuat">Xuất file</h2>
+<p><b class="nut">Tệp</b> &gt; <b class="nut">Xuất tấm...</b> hoặc <b class="nut">Xuất mọi tấm...</b> ra DXF, SVG. Bản này không kèm bộ xuất G-code cho cửa sổ nâng cao. Cần G-code thì xuất từ trang Làm biển hoặc Báo giá laser, hoặc mở DXF trong Aspire, ArtCAM.</p>
+<p>Kiểm file như ở <a href="may-cat.html#cat-thu">Mở file trên máy</a>.</p>
+<nav class="ke-tiep" aria-label="Trang trước, trang sau">
+<a rel="prev" href="kho-tam-thua.html"><span>Trang trước</span>Kho tấm thừa</a>
+<a rel="next" href="sao-luu.html"><span>Trang sau</span>Sao lưu, chuyển máy</a>
+</nav>
+</main>
+</div>
+<script src="tim-kiem.js"></script>
+<script src="trang.js"></script>
+</body>
+</html>

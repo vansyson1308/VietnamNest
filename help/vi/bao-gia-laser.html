@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo giá cắt laser từ file khách - Hướng dẫn VietnamNest</title>
+<link rel="stylesheet" href="giao-dien.css">
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Tới nội dung</a>
+<header>
+<a class="ten" href="index.html">VietnamNest<span>Hướng dẫn</span></a>
+<div class="tim" role="search">
+<input id="tim" type="search" placeholder="Tìm, ví dụ: nét hở, Z0, sao lưu"
+ aria-label="Tìm trong hướng dẫn" autocomplete="off" spellcheck="false">
+<ul id="thay" hidden></ul>
+</div>
+<button id="in" type="button">In trang này</button>
+</header>
+<div class="khung-trang">
+<nav class="muc-luc" aria-label="Mục lục">
+<h2>Bắt đầu</h2>
+<ul>
+<li><a href="bat-dau.html">Bắt đầu trong 10 phút</a></li>
+</ul>
+<h2>Làm hằng ngày</h2>
+<ul>
+<li><a href="lam-bien.html">Làm biển chữ nổi</a></li>
+<li><a href="bao-gia-laser.html" aria-current="page">Báo giá cắt laser</a></li>
+<li><a href="soi-file.html">Soi file lỗi</a></li>
+<li><a href="don-hang.html">Đơn hàng và bản in</a></li>
+<li><a href="duong-lap.html">Dưỡng lắp 1:1</a></li>
+</ul>
+<h2>Máy và xưởng</h2>
+<ul>
+<li><a href="may-cat.html">Mở file trên máy cắt</a></li>
+<li><a href="bang-gia.html">Bảng giá và lãi lỗ</a></li>
+<li><a href="kho-tam-thua.html">Kho tấm thừa</a></li>
+<li><a href="xep-nang-cao.html">Xếp tấm nâng cao</a></li>
+<li><a href="sao-luu.html">Sao lưu, chuyển máy</a></li>
+</ul>
+<h2>Khi cần</h2>
+<ul>
+<li><a href="hoi-dap.html">Câu hỏi hay gặp</a></li>
+<li><a href="loi.html">Lỗi và cách xử lý</a></li>
+<li><a href="phim-tat.html">Phím tắt</a></li>
+</ul>
+</nav>
+<main id="noi-dung">
+<h1>Báo giá cắt laser từ file khách</h1>
+<p class="tom">Thả file khách gửi vào, xem lại vật liệu và số lượng, xếp tấm, ra báo giá theo mét cắt và số lỗ.</p>
+<nav class="trong-trang" aria-label="Trong trang này"><p>Trong trang này</p>
+<ul>
+<li><a href="#tha-file">1. Thả file vào</a></li>
+<li><a href="#xem-lai">2. Xem lại từng dòng</a></li>
+<li><a href="#tien-tam">3. Chọn cách tính tiền tấm</a></li>
+<li><a href="#xep-tam">4. Xếp tấm</a></li>
+<li><a href="#gui">5. Gửi báo giá</a></li>
+<li><a href="#xuat">6. Khách chốt thì xuất file</a></li>
+</ul></nav>
+<h2 id="tha-file">1. Thả file vào</h2>
+<figure style="max-width:1158px"><svg viewBox="208 0 1158 697" role="img" aria-label="Kéo file hoặc cả thư mục vào khung này"><image href="anh/laser-trong.png" width="1366" height="697"/></svg><figcaption>Kéo file hoặc cả thư mục vào khung này</figcaption></figure>
+<p>App đọc DXF, DWG, SVG, PDF, AI. Thả nhiều file một lúc cũng được. Chép file trong Zalo hay thư mục rồi bấm <kbd>Ctrl+V</kbd> cũng vào.</p>
+<p>Ảnh chụp, JPG, PNG không cắt được vì không có nét vẽ. Xin khách file vẽ, hoặc vẽ lại theo ảnh.</p>
+<h3 id="ten-file">Đặt tên file để app tự điền</h3>
+<p>App đoán vật liệu, độ dày, số lượng từ tên file. Ví dụ <code>mặt bích inox304 3mm x10.dxf</code> thành inox 304, dày 3 mm, 10 cái. Các chữ <code>sl4</code>, <code>10 cái</code>, <code>dày 5</code> cũng hiểu. App chỉ đoán, ô đoán được tô vàng để xem lại.</p>
+<h2 id="xem-lai">2. Xem lại từng dòng</h2>
+<figure style="max-width:1366px"><svg viewBox="0 0 1366 697" role="img" aria-label="Mỗi hình trong file thành một dòng"><image href="anh/laser-file.png" width="1366" height="697"/><g class="so"><circle cx="226" cy="242" r="20.6"/><text x="226" y="250.3" font-size="23.8">1</text></g><g class="so"><circle cx="401" cy="149" r="20.6"/><text x="401" y="157.3" font-size="23.8">2</text></g><g class="so"><circle cx="242" cy="607" r="20.6"/><text x="242" y="615.3" font-size="23.8">3</text></g><g class="so"><circle cx="1009" cy="593" r="20.6"/><text x="1009" y="601.3" font-size="23.8">4</text></g><g class="so"><circle cx="1009" cy="250" r="20.6"/><text x="1009" y="258.3" font-size="23.8">5</text></g></svg><figcaption>Mỗi hình trong file thành một dòng</figcaption></figure>
+<ol>
+<li>Mỗi dòng có hình, cỡ, mét cắt, số lỗ đột, cân nặng. Ô tô vàng là app đoán theo tên file. Chữ cam dưới tên là chỗ cần xem trong file.</li>
+<li>Chọn một hay nhiều dòng rồi đổi vật liệu, độ dày, số lượng ở hàng này. Giữ <kbd>Ctrl</kbd> hoặc <kbd>Shift</kbd> để chọn nhiều dòng.</li>
+<li>Các điều cần để ý trước khi báo giá. Bấm vào để đọc hết.</li>
+<li>Việc tiếp theo. <b class="nut">Tới dòng còn thiếu</b> nhảy tới dòng chưa có vật liệu. <b class="nut">Đúng hết</b> nhận mọi ô app đoán.</li>
+<li>Tên khách, hẹn giao, cách tính tiền tấm, chiết khấu, <b class="nut">Lấy gấp</b>.</li>
+</ol>
+<p>Khách gửi số lượng trong Excel: chép hai cột tên và số lượng, rồi bấm <b class="nut">Dán số lượng từ Excel</b>. Tên trong Excel phải giống tên file.</p>
+<p class="o canh-bao"><strong class="nhan">Chú ý</strong> Dòng báo sai cỡ, nét hở hay hình đè nhau thì giá đang sai theo. Mở <b class="nut">Soi file</b> xử lý trước. Xem <a href="soi-file.html">Soi file lỗi</a>.</p>
+<h2 id="tien-tam">3. Chọn cách tính tiền tấm</h2>
+<div class="bang"><table>
+<tr><th>Chọn</th><th>Khách trả</th><th>Tấm thừa</th></tr>
+<tr><td><b class="nut">Khách trả nguyên tấm</b></td><td>Tiền các tấm phải mở ra</td><td>Ghi rõ với khách là của ai. App đề nghị cất kho, bỏ dấu nếu trả khách</td></tr>
+<tr><td><b class="nut">Khách trả phần dùng</b></td><td>Diện tích chi tiết cộng phần trăm hao hụt trong bảng giá</td><td>Vào kho xưởng</td></tr>
+<tr><td><b class="nut">Khách mang tấm đến</b></td><td>Chỉ tiền cắt</td><td>Trả khách, không nhập kho</td></tr>
+</table></div>
+<p>Tiền cắt bằng mét cắt nhân giá mỗi mét, cộng số lỗ đột nhân giá mỗi lỗ. Hai giá này nằm ở <a href="bang-gia.html#gia-cat">Bảng giá, thẻ Giá cắt laser</a>.</p>
+<p>Chấn, sơn, vận chuyển: bấm <b class="nut">Thêm việc khác</b>.</p>
+<h2 id="xep-tam">4. Xếp tấm</h2>
+<figure style="max-width:1366px"><svg viewBox="0 0 1366 697" role="img" aria-label="Thẻ Tấm cắt sau khi xếp"><image href="anh/laser-tam.png" width="1366" height="697"/><g class="so"><circle cx="243" cy="138" r="20.6"/><text x="243" y="146.3" font-size="23.8">1</text></g><g class="so"><circle cx="787" cy="138" r="20.6"/><text x="787" y="146.3" font-size="23.8">2</text></g><g class="so"><circle cx="232" cy="655" r="20.6"/><text x="232" y="663.3" font-size="23.8">3</text></g><g class="so"><circle cx="1009" cy="593" r="20.6"/><text x="1009" y="601.3" font-size="23.8">4</text></g></svg><figcaption>Thẻ Tấm cắt sau khi xếp</figcaption></figure>
+<ol>
+<li>Xem từng tấm. App ghi khổ tấm, số chi tiết, mét cắt, số lỗ đột.</li>
+<li><b class="nut">Khổ nào lợi thì lấy</b>, hoặc chọn đúng khổ tấm xưởng đang có.</li>
+<li>Tấm thừa sẽ cất kho. Bỏ dấu nếu không giữ.</li>
+<li>Xếp xong thì <b class="nut">Lưu và in báo giá</b>.</li>
+</ol>
+<p class="o meo"><strong class="nhan">Nên biết</strong> Đơn nhỏ mà khách trả nguyên tấm thì báo giá rất cao. Đổi sang <b class="nut">Khách trả phần dùng</b>, hoặc gom vài đơn cùng vật liệu rồi cắt chung.</p>
+<h2 id="gui">5. Gửi báo giá</h2>
+<ul>
+<li><b class="nut">Lưu và in báo giá</b> mở file PDF có hình từng chi tiết.</li>
+<li><b class="nut">Chép tin nhắn</b> chép tin ngắn có tổng tiền để dán vào Zalo.</li>
+<li><b class="nut">Chỉ lưu</b> khi chưa cần in.</li>
+</ul>
+<p>Đóng app giữa chừng không mất: lần sau mở trang này, báo giá đang làm dở hiện lại.</p>
+<h2 id="xuat">6. Khách chốt thì xuất file</h2>
+<figure style="max-width:616px"><svg viewBox="0 0 616 518" role="img" aria-label="Chọn máy cho từng vật liệu"><image href="anh/laser-xuat-file.png" width="616" height="518"/><g class="so"><circle cx="24" cy="116" r="13.0"/><text x="24" y="121.2" font-size="15.0">1</text></g><g class="so"><circle cx="24" cy="336" r="13.0"/><text x="24" y="341.2" font-size="15.0">2</text></g><g class="so"><circle cx="24" cy="381" r="13.0"/><text x="24" y="386.2" font-size="15.0">3</text></g><g class="so"><circle cx="455" cy="491" r="13.0"/><text x="455" y="496.2" font-size="15.0">4</text></g></svg><figcaption>Chọn máy cho từng vật liệu</figcaption></figure>
+<ol>
+<li>Dạng file cho máy cắt vật liệu này. Dòng chữ nhỏ ghi dạng đó dùng cho phần mềm nào.</li>
+<li>Thư mục hoặc USB.</li>
+<li>In kèm phiếu cắt: hình từng tấm có đánh số, để thợ đứng máy đánh dấu.</li>
+<li><b class="nut">Xuất file</b>. Đơn chuyển sang <b class="nut">Đang làm</b>.</li>
+</ol>
+<p>Đọc <a href="may-cat.html">Mở file trên máy</a> trước lần cắt đầu. Cắt xong bấm <b class="nut">Đã cắt xong</b> để tấm thừa vào kho.</p>
+<nav class="ke-tiep" aria-label="Trang trước, trang sau">
+<a rel="prev" href="lam-bien.html"><span>Trang trước</span>Làm biển chữ nổi</a>
+<a rel="next" href="soi-file.html"><span>Trang sau</span>Soi file lỗi</a>
+</nav>
+</main>
+</div>
+<script src="tim-kiem.js"></script>
+<script src="trang.js"></script>
+</body>
+</html>
