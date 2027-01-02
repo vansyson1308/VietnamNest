@@ -34,7 +34,7 @@ namespace OpenNest.Controls
             savedColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             savedByColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
             stateColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             detailsTable = new System.Windows.Forms.TableLayoutPanel();
             previewPanel = new System.Windows.Forms.Panel();
             previewBox = new OpenNest.Controls.DrawingSetPreviewControl();

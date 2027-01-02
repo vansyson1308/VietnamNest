@@ -16,11 +16,11 @@ namespace OpenNest.Forms
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            mainSplit = new System.Windows.Forms.SplitContainer();
+            mainSplit = new OpenNest.Controls.SteadySplitContainer();
             fileList = new OpenNest.Controls.FileListControl();
             viewTabs = new System.Windows.Forms.TabControl();
             tabPart = new System.Windows.Forms.TabPage();
-            cadViewSplit = new System.Windows.Forms.SplitContainer();
+            cadViewSplit = new OpenNest.Controls.SteadySplitContainer();
             filterPanel = new OpenNest.Controls.FilterPanel();
             entityView1 = new OpenNest.Controls.EntityView();
             detailBar = new System.Windows.Forms.FlowLayoutPanel();

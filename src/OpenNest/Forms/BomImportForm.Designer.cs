@@ -31,7 +31,7 @@ namespace OpenNest.Forms
             pnlJob = new System.Windows.Forms.FlowLayoutPanel();
             txtJobName = new System.Windows.Forms.TextBox();
             lblNestNames = new System.Windows.Forms.Label();
-            split = new System.Windows.Forms.SplitContainer();
+            split = new OpenNest.Controls.SteadySplitContainer();
             dgvParts = new System.Windows.Forms.DataGridView();
             colItemNum = new System.Windows.Forms.DataGridViewTextBoxColumn();
             colFileName = new System.Windows.Forms.DataGridViewTextBoxColumn();

@@ -24,7 +24,7 @@ namespace OpenNest.Forms
             findTable = new System.Windows.Forms.TableLayoutPanel();
             findLabel = new System.Windows.Forms.Label();
             findBox = new System.Windows.Forms.TextBox();
-            split = new System.Windows.Forms.SplitContainer();
+            split = new OpenNest.Controls.SteadySplitContainer();
             packagesListView = new System.Windows.Forms.ListView();
             partsListView = new System.Windows.Forms.ListView();
             exportedColumn = new System.Windows.Forms.ColumnHeader();

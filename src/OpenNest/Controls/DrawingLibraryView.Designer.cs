@@ -46,7 +46,7 @@ namespace OpenNest.Controls
             labelQueueButton = new System.Windows.Forms.Button();
             filterButton = new System.Windows.Forms.Button();
             filterLabel = new System.Windows.Forms.Label();
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             browseTable = new System.Windows.Forms.TableLayoutPanel();
             drawingGrid = new System.Windows.Forms.DataGridView();
             nameColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();

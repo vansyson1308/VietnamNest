@@ -24,7 +24,7 @@ namespace OpenNest.Forms
             Plate plate1 = new Plate();
             Collections.ObservableList<CutOff> observableList_11 = new Collections.ObservableList<CutOff>();
             Collections.ObservableList<Part> observableList_12 = new Collections.ObservableList<Part>();
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             shapeListView = new System.Windows.Forms.ListView();
             layoutTable = new System.Windows.Forms.TableLayoutPanel();
             fieldsTable = new System.Windows.Forms.TableLayoutPanel();
