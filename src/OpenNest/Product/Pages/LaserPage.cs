@@ -173,7 +173,11 @@ internal sealed partial class LaserPage : ShopPage
     private void Listen()
     {
         desk.Changed += (_, _) => HandleChange();
-        busy.BusyChanged += (_, _) => side.IsBusy = busy.IsBusy;
+        busy.BusyChanged += (_, _) =>
+        {
+            side.IsBusy = busy.IsBusy;
+            ReadFiles();
+        };
         reader.DrawingReady += (_, _) => inspectView.ShowDesk();
         autosave.Tick += (_, _) => KeepDraft();
 
@@ -196,8 +200,7 @@ internal sealed partial class LaserPage : ShopPage
         ShowDesk();
         autosave.Stop();
         autosave.Start();
-        if (!busy.IsBusy && desk.Draft.Files.Any(file => file.IsReading))
-            ReadFiles();
+        ReadFiles();
     }
 
     private void ShowDesk()

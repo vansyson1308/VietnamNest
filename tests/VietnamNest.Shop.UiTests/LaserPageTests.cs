@@ -91,6 +91,22 @@ public sealed class LaserPageTests
     });
 
     [Fact]
+    public void Stopping_Ends_The_Reading() => WindowThread.Run(() =>
+    {
+        using var shop = new TestShop();
+        using var work = new TestFiles();
+        using var bench = new Bench(shop);
+        bench.Page.AddFiles(Enumerable.Range(1, 200).Select(i => work.Copy("curves.dxf", $"{i}.dxf")).ToList());
+        bench.Wait(() => bench.Page.IsBusy);
+
+        bench.Click("Huỷ");
+        bench.Wait(() => !bench.Page.IsBusy);
+
+        Assert.InRange(bench.Page.Desk.Draft.Files.Count, 0, 199);
+        Assert.DoesNotContain(bench.Page.Desk.Draft.Files, file => file.IsReading);
+    });
+
+    [Fact]
     public void A_Draft_Comes_Back_After_The_App_Closed() => WindowThread.Run(() =>
     {
         using var shop = new TestShop();

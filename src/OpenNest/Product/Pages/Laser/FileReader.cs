@@ -24,6 +24,7 @@ internal sealed class FileReader : IDisposable
     private readonly HashSet<string> looking = [];
     private readonly CancellationTokenSource closing = new();
     private readonly System.Windows.Forms.Timer timer = new() { Interval = 150 };
+    private bool isReading;
 
     public FileReader(LaserDesk desk, BusyBar busy)
     {
@@ -44,10 +45,28 @@ internal sealed class FileReader : IDisposable
     /// <summary>Reads what is waiting; files that arrive meanwhile are read right after.</summary>
     public async Task ReadWaitingAsync()
     {
+        // Filling in results changes the desk, which asks for the next reading before this one has ended.
+        if (isReading)
+            return;
+        isReading = true;
+        try
+        {
+            await ReadAllAsync();
+        }
+        finally
+        {
+            isReading = false;
+        }
+    }
+
+    private async Task ReadAllAsync()
+    {
         while (!busy.IsBusy && desk.Draft.Files.Where(file => file.IsReading).ToList() is { Count: > 0 } files)
         {
             timer.Start();
             var isDone = await busy.RunAsync("Đang đọc file…", (progress, cancel) => Read(files, progress, cancel));
+            if (closing.IsCancellationRequested)
+                return;
             timer.Stop();
             FillFinished();
             if (!isDone)
