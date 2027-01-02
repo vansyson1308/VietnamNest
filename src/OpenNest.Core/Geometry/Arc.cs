@@ -241,11 +241,15 @@ namespace OpenNest.Geometry
                 return 1;
 
             var maxAngle = 2.0 * PortableMath.Acos(1.0 - tolerance / radius);
-            return System.Math.Max(
-                1,
-                (int)System.Math.Ceiling(System.Math.Abs(sweepAngle) / maxAngle)
-            );
+            return ToSegmentCount(System.Math.Abs(sweepAngle) / maxAngle, least: 1);
         }
+
+        /// <summary>
+        /// Rounds a number of segments up. One too large to count, from a radius no drawing has, gives
+        /// the least: .NET versions and processors convert such a number differently.
+        /// </summary>
+        internal static int ToSegmentCount(double count, int least) =>
+            count < int.MaxValue ? System.Math.Max(least, (int)System.Math.Ceiling(count)) : least;
 
         /// <summary>
         /// Converts the arc to a group of points.
