@@ -24,14 +24,14 @@ internal sealed class SheetScene : Scene
     private readonly IReadOnlyList<ShopRegion> pieces;
     private readonly Color color;
 
-    /// <param name="chosenColor">The color picked for a sheet that comes in many.</param>
-    public SheetScene(CutSheet sheet, IReadOnlyList<OffcutProposal> offcuts, PriceBook prices, string chosenColor)
+    public SheetScene(CutSheet sheet, IReadOnlyList<OffcutProposal> offcuts, PriceBook prices)
     {
         this.sheet = sheet;
         leftovers = offcuts.Where(offcut => offcut.MaterialId == sheet.Stock.MaterialId
+            && offcut.Color == sheet.Stock.Color
             && offcut.SheetNumber == sheet.Number).ToList();
         pieces = sheet.Parts.Select(part => part.OnSheet()).ToList();
-        color = Blend(SignColors.Of(prices.Material(sheet.Stock.MaterialId), chosenColor), Theme.Accent, 0.12);
+        color = Blend(SignColors.Of(prices.Material(sheet.Stock.MaterialId), sheet.Stock.Color), Theme.Accent, 0.12);
     }
 
     public override RectD Bounds => new(0, 0, sheet.Stock.LengthMm, sheet.Stock.WidthMm);

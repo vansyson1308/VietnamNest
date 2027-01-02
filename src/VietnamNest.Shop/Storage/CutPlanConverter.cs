@@ -15,7 +15,7 @@ internal sealed class CutPlanConverter : JsonConverter<CutPlan>
             sheet.Placed.Select(placed => ToPart(data, placed)).ToList()));
         var unplaced = data.Unplaced
             .Select(left => new UnplacedPart(PartAt(data, left.Part), left.Quantity, left.Reason));
-        return new CutPlan(data.MaterialId, sheets.ToList(), unplaced.ToList());
+        return new CutPlan(data.MaterialId, sheets.ToList(), unplaced.ToList()) { Color = data.Color };
     }
 
     public override void Write(Utf8JsonWriter writer, CutPlan value, JsonSerializerOptions options)
@@ -27,7 +27,8 @@ internal sealed class CutPlanConverter : JsonConverter<CutPlan>
         var unplaced = value.Unplaced
             .Select(left => new UnplacedData(NumberOf(left.Part), left.Quantity, left.Reason)).ToList();
         var parts = numbers.OrderBy(pair => pair.Value).Select(pair => pair.Key).ToList();
-        JsonSerializer.Serialize(writer, new PlanData(value.MaterialId, parts, sheets, unplaced), options);
+        var data = new PlanData(value.MaterialId, parts, sheets, unplaced) { Color = value.Color };
+        JsonSerializer.Serialize(writer, data, options);
 
         double[] ToNumbers(PlacedPart placed) => [NumberOf(placed.Part), placed.X, placed.Y, placed.Radians];
 
@@ -48,7 +49,11 @@ internal sealed class CutPlanConverter : JsonConverter<CutPlan>
         : throw new JsonException("A placed part is not in the plan's list.");
 
     private sealed record PlanData(string MaterialId, IReadOnlyList<CutPart> Parts, IReadOnlyList<SheetData> Sheets,
-        IReadOnlyList<UnplacedData> Unplaced);
+        IReadOnlyList<UnplacedData> Unplaced)
+    {
+        /// <summary>Orders saved before sheets had colors leave it out.</summary>
+        public string Color { get; init; } = "";
+    }
 
     /// <summary>Each placed part as its number in the list, X, Y and radians.</summary>
     private sealed record SheetData(int Number, SheetStock Stock, IReadOnlyList<double[]> Placed);

@@ -30,6 +30,7 @@ public static class SignBuilder
             parts.AddRange(WithPrefix(CutOutPanel.Cut(context, notices), options.CodePrefix));
             notices.AddRange(words.ForPanelWebs(artwork.Outline));
             leds = context.Module is null ? null : BoxLeds.Plan(context);
+            notices.AddRange(words.ForDarkBox(leds));
         }
         else
         {

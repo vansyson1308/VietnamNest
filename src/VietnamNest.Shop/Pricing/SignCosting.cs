@@ -36,7 +36,7 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
             if (sheetLines is not null && sheetLines.TryGetValue(material.Id, out var settled))
             {
                 lines.AddRange(settled);
-                WarnWhenShort(material, plans.FirstOrDefault(plan => plan.MaterialId == material.Id));
+                WarnWhenShort(material, PlanOf(material));
                 continue;
             }
             var area = group.Sum(part => part.Shape.Area * part.Quantity) * copies;
@@ -46,7 +46,7 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
 
     private void AddSheets(SheetMaterial material, double areaMm2)
     {
-        var plan = plans.FirstOrDefault(plan => plan.MaterialId == material.Id);
+        var plan = PlanOf(material);
         if (SheetPricing.PerSquareMeter(material, plan) <= 0)
         {
             Warn($"Chưa có giá tấm {material.Name}. Nhập giá ở Bảng giá.");
@@ -62,6 +62,14 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
         if (charge == SheetCharge.WholeSheets)
             notices.Add(new Notice(NoticeLevel.Info, $"{material.Name} chưa xếp tấm, tạm tính theo phần dùng."));
         AddUsedArea(CostGroup.Sheet, material, areaMm2, plan);
+    }
+
+    /// <summary>All sheets of a material, whatever their colors: they cost the same.</summary>
+    private CutPlan? PlanOf(SheetMaterial material)
+    {
+        var same = plans.Where(plan => plan.MaterialId == material.Id).ToList();
+        return same.Count < 2 ? same.FirstOrDefault() : new CutPlan(material.Id,
+            same.SelectMany(plan => plan.Sheets).ToList(), same.SelectMany(plan => plan.Unplaced).ToList());
     }
 
     private void WarnWhenShort(SheetMaterial material, CutPlan? plan)

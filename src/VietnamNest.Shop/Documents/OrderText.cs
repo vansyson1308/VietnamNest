@@ -25,7 +25,9 @@ internal static class OrderText
     public static string SignName(SignSpec sign) =>
         QuoteBuilder.NameOf(sign) is { Length: > 0 } name ? $"Biển “{name}”" : "Biển chữ";
 
-    public static string MaterialName(string id, PriceBook prices) => prices.Material(id)?.Name ?? id;
+    /// <param name="color">As <see cref="Cutting.CutPart.Color"/>.</param>
+    public static string MaterialName(string id, PriceBook prices, string color = "") =>
+        SheetColors.NameOf(prices.Material(id)?.Name ?? id, color);
 
     public static string Joined(params string[] parts) =>
         string.Join(" · ", parts.Where(part => !string.IsNullOrWhiteSpace(part)));

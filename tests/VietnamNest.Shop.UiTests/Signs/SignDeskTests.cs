@@ -64,7 +64,7 @@ public sealed class SignDeskTests : IDisposable
     }
 
     [Fact]
-    public async Task Signs_In_Two_Colors_Of_One_Sheet_Are_Not_Laid_Out_Unnoticed()
+    public async Task Signs_In_Two_Colors_Of_One_Sheet_Get_Sheets_Of_Their_Own()
     {
         var preferences = new SignPreferences { ConstructionId = "cat-phang" };
         desk.Start(SignStart.Empty(preferences, shop.BoldFont, shop.Session.Prices));
@@ -72,10 +72,14 @@ public sealed class SignDeskTests : IDisposable
         Assert.Equal("đỏ", desk.Input.Item.Spec.FaceColor);
         desk.Edit(input => input.Duplicate());
         await desk.Settled;
-        Assert.DoesNotContain(desk.Notices, notice => notice.Text.Contains("chung tấm"));
+        await LayOut();
+        Assert.Equal("đỏ", Assert.Single(desk.Layout!.Plans).Color);
         desk.Edit(input => input.WithSpec(spec => spec with { FaceColor = "xanh dương" }));
         await desk.Settled;
-        Assert.Contains(desk.Notices, notice => notice.Text.Contains("đỏ, xanh dương nhưng sẽ bị xếp chung tấm"));
+        await LayOut();
+        Assert.Equal(["xanh dương", "đỏ"], desk.Layout!.Plans.Select(plan => plan.Color).Order(StringComparer.Ordinal));
+        var order = desk.Save();
+        Assert.Equal(2, shop.Session.Orders.Load(order.Number).CutPlans.Count);
     }
 
     [Fact]

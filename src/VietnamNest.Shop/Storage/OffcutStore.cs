@@ -78,7 +78,8 @@ public sealed class OffcutStore(ShopFolder folder)
     });
 
     /// <summary>Puts a piece measured by hand on the shelf.</summary>
-    public Offcut Add(string materialId, Shapes.Region shape, string place = "") => store.Change(shelf =>
+    public Offcut Add(string materialId, Shapes.Region shape, string place = "",
+        string color = "") => store.Change(shelf =>
     {
         var number = shelf.LastNumber + 1;
         var item = new Offcut
@@ -86,6 +87,7 @@ public sealed class OffcutStore(ShopFolder folder)
             Id = NewId(),
             Code = CodeOf(number),
             MaterialId = materialId,
+            Color = SheetColors.Key(color),
             Shape = shape.Move(-shape.MinX, -shape.MinY),
             CreatedAt = folder.Now,
             Shelf = place,
@@ -140,6 +142,7 @@ public sealed class OffcutStore(ShopFolder folder)
         Id = offcut.Id,
         Name = offcut.Code,
         MaterialId = offcut.MaterialId,
+        Color = offcut.Color,
         LengthMm = offcut.Shape.Width,
         WidthMm = offcut.Shape.Height,
         Quantity = 1,
@@ -164,6 +167,7 @@ public sealed class OffcutStore(ShopFolder folder)
         Id = NewId(),
         Code = CodeOf(number),
         MaterialId = piece.MaterialId,
+        Color = piece.Color,
         Shape = piece.Shape,
         CreatedAt = folder.Now,
         FromOrder = orderNumber,

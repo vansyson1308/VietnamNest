@@ -74,6 +74,7 @@ internal static class CutOutPanel
             Shape = group.Shape,
             Quantity = group.Letters.Count,
             MaterialId = materialId,
+            Color = context.ColorOf(LayerRole.Panel, materialId),
             MayTurn = context.Prices.Material(materialId)?.PartsMayTurn ?? true,
         });
     }

@@ -115,7 +115,8 @@ internal sealed class SignSelling(SignBuild build, SignCost cost, PriceBook pric
         if (perSquareMeter <= 0)
             return;
         var face = SheetPricing.ToSquareMeters(build.Artwork.Glyphs.Sum(glyph => glyph.Shape.Area));
-        var sides = SheetPricing.ToSquareMeters(build.Returns.Sum(strip => strip.LengthMm * strip.HeightMm));
+        var sides = SheetPricing.ToSquareMeters(build.Returns.Sum(strip =>
+            (strip.LengthMm - strip.JoinMm) * strip.HeightMm));
         var parts = new List<string>
         {
             $"mặt {PriceText.Number(face)} m² + thành {PriceText.Number(sides)} m² x "

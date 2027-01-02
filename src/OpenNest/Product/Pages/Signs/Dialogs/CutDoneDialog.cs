@@ -41,7 +41,7 @@ internal sealed class CutDoneDialog : ShopDialog
     private static string Describe(OffcutProposal offcut, PriceBook prices)
     {
         var bounds = offcut.OnSheet.Bounds;
-        var name = prices.Material(offcut.MaterialId)?.Name ?? offcut.MaterialId;
+        var name = SheetColors.NameOf(prices.Material(offcut.MaterialId)?.Name ?? offcut.MaterialId, offcut.Color);
         var shape = offcut.IsRectangle ? "" : " (hình chữ L)";
         var worth = offcut.ValueVnd > 0 ? $", khoảng {VietnameseMoney.Format(offcut.ValueVnd)}" : "";
         return $"{name}, tấm {offcut.SheetNumber}: {PriceText.Number(bounds.Width, 0)} x "

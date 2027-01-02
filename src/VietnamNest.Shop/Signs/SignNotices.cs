@@ -12,6 +12,9 @@ internal sealed class SignNotices(SignContext context)
     private const double SmallestLoosePieceMm = 15;
     private const double LongSignMm = 4000;
 
+    // Modules with one or two LEDs are sold from about 20 mm long.
+    private static readonly double[] ShorterLengths = [60, 50, 40, 30, 20];
+
     /// <summary>One sentence about several pieces that have the same trouble.</summary>
     public static Notice About(IEnumerable<PieceReading> readings, NoticeLevel level, string text) => new(level, text)
     {
@@ -100,6 +103,17 @@ internal sealed class SignNotices(SignContext context)
         }
     }
 
+    /// <summary>The box behind a cut-out panel: letters the rows of modules do not reach.</summary>
+    public IEnumerable<Notice> ForDarkBox(LedLayout? leds)
+    {
+        if (leds is null || BoxLeds.DarkLetters(context, leds) is not { Count: > 0 } dark)
+            yield break;
+        var letters = PartNames.Letters(dark.Select(glyph => context.Artwork.Glyphs[glyph].Text));
+        yield return new Notice(NoticeLevel.Warning,
+            $"{PartNames.Capitalize(letters)} có chỗ xa module LED hơn {PartNames.Mm(0.8 * leds.PitchMm)} mm, sẽ tối. "
+            + "Giảm bước LED hoặc tăng khổ tấm nền.") { Glyphs = dark };
+    }
+
     private static bool IsDark(PieceReading reading) => reading.Modules is { DarkPoints.Count: > 0 };
 
     private static double SizeOf(PieceReading reading) =>
@@ -112,13 +126,27 @@ internal sealed class SignNotices(SignContext context)
         var isBody = same[0].Group.First.IsBody;
         var choices = new List<string>();
         if (same.TrueForAll(reading => reading.SmallestHeightMm is not null))
-            choices.Add($"chữ phải cao từ {PartNames.Mm(same.Max(reading => reading.SmallestHeightMm!.Value))} mm");
-        if (same.Exists(FitsAcross))
-            choices.Add("dùng module ngắn hơn");
+            choices.Add(context.TallEnough(same.Select(reading => (reading.Group, reading.SmallestHeightMm!.Value))));
+        if (ModuleThatLights(same) is { } module)
+            choices.Add(module);
         choices.Add(isBody ? "chọn kiểu chữ không đèn" : "cắt dấu đặc không đèn");
         var isHopeless = isBody && !HasModules(same[0]);
         return About(same, isHopeless ? NoticeLevel.Problem : NoticeLevel.Warning,
             $"{LedTrouble(same)} {PartNames.Capitalize(string.Join(", hoặc ", choices))}.");
+    }
+
+    /// <summary>Another module of the price book that lights these pieces, else how short one has to be.</summary>
+    private string? ModuleThatLights(List<PieceReading> same)
+    {
+        var used = context.Module!;
+        if (context.Prices.LedModules.FirstOrDefault(other => other.Id != used.Id && Lights(other)) is { } known)
+            return $"chọn {known.Name}";
+        return ShorterLengths.Where(length => length < used.LengthMm)
+            .Where(length => Lights(used with { LengthMm = length })).Select(length => (double?)length).FirstOrDefault()
+            is { } longest ? $"dùng module dài không quá {PartNames.Mm(longest)} mm" : null;
+
+        bool Lights(LedModule module) => same.TrueForAll(reading =>
+            ModulePlacer.Place(reading.Map, context.FitOf(module)).DarkPoints.Count == 0);
     }
 
     private string LedTrouble(List<PieceReading> same)
@@ -136,7 +164,7 @@ internal sealed class SignNotices(SignContext context)
     }
 
     private bool FitsAcross(PieceReading reading) =>
-        2 * reading.Map.Field.Deepest >= context.FitAt(1).NarrowestStroke;
+        2 * reading.Map.Field.Deepest >= context.Fit.NarrowestStroke;
 
     // A letter with a few fine ends can still be made with care; one drawn in thin lines cannot.
     private bool IsThinAllOver(PieceReading reading) =>
@@ -149,11 +177,12 @@ internal sealed class SignNotices(SignContext context)
             ? ("dễ gãy khi cắt và dán", "chọn phông chữ đậm hơn")
             : ("khó uốn thành", "chọn kiểu chữ không có thành");
         var level = same[0].Group.First.IsBody && IsThinAllOver(same[0]) ? NoticeLevel.Problem : NoticeLevel.Warning;
-        var height = PartNames.Mm(same.Max(reading => reading.StrokeHeightMm));
+        var height = PartNames.Capitalize(
+            context.TallEnough(same.Select(reading => (reading.Group, reading.StrokeHeightMm))));
         return About(same, level,
             $"{PartNames.OfPieces(same.Select(reading => reading.Group))} có nét chỉ rộng "
             + $"{Range(same.Select(reading => reading.NarrowestStrokeMm))} mm, {trouble} (cần từ {least} mm). "
-            + $"Chữ phải cao từ {height} mm, hoặc {otherwise}.");
+            + $"{height}, hoặc {otherwise}.");
     }
 
     private Notice ForTightModules(List<PieceReading> same) => About(same, NoticeLevel.Info,
@@ -169,19 +198,19 @@ internal sealed class SignNotices(SignContext context)
             + $"{PartNames.Mm(smallest.Height)} mm, dễ rơi mất khi cắt. Chừa cầu nối hoặc cắt dư vài cái.");
     }
 
-    private static Notice? ForNarrowGaps(IReadOnlyList<PieceReading> readings)
+    private Notice? ForNarrowGaps(IReadOnlyList<PieceReading> readings)
     {
         var gaps = readings.AsParallel().AsOrdered()
             .Select(reading => (Reading: reading, Gap: NarrowSpots.FindGap(reading.Group.Shape, UsualBitMm)))
             .Where(found => found.Gap is not null).ToList();
         if (gaps.Count == 0)
             return null;
-        var needed = gaps.Max(found =>
-            Math.Ceiling(found.Reading.Group.HeightMm * UsualBitMm / found.Gap!.Value / 10) * 10);
+        var needed = context.TallEnough(gaps.Select(found => (found.Reading.Group,
+            Math.Ceiling(found.Reading.Group.HeightMm * UsualBitMm / found.Gap!.Value / 10) * 10)));
         return About(gaps.Select(found => found.Reading), NoticeLevel.Warning,
             $"{PartNames.OfPieces(gaps.Select(found => found.Reading.Group))} có khe chỉ rộng "
             + $"{Range(gaps.Select(found => found.Gap!.Value))} mm, dao 3 mm không lọt. "
-            + $"Cắt bằng laser, hoặc chữ phải cao từ {PartNames.Mm(needed)} mm.");
+            + $"Cắt bằng laser, hoặc {needed}.");
     }
 
     /// <summary>"12" or "12 đến 14.5".</summary>

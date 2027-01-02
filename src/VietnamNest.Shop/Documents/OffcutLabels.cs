@@ -35,7 +35,7 @@ internal sealed class OffcutLabels(IReadOnlyList<Offcut> items, PriceBook prices
     {
         var box = cell.Shrink(Padding);
         var y = DrawLine(page, item.Code, box, box.Y, box.Width, new TextStyle(26, true, Ink.Black));
-        var material = OrderText.MaterialName(item.MaterialId, prices);
+        var material = OrderText.MaterialName(item.MaterialId, prices, item.Color);
         y = DrawLine(page, material, box, y + 1, box.Width, new TextStyle(11.5, true, Ink.Text));
         var textWidth = box.Width - PictureSize - 3;
         y = DrawLine(page, OrderText.Size(item.Shape.Width, item.Shape.Height), box, y + 1.5, textWidth,

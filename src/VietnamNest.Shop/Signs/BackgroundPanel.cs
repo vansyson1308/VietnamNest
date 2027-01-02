@@ -61,9 +61,14 @@ internal static class BackgroundPanel
             Name = columns.Count == 1 ? "Tấm nền" : $"Tấm nền, phần {i + 1}/{columns.Count}",
             Shape = piece.Move(-piece.MinX, -piece.MinY),
             MaterialId = materialId,
+            Color = ColorOf(materialId, context),
             MayTurn = context.Prices.Material(materialId)?.PartsMayTurn ?? true,
         }));
     }
+
+    // A panel behind letters has a color of its own, which the order does not say.
+    private static string ColorOf(string materialId, SignContext context) =>
+        context.Construction.IsPanel ? context.ColorOf(LayerRole.Panel, materialId) : "";
 
     public static void ReportSize(Region panel, SignArtwork artwork, List<Notice> notices)
     {

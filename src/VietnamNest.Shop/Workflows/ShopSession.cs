@@ -127,17 +127,17 @@ public sealed class ShopSession
     }
 
     /// <summary>
-    /// A machine for each material on the sheets: the one it, or another thickness of it, was last sent to,
+    /// A machine for each material and color on the sheets: the one it, or another thickness of it, was last sent to,
     /// else the usual one. Give the order's number to get file names no other order has.
     /// </summary>
     public IReadOnlyList<MachineChoice> DefaultMachines(JobLayout layout, string? orderNumber = null)
     {
-        var materials = layout.Plans.Where(plan => plan.Sheets.Count > 0).Select(MaterialOf).ToList();
-        var codes = FileCodes.MakeUnique(materials.Select(material => FileCodes.For(material, orderNumber)));
-        return materials.Zip(codes, (material, code) =>
+        var plans = layout.Plans.Where(plan => plan.Sheets.Count > 0).ToList();
+        var codes = FileCodes.MakeUnique(plans.Select(plan => FileCodes.For(MaterialOf(plan), orderNumber)));
+        return plans.Zip(codes, (plan, code) =>
         {
-            var choice = machines.ChoiceFor(material);
-            return choice with { Settings = choice.Settings with { FileCode = code } };
+            var choice = machines.ChoiceFor(MaterialOf(plan));
+            return choice with { Color = plan.Color, Settings = choice.Settings with { FileCode = code } };
         }).ToList();
     }
 
@@ -159,7 +159,9 @@ public sealed class ShopSession
         bool overwrite)
     {
         var plans = layout.Plans.Where(plan => plan.Sheets.Count > 0).ToList();
-        var choices = plans.Select(plan => chosen.FirstOrDefault(choice => choice.MaterialId == plan.MaterialId)
+        var choices = plans.Select(plan => chosen.FirstOrDefault(choice =>
+                choice.MaterialId == plan.MaterialId && choice.Color == plan.Color)
+            ?? chosen.FirstOrDefault(choice => choice.MaterialId == plan.MaterialId)
             ?? machines.ChoiceFor(MaterialOf(plan))).ToList();
         var codes = FileCodes.MakeUnique(choices.Zip(plans, (choice, plan) => choice.Settings.FileCode.Length > 0
             ? choice.Settings.FileCode

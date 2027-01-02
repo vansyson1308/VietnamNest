@@ -8,13 +8,18 @@ internal static class LitPiece
     private const double LargestScale = 20;
     private const double CloseEnough = 1.05;
 
+    // "From this height up" is tried at heights this much larger too.
+    private static readonly double[] HeightsTried = [1, 1.05, 1.1, 1.2, 1.35, 1.5, 1.75];
+
     /// <summary>
     /// The smallest letter height, in whole centimeters, at which this piece can be lit, or null when no
     /// sensible size does. Each answer is checked by laying the modules at exactly that height.
     /// </summary>
     /// <param name="height">The letter's height as the piece is drawn now.</param>
-    /// <param name="fitAt">The modules to lay when the whole sign is drawn at this scale.</param>
-    public static double? SmallestHeight(StrokeMap map, double height, bool isLitNow, Func<double, ModuleFit> fitAt)
+    /// <param name="fitAt">The modules to lay when the letter is drawn at this scale.</param>
+    /// <param name="mapAt">The piece read afresh at this scale, as it will be once the letter has that height.</param>
+    public static double? SmallestHeight(StrokeMap map, double height, bool isLitNow, Func<double, ModuleFit> fitAt,
+        Func<double, StrokeMap> mapAt)
     {
         var tooSmall = fitAt(1).NarrowestStroke / (2 * map.Field.Deepest);
         if (!isLitNow)
@@ -41,6 +46,8 @@ internal static class LitPiece
         double? RoundUp(double scale)
         {
             var first = Math.Ceiling(scale * height / 10 - 1e-6) * 10;
+            if (!isLitNow)
+                return LitFrom(first);
             for (var rounded = first; rounded < 2 * first; rounded += 10)
             {
                 if (isLitNow && rounded >= height)
@@ -50,5 +57,21 @@ internal static class LitPiece
             }
             return null;
         }
+
+        // The shop will do as told and look again, so this answer is measured the way it will be then.
+        double? LitFrom(double first)
+        {
+            for (var from = first; from < 3 * first;)
+            {
+                var dark = HeightsTried.Select(factor => Math.Ceiling(from * factor / 10 - 1e-6) * 10)
+                    .FirstOrDefault(tried => !IsTrulyLit(tried / height));
+                if (dark == 0)
+                    return from;
+                from = dark + 10;
+            }
+            return null;
+        }
+
+        bool IsTrulyLit(double scale) => ModulePlacer.Place(mapAt(scale), fitAt(scale)).DarkPoints.Count == 0;
     }
 }

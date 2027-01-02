@@ -35,7 +35,8 @@ internal static class SheetPricing
     {
         var perSquareMeter = PerSquareMeter(material, plan);
         return plan.Sheets
-            .Select(sheet => (Name: NameOf(material, sheet.Stock), Price: PriceOf(sheet)))
+            .Select(sheet => (
+                Name: NameOf(SheetColors.NameOf(material, sheet.Stock.Color), sheet.Stock), Price: PriceOf(sheet)))
             .GroupBy(sheet => sheet)
             .Select(group => new OpenedSheets(group.Key.Name, group.Count(), group.Key.Price))
             .ToList();
@@ -49,9 +50,9 @@ internal static class SheetPricing
 
     public static long Round(double vnd) => (long)Math.Round(vnd, MidpointRounding.AwayFromZero);
 
-    private static string NameOf(SheetMaterial material, SheetStock stock)
+    private static string NameOf(string material, SheetStock stock)
     {
         var size = $"{PriceText.Number(stock.WidthMm)} x {PriceText.Number(stock.LengthMm)}";
-        return stock.OffcutId is null ? $"{material.Name}, tấm {size}" : $"{material.Name}, tấm thừa {stock.Name}";
+        return stock.OffcutId is null ? $"{material}, tấm {size}" : $"{material}, tấm thừa {stock.Name}";
     }
 }

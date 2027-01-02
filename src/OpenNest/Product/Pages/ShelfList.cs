@@ -21,7 +21,8 @@ internal static class ShelfList
         var pieces = shelf.Items.Where(item => item.UsedAt is not null == showsUsed)
             .Where(item => materialId is null || item.MaterialId == materialId)
             .Select(item =>
-                new ShelfPiece(item, NameOf(item.MaterialId, prices), OffcutStore.ToStock(item, prices).PriceVnd))
+                new ShelfPiece(item, SheetColors.NameOf(NameOf(item.MaterialId, prices), item.Color),
+                    OffcutStore.ToStock(item, prices).PriceVnd))
             .Where(piece => PlainText.Matches(
                 $"{piece.Offcut.Code} {piece.Material} {piece.Offcut.Shelf} {piece.Offcut.FromOrder}", search));
         return (showsUsed

@@ -127,7 +127,7 @@ public class LedPlannerTests(ITestOutputHelper output)
     {
         foreach (var point in Ruler.PointsToLight(shape, pitch, Math.Max(5, shape.Height / 90)))
         {
-            var nearest = layout.Positions.Min(position => Distance(position.X, position.Y, point.x, point.y));
+            var nearest = layout.Positions.Min(position => FromLeds(position, point.x, point.y));
             Assert.True(nearest <= 0.8 * pitch, $"{what}: {point.x:0}, {point.y:0} is {nearest:0.0} mm away");
         }
     }
@@ -163,6 +163,14 @@ public class LedPlannerTests(ITestOutputHelper output)
 
     private static Region Body(LedPosition position) =>
         Region.Rectangle(-37.5, -6, 75, 12).Rotate(position.Radians).Move(position.X, position.Y);
+
+    // The three LEDs of a 75 mm module stand 25 mm apart.
+    private static double FromLeds(LedPosition position, double x, double y)
+    {
+        var (sin, cos) = Math.SinCos(position.Radians);
+        var along = Math.Clamp((x - position.X) * cos + (y - position.Y) * sin, -25, 25);
+        return Distance(position.X + along * cos, position.Y + along * sin, x, y);
+    }
 
     private static double Distance(double ax, double ay, double bx, double by) =>
         Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));

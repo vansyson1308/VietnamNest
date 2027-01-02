@@ -1,7 +1,9 @@
 using VietnamNest.Shop.Fonts;
 using VietnamNest.Shop.Pricing;
+using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Tests.Fonts;
+using VietnamNest.Shop.Tests.Signs;
 
 namespace VietnamNest.Shop.Tests.Workflows;
 
@@ -55,7 +57,8 @@ internal static class AuditCases
                 Math.Ceiling(artwork.HeightMm / 10) * 10 + 160, panel.MaterialId),
         };
 
-    private static IEnumerable<AuditCase> Hard(IReadOnlyList<SignConstruction> kinds, IReadOnlyList<FontChoice> fonts)
+    private static IEnumerable<AuditCase> Hard(IReadOnlyList<SignConstruction> kinds,
+        IReadOnlyList<FontChoice> fonts)
     {
         var (bold, other) = (TestFonts.Choice(TestFonts.Bold), fonts[0]);
         foreach (var kind in kinds)
@@ -92,11 +95,31 @@ internal static class AuditCases
             Panel = new PanelSpec(6000, 1400, "alu-3"),
         }]);
         yield return new("khit-chu", [Of(cutOut, Line("ỐC ĐẢO", 300, bold) with { LetterSpacingMm = -6 })]);
+        yield return new("logo-nhom", [Logo(aluminum, 600)]);
+        yield return new("logo-khoet", [Logo(cutOut, 600)]);
+        yield return new("logo-nghin-manh", [Dots(flat)]);
         yield return new("nen-sat-chu", [Of(cutOut, Line("BIA HƠI", 300, other)) with
         {
             Panel = new PanelSpec(2000, 420, "alu-3"),
         }]);
     }
+
+    /// <summary>A ring with a star and three dots: small loose shapes in a large drawing.</summary>
+    private static SignSpec Logo(SignConstruction kind, double height) => Of(kind) with
+    {
+        Artwork = new ArtworkFile("logo.dxf",
+        [
+            SignSamples.O(600).Paths, SignSamples.Star(220).Move(190, 190).Paths,
+            .. Enumerable.Range(0, 3).Select(i => Region.Circle(700 + 90 * i, 60, 25).Paths),
+        ], height),
+    };
+
+    /// <summary>A thousand pieces, as a traced picture gives.</summary>
+    private static SignSpec Dots(SignConstruction kind) => Of(kind) with
+    {
+        Artwork = new ArtworkFile("anh-do-lai.svg", Enumerable.Range(0, 1000)
+            .Select(i => Region.Circle(i % 50 * 30, i / 50 * 30, 6 + i % 7).Paths).ToList(), 600),
+    };
 
     private static List<FontChoice> Fonts()
     {

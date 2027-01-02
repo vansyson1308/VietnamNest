@@ -41,6 +41,10 @@ internal sealed class ModulePlacer
         lattice = Math.Max(fit.Pitch / 12, map.Field.Step);
     }
 
+    // Modules are spread by their middles, but a face only looks dark far from every LED of a module.
+    private List<(double X, double Y)> DarkPoints() => targets.DarkPoints().Where(point => !modules.Exists(module =>
+        module.DistanceToAxis(point.X, point.Y, fit.Length * ModuleFit.LedSpanShare / 2) <= targets.Reach)).ToList();
+
     private double ClosestCenters => ModuleFit.ClosestShare * 1.001 * fit.Pitch;
 
     public static ModulePlacement Place(StrokeMap map, ModuleFit fit)
@@ -49,7 +53,7 @@ internal sealed class ModulePlacer
         if (2 * map.Field.Deepest >= fit.NarrowestStroke)
             placer.Run();
         var isTight = placer.modules.Any(module => !map.Field.Edges.Clears(module, fit.Clearance));
-        return new ModulePlacement(placer.modules, placer.targets.DarkPoints(), isTight);
+        return new ModulePlacement(placer.modules, placer.DarkPoints(), isTight);
     }
 
     private void Run()

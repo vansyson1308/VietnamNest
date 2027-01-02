@@ -47,28 +47,31 @@ internal sealed class JobPlanner(PriceBook prices, OffcutStore offcuts, MachineM
     private List<CutPlan> Nest(List<CutPart> parts, bool useOffcuts)
     {
         var plans = new List<CutPlan>();
-        foreach (var group in parts.GroupBy(part => part.MaterialId))
+        foreach (var group in parts.GroupBy(part => (part.MaterialId, part.Color)))
         {
-            var material = prices.Material(group.Key);
-            var stock = material is null ? [] : StockOf(material, useOffcuts);
-            var note = progress is null ? null : new NamedProgress(progress, material?.Name ?? group.Key);
-            plans.AddRange(SheetNester.Plan(group.ToList(), stock, SettingsFor(material), note, cancel));
+            var (id, color) = group.Key;
+            var material = prices.Material(id);
+            var stock = material is null ? [] : StockOf(material, color, useOffcuts);
+            var note = progress is null ? null
+                : new NamedProgress(progress, SheetColors.NameOf(material?.Name ?? id, color));
+            plans.AddRange(SheetNester.Plan(group.ToList(), stock, SettingsFor(material), note, cancel)
+                .Select(plan => plan with { Color = color }));
         }
         takenOffcuts.UnionWith(plans.SelectMany(plan => plan.Sheets)
             .Select(sheet => sheet.Stock.OffcutId).OfType<string>());
         return plans;
     }
 
-    private List<SheetStock> StockOf(SheetMaterial material, bool useOffcuts)
+    private List<SheetStock> StockOf(SheetMaterial material, string color, bool useOffcuts)
     {
         var sizes = options.SheetSizes is { } chosen && chosen.TryGetValue(material.Id, out var size)
             ? [material.Sizes.FirstOrDefault(known => Matches(known, size)) ?? new SheetSize(size.W, size.L, 0)]
             : material.Sizes;
-        var stock = sizes.Select(known => FullSheet(material, known)).ToList();
+        var stock = sizes.Select(known => FullSheet(material, color, known)).ToList();
         if (useOffcuts)
         {
             stock.AddRange(offcuts.Available(material.Id, options.OrderNumber)
-                .Where(offcut => !takenOffcuts.Contains(offcut.Id))
+                .Where(offcut => offcut.Color == color && !takenOffcuts.Contains(offcut.Id))
                 .Select(offcut => OffcutStore.ToStock(offcut, prices)));
         }
         return stock;
@@ -78,15 +81,16 @@ internal sealed class JobPlanner(PriceBook prices, OffcutStore offcuts, MachineM
         Math.Abs(Math.Min(known.WidthMm, known.LengthMm) - Math.Min(size.W, size.L)) < 0.5
         && Math.Abs(Math.Max(known.WidthMm, known.LengthMm) - Math.Max(size.W, size.L)) < 0.5;
 
-    private static SheetStock FullSheet(SheetMaterial material, SheetSize size)
+    private static SheetStock FullSheet(SheetMaterial material, string color, SheetSize size)
     {
         var (width, length) = (Math.Min(size.WidthMm, size.LengthMm), Math.Max(size.WidthMm, size.LengthMm));
         var price = material.PriceOf(size);
         return new SheetStock
         {
             Id = $"{material.Id}-{PriceText.Number(width)}x{PriceText.Number(length)}",
-            Name = $"{material.Name}, {PriceText.Number(width)} x {PriceText.Number(length)} mm",
+            Name = $"{SheetColors.NameOf(material, color)}, {PriceText.Number(width)} x {PriceText.Number(length)} mm",
             MaterialId = material.Id,
+            Color = color,
             LengthMm = length,
             WidthMm = width,
             // A size typed in for one job costs its share of the sheet the shop has a price for.
@@ -108,11 +112,12 @@ internal sealed class JobPlanner(PriceBook prices, OffcutStore offcuts, MachineM
         };
     }
 
-    /// <summary>One plan for each material, its sheets numbered from 1.</summary>
+    /// <summary>One plan for each material and color, its sheets numbered from 1.</summary>
     private static List<CutPlan> Merge(List<CutPlan> signs, List<CutPlan> laser) =>
-        signs.Concat(laser).GroupBy(plan => plan.MaterialId).Select(group => new CutPlan(group.Key,
+        signs.Concat(laser).GroupBy(plan => (plan.MaterialId, plan.Color)).Select(group => new CutPlan(
+            group.Key.MaterialId,
             group.SelectMany(plan => plan.Sheets).Select((sheet, i) => sheet with { Number = i + 1 }).ToList(),
-            group.SelectMany(plan => plan.Unplaced).ToList())).ToList();
+            group.SelectMany(plan => plan.Unplaced).ToList()) { Color = group.Key.Color }).ToList();
 
     /// <summary>Says which material is being worked on.</summary>
     private sealed class NamedProgress(IProgress<NestProgressNote> outer, string material) : IProgress<NestProgressNote>

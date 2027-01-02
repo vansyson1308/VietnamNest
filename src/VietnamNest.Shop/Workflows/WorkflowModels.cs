@@ -27,4 +27,8 @@ public sealed record JobLayout
 }
 
 /// <summary>What the worker at the machine gets for one material: which format, settings and folder.</summary>
-public sealed record MachineChoice(string MaterialId, string FormatId, ExportSettings Settings);
+public sealed record MachineChoice(string MaterialId, string FormatId, ExportSettings Settings)
+{
+    /// <summary>The <see cref="CutPlan.Color"/> of the sheets: each color has files of its own.</summary>
+    public string Color { get; init; } = "";
+}

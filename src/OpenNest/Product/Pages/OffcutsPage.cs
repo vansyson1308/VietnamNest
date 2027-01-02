@@ -172,8 +172,8 @@ internal sealed class OffcutsPage : ShopPage
         using var dialog = new AddOffcutDialog(Session.Prices, (((string?, string)?)material.SelectedValue)?.Item1);
         if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
             return;
-        var (materialId, shape, place) = (dialog.MaterialId, dialog.Shape!, dialog.Place);
-        Change(() => Session.Offcuts.Add(materialId, shape, place),
+        var (materialId, shape, place, color) = (dialog.MaterialId, dialog.Shape!, dialog.Place, dialog.SheetColor);
+        Change(() => Session.Offcuts.Add(materialId, shape, place, color),
             added =>
                 Host.Toast($"Đã thêm tấm {added.Code}. Ghi mã này lên tấm.", "In tem", () => PrintLabels([added])));
     }

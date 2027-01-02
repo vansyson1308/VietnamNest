@@ -141,6 +141,9 @@ public sealed record Offcut
     public required string Code { get; init; }
     public required string MaterialId { get; init; }
 
+    /// <summary>As <see cref="CutPart.Color"/>; empty for a piece nobody gave a color.</summary>
+    public string Color { get; init; } = "";
+
     /// <summary>Its true outline, bounds starting at (0, 0).</summary>
     public required Region Shape { get; init; }
     public DateTime CreatedAt { get; init; }

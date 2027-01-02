@@ -42,9 +42,8 @@ internal sealed class PieceReading
     {
         var lightsInside = context.Module is not null && !context.Construction.IsPanel;
         var least = context.Construction.MinimumStrokeMm;
-        var step = lightsInside ? LedPlanner.StepFor(context.PitchMm) : double.MaxValue;
-        var map = new StrokeMap(group.Shape, least > 0 ? Math.Min(step, least / StepsAcrossLeast) : step);
-        var modules = lightsInside ? ModulePlacer.Place(map, context.FitAt(1)) : null;
+        var map = MapAt(1, lightsInside ? context.PitchMm : null);
+        var modules = lightsInside ? ModulePlacer.Place(map, context.Fit) : null;
         var narrowest = Math.Min(map.NarrowestStroke, NarrowSpots.FindStroke(group.Shape, least) ?? double.MaxValue);
         var isTooNarrow = narrowest < least - 0.05;
         return new PieceReading(group, map)
@@ -55,8 +54,18 @@ internal sealed class PieceReading
             StrokeHeightMm = HeightForStroke(group.HeightMm, narrowest, least, isTooNarrow),
             LitHeightMm = modules is null
                 ? 0
-                : LitPiece.SmallestHeight(map, group.HeightMm, modules.DarkPoints.Count == 0, context.FitAt),
+                : LitPiece.SmallestHeight(map, group.HeightMm, modules.DarkPoints.Count == 0, FitAt,
+                    scale => MapAt(scale, FitAt(scale).Pitch)),
         };
+
+        ModuleFit FitAt(double scale) => context.FitAt(group.HeightMm, scale);
+
+        StrokeMap MapAt(double scale, double? pitch)
+        {
+            var step = pitch is { } apart ? LedPlanner.StepFor(apart) : double.MaxValue;
+            return new StrokeMap(scale == 1 ? group.Shape : group.Shape.Scale(scale),
+                least > 0 ? Math.Min(step, least / StepsAcrossLeast) : step);
+        }
     }
 
     private static double HeightForStroke(double height, double narrowest, double least, bool isTooNarrow)

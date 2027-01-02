@@ -72,9 +72,11 @@ public class SignBuilderTests(ITestOutputHelper output)
         var outer = build.Returns.Single(strip => strip.Name == "Thành chữ O, vòng ngoài");
         var counter = build.Returns.Single(strip => strip.Name == "Thành chữ O, lòng chữ");
         // The middle of a 0.6 mm wall is a square 299.4 on a side, and 100.6 round the counter.
-        Assert.Equal(4 * 299.4, outer.LengthMm, 2);
-        Assert.Equal(4 * 100.6, counter.LengthMm, 2);
-        Assert.Equal(new[] { 299.4, 598.8, 898.2 }, outer.Bends.Select(bend => Math.Round(bend.AtMm, 2)));
+        // The end laps 15 mm over the start, folded round the same corner.
+        Assert.Equal(4 * 299.4 + 15, outer.LengthMm, 2);
+        Assert.Equal(4 * 100.6 + 15, counter.LengthMm, 2);
+        Assert.Equal(15, outer.JoinMm);
+        Assert.Equal(new[] { 299.4, 598.8, 898.2, 1197.6 }, outer.Bends.Select(bend => Math.Round(bend.AtMm, 2)));
         Assert.All(outer.Bends, bend => Assert.Equal(90, bend.Degrees, 3));
         Assert.All(counter.Bends, bend => Assert.Equal(-90, bend.Degrees, 3));
         Assert.DoesNotContain(build.Parts, part => part.Name.StartsWith("Thành"));
@@ -85,9 +87,9 @@ public class SignBuilderTests(ITestOutputHelper output)
     {
         var build = Build("mica-sang-nhom", 400, ("O", SignSamples.O(400)));
         Assert.All(build.Returns, strip => Assert.Empty(strip.Bends));
-        Assert.Equal(Math.PI * 399.4, build.Returns[0].LengthMm, 0);
+        Assert.Equal(Math.PI * 399.4 + 15, build.Returns[0].LengthMm, 0);
         var bends = Build("mica-sang-nhom", 400, ("S", SignSamples.S(400))).Returns.Single().Bends;
-        Assert.Equal(3, bends.Count);
+        Assert.Equal(4, bends.Count);
     }
 
     [Fact]
@@ -185,6 +187,28 @@ public class SignBuilderTests(ITestOutputHelper output)
         // Rows are wired there and back, never from the end of one to the start of the next.
         Assert.All(leds.Zip(leds.Skip(1)).Where(pair => pair.First.Y != pair.Second.Y),
             pair => Assert.InRange(Math.Abs(pair.First.X - pair.Second.X), 0, 2 * pitch));
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(30)]
+    [InlineData(200)]
+    public void Build_KeepsModulesInsideATightBoxAndStillLightsEveryLetter(double margin)
+    {
+        var artwork = SignSamples.Row(300, ("S", SignSamples.S(300)), ("E", SignSamples.E(300)));
+        var size = (Width: artwork.WidthMm + 2 * margin, Height: artwork.HeightMm + 2 * margin);
+        var build = SignBuilder.Build(SignSamples.Spec("alu-khoet") with
+        {
+            Panel = new PanelSpec(size.Width, size.Height, "alu-3"),
+        }, artwork, SignSamples.Prices);
+        Assert.All(build.Leds!.Positions, led =>
+        {
+            Assert.InRange(led.X, 37.5 + 8 - margin - 0.01, artwork.WidthMm + margin - 45.5 + 0.01);
+            Assert.InRange(led.Y, 6 + 8 - margin - 0.01, artwork.HeightMm + margin - 14 + 0.01);
+        });
+        foreach (var at in Ruler.AlongEdges(artwork.Outline, 10))
+            Assert.Contains(build.Leds.Positions, led => Math.Pow(led.X - at.x, 2) + Math.Pow(led.Y - at.y, 2) < 4100);
+        Assert.DoesNotContain(build.Notices, notice => notice.Text.Contains("sẽ tối"));
     }
 
     [Fact]

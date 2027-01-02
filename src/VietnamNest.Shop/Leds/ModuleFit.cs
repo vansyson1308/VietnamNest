@@ -12,6 +12,9 @@ internal readonly record struct ModuleFit(
     /// <summary>No point of a face lies further than this share of the pitch from a module.</summary>
     public const double FurthestShare = 0.8;
 
+    /// <summary>From the first to the last of a module's three LEDs, as a share of its length.</summary>
+    public const double LedSpanShare = 2.0 / 3;
+
     /// <summary>As <see cref="LedRules.RowWidthMm"/>.</summary>
     public required double RowWidth { get; init; }
 

@@ -136,12 +136,12 @@ public sealed partial class SignAudit
             }),
             parts = build.Parts.Select(part => new
             {
-                part.Id, part.Name, part.MaterialId, part.Quantity, rings = Rings(part.Shape),
+                part.Id, part.Name, part.MaterialId, part.Color, part.Quantity, rings = Rings(part.Shape),
                 marks = part.Marks.Select(mark => new { mark.Closed, points = mark.Points.Select(Pair) }),
             }),
             returns = build.Returns.Select(strip => new
             {
-                strip.Name, strip.Glyph, strip.LengthMm, strip.HeightMm,
+                strip.Name, strip.Glyph, strip.LengthMm, strip.HeightMm, strip.JoinMm,
                 bends = strip.Bends.Select(bend => new[] { bend.AtMm, bend.Degrees }),
             }),
             leds = build.Leds is not { } leds || module is null ? null : new
@@ -179,6 +179,21 @@ public sealed partial class SignAudit
         var steps = new List<object>();
         for (var step = 0; step < MostStepsOfAdvice; step++)
         {
+            if (draft.Spec.Artwork is { } drawing)
+            {
+                var whole = draft.Build.Notices.Select(notice => AdvisedHeight().Match(notice.Text))
+                    .Where(found => found.Success)
+                    .Select(found => double.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture)).ToList();
+                if (whole.Count == 0)
+                    break;
+                var larger = drawing with { HeightMm = Math.Max(whole.Max(), drawing.HeightMm) };
+                draft = session.DraftSign(draft.Spec with { Artwork = larger, Panel = null }, new Customer());
+                steps.Add(new
+                {
+                    heights = new[] { larger.HeightMm }, left = draft.Build.Notices.Select(Describe),
+                });
+                continue;
+            }
             var wanted = draft.Build.Notices
                 .Select(notice => (Notice: notice, Height: AdvisedHeight().Match(notice.Text)))
                 .Where(found => found.Height.Success && found.Notice.Glyphs.Count > 0)
@@ -191,7 +206,10 @@ public sealed partial class SignAudit
                 ? line with { CapHeightMm = Math.Max(height, line.CapHeightMm) }
                 : line).ToList();
             draft = session.DraftSign(draft.Spec with { Lines = lines, Panel = null }, new Customer());
-            steps.Add(new { heights = lines.Select(line => line.CapHeightMm), left = draft.Build.Notices.Select(Describe) });
+            steps.Add(new
+            {
+                heights = lines.Select(line => line.CapHeightMm).ToArray(), left = draft.Build.Notices.Select(Describe),
+            });
         }
         return steps;
     }
@@ -211,7 +229,8 @@ public sealed partial class SignAudit
             quote = Of("bao-gia", path => ShopDocuments.WriteQuote(order, DocumentSamples.Workshop, builds, path)),
             ticket = Of("phieu", path => ShopDocuments.WriteProductionTicket(order, DocumentSamples.Workshop, builds,
                 layout.Plans, floor.Session.Prices, path)),
-            sheets = Of("cat", path => ShopDocuments.WriteCuttingSheets(order, layout.Plans, floor.Session.Prices, path)),
+            sheets = Of("cat", path => ShopDocuments.WriteCuttingSheets(order, layout.Plans, floor.Session.Prices,
+                path)),
         };
     }
 
@@ -261,12 +280,16 @@ public sealed partial class SignAudit
         var material = prices.Material(plan.MaterialId)!;
         return new
         {
-            material = plan.MaterialId, family = material.Family.ToString(), material.ThicknessMm,
+            material = plan.MaterialId, color = plan.Color, family = material.Family.ToString(),
+            material.ThicknessMm,
             turns = material.PartsMayTurn,
             sheets = plan.Sheets.Select(sheet => new
             {
                 sheet.Number, sheet.Stock.LengthMm, sheet.Stock.WidthMm, sheet.Stock.PriceVnd, sheet.Stock.Name,
-                parts = sheet.Parts.Select(part => new { id = part.Part.Id, at = new[] { part.X, part.Y, part.Radians } }),
+                parts = sheet.Parts.Select(part => new
+                {
+                    id = part.Part.Id, at = new[] { part.X, part.Y, part.Radians },
+                }),
             }),
             unplaced = plan.Unplaced.Select(left => new { left.Part.Id, left.Quantity, left.Reason }),
         };

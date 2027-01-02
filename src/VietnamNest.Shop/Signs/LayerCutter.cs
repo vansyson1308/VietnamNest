@@ -21,18 +21,19 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
         .GroupBy(loss => (loss.Layer, IsGone: loss.PieceCount == 0, loss.Reading.Group.First.IsBody))
         .Select(same => Report([.. same]));
 
-    private static Notice Report(List<Loss> same)
+    private Notice Report(List<Loss> same)
     {
         var (first, layer, pieceCount) = same[0];
         var inset = PartNames.Mm(-layer.OffsetMm);
-        var height = PartNames.Mm(same.Max(loss => HeightToStayWhole(loss.Reading.Group, -layer.OffsetMm)));
+        var height = context.TallEnough(same.Select(loss =>
+            (loss.Reading.Group, HeightToStayWhole(loss.Reading.Group, -layer.OffsetMm))));
         var part = $"{PartNames.OfLayer(layer.Role)} của "
             + LowerFirst(PartNames.OfPieces(same.Select(loss => loss.Reading.Group)));
         var pieces = same.Count == 1 ? $"{pieceCount} mảnh" : "nhiều mảnh";
         var text = pieceCount == 0
-            ? $"{part} mất hẳn khi thu vào {inset} mm vì nét quá mảnh. Chữ phải cao từ {height} mm."
+            ? $"{part} mất hẳn khi thu vào {inset} mm vì nét quá mảnh. {PartNames.Capitalize(height)}."
             : $"{part} vỡ thành {pieces} khi thu vào {inset} mm vì có chỗ nét quá hẹp. "
-                + $"Dán ghép lại khi ráp, hoặc chữ phải cao từ {height} mm.";
+                + $"Dán ghép lại khi ráp, hoặc {height}.";
         var level = pieceCount == 0 && first.Group.First.IsBody ? NoticeLevel.Problem : NoticeLevel.Warning;
         return SignNotices.About(same.Select(loss => loss.Reading), level, text);
     }
@@ -56,6 +57,7 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
                 Marks = OnPiece(marks, piece),
                 Quantity = group.Uses.Count,
                 MaterialId = layer.MaterialId,
+                Color = context.ColorOf(layer.Role, layer.MaterialId),
                 MayTurn = context.Prices.Material(layer.MaterialId)?.PartsMayTurn ?? true,
             };
         }).ToList();
