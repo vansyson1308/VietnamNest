@@ -44,13 +44,13 @@ internal static class PriceSheets
 
     private static PriceSheet Sheets(PriceBook book) => new(
         [
-            new("Tên tấm", 190, 10, false), new("Dày (mm)", 84), new("Rộng (mm)", 92), new("Dài (mm)", 88),
-            new("Giá một tấm", 120), new("Giá mỗi kg", 104), new("Tính ra một tấm", 130),
+            new("Tên tấm", 180, 10, false), new("Dày", 58), new("Rộng", 66), new("Dài", 66),
+            new("Giá một tấm", 108), new("Giá mỗi kg", 98), new("Thành tiền tấm", 124),
         ],
         book.Materials.SelectMany((material, at) => material.Sizes.Select((size, sizeAt) =>
             SheetLine(material, at, size, sizeAt))).ToList())
     {
-        Hint = "Tấm có giá riêng thì điền Giá một tấm. Kim loại mua theo cân thì để trống ô đó và điền Giá mỗi kg.",
+        Hint = "Cỡ tính bằng mm. Kim loại mua theo cân thì để trống Giá một tấm và điền Giá mỗi kg.",
         Additions = [.. book.Materials.Select((material, at) =>
             new PriceAddition($"Khổ khác của {material.Name}",
                 current => AddSize(current, at)) { ForLine = $"{material.Id}/" })],
@@ -114,8 +114,8 @@ internal static class PriceSheets
     }
 
     private static PriceSheet Returns(PriceBook book) => new(
-        [new("Thành chữ", 260, 10, false), new("Cao (mm)", 110), new("Giá mỗi mét", 150),
-            new("Cách tính", 260, 6, false)],
+        [new("Thành chữ", 230, 10, false), new("Cao (mm)", 90), new("Giá mỗi mét", 120),
+            new("Cách tính", 200, 6, false)],
         book.Returns.SelectMany((item, at) => ReturnLines(book, item, at)).ToList())
     {
         Hint = "Giá dải thành mua theo mét. Thành cắt từ tấm thì app tự tính theo giá tấm.",
@@ -164,13 +164,13 @@ internal static class PriceSheets
 
     private static PriceSheet Lighting(PriceBook book) => new(
         [
-            new("Tên", 220, 10, false), new("Dài (mm)", 90), new("Rộng (mm)", 96), new("Công suất (W)", 120),
-            new("Tải cho phép (W)", 136), new("Số LED một nhánh", 140), new("Giá một cái", 120),
+            new("Tên", 180, 10, false), new("Dài", 56), new("Rộng", 62), new("Công suất (W)", 122),
+            new("Tải (W)", 78), new("LED mỗi nhánh", 124), new("Giá một cái", 104),
         ],
         [.. book.LedModules.Select((led, at) => LedLine(led, at)),
             .. book.PowerSupplies.Select((supply, at) => SupplyLine(supply, at))])
     {
-        Hint = "Tải cho phép là mức xưởng dám cho nguồn chạy lâu dài, thường 80% công suất ghi trên vỏ.",
+        Hint = "Tải là mức xưởng cho nguồn chạy lâu dài, thường 80% công suất ghi trên vỏ. Cỡ tính bằng mm.",
         Additions = [new("Module LED", AddLed), new("Bộ nguồn", AddSupply)],
     };
 
@@ -257,15 +257,14 @@ internal static class PriceSheets
         var names = SignConstructions.Defaults().ToDictionary(kind => kind.Id, kind => kind.Name);
         return new PriceSheet(
             [
-                new("Kiểu chữ", 250, 10, false), new("Giá mỗi m²", 116), new("Mỗi cm cao", 110),
-                    new("Mỗi m² mặt + thành", 156),
-                new("Chữ cao từ (mm)", 128), new("đến dưới (mm)", 120), new("Giá một chữ", 110),
+                new("Kiểu chữ", 190, 10, false), new("Mỗi m²", 92), new("Mỗi cm cao", 104),
+                new("Mỗi m² mặt, thành", 144), new("Cao từ", 74), new("đến", 62), new("Một chữ", 86),
             ],
             prices.SelectMany((item, at) =>
                 SignLines(item, at, names.GetValueOrDefault(item.ConstructionId, item.ConstructionId),
                 customer)).ToList())
         {
-            Hint = "Cách nào xưởng không bán thì để trống. App tính cả các cách còn lại và đặt cạnh giá vốn.",
+            Hint = "Cách nào xưởng không bán thì để trống. Chữ cao tính bằng mm, từ số đầu đến dưới số sau.",
             Additions = [.. prices.Select((item, at) => new PriceAddition(
                 names.GetValueOrDefault(item.ConstructionId, item.ConstructionId),
                 current => AddTier(current, customer, at)))],
@@ -327,8 +326,8 @@ internal static class PriceSheets
 
     private static PriceSheet Cutting(PriceBook book) => new(
         [
-            new("Vật liệu", 150, 10, false), new("Dày (mm)", 100), new("Giá mỗi mét", 130), new("Giá mỗi lỗ", 120),
-            new("Tốc độ (m/phút)", 140), new("Mồi một lỗ (giây)", 146),
+            new("Vật liệu", 120, 10, false), new("Dày (mm)", 88), new("Giá mỗi mét", 110), new("Giá mỗi lỗ", 98),
+            new("Tốc độ (m/phút)", 134), new("Mồi lỗ (giây)", 112),
         ],
         book.CutRates.Select((rate, at) => (rate, at)).OrderBy(pair => pair.rate.Family)
             .ThenBy(pair => pair.rate.ThicknessMm).Select(pair => RateLine(pair.rate, pair.at)).ToList())
@@ -369,7 +368,7 @@ internal static class PriceSheets
     }
 
     private static PriceSheet General(PriceBook book) => new(
-        [new("Mục", 330, 10, false), new("Giá trị", 170), new("", 330, 10, false)],
+        [new("Mục", 300, 12, false), new("Giá trị", 130), new("", 220, 8, false)],
         [
             Money("Một đơn ít nhất", book.MinimumJobVnd, "đ, đơn nhỏ hơn vẫn tính bằng này",
                 (current, value) => current with { MinimumJobVnd = value }),

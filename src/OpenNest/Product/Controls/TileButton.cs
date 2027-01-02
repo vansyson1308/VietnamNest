@@ -29,7 +29,7 @@ internal sealed class TileButton : Button
         AccessibleDescription = detail;
         Font = Theme.Title;
         Cursor = Cursors.Hand;
-        Height = 104;
+        Height = 92;
     }
 
     protected override void OnPaint(PaintEventArgs e)

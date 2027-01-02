@@ -14,7 +14,7 @@ namespace OpenNest.Product.Pages;
 /// <summary>Every price the shop works with, edited in place beside an example of what it does to a job.</summary>
 internal sealed class PricesPage : ShopPage
 {
-    private const int ExampleWidth = 340;
+    private const int ExampleWidth = 316;
     private const int WaitWhileTyping = 250;
 
     private readonly PriceEditor editor;
@@ -28,7 +28,7 @@ internal sealed class PricesPage : ShopPage
     private readonly Card sample = new() { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
     private readonly TabStrip tabs = new();
     private readonly TabStrip customers = new();
-    private readonly TextField search = new("Tìm trong bảng");
+    private readonly TextField search = new("Tìm trong bảng") { Icon = IconKind.Search };
     private readonly QuietButton add = new("Thêm dòng", IconKind.Add);
     private readonly QuietButton remove = new("Xoá dòng", IconKind.Trash);
     private readonly Label hint = Ui.Muted("");
