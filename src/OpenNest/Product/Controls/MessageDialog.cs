@@ -7,12 +7,14 @@ namespace OpenNest.Product.Controls;
 /// <summary>The frame of every small dialog: a content area and its buttons at the lower right.</summary>
 internal class ShopDialog : Form
 {
+    private readonly LayoutGrid frame = new() { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
     private readonly FlowLayoutPanel buttons = new()
     {
-        Dock = DockStyle.Bottom,
         FlowDirection = FlowDirection.RightToLeft,
         Height = Theme.FieldHeight + Theme.Space * 2,
-        Padding = new Padding(Theme.Space, Theme.Space, Theme.Space, Theme.Space),
+        Padding = new Padding(Theme.Space),
+        Margin = new Padding(0),
+        Anchor = AnchorStyles.Left | AnchorStyles.Right,
         BackColor = Theme.Page,
         WrapContents = false,
     };
@@ -29,23 +31,23 @@ internal class ShopDialog : Form
         ShowIcon = false;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        ClientSize = new Size(width, 200);
-        Controls.Add(buttons);
+        AutoSize = true;
+        AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        // As wide as asked and as high as the content needs, also when that changes later.
+        frame.MinimumSize = frame.MaximumSize = new Size(width, 0);
+        frame.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        frame.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        frame.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        Controls.Add(frame);
     }
 
-    /// <summary>Puts the content in and gives the window the height it needs.</summary>
+    /// <summary>Puts the content in. The window takes the height it needs.</summary>
     protected void SetContent(Control content)
     {
-        content.Location = new Point(Theme.Wide, Theme.Wide);
-        var width = ClientSize.Width - Theme.Wide * 2;
-        content.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        content.MinimumSize = new Size(width, 0);
-        content.MaximumSize = new Size(width, 0);
-        Controls.Add(content);
-        content.TabIndex = 0;
-        buttons.TabIndex = 1;
-        content.SizeChanged += (_, _) => FitHeight(content);
-        FitHeight(content);
+        content.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        content.Margin = new Padding(Theme.Wide);
+        frame.Controls.Add(content, 0, 0);
+        frame.Controls.Add(buttons, 0, 1);
     }
 
     /// <summary>The button Enter presses. It closes the dialog with OK unless <see cref="Confirm"/> says no.</summary>
@@ -79,9 +81,6 @@ internal class ShopDialog : Form
 
     /// <summary>Checks and keeps what was typed. False leaves the dialog open.</summary>
     protected virtual bool Confirm() => true;
-
-    private void FitHeight(Control content) =>
-        ClientSize = new Size(ClientSize.Width, content.Height + Theme.Wide * 2 + buttons.Height);
 }
 
 /// <summary>A message, or a question whose button names what it does.</summary>

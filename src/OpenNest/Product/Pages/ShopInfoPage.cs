@@ -159,10 +159,12 @@ internal sealed class ShopInfoPage : ShopPage
         stack.Dock = DockStyle.Top;
         top.Controls.Add(stack);
         var side = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0) };
-        side.Controls.Add(BackupCard());
+        var backup = BackupCard();
+        side.Controls.Add(backup);
         side.Controls.Add(new Panel { Dock = DockStyle.Top, Height = Theme.Space });
         side.Controls.Add(top);
         top.TabIndex = 0;
+        backup.TabIndex = 1;
         return side;
     }
 
@@ -226,7 +228,7 @@ internal sealed class ShopInfoPage : ShopPage
     {
         logoPath = path;
         logo.ShowFile(path);
-        clearLogo.Enabled = path is { Length: > 0 };
+        clearLogo.Visible = path is { Length: > 0 };
         if (isChange && path is not null)
             save.Enabled = true;
         else
@@ -263,7 +265,11 @@ internal sealed class ShopInfoPage : ShopPage
     private void ShowMachines()
     {
         for (var i = 0; i < Groups.Length; i++)
-            machines[i].Select(MachineFormat.Find(Session.UsualFormatOf(Groups[i].Families[0])));
+        {
+            var format = MachineFormat.Find(Session.UsualFormatOf(Groups[i].Families[0]));
+            machines[i].Select(format);
+            Ui.Tip(machines[i], format?.Description ?? "");
+        }
     }
 
     private void SetMachine(IReadOnlyList<MaterialFamily> families, MachineFormat format)

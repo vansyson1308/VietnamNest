@@ -140,12 +140,12 @@ internal class ShopGrid : DataGridView
         CurrentCell = Rows[at].Cells[Columns.GetFirstColumn(DataGridViewElementStates.Visible)!.Index];
     }
 
-    /// <summary>Adds a row that stands for an object.</summary>
+    /// <summary>Adds a row that stands for an object. The object is there before any event about the row.</summary>
     public DataGridViewRow AddRow(object tag, params object?[] values)
     {
-        var row = Rows[Rows.Add(values)];
-        row.Tag = tag;
-        return row;
+        var row = new DataGridViewRow { Tag = tag, Height = RowTemplate.Height };
+        row.CreateCells(this, values);
+        return Rows[Rows.Add(row)];
     }
 
     protected override void OnCellPainting(DataGridViewCellPaintingEventArgs e)

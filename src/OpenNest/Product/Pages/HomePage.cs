@@ -36,6 +36,7 @@ internal sealed class HomePage : ShopPage
         offcuts.AddPainted("offcut", "", 100, PaintOffcut, fill: 1);
         offcuts.RowActivated += (_, _) => Host.GoTo(PageId.Offcuts);
         setup.Fill = Theme.WarningSoft;
+        setup.Padding = new Padding(Theme.Space, 10, Theme.Space, 10);
         setup.Border = Color.FromArgb(0xF0, 0xCF, 0xAE);
         Arrange();
     }
@@ -130,8 +131,8 @@ internal sealed class HomePage : ShopPage
     private void BuildOrders()
     {
         orders.AddText("number", "Số đơn", 120);
-        orders.AddText("customer", "Khách", 110, fill: 10);
-        orders.AddText("title", "Nội dung", 110, fill: 12);
+        orders.RowTemplate.Height = CustomerCell.RowHeight;
+        orders.AddPainted("customer", "Khách và nội dung", 200, CustomerCell.Draw, fill: 10);
         orders.AddText("total", "Tổng tiền", 130, isRight: true);
         orders.AddPainted("status", "Trạng thái", 130, (graphics, box, tag) =>
             StatusChip.Draw(graphics, box, ((OrderSummary)tag!).Status));
@@ -162,7 +163,7 @@ internal sealed class HomePage : ShopPage
         orders.Rows.Clear();
         foreach (var order in news.Orders.Where(order => status is null || order.Status == status).Take(30))
         {
-            orders.AddRow(order, order.Number, StatusText.CustomerOf(order), order.Title,
+            orders.AddRow(order, order.Number, StatusText.CustomerOf(order),
                 VietnameseMoney.Format(order.TotalVnd), StatusText.Of(order.Status));
         }
         orders.ClearSelection();

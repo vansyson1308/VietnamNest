@@ -25,6 +25,21 @@ public sealed class PageWorkTests
     });
 
     [Fact]
+    public void Prices_Tables_All_Fit_A_Small_Screen() => Use(PageId.Prices, hasData: false, (_, shell) =>
+    {
+        var tabs = shell.CurrentPage!.All().OfType<TabStrip>().First();
+        tabs.Focus();
+        for (var i = 1; i < 7; i++)
+        {
+            SendKey(tabs, Keys.Right);
+            Assert.Equal(i, tabs.SelectedIndex);
+            WindowThread.WaitUntil(() => !shell.CurrentPage!.IsLoading);
+            Stage.Shoot(shell, $"prices-tab-{i}");
+            LayoutCheck.AssertClean(shell);
+        }
+    });
+
+    [Fact]
     public void Prices_Become_The_Shops_Own_After_A_Yes() => Use(PageId.Prices, hasData: false, (shop, shell) =>
     {
         Ui.Answer = _ => DialogResult.OK;
@@ -133,6 +148,15 @@ public sealed class PageWorkTests
             Launcher.Start = start;
         }
     });
+
+    private static void SendKey(Control control, Keys key)
+    {
+        const int keyDown = 0x0100;
+        SendMessage(control.Handle, keyDown, (nint)key, 0);
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern nint SendMessage(nint window, int message, nint wParam, nint lParam);
 
     private static void Edit(ShopGrid grid, DataGridViewCell cell, string text)
     {
