@@ -323,6 +323,8 @@ public sealed class MockupDialogTests
         {
             Dialog = dialog;
             (dialog.TopLevel, dialog.FormBorderStyle) = (false, FormBorderStyle.None);
+            // Else Windows keeps even a part of a window within the screen.
+            dialog.MaximumSize = new Size(4000, 3000);
             stage = new Stage(dialog, SmallDialog);
             dialog.Show();
             WindowThread.Settle();

@@ -31,9 +31,9 @@ internal sealed class WallFields : StackGrid
         other.AccessibleName = "Cạnh kia của khung";
         clash.Visible = false;
         Fill(Theme.Gap, Ui.Section("Khớp khung vào tường"),
-            Ui.Muted("Kéo 4 góc xanh vào mảng tường hoặc biển cũ. Cạnh khung chạy song song mép cửa, mép mái."),
+            Ui.Muted("Kéo 4 góc xanh vào mảng tường hoặc biển cũ, cạnh khung song song mép cửa."),
             Ui.Section("Một kích thước đã biết"),
-            Ui.Muted("Kéo hai đầu thước cam vào thứ đã đo, ví dụ bề ngang cửa, rồi gõ độ dài thật."),
+            Ui.Muted("Đặt thước cam vào thứ đã đo, ví dụ bề ngang cửa, rồi gõ độ dài thật."),
             Ui.Field("Thước cam dài thật", Length), result,
             Ui.Stack(4, otherLabel, other), clash, hidesOld);
         Length.ValueChanged += (_, _) =>

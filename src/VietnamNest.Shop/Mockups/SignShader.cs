@@ -39,7 +39,7 @@ internal sealed class SignShader(SignSolid solid, SignLook look, WallView view, 
         {
             // The camera takes the brightest part, away from the edge, a little toward white.
             var middle = Tones.Smooth(0.45f, 1, inside);
-            return light.LampColor * (FaceGlow * (0.72f + 0.28f * middle)) + new Vector3(0.07f * middle);
+            return light.LampColor * (FaceGlow * (0.72f + 0.28f * middle)) + new Vector3(0.02f * middle);
         }
         var turn = light.TurnAt(at.X, at.Y);
         var wave = Wave(surface.Finish, at, glyph);

@@ -18,6 +18,13 @@ internal sealed class NightPhoto
     private static readonly Vector3 SkyTop = new(0.006f, 0.010f, 0.026f);
     private static readonly Vector3 SkyLow = new(0.030f, 0.030f, 0.052f);
 
+    // Squares of the small copy next to each other in an open sky differ less than this.
+    private const float EvenSky = 0.05f;
+
+    // How many squares a cable with its blurred sides may take.
+    private const int LongestJump = 5;
+    private const int EdgeReach = 2;
+
     private readonly PixelImage photo;
     private readonly float[] sky;
     private readonly Vector3[] skyColors;
@@ -76,40 +83,45 @@ internal sealed class NightPhoto
         return Tones.Smooth(0, 0.5f, float.Lerp(upper, lower, alongY));
     }
 
-    /// <summary>Bright, even and joined to the upper edge: the sky, also between cables and branches.</summary>
+    /// <summary>Bright, even and joined to the upper edge: the sky, also on the other side of a cable.</summary>
     private static (float[] Sky, Vector3[] Colors, float Brightness) FindSky(PixelImage small)
     {
-        var colors = Enumerable.Range(0, small.Width * small.Height)
+        var (width, count) = (small.Width, small.Width * small.Height);
+        var colors = Enumerable.Range(0, count)
             .Select(i => Tones.Read(small.Pixels, i * PixelImage.BytesPerPixel)).ToArray();
         var brightest = colors.Max(Tones.Brightness);
-        var found = new float[colors.Length];
-        var open = new Queue<int>();
-        for (var x = 0; x < small.Width; x++)
-            Visit(x, null);
+        // Along a slanting roof, sky turns into wall in steps too small to notice; only even places lead on.
+        var isOpen = colors.Select((color, i) => Tones.Brightness(color) > 0.38f * brightest
+            && color.Z > 0.85f * color.X
+            && Around(i, width, count, 1).All(at => Vector3.Distance(colors[at], color) < EvenSky)).ToArray();
+        var found = new float[count];
+        var open = new Queue<int>(Enumerable.Range(0, width).Where(i => isOpen[i]));
+        foreach (var at in open)
+            found[at] = 1;
         while (open.TryDequeue(out var at))
         {
-            var x = at % small.Width;
-            if (x > 0)
-                Visit(at - 1, colors[at]);
-            if (x < small.Width - 1)
-                Visit(at + 1, colors[at]);
-            if (at >= small.Width)
-                Visit(at - small.Width, colors[at]);
-            if (at + small.Width < colors.Length)
-                Visit(at + small.Width, colors[at]);
+            var column = at % width;
+            for (var step = 1; step <= LongestJump; step++)
+            {
+                if (column >= step)
+                    Visit(at - step, colors[at]);
+                if (column + step < width)
+                    Visit(at + step, colors[at]);
+                if (at >= step * width)
+                    Visit(at - step * width, colors[at]);
+                if (at + step * width < count)
+                    Visit(at + step * width, colors[at]);
+            }
         }
-        var count = found.Count(value => value > 0);
-        if (count < colors.Length * 0.02)
+        var size = found.Count(value => value > 0);
+        if (size < count * 0.02)
             return NoSky(small);
         var brightness = colors.Where((_, i) => found[i] > 0).Average(Tones.Brightness);
-        return (Widen(found, small.Width), ColorsAround(colors, found, small.Width), brightness);
+        return (Widen(found, width), ColorsAround(colors, found, width), brightness);
 
-        void Visit(int at, Vector3? from)
+        void Visit(int at, Vector3 from)
         {
-            var color = colors[at];
-            var isSky = Tones.Brightness(color) > 0.38f * brightest && color.Z > 0.85f * color.X
-                && (from is not { } last || Vector3.Distance(last, color) < 0.07f);
-            if (found[at] > 0 || !isSky)
+            if (found[at] > 0 || !isOpen[at] || Vector3.Distance(from, colors[at]) >= EvenSky)
                 return;
             found[at] = 1;
             open.Enqueue(at);
@@ -127,19 +139,25 @@ internal sealed class NightPhoto
     /// </summary>
     private static Vector3[] ColorsAround(Vector3[] colors, float[] found, int width) => colors.Select((_, i) =>
     {
-        var near = Around(i, width, found.Length).Where(at => found[at] > 0).ToList();
+        var near = Around(i, width, found.Length, EdgeReach).Where(at => found[at] > 0).ToList();
         return near.Count == 0 ? Vector3.Zero
             : Vector3.SquareRoot(near.Aggregate(Vector3.Zero, (sum, at) => sum + colors[at]) / near.Count);
     }).ToArray();
 
-    private static IEnumerable<int> Around(int i, int width, int count) =>
-        from down in new[] { -width, 0, width }
-        from across in new[] { -1, 0, 1 }
-        let at = i + down + across
-        where at >= 0 && at < count && Math.Abs(at % width - i % width) <= 1
-        select at;
+    private static IEnumerable<int> Around(int i, int width, int count, int reach)
+    {
+        for (var down = -reach; down <= reach; down++)
+        {
+            for (var across = -reach; across <= reach; across++)
+            {
+                var at = i + down * width + across;
+                if (at >= 0 && at < count && Math.Abs(at % width - i % width) <= reach)
+                    yield return at;
+            }
+        }
+    }
 
-    /// <summary>One square more on every side: the edge itself is then found in the full picture.</summary>
+    /// <summary>Two squares more on every side: the edge itself is then found in the full picture.</summary>
     private static float[] Widen(float[] found, int width) =>
-        found.Select((_, i) => Around(i, width, found.Length).Max(at => found[at])).ToArray();
+        found.Select((_, i) => Around(i, width, found.Length, EdgeReach).Max(at => found[at])).ToArray();
 }
