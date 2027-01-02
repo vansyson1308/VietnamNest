@@ -86,7 +86,9 @@ function Remove-Wpf([string] $package) {
     $names = 'Presentation(Core|Framework|UI).*', 'ReachFramework', 'System\.Printing', 'UIAutomation.*',
         'System\.Windows\.(Controls\.Ribbon|Input\.Manipulations|Presentation)', 'WindowsFormsIntegration',
         'DirectWriteForwarder'
-    $wpf = Get-ChildItem $package -File | Where-Object Name -match "^($($names -join '|'))\.dll$"
+    $wpf = @(Get-ChildItem $package -File | Where-Object Name -match "^($($names -join '|'))\.dll$")
+    # From .NET 10 on, publishing leaves them out by itself.
+    if ($wpf.Count -eq 0) { return }
     $going = [Collections.Generic.HashSet[string]]::new([string[]] $wpf.BaseName)
     $libraries = Get-ChildItem $package -Filter *.dll -File
     do {
