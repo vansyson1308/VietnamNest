@@ -1,0 +1,796 @@
+
+== ca-phe-mica-sang-formex: tính 617 ms, xếp 10.2 s
+  mica-sang-formex 1640x982 mm, 7 chữ, 31 mảnh, mặt 0.53 m2, thành 60 mm x 13.2 m
+  LED 88 cái (165/m2, 12.6/chữ), bước 80, 63 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -661.180 đ
+  vốn Led: 105.600 đ
+  vốn Power: 140.000 đ
+  vốn Work: 669.034 đ
+  vốn tổng 1.472.522 đ
+  bán Theo m² khung bao: 3.542.000 đ | Lãi 2.069.478 đ (58%)
+  bán Theo cm chiều cao chữ: 3.000.000 đ | Lãi 1.527.478 đ (51%)
+  bán Theo chữ: 2.040.000 đ | Lãi 567.478 đ (28%), dưới mức 30%
+  bán Theo giá vốn cộng lãi: 2.104.000 đ | Lãi 631.478 đ (30%)
+  [Warning] Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 520 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  tấm mica-sua-3: 2440x1220 18%
+  tấm formex-5: 2440x1220 45%
+
+== thuoc-200-mica-sang-formex: tính 461 ms, xếp 14.6 s
+  mica-sang-formex 3161x293 mm, 14 chữ, 60 mảnh, mặt 0.30 m2, thành 30 mm x 14.2 m
+  LED 63 cái (211/m2, 4.5/chữ), bước 80, 45 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -808.103 đ
+  vốn Led: 75.600 đ
+  vốn Power: 140.000 đ
+  vốn Work: 794.050 đ
+  vốn tổng 1.412.829 đ
+  bán Theo m² khung bao: 2.038.000 đ | Lãi 625.171 đ (31%)
+  bán Theo cm chiều cao chữ: 3.360.000 đ | Lãi 1.947.171 đ (58%)
+  bán Theo chữ: 1.820.000 đ | Lãi 407.171 đ (22%), dưới mức 30%
+  bán Theo giá vốn cộng lãi: 2.019.000 đ | Lãi 606.171 đ (30%)
+  [Warning] Dấu của chữ À, Ố, Ứ, Í quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 760 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Warning] Chữ T có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 210 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn.
+  [Info] Chữ Ứ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  tấm mica-sua-3: 2440x1220 10%
+  tấm formex-5: 2440x1220 24%
+
+== thuoc-300-mica-sang-formex: tính 126 ms, xếp 16.9 s
+  mica-sang-formex 4742x440 mm, 14 chữ, 60 mảnh, mặt 0.67 m2, thành 50 mm x 21.5 m
+  LED 101 cái (151/m2, 7.2/chữ), bước 80, 73 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -549.062 đ
+  vốn Led: 121.200 đ
+  vốn Power: 140.000 đ
+  vốn Work: 1.060.496 đ
+  vốn tổng 2.069.579 đ
+  bán Theo m² khung bao: 4.586.000 đ | Lãi 2.516.421 đ (55%)
+  bán Theo cm chiều cao chữ: 5.040.000 đ | Lãi 2.970.421 đ (59%)
+  bán Theo chữ: 3.220.000 đ | Lãi 1.150.421 đ (36%)
+  bán Theo giá vốn cộng lãi: 2.957.000 đ | Lãi 887.421 đ (30%)
+  [Warning] Dấu của chữ À, Ố, Ứ, Í quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 860 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Warning] Chữ Ứ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 380 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm mica-sua-3: 2440x1220 23%
+  tấm formex-5: 2440x1220 59%
+
+== thuoc-600-mica-sang-formex: tính 222 ms, xếp 21.2 s
+  mica-sang-formex 9483x879 mm, 14 chữ, 68 mảnh, mặt 2.68 m2, thành 60 mm x 43.4 m
+  LED 491 cái (183/m2, 35.1/chữ), bước 80, 354 W, nguồn (nguon-12v33a, 1)+(nguon-12v20a, 1)
+  vốn Sheet: 2.189.000 đ
+  vốn Offcut: -590.437 đ
+  vốn Led: 589.200 đ
+  vốn Power: 570.000 đ
+  vốn Work: 2.051.603 đ
+  vốn tổng 5.530.771 đ
+  bán Theo m² khung bao: 18.345.000 đ | Lãi 12.814.229 đ (70%)
+  bán Theo cm chiều cao chữ: 10.080.000 đ | Lãi 4.549.229 đ (45%)
+  bán Theo chữ: 11.420.000 đ | Lãi 5.889.229 đ (52%)
+  bán Theo giá vốn cộng lãi: 7.902.000 đ | Lãi 2.371.229 đ (30%)
+  [Warning] Dấu của chữ À, Ố, Ứ, Í có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 880 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm mica-sua-3: 2440x1220 56%, 2440x1220 34%
+  tấm formex-5: 2440x1220 80%, 2440x1220 60%, 2440x1220 38%
+
+== ca-phe-mica-sang-nhom: tính 123 ms, xếp 12.7 s
+  mica-sang-nhom 1640x982 mm, 7 chữ, 18 mảnh, mặt 0.53 m2, thành 60 mm x 13.3 m
+  LED 88 cái (165/m2, 12.6/chữ), bước 80, 63 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -713.429 đ
+  vốn Return: 285.573 đ
+  vốn Led: 105.600 đ
+  vốn Power: 140.000 đ
+  vốn Work: 530.447 đ
+  vốn tổng 1.581.470 đ
+  bán Theo m² khung bao: 4.186.000 đ | Lãi 2.604.530 đ (62%)
+  bán Theo cm chiều cao chữ: 3.500.000 đ | Lãi 1.918.530 đ (55%)
+  bán Theo chữ: 2.375.000 đ | Lãi 793.530 đ (33%)
+  bán Theo giá vốn cộng lãi: 2.260.000 đ | Lãi 678.530 đ (30%)
+  [Warning] Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  tấm mica-sua-3: 2440x1220 18%
+  tấm formex-5: 2440x1220 17%
+
+== thuoc-200-mica-sang-nhom: tính 114 ms, xếp 10.9 s
+  mica-sang-nhom 3161x293 mm, 14 chữ, 38 mảnh, mặt 0.30 m2, thành 40 mm x 14.5 m
+  LED 63 cái (211/m2, 4.5/chữ), bước 80, 45 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -834.937 đ
+  vốn Return: 209.999 đ
+  vốn Led: 75.600 đ
+  vốn Power: 140.000 đ
+  vốn Work: 646.847 đ
+  vốn tổng 1.454.185 đ
+  bán Theo m² khung bao: 2.409.000 đ | Lãi 954.815 đ (40%)
+  bán Theo cm chiều cao chữ: 3.920.000 đ | Lãi 2.465.815 đ (63%)
+  bán Theo chữ: 2.114.000 đ | Lãi 659.815 đ (31%)
+  bán Theo giá vốn cộng lãi: 2.078.000 đ | Lãi 623.815 đ (30%)
+  [Warning] Dấu của chữ À, Ố, Ứ, Í quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Warning] Chữ T có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 210 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn.
+  [Info] Chữ Ứ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  tấm mica-sua-3: 2440x1220 10%
+  tấm formex-5: 2440x1220 9%
+
+== thuoc-300-mica-sang-nhom: tính 153 ms, xếp 12.0 s
+  mica-sang-nhom 4742x440 mm, 14 chữ, 38 mảnh, mặt 0.67 m2, thành 50 mm x 21.7 m
+  LED 101 cái (151/m2, 7.2/chữ), bước 80, 73 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -612.857 đ
+  vốn Return: 391.368 đ
+  vốn Led: 121.200 đ
+  vốn Power: 140.000 đ
+  vốn Work: 838.308 đ
+  vốn tổng 2.190.772 đ
+  bán Theo m² khung bao: 5.420.000 đ | Lãi 3.229.228 đ (60%)
+  bán Theo cm chiều cao chữ: 5.880.000 đ | Lãi 3.689.228 đ (63%)
+  bán Theo chữ: 3.766.000 đ | Lãi 1.575.228 đ (42%)
+  bán Theo giá vốn cộng lãi: 3.130.000 đ | Lãi 939.228 đ (30%)
+  [Warning] Dấu của chữ À, Ố, Ứ, Í quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Chữ Ứ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm mica-sua-3: 2440x1220 22%
+  tấm formex-5: 2440x1220 22%
+
+== thuoc-600-mica-sang-nhom: tính 304 ms, xếp 13.3 s
+  mica-sang-nhom 9483x879 mm, 14 chữ, 38 mảnh, mặt 2.68 m2, thành 60 mm x 43.5 m
+  LED 491 cái (183/m2, 35.1/chữ), bước 80, 354 W, nguồn (nguon-12v33a, 1)+(nguon-12v20a, 1)
+  vốn Sheet: 2.054.000 đ
+  vốn Offcut: -593.118 đ
+  vốn Return: 935.734 đ
+  vốn Led: 589.200 đ
+  vốn Power: 570.000 đ
+  vốn Work: 1.605.892 đ
+  vốn tổng 5.935.964 đ
+  bán Theo m² khung bao: 21.680.000 đ | Lãi 15.744.036 đ (73%)
+  bán Theo cm chiều cao chữ: 11.760.000 đ | Lãi 5.824.036 đ (50%)
+  bán Theo chữ: 13.324.000 đ | Lãi 7.388.036 đ (55%)
+  bán Theo giá vốn cộng lãi: 8.480.000 đ | Lãi 2.544.036 đ (30%)
+  [Info] Dấu của chữ À, Ố, Ứ, Í hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm mica-sua-3: 2440x1220 56%, 2440x1220 33%
+  tấm formex-5: 2440x1220 58%, 2440x1220 30%
+
+== ca-phe-inox-mat-mica: tính 86 ms, xếp 17.0 s
+  inox-mat-mica 1640x982 mm, 7 chữ, 43 mảnh, mặt 0.53 m2, thành 60 mm x 13.3 m
+  LED 88 cái (165/m2, 12.6/chữ), bước 80, 63 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 2.018.453 đ
+  vốn Offcut: -1.061.219 đ
+  vốn Led: 105.600 đ
+  vốn Power: 140.000 đ
+  vốn Work: 538.178 đ
+  vốn tổng 2.002.164 đ
+  bán Theo m² khung bao: 7.245.000 đ | Lãi 5.242.836 đ (72%)
+  bán Theo cm chiều cao chữ: 4.500.000 đ | Lãi 2.497.836 đ (56%)
+  bán Theo chữ: 2.760.000 đ | Lãi 757.836 đ (27%), dưới mức 30%
+  bán Theo giá vốn cộng lãi: 2.861.000 đ | Lãi 858.836 đ (30%)
+  [Warning] Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  tấm inox-304-0.6: 2440x1220 30%
+  tấm mica-sua-3: 2440x1220 18%
+  tấm formex-5: 2440x1220 17%
+
+== thuoc-200-inox-mat-mica: tính 99 ms, xếp 17.0 s
+  inox-mat-mica 3161x293 mm, 14 chữ, 82 mảnh, mặt 0.30 m2, thành 30 mm x 14.5 m
+  LED 63 cái (211/m2, 4.5/chữ), bước 80, 45 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.693.120 đ
+  vốn Offcut: -1.123.467 đ
+  vốn Led: 75.600 đ
+  vốn Power: 140.000 đ
+  vốn Work: 655.263 đ
+  vốn tổng 1.656.593 đ
+  bán Theo m² khung bao: 4.169.000 đ | Lãi 2.512.407 đ (60%)
+  bán Theo cm chiều cao chữ: 5.040.000 đ | Lãi 3.383.407 đ (67%)
+  bán Theo chữ: 2.590.000 đ | Lãi 933.407 đ (36%)
+  bán Theo giá vốn cộng lãi: 2.367.000 đ | Lãi 710.407 đ (30%)
+  [Warning] Dấu của chữ À, Ố, Ứ, Í quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Warning] Chữ T có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 210 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn.
+  [Warning] Chữ Ứ có nét chỉ rộng 21.5 mm, khó uốn thành (cần từ 25 mm). Chữ phải cao từ 240 mm, hoặc chọn kiểu chữ không có thành.
+  tấm inox-304-0.6: 2000x1000 27%
+  tấm mica-sua-3: 2440x1220 10%
+  tấm formex-5: 2440x1220 9%
+
+== thuoc-300-inox-mat-mica: tính 110 ms, xếp 22.8 s
+  inox-mat-mica 4742x440 mm, 14 chữ, 82 mảnh, mặt 0.67 m2, thành 50 mm x 21.7 m
+  LED 103 cái (154/m2, 7.4/chữ), bước 80, 74 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 2.018.453 đ
+  vốn Offcut: -657.837 đ
+  vốn Led: 123.600 đ
+  vốn Power: 140.000 đ
+  vốn Work: 852.003 đ
+  vốn tổng 2.847.652 đ
+  bán Theo m² khung bao: 9.381.000 đ | Lãi 6.533.348 đ (70%)
+  bán Theo cm chiều cao chữ: 7.560.000 đ | Lãi 4.712.348 đ (62%)
+  bán Theo chữ: 4.480.000 đ | Lãi 1.632.348 đ (36%)
+  bán Theo giá vốn cộng lãi: 4.069.000 đ | Lãi 1.221.348 đ (30%)
+  [Warning] Dấu của chữ À, Ố, Ứ, Í quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Chữ Ứ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm inox-304-0.6: 2440x1220 42%
+  tấm mica-sua-3: 2440x1220 22%
+  tấm formex-5: 2440x1220 22%
+
+== thuoc-600-inox-mat-mica: tính 185 ms, xếp 23.4 s
+  inox-mat-mica 9483x879 mm, 14 chữ, 90 mảnh, mặt 2.68 m2, thành 60 mm x 43.6 m
+  LED 491 cái (183/m2, 35.1/chữ), bước 80, 354 W, nguồn (nguon-12v33a, 1)+(nguon-12v20a, 1)
+  vốn Sheet: 5.028.359 đ
+  vốn Offcut: -1.111.359 đ
+  vốn Led: 589.200 đ
+  vốn Power: 570.000 đ
+  vốn Work: 1.631.449 đ
+  vốn tổng 7.713.796 đ
+  bán Theo m² khung bao: 37.523.000 đ | Lãi 29.809.204 đ (79%)
+  bán Theo cm chiều cao chữ: 15.120.000 đ | Lãi 7.406.204 đ (49%)
+  bán Theo chữ: 16.800.000 đ | Lãi 9.086.204 đ (54%)
+  bán Theo giá vốn cộng lãi: 11.020.000 đ | Lãi 3.306.204 đ (30%)
+  [Info] Dấu của chữ À, Ố, Ứ, Í hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm inox-304-0.6: 2440x1220 83%, 2440x1220 11%, 2440x1220 5%
+  tấm mica-sua-3: 2440x1220 56%, 2440x1220 33%
+  tấm formex-5: 2440x1220 58%, 2440x1220 30%
+
+== ca-phe-inox-hat-chan: tính 161 ms, xếp 12.0 s
+  inox-hat-chan 1640x982 mm, 7 chữ, 31 mảnh, mặt 0.53 m2, thành 60 mm x 13.3 m
+  LED 88 cái (165/m2, 12.6/chữ), bước 80, 63 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.843.453 đ
+  vốn Offcut: -966.861 đ
+  vốn Led: 105.600 đ
+  vốn Power: 140.000 đ
+  vốn Work: 469.511 đ
+  vốn tổng 1.830.458 đ
+  bán Theo m² khung bao: 6.440.000 đ | Lãi 4.609.542 đ (72%)
+  bán Theo cm chiều cao chữ: 4.500.000 đ | Lãi 2.669.542 đ (59%)
+  bán Theo giá vốn cộng lãi: 2.615.000 đ | Lãi 784.542 đ (30%)
+  [Warning] Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  tấm inox-304-0.6: 2440x1220 45%
+  tấm mica-trong-3: 2440x1220 17%
+
+== thuoc-200-inox-hat-chan: tính 105 ms, xếp 10.6 s
+  inox-hat-chan 3161x293 mm, 14 chữ, 60 mảnh, mặt 0.30 m2, thành 30 mm x 14.5 m
+  LED 63 cái (211/m2, 4.5/chữ), bước 80, 45 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.518.120 đ
+  vốn Offcut: -990.030 đ
+  vốn Led: 75.600 đ
+  vốn Power: 140.000 đ
+  vốn Work: 578.887 đ
+  vốn tổng 1.520.964 đ
+  bán Theo m² khung bao: 3.706.000 đ | Lãi 2.185.036 đ (59%)
+  bán Theo cm chiều cao chữ: 5.040.000 đ | Lãi 3.519.036 đ (70%)
+  bán Theo giá vốn cộng lãi: 2.173.000 đ | Lãi 652.036 đ (30%)
+  [Warning] Dấu của chữ À, Ố, Ứ, Í quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Warning] Chữ T có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 210 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn.
+  [Info] Chữ Ứ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  tấm inox-304-0.6: 2000x1000 37%
+  tấm mica-trong-3: 2440x1220 9%
+
+== thuoc-300-inox-hat-chan: tính 154 ms, xếp 11.7 s
+  inox-hat-chan 4742x440 mm, 14 chữ, 60 mảnh, mặt 0.67 m2, thành 50 mm x 21.7 m
+  LED 101 cái (151/m2, 7.2/chữ), bước 80, 73 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.843.453 đ
+  vốn Offcut: -670.374 đ
+  vốn Led: 121.200 đ
+  vốn Power: 140.000 đ
+  vốn Work: 737.902 đ
+  vốn tổng 2.498.008 đ
+  bán Theo m² khung bao: 8.338.000 đ | Lãi 5.839.992 đ (70%)
+  bán Theo cm chiều cao chữ: 7.560.000 đ | Lãi 5.061.992 đ (67%)
+  bán Theo giá vốn cộng lãi: 3.569.000 đ | Lãi 1.070.992 đ (30%)
+  [Warning] Dấu của chữ À, Ố, Ứ, Í quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Chữ Ứ hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm inox-304-0.6: 2440x1220 59%
+  tấm mica-trong-3: 2440x1220 22%
+
+== thuoc-600-inox-hat-chan: tính 274 ms, xếp 11.3 s
+  inox-hat-chan 9483x879 mm, 14 chữ, 68 mảnh, mặt 2.68 m2, thành 60 mm x 43.6 m
+  LED 491 cái (183/m2, 35.1/chữ), bước 80, 354 W, nguồn (nguon-12v33a, 1)+(nguon-12v20a, 1)
+  vốn Sheet: 5.344.479 đ
+  vốn Offcut: -1.699.299 đ
+  vốn Led: 589.200 đ
+  vốn Power: 570.000 đ
+  vốn Work: 1.409.741 đ
+  vốn tổng 7.146.239 đ
+  bán Theo m² khung bao: 33.354.000 đ | Lãi 26.207.761 đ (79%)
+  bán Theo cm chiều cao chữ: 15.120.000 đ | Lãi 7.973.761 đ (53%)
+  bán Theo giá vốn cộng lãi: 10.209.000 đ | Lãi 3.062.761 đ (30%)
+  [Info] Dấu của chữ À, Ố, Ứ, Í hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm inox-304-0.6: 2440x1220 75%, 2440x1220 69%, 2440x1220 27%, 2000x1000 10%
+  tấm mica-trong-3: 2440x1220 53%, 2440x1220 35%
+
+== ca-phe-ton-khong-den: tính 12 ms, xếp 4.1 s
+  ton-khong-den 1640x982 mm, 7 chữ, 22 mảnh, mặt 0.53 m2, thành 60 mm x 13.3 m
+  vốn Sheet: 588.750 đ
+  vốn Offcut: -226.923 đ
+  vốn Work: 357.164 đ
+  vốn tổng 826.840 đ
+  bán Theo m² khung bao: 2.415.000 đ | Lãi 1.588.160 đ (66%)
+  bán Theo cm chiều cao chữ: 3.750.000 đ | Lãi 2.923.160 đ (78%)
+  bán Theo chữ: 1.640.000 đ | Lãi 813.160 đ (50%)
+  bán Theo giá vốn cộng lãi: 1.182.000 đ | Lãi 355.160 đ (30%)
+  tấm ton-1.0: 2500x1250 43%
+
+== thuoc-200-ton-khong-den: tính 14 ms, xếp 7.0 s
+  ton-khong-den 3161x293 mm, 14 chữ, 41 mảnh, mặt 0.30 m2, thành 30 mm x 14.5 m
+  vốn Sheet: 539.000 đ
+  vốn Offcut: -332.383 đ
+  vốn Work: 479.183 đ
+  vốn tổng 788.670 đ
+  bán Theo m² khung bao: 1.390.000 đ | Lãi 601.330 đ (43%)
+  bán Theo cm chiều cao chữ: 4.200.000 đ | Lãi 3.411.330 đ (81%)
+  bán Theo chữ: 1.680.000 đ | Lãi 891.330 đ (53%)
+  bán Theo giá vốn cộng lãi: 1.127.000 đ | Lãi 338.330 đ (30%)
+  [Warning] Mũ của chữ Ố có nét chỉ rộng 14 mm, khó uốn thành (cần từ 15 mm). Chữ phải cao từ 220 mm, hoặc chọn kiểu chữ không có thành.
+  tấm ton-1.0: 2400x1200 25%
+
+== thuoc-300-ton-khong-den: tính 21 ms, xếp 10.7 s
+  ton-khong-den 4742x440 mm, 14 chữ, 41 mảnh, mặt 0.67 m2, thành 50 mm x 21.7 m
+  vốn Sheet: 539.000 đ
+  vốn Offcut: -80.850 đ
+  vốn Work: 583.990 đ
+  vốn tổng 1.198.461 đ
+  bán Theo m² khung bao: 3.127.000 đ | Lãi 1.928.539 đ (62%)
+  bán Theo cm chiều cao chữ: 6.300.000 đ | Lãi 5.101.539 đ (81%)
+  bán Theo chữ: 1.680.000 đ | Lãi 481.539 đ (29%), dưới mức 30%
+  bán Theo giá vốn cộng lãi: 1.713.000 đ | Lãi 514.539 đ (30%)
+  tấm ton-1.0: 2400x1200 61%
+
+== thuoc-600-ton-khong-den: tính 36 ms, xếp 12.3 s
+  ton-khong-den 9483x879 mm, 14 chữ, 49 mảnh, mặt 2.68 m2, thành 60 mm x 43.6 m
+  vốn Sheet: 1.666.750 đ
+  vốn Offcut: -339.681 đ
+  vốn Work: 899.837 đ
+  vốn tổng 2.560.942 đ
+  bán Theo m² khung bao: 12.508.000 đ | Lãi 9.947.058 đ (80%)
+  bán Theo cm chiều cao chữ: 12.600.000 đ | Lãi 10.039.058 đ (80%)
+  bán Theo chữ: 7.280.000 đ | Lãi 4.719.058 đ (65%)
+  bán Theo giá vốn cộng lãi: 3.659.000 đ | Lãi 1.098.058 đ (30%)
+  tấm ton-1.0: 2400x1200 62%, 2400x1200 66%, 2500x1250 51%
+
+== ca-phe-mica-formex: tính 1634 ms, xếp 17.0 s
+  mica-formex 1640x982 mm, 7 chữ, 18 mảnh, mặt 0.53 m2, thành 0 mm x 0.0 m
+  vốn Sheet: 953.000 đ
+  vốn Offcut: -662.827 đ
+  vốn Work: 341.960 đ
+  vốn tổng 726.953 đ
+  bán Theo m² khung bao: 1.530.000 đ | Lãi 803.047 đ (52%)
+  bán Theo cm chiều cao chữ: 2.125.000 đ | Lãi 1.398.047 đ (66%)
+  bán Theo giá vốn cộng lãi: 1.039.000 đ | Lãi 312.047 đ (30%)
+  tấm mica-mau-2: 2440x1220 18%
+  tấm formex-10: 2440x1220 18%
+
+== thuoc-200-mica-formex: tính 35 ms, xếp 12.1 s
+  mica-formex 3161x293 mm, 14 chữ, 38 mảnh, mặt 0.30 m2, thành 0 mm x 0.0 m
+  vốn Sheet: 953.000 đ
+  vốn Offcut: -778.168 đ
+  vốn Work: 466.334 đ
+  vốn tổng 737.341 đ
+  bán Theo m² khung bao: 880.000 đ | Lãi 142.659 đ (16%), dưới mức 30%
+  bán Theo cm chiều cao chữ: 2.380.000 đ | Lãi 1.642.659 đ (69%)
+  bán Theo giá vốn cộng lãi: 1.054.000 đ | Lãi 316.659 đ (30%)
+  tấm mica-mau-2: 2440x1220 10%
+  tấm formex-10: 2440x1220 10%
+
+== thuoc-300-mica-formex: tính 53 ms, xếp 14.8 s
+  mica-formex 4742x440 mm, 14 chữ, 38 mảnh, mặt 0.67 m2, thành 0 mm x 0.0 m
+  vốn Sheet: 953.000 đ
+  vốn Offcut: -565.870 đ
+  vốn Work: 560.714 đ
+  vốn tổng 1.090.021 đ
+  bán Theo m² khung bao: 1.980.000 đ | Lãi 889.979 đ (45%)
+  bán Theo cm chiều cao chữ: 3.570.000 đ | Lãi 2.479.979 đ (69%)
+  bán Theo giá vốn cộng lãi: 1.558.000 đ | Lãi 467.979 đ (30%)
+  tấm mica-mau-2: 2440x1220 23%
+  tấm formex-10: 2440x1220 23%
+
+== thuoc-600-mica-formex: tính 193 ms, xếp 19.7 s
+  mica-formex 9483x879 mm, 14 chữ, 38 mảnh, mặt 2.68 m2, thành 0 mm x 0.0 m
+  vốn Sheet: 1.906.000 đ
+  vốn Offcut: -530.463 đ
+  vốn Work: 843.852 đ
+  vốn tổng 2.552.297 đ
+  bán Theo m² khung bao: 7.922.000 đ | Lãi 5.369.703 đ (68%)
+  bán Theo cm chiều cao chữ: 7.140.000 đ | Lãi 4.587.703 đ (64%)
+  bán Theo giá vốn cộng lãi: 3.647.000 đ | Lãi 1.094.703 đ (30%)
+  tấm mica-mau-2: 2440x1220 56%, 2440x1220 34%
+  tấm formex-10: 2440x1220 60%, 2440x1220 30%
+
+== ca-phe-alu-khoet: tính 68 ms, xếp 8.4 s
+  alu-khoet 1640x982 mm, 7 chữ, 9 mảnh, mặt 0.53 m2, thành 80 mm x 0.0 m
+  LED 163 cái (305/m2, 23.3/chữ), bước 80, 117 W, nguồn (nguon-12v20a, 1)
+  vốn Sheet: 2.328.000 đ
+  vốn Offcut: -1.148.088 đ
+  vốn Led: 195.600 đ
+  vốn Power: 220.000 đ
+  vốn Work: 403.276 đ
+  vốn tổng 2.298.606 đ
+  bán Theo m² tấm biển: 3.398.000 đ | Lãi 1.099.394 đ (32%)
+  bán Theo giá vốn cộng lãi: 3.284.000 đ | Lãi 985.394 đ (30%)
+  [Info] Có 3 lòng chữ rơi rời khỏi tấm nền. Giữ lại, dán lên mica theo đường khắc.
+  tấm alu-3: 3000x1500 46%
+  tấm mica-sua-3: 2440x1220 24%
+
+== thuoc-200-alu-khoet: tính 71 ms, xếp 9.9 s
+  alu-khoet 3161x293 mm, 14 chữ, 9 mảnh, mặt 0.30 m2, thành 80 mm x 0.0 m
+  LED 117 cái (393/m2, 8.4/chữ), bước 80, 84 W, nguồn (nguon-12v20a, 1)
+  vốn Sheet: 2.328.000 đ
+  vốn Offcut: -1.494.664 đ
+  vốn Led: 140.400 đ
+  vốn Power: 220.000 đ
+  vốn Work: 489.984 đ
+  vốn tổng 1.936.278 đ
+  bán Theo m² tấm biển: 2.191.000 đ | Lãi 254.722 đ (12%), dưới mức 30%
+  bán Theo giá vốn cộng lãi: 2.767.000 đ | Lãi 830.722 đ (30%)
+  [Info] Có 3 lòng chữ rơi rời khỏi tấm nền. Giữ lại, dán lên mica theo đường khắc.
+  [Info] Tấm nền 3370 × 500 mm phải ghép từ 2 tấm, mối ghép đặt ở khe giữa các chữ khi có thể.
+  tấm alu-3: 3000x1500 31%
+  tấm mica-sua-3: 2440x1220 18%
+
+== thuoc-300-alu-khoet: tính 111 ms, xếp 9.6 s
+  alu-khoet 4742x440 mm, 14 chữ, 13 mảnh, mặt 0.67 m2, thành 80 mm x 0.0 m
+  LED 260 cái (388/m2, 18.6/chữ), bước 80, 187 W, nguồn (nguon-12v20a, 1)+(nguon-12v5a, 1)
+  vốn Sheet: 2.328.000 đ
+  vốn Offcut: -719.688 đ
+  vốn Led: 312.000 đ
+  vốn Power: 310.000 đ
+  vốn Work: 666.556 đ
+  vốn tổng 3.331.398 đ
+  bán Theo m² tấm biển: 4.118.000 đ | Lãi 786.602 đ (19%), dưới mức 30%
+  bán Theo giá vốn cộng lãi: 4.760.000 đ | Lãi 1.428.602 đ (30%)
+  [Info] Có 3 lòng chữ rơi rời khỏi tấm nền. Giữ lại, dán lên mica theo đường khắc.
+  [Info] Tấm nền 4950 × 640 mm phải ghép từ 2 tấm, mối ghép đặt ở khe giữa các chữ khi có thể.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm alu-3: 3000x1500 56%
+  tấm mica-sua-3: 2440x1220 33%
+
+== thuoc-600-alu-khoet: tính 262 ms, xếp 12.8 s
+  alu-khoet 9483x879 mm, 14 chữ, 22 mảnh, mặt 2.68 m2, thành 80 mm x 0.0 m
+  LED 668 cái (249/m2, 47.7/chữ), bước 80, 481 W, nguồn (nguon-12v33a, 2)
+  vốn Sheet: 8.420.000 đ
+  vốn Offcut: -2.842.250 đ
+  vốn Led: 801.600 đ
+  vốn Power: 700.000 đ
+  vốn Work: 1.184.038 đ
+  vốn tổng 9.502.896 đ
+  bán Theo m² tấm biển: 16.457.000 đ | Lãi 6.954.104 đ (42%)
+  bán Theo giá vốn cộng lãi: 13.576.000 đ | Lãi 4.073.104 đ (30%)
+  [Info] Có 3 lòng chữ rơi rời khỏi tấm nền. Giữ lại, dán lên mica theo đường khắc.
+  [Info] Tấm nền 9890 × 1280 mm phải ghép từ 4 tấm, mối ghép đặt ở khe giữa các chữ khi có thể.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm alu-3: 3000x1500 59%, 3000x1500 51%, 3000x1500 59%, 3000x1500 53%
+  tấm mica-sua-3: 2440x1220 53%, 2440x1220 54%, 2440x1220 6%
+
+== ca-phe-cat-phang: tính 75 ms, xếp 9.1 s
+  cat-phang 1640x982 mm, 7 chữ, 9 mảnh, mặt 0.53 m2, thành 0 mm x 0.0 m
+  vốn Sheet: 673.000 đ
+  vốn Offcut: -468.893 đ
+  vốn Work: 208.440 đ
+  vốn tổng 474.429 đ
+  bán Theo m² khung bao: 1.288.000 đ | Lãi 813.571 đ (63%)
+  bán Theo cm chiều cao chữ: 1.250.000 đ | Lãi 775.571 đ (62%)
+  bán Theo giá vốn cộng lãi: 678.000 đ | Lãi 203.571 đ (30%)
+  tấm mica-mau-2: 2440x1220 18%
+
+== thuoc-200-cat-phang: tính 61 ms, xếp 7.0 s
+  cat-phang 3161x293 mm, 14 chữ, 19 mảnh, mặt 0.30 m2, thành 0 mm x 0.0 m
+  vốn Sheet: 673.000 đ
+  vốn Offcut: -554.398 đ
+  vốn Work: 317.618 đ
+  vốn tổng 501.653 đ
+  bán Theo m² khung bao: 741.000 đ | Lãi 239.347 đ (32%)
+  bán Theo cm chiều cao chữ: 1.400.000 đ | Lãi 898.347 đ (64%)
+  bán Theo giá vốn cộng lãi: 717.000 đ | Lãi 215.347 đ (30%)
+  tấm mica-mau-2: 2440x1220 10%
+
+== thuoc-300-cat-phang: tính 132 ms, xếp 8.5 s
+  cat-phang 4742x440 mm, 14 chữ, 19 mảnh, mặt 0.67 m2, thành 0 mm x 0.0 m
+  vốn Sheet: 673.000 đ
+  vốn Offcut: -401.318 đ
+  vốn Work: 341.213 đ
+  vốn tổng 704.829 đ
+  bán Theo m² khung bao: 1.668.000 đ | Lãi 963.171 đ (58%)
+  bán Theo cm chiều cao chữ: 2.100.000 đ | Lãi 1.395.171 đ (66%)
+  bán Theo giá vốn cộng lãi: 1.007.000 đ | Lãi 302.171 đ (30%)
+  tấm mica-mau-2: 2440x1220 23%
+
+== thuoc-600-cat-phang: tính 169 ms, xếp 5.6 s
+  cat-phang 9483x879 mm, 14 chữ, 19 mảnh, mặt 2.68 m2, thành 0 mm x 0.0 m
+  vốn Sheet: 1.346.000 đ
+  vốn Offcut: -393.433 đ
+  vốn Work: 411.997 đ
+  vốn tổng 1.569.249 đ
+  bán Theo m² khung bao: 6.671.000 đ | Lãi 5.101.751 đ (76%)
+  bán Theo cm chiều cao chữ: 4.200.000 đ | Lãi 2.630.751 đ (63%)
+  bán Theo giá vốn cộng lãi: 2.242.000 đ | Lãi 672.751 đ (30%)
+  tấm mica-mau-2: 2440x1220 56%, 2440x1220 34%
+
+== vang-200: tính 121 ms, xếp 29.8 s
+  mica-sang-formex 3124x340 mm, 14 chữ, 59 mảnh, mặt 0.31 m2, thành 30 mm x 14.7 m
+  LED 64 cái (209/m2, 4.6/chữ), bước 80, 46 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -815.967 đ
+  vốn Led: 76.800 đ
+  vốn Power: 140.000 đ
+  vốn Work: 810.128 đ
+  vốn tổng 1.423.655 đ
+  bán Theo m² khung bao: 2.334.000 đ | Lãi 910.345 đ (39%)
+  bán Theo cm chiều cao chữ: 3.360.000 đ | Lãi 1.936.345 đ (58%)
+  bán Theo chữ: 1.820.000 đ | Lãi 396.345 đ (22%), dưới mức 30%
+  bán Theo giá vốn cộng lãi: 2.034.000 đ | Lãi 610.345 đ (30%)
+  [Warning] Chữ T, K có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 360 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn.
+  [Warning] Dấu của chữ Ệ, À, Ả quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 760 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Chữ G hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  tấm mica-sua-3: 2440x1220 10%
+  tấm formex-5: 2440x1220 25%
+
+== vang-300: tính 132 ms, xếp 21.1 s
+  mica-sang-formex 4686x509 mm, 14 chữ, 59 mảnh, mặt 0.69 m2, thành 50 mm x 22.1 m
+  LED 105 cái (153/m2, 7.5/chữ), bước 80, 76 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -559.920 đ
+  vốn Led: 126.000 đ
+  vốn Power: 140.000 đ
+  vốn Work: 1.084.685 đ
+  vốn tổng 2.090.430 đ
+  bán Theo m² khung bao: 5.252.000 đ | Lãi 3.161.570 đ (60%)
+  bán Theo cm chiều cao chữ: 5.040.000 đ | Lãi 2.949.570 đ (59%)
+  bán Theo chữ: 3.220.000 đ | Lãi 1.129.570 đ (35%)
+  bán Theo giá vốn cộng lãi: 2.987.000 đ | Lãi 896.570 đ (30%)
+  [Warning] Dấu của chữ Ệ, À, Ả quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 860 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Chữ K hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm mica-sua-3: 2440x1220 23%
+  tấm formex-5: 2440x1220 60%
+
+== vang-600: tính 247 ms, xếp 34.6 s
+  mica-sang-formex 9373x1019 mm, 14 chữ, 66 mảnh, mặt 2.75 m2, thành 60 mm x 44.6 m
+  LED 492 cái (179/m2, 35.1/chữ), bước 80, 354 W, nguồn (nguon-12v33a, 1)+(nguon-12v20a, 1)
+  vốn Sheet: 2.189.000 đ
+  vốn Offcut: -506.970 đ
+  vốn Led: 590.400 đ
+  vốn Power: 570.000 đ
+  vốn Work: 2.089.873 đ
+  vốn tổng 5.672.148 đ
+  bán Theo m² khung bao: 21.006.000 đ | Lãi 15.333.852 đ (73%)
+  bán Theo cm chiều cao chữ: 10.080.000 đ | Lãi 4.407.852 đ (44%)
+  bán Theo chữ: 11.420.000 đ | Lãi 5.747.852 đ (50%)
+  bán Theo giá vốn cộng lãi: 8.104.000 đ | Lãi 2.431.852 đ (30%)
+  [Warning] Dấu huyền của chữ À có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 880 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Chữ K hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm mica-sua-3: 2440x1220 59%, 2440x1220 34%
+  tấm formex-5: 2440x1220 74%, 2440x1220 53%, 2440x1220 55%
+
+== vang-inox: tính 122 ms, xếp 34.7 s
+  inox-mat-mica 4686x509 mm, 14 chữ, 82 mảnh, mặt 0.69 m2, thành 50 mm x 22.3 m
+  LED 107 cái (156/m2, 7.6/chữ), bước 80, 77 W, nguồn (nguon-12v20a, 1)
+  vốn Sheet: 2.018.453 đ
+  vốn Offcut: -761.125 đ
+  vốn Led: 128.400 đ
+  vốn Power: 220.000 đ
+  vốn Work: 867.921 đ
+  vốn tổng 2.844.696 đ
+  bán Theo m² khung bao: 10.742.000 đ | Lãi 7.897.304 đ (74%)
+  bán Theo cm chiều cao chữ: 7.560.000 đ | Lãi 4.715.304 đ (62%)
+  bán Theo chữ: 4.480.000 đ | Lãi 1.635.304 đ (37%)
+  bán Theo giá vốn cộng lãi: 4.064.000 đ | Lãi 1.219.304 đ (30%)
+  [Warning] Dấu của chữ Ệ, À quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Warning] Dấu hỏi của chữ Ả có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Chữ K hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm inox-304-0.6: 2440x1220 43%
+  tấm mica-sua-3: 2440x1220 22%
+  tấm formex-5: 2440x1220 22%
+
+== pho-200: tính 134 ms, xếp 15.9 s
+  mica-sang-formex 2281x299 mm, 12 chữ, 52 mảnh, mặt 0.20 m2, thành 30 mm x 10.5 m
+  LED 38 cái (190/m2, 3.2/chữ), bước 80, 27 W, nguồn (nguon-12v5a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -870.566 đ
+  vốn Led: 45.600 đ
+  vốn Power: 90.000 đ
+  vốn Work: 623.657 đ
+  vốn tổng 1.053.045 đ
+  bán Theo m² khung bao: 1.500.000 đ | Lãi 446.955 đ (30%), dưới mức 30%
+  bán Theo cm chiều cao chữ: 2.880.000 đ | Lãi 1.826.955 đ (63%)
+  bán Theo chữ: 1.530.000 đ | Lãi 476.955 đ (31%)
+  bán Theo giá vốn cộng lãi: 1.505.000 đ | Lãi 451.955 đ (30%)
+  [Warning] Chữ ở, a, T, r có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 300 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn.
+  [Warning] Dấu của chữ ở, i, ề quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 760 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Chữ h, G, u, ề và 1 chỗ khác hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  tấm mica-sua-3: 2440x1220 7%
+  tấm formex-5: 2440x1220 17%
+
+== pho-300: tính 121 ms, xếp 15.7 s
+  mica-sang-formex 3422x448 mm, 12 chữ, 52 mảnh, mặt 0.45 m2, thành 50 mm x 15.9 m
+  LED 67 cái (149/m2, 5.6/chữ), bước 80, 48 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -705.447 đ
+  vốn Led: 80.400 đ
+  vốn Power: 140.000 đ
+  vốn Work: 821.749 đ
+  vốn tổng 1.568.257 đ
+  bán Theo m² khung bao: 3.375.000 đ | Lãi 1.806.743 đ (54%)
+  bán Theo cm chiều cao chữ: 4.320.000 đ | Lãi 2.751.743 đ (64%)
+  bán Theo chữ: 2.780.000 đ | Lãi 1.211.743 đ (44%)
+  bán Theo giá vốn cộng lãi: 2.241.000 đ | Lãi 672.743 đ (30%)
+  [Warning] Dấu của chữ ở, i, ề quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 860 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Chữ ở hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  tấm mica-sua-3: 2440x1220 15%
+  tấm formex-5: 2440x1220 42%
+
+== pho-600: tính 318 ms, xếp 24.7 s
+  mica-sang-formex 6844x897 mm, 12 chữ, 57 mảnh, mặt 1.80 m2, thành 60 mm x 32.0 m
+  LED 292 cái (162/m2, 24.3/chữ), bước 80, 210 W, nguồn (nguon-12v33a, 1)
+  vốn Sheet: 2.054.000 đ
+  vốn Offcut: -909.683 đ
+  vốn Led: 350.400 đ
+  vốn Power: 350.000 đ
+  vốn Work: 1.508.671 đ
+  vốn tổng 3.856.396 đ
+  bán Theo m² khung bao: 13.500.000 đ | Lãi 9.643.604 đ (71%)
+  bán Theo cm chiều cao chữ: 8.640.000 đ | Lãi 4.783.604 đ (55%)
+  bán Theo chữ: 9.650.000 đ | Lãi 5.793.604 đ (60%)
+  bán Theo giá vốn cộng lãi: 5.510.000 đ | Lãi 1.653.604 đ (30%)
+  [Warning] Dấu huyền của chữ ề có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 880 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm mica-sua-3: 2440x1220 51%, 2440x1220 10%
+  tấm formex-5: 2440x1220 76%, 2440x1220 49%
+
+== pho-inox: tính 140 ms, xếp 28.2 s
+  inox-mat-mica 3422x448 mm, 12 chữ, 72 mảnh, mặt 0.45 m2, thành 50 mm x 16.1 m
+  LED 67 cái (149/m2, 5.6/chữ), bước 80, 48 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.693.120 đ
+  vốn Offcut: -757.070 đ
+  vốn Led: 80.400 đ
+  vốn Power: 140.000 đ
+  vốn Work: 664.366 đ
+  vốn tổng 2.093.938 đ
+  bán Theo m² khung bao: 6.904.000 đ | Lãi 4.810.062 đ (70%)
+  bán Theo cm chiều cao chữ: 6.480.000 đ | Lãi 4.386.062 đ (68%)
+  bán Theo chữ: 3.840.000 đ | Lãi 1.746.062 đ (45%)
+  bán Theo giá vốn cộng lãi: 2.992.000 đ | Lãi 898.062 đ (30%)
+  [Warning] Dấu hỏi của chữ ở có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 370 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Warning] Dấu của chữ i, ề quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 360 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Info] Chữ ở hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  tấm inox-304-0.6: 2000x1000 46%
+  tấm mica-sua-3: 2440x1220 15%
+  tấm formex-5: 2440x1220 15%
+
+== so-200: tính 68 ms, xếp 10.4 s
+  mica-sang-formex 1635x229 mm, 8 chữ, 27 mảnh, mặt 0.14 m2, thành 30 mm x 7.2 m
+  LED 28 cái (206/m2, 3.5/chữ), bước 80, 20 W, nguồn (nguon-12v5a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -918.742 đ
+  vốn Led: 33.600 đ
+  vốn Power: 90.000 đ
+  vốn Work: 425.942 đ
+  vốn tổng 756.470 đ
+  bán Theo m² khung bao: 824.000 đ | Lãi 67.530 đ (8%), dưới mức 30%
+  bán Theo cm chiều cao chữ: 1.680.000 đ | Lãi 923.530 đ (55%)
+  bán Theo chữ: 930.000 đ | Lãi 173.530 đ (19%), dưới mức 30%
+  bán Theo giá vốn cộng lãi: 1.081.000 đ | Lãi 324.530 đ (30%)
+  [Warning] Ký hiệu &, số 6 có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 240 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn.
+  [Info] Ký hiệu /, số 3 hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  tấm mica-sua-3: 2440x1220 5%
+  tấm formex-5: 2440x1220 12%
+
+== so-300: tính 74 ms, xếp 9.9 s
+  mica-sang-formex 2452x344 mm, 8 chữ, 27 mảnh, mặt 0.31 m2, thành 50 mm x 10.8 m
+  LED 55 cái (180/m2, 6.9/chữ), bước 80, 40 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -786.084 đ
+  vốn Led: 66.000 đ
+  vốn Power: 140.000 đ
+  vốn Work: 564.686 đ
+  vốn tổng 1.163.342 đ
+  bán Theo m² khung bao: 1.854.000 đ | Lãi 690.658 đ (37%)
+  bán Theo cm chiều cao chữ: 2.520.000 đ | Lãi 1.356.658 đ (54%)
+  bán Theo chữ: 1.680.000 đ | Lãi 516.658 đ (31%)
+  bán Theo giá vốn cộng lãi: 1.662.000 đ | Lãi 498.658 đ (30%)
+  [Warning] Ký hiệu & có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 330 mm, hoặc dùng module ngắn hơn, hoặc chọn kiểu chữ không đèn.
+  tấm mica-sua-3: 2440x1220 10%
+  tấm formex-5: 2440x1220 28%
+
+== so-600: tính 181 ms, xếp 11.3 s
+  mica-sang-formex 4905x687 mm, 8 chữ, 31 mảnh, mặt 1.22 m2, thành 60 mm x 21.7 m
+  LED 214 cái (175/m2, 26.8/chữ), bước 80, 154 W, nguồn (nguon-12v20a, 1)+(nguon-12v5a, 1)
+  vốn Sheet: 1.162.000 đ
+  vốn Offcut: -326.424 đ
+  vốn Led: 256.800 đ
+  vốn Power: 310.000 đ
+  vốn Work: 1.034.679 đ
+  vốn tổng 2.802.613 đ
+  bán Theo m² khung bao: 7.415.000 đ | Lãi 4.612.387 đ (62%)
+  bán Theo cm chiều cao chữ: 5.040.000 đ | Lãi 2.237.387 đ (44%)
+  bán Theo chữ: 5.735.000 đ | Lãi 2.932.387 đ (51%)
+  bán Theo giá vốn cộng lãi: 4.004.000 đ | Lãi 1.201.387 đ (30%)
+  [Info] Ký hiệu & hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm mica-sua-3: 2440x1220 41%
+  tấm formex-5: 2440x1220 69%, 2440x1220 16%
+
+== so-inox: tính 94 ms, xếp 19.9 s
+  inox-mat-mica 2452x344 mm, 8 chữ, 38 mảnh, mặt 0.31 m2, thành 50 mm x 10.9 m
+  LED 54 cái (177/m2, 6.8/chữ), bước 80, 39 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 1.693.120 đ
+  vốn Offcut: -1.043.904 đ
+  vốn Led: 64.800 đ
+  vốn Power: 140.000 đ
+  vốn Work: 457.856 đ
+  vốn tổng 1.508.653 đ
+  bán Theo m² khung bao: 3.792.000 đ | Lãi 2.283.347 đ (60%)
+  bán Theo cm chiều cao chữ: 3.780.000 đ | Lãi 2.271.347 đ (60%)
+  bán Theo chữ: 2.240.000 đ | Lãi 731.347 đ (33%)
+  bán Theo giá vốn cộng lãi: 2.156.000 đ | Lãi 647.347 đ (30%)
+  tấm inox-304-0.6: 2000x1000 31%
+  tấm mica-sua-3: 2440x1220 10%
+  tấm formex-5: 2440x1220 10%
+
+== LiberationSans-Bold-nhom: tính 152 ms, xếp 20.6 s
+  mica-sang-nhom 4410x469 mm, 14 chữ, 36 mảnh, mặt 0.59 m2, thành 50 mm x 23.4 m
+  LED 116 cái (197/m2, 8.3/chữ), bước 80, 84 W, nguồn (nguon-12v20a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -656.606 đ
+  vốn Return: 421.429 đ
+  vốn Led: 139.200 đ
+  vốn Power: 220.000 đ
+  vốn Work: 887.090 đ
+  vốn tổng 2.343.830 đ
+  bán Theo m² khung bao: 5.373.000 đ | Lãi 3.029.170 đ (56%)
+  bán Theo cm chiều cao chữ: 5.880.000 đ | Lãi 3.536.170 đ (60%)
+  bán Theo chữ: 3.846.000 đ | Lãi 1.502.170 đ (39%)
+  bán Theo giá vốn cộng lãi: 3.349.000 đ | Lãi 1.005.170 đ (30%)
+  [Warning] Mũ của chữ Ệ có chỗ module 75 × 12 mm không vào được, sẽ tối hơn chỗ khác. Chữ phải cao từ 320 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Warning] Dấu nặng của chữ Ệ rộng 44.1 mm nhưng module 75 × 12 mm không nằm lọt. Chữ phải cao từ 380 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Warning] Chữ M có khe chỉ rộng 1.3 mm, dao 3 mm không lọt. Cắt bằng laser, hoặc chữ phải cao từ 700 mm.
+  [Info] Chữ À, K, Ả hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm mica-sua-3: 2440x1220 19%
+  tấm formex-5: 2440x1220 19%
+
+== LiberationSans-Bold-formex: tính 153 ms, xếp 17.4 s
+  mica-sang-formex 4410x469 mm, 14 chữ, 61 mảnh, mặt 0.59 m2, thành 50 mm x 23.3 m
+  LED 113 cái (192/m2, 8.1/chữ), bước 80, 81 W, nguồn (nguon-12v20a, 1)
+  vốn Sheet: 1.027.000 đ
+  vốn Offcut: -585.619 đ
+  vốn Led: 135.600 đ
+  vốn Power: 220.000 đ
+  vốn Work: 1.129.568 đ
+  vốn tổng 2.215.531 đ
+  bán Theo m² khung bao: 4.547.000 đ | Lãi 2.331.469 đ (51%)
+  bán Theo cm chiều cao chữ: 5.040.000 đ | Lãi 2.824.469 đ (56%)
+  bán Theo chữ: 3.300.000 đ | Lãi 1.084.469 đ (33%)
+  bán Theo giá vốn cộng lãi: 3.166.000 đ | Lãi 950.469 đ (30%)
+  [Warning] Dấu của chữ Ệ, À, Ả quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 430 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  [Warning] Chữ M có khe chỉ rộng 1.3 mm, dao 3 mm không lọt. Cắt bằng laser, hoặc chữ phải cao từ 700 mm.
+  [Info] Chữ K hẹp, có module LED nằm cách thành dưới 8 mm. Dán đúng theo dấu khắc trên đáy.
+  [Info] Biển dài hơn 4 m: cấp điện từ cả hai đầu để LED không tối dần.
+  tấm mica-sua-3: 2440x1220 20%
+  tấm formex-5: 2440x1220 59%
+
+== hai-bien: tính 111 ms, xếp 42.4 s
+  mica-sang-formex 1640x982 mm, 7 chữ, 32 mảnh, mặt 0.53 m2, thành 60 mm x 13.2 m
+  LED 88 cái (165/m2, 12.6/chữ), bước 80, 63 W, nguồn (nguon-12v10a, 1)
+  vốn Sheet: 2.463.000 đ
+  vốn Offcut: -931.777 đ
+  vốn Led: 105.600 đ
+  vốn Power: 140.000 đ
+  vốn Work: 699.011 đ
+  vốn tổng 2.847.209 đ
+  bán Theo m² khung bao: 5.702.000 đ | Lãi 2.854.791 đ (50%)
+  bán Theo cm chiều cao chữ: 5.160.000 đ | Lãi 2.312.791 đ (45%)
+  bán Theo chữ: 4.200.000 đ | Lãi 1.352.791 đ (32%)
+  bán Theo giá vốn cộng lãi: 4.068.000 đ | Lãi 1.220.791 đ (30%)
+  [Warning] Dấu của chữ À, Ê quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 520 mm, hoặc dùng module ngắn hơn, hoặc cắt dấu đặc không đèn.
+  mica-formex 1207x94 mm, 15 chữ, 38 mảnh, mặt 0.04 m2, thành 0 mm x 0.0 m
+  vốn Sheet: 953.000 đ
+  vốn Offcut: -897.172 đ
+  vốn Work: 629.605 đ
+  vốn tổng 788.248 đ
+  bán Theo m² khung bao: 108.000 đ | Lỗ 572.248 đ
+  bán Theo cm chiều cao chữ: 816.000 đ | Lãi 843.752 đ (52%)
+  bán Theo giá vốn cộng lãi: 564.000 đ | Lãi 339.752 đ (30%)
+  tấm mica-sua-3: 2440x1220 18%
+  tấm formex-5: 2440x1220 45%
+  tấm alu-3: 3000x1500 80%
+  tấm mica-mau-2: 2440x1220 3%
+  tấm formex-10: 2440x1220 3%
+  đơn [Info] Biển A: Tấm nền lấy hết khổ tấm, không còn mép để chừa. Đo tấm thật trước khi cắt.
