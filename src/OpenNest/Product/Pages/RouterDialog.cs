@@ -1,10 +1,9 @@
 #nullable enable
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
-using OpenNest.Product.Pages.Signs.Widgets;
 using VietnamNest.Shop.Cutting.Export;
 
-namespace OpenNest.Product.Pages.Signs.Dialogs;
+namespace OpenNest.Product.Pages;
 
 /// <summary>Bit, depth and speed for a G-code file. Z0 has no default: a wrong guess cuts the table.</summary>
 internal sealed class RouterDialog : ShopDialog

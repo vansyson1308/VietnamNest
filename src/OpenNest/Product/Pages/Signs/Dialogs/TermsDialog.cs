@@ -1,10 +1,8 @@
 #nullable enable
 using System;
-using System.Globalization;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using OpenNest.Product.Pages.Signs.Model;
-using OpenNest.Product.Pages.Signs.Widgets;
 
 namespace OpenNest.Product.Pages.Signs.Dialogs;
 
@@ -22,7 +20,7 @@ internal sealed class TermsDialog : ShopDialog
     {
         discount.Value = input.DiscountPercent > 0 ? input.DiscountPercent : null;
         vat.SelectedIndex = System.Math.Max(0, Array.IndexOf(Rates, input.VatPercent));
-        due.Fill(input.DueOn?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "");
+        due.Fill(DayText.Format(input.DueOn));
         notes.Fill(input.Notes);
         notes.Input.ScrollBars = ScrollBars.None;
         SetContent(Ui.Stack(Theme.Space, Ui.Field("Giảm giá cho khách", discount), Ui.Field("VAT", vat),

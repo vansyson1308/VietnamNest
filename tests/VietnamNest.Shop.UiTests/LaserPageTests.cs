@@ -56,7 +56,8 @@ public sealed class LaserPageTests
         Assert.Equal(desk.View.Quote.TotalVnd, shop.Session.Orders.Load(desk.Order!.Number).Quote.TotalVnd);
         Assert.Contains(VietnameseMoney.Format(desk.View.Quote.TotalVnd), page.MessageText());
 
-        page.ExportTo(work.Folder("cắt"), shop.Session.DefaultMachines(desk.Layout!, desk.Order.Number), true);
+        _ = page.WriteCutFiles(new CutFileRequest(
+            shop.Session.DefaultMachines(desk.Layout!, desk.Order.Number), work.Folder("cắt"), WithTicket: true));
         WindowThread.WaitUntil(() => desk.Order.Status == OrderStatus.InProduction);
         Assert.NotEmpty(Directory.GetFiles(work.Folder("cắt"), "*.dxf"));
 
@@ -167,10 +168,57 @@ public sealed class LaserPageTests
         bench.Page.LayOut();
         WindowThread.WaitUntil(() => bench.Page.Desk.Layout is not null, 120);
 
-        using var export = new ExportDialog(shop.Session, bench.Page.Desk.Layout!, "BG-2701-001", @"D:\Cat");
+        using var export = new ExportDialog(shop.Session, bench.Page.Desk.Layout!, "BG-2701-001", @"D:\Cat",
+            offersTicket: true, _ => throw new InvalidOperationException());
         Look(export, "laser-dialog-export");
-        using var extra = new ExtraDialog();
+        using var extra = new ExtraDialog("Thêm việc khác", ["Chấn", "Sơn tĩnh điện", "Vận chuyển"]);
         Look(extra, "laser-dialog-extra");
+    });
+
+    [Fact]
+    public void Export_Dialog_Asks_Before_Writing_Over_Files() => WindowThread.Run(() =>
+    {
+        using var shop = new TestShop();
+        using var work = new TestFiles();
+        using var bench = new Bench(shop);
+        var (page, desk) = (bench.Page, bench.Page.Desk);
+        page.AddFiles([work.Copy(Flange)]);
+        bench.WaitForFiles(1);
+        desk.ConfirmGuesses();
+        page.LayOut();
+        WindowThread.WaitUntil(() => desk.Layout is not null, 120);
+        page.Save();
+
+        Assert.Empty(Export(answer: DialogResult.OK));
+        Assert.NotEmpty(Directory.GetFiles(work.Folder("cắt"), "*.dxf"));
+        Assert.NotEmpty(Directory.GetFiles(work.Folder("cắt"), "*.pdf"));
+        Assert.Equal(OrderStatus.InProduction, desk.Order!.Status);
+
+        foreach (var file in Directory.GetFiles(work.Folder("cắt"), "*.dxf"))
+            File.WriteAllText(file, "old");
+        Assert.Single(Export(answer: DialogResult.Cancel));
+        Assert.Equal("old", File.ReadAllText(Directory.GetFiles(work.Folder("cắt"), "*.dxf")[0]));
+        Assert.Single(Export(answer: DialogResult.OK));
+        Assert.NotEqual("old", File.ReadAllText(Directory.GetFiles(work.Folder("cắt"), "*.dxf")[0]));
+
+        // Presses "Xuất file" once and returns what was asked.
+        List<string> Export(DialogResult answer)
+        {
+            var asked = new List<string>();
+            Ui.Answer = question =>
+            {
+                asked.Add(question);
+                return answer;
+            };
+            using var dialog = new ExportDialog(shop.Session, desk.Layout!, desk.Order!.Number,
+                work.Folder("cắt"), offersTicket: true, page.WriteCutFiles);
+            dialog.Show();
+            var write = dialog.Find<ShopButton>("Xuất file");
+            write.PerformClick();
+            WindowThread.WaitUntil(() => write.Enabled);
+            Look(dialog, $"laser-dialog-export-{(write.Text == "Xong" ? "done" : "kept")}");
+            return asked;
+        }
     });
 
     private static void Look(Form dialog, string name)
@@ -196,7 +244,6 @@ public sealed class LaserPageTests
             stage = new Stage(shell, Stage.SmallScreen);
             shell.GoTo(PageId.Laser);
             Page = (LaserPage)shell.CurrentPage!;
-            Page.ExportShown = (_, _) => { };
             Launcher.Start = Opened.Add;
             WindowThread.Settle();
         }

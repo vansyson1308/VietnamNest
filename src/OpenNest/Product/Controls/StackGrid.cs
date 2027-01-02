@@ -1,7 +1,7 @@
 #nullable enable
 using System.Windows.Forms;
 
-namespace OpenNest.Product.Pages.Signs.Widgets;
+namespace OpenNest.Product.Controls;
 
 /// <summary>A group of fields one under another. As high as what is visible in it.</summary>
 internal abstract class StackGrid : TableLayoutPanel
