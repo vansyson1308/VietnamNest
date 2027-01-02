@@ -8,6 +8,9 @@ internal static class LitPiece
     private const double LargestScale = 20;
     private const double CloseEnough = 1.05;
 
+    // Nobody makes a letter taller than this because one corner of it is dark.
+    private const double TallestAdvisedMm = 3000;
+
     // "From this height up" is tried at heights this much larger too.
     private static readonly double[] HeightsTried = [1, 1.05, 1.1, 1.2, 1.35, 1.5, 1.75];
 
@@ -25,11 +28,13 @@ internal static class LitPiece
         if (!isLitNow)
             tooSmall = Math.Max(1, tooSmall);
         var works = isLitNow ? 1 : 1.1 * tooSmall;
+        if (IsTooLarge(works))
+            return isLitNow ? height : null;
         while (!IsLit(works))
         {
             (tooSmall, works) = (works, works * 1.25);
-            if (works > LargestScale)
-                return null;
+            if (IsTooLarge(works))
+                return isLitNow ? height : null;
         }
         while (works / tooSmall > CloseEnough)
         {
@@ -40,6 +45,8 @@ internal static class LitPiece
                 tooSmall = middle;
         }
         return RoundUp(works);
+
+        bool IsTooLarge(double scale) => scale > LargestScale || scale * height > TallestAdvisedMm;
 
         bool IsLit(double scale) => ModulePlacer.Place(map, fitAt(scale).Shrink(scale)).DarkPoints.Count == 0;
 
@@ -67,7 +74,7 @@ internal static class LitPiece
     public static double? LitFrom(double height, double first, Func<double, ModuleFit> fitAt,
         Func<double, StrokeMap> mapAt)
     {
-        for (var from = first; from < 3 * first;)
+        for (var from = first; from < 3 * first && from <= TallestAdvisedMm;)
         {
             var dark = HeightsTried.Select(factor => Math.Ceiling(from * factor / 10 - 1e-6) * 10)
                 .FirstOrDefault(tried => !IsLitAt(tried / height, fitAt, mapAt));
