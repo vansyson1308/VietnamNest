@@ -20,6 +20,19 @@ public class SheetNesterTests
     }
 
     [Fact]
+    public void Outline_OfAFloralShapeStaysSmall()
+    {
+        // A gear of 60 round teeth: thousands of points that no search needs.
+        var teeth = Enumerable.Range(0, 60).Select(i => i * Math.PI / 30)
+            .Select(at => Region.Circle(200 * Math.Cos(at), 200 * Math.Sin(at), 9));
+        var shape = Region.UnionAll([Region.Circle(0, 0, 200), .. teeth]);
+        var outline = NestOutline.For(shape, 100);
+        Assert.True(shape.Subtract(outline).Area < 0.01);
+        Assert.True(outline.Subtract(shape.Offset(NestOutline.CoarseGrowth + 0.001)).Area < 0.01);
+        Assert.InRange(outline.Paths.Sum(path => path.Count), 60, shape.Paths.Sum(path => path.Count) / 4);
+    }
+
+    [Fact]
     public void Gap_MeasuresBetweenPiecesAndInsideHoles()
     {
         var ring = LetterO(100, 30);
