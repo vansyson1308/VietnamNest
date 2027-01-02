@@ -8,6 +8,8 @@ namespace VietnamNest.Shop.Documents;
 internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList<SignBuild> signs)
 {
     private const double TotalsWidth = 92;
+    private const double MostClosing = 150;
+    private const double GapAboveSignatures = 5;
 
     public void Draw(PrintJob job)
     {
@@ -17,8 +19,13 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
         DrawPictures(flow);
         DrawLines(flow);
         DrawTotals(flow);
+
+        // Nobody signs an empty page: the terms go along when the signatures have to.
+        var closing = ClosingHeight(flow.Width);
+        if (closing < MostClosing)
+            flow.Need(closing);
         DrawTerms(flow);
-        flow.Gap(5);
+        flow.Gap(GapAboveSignatures);
         flow.Signatures("KHÁCH HÀNG", "ĐẠI DIỆN XƯỞNG");
         flow.Finish("Báo giá không thay hóa đơn GTGT.");
     }
@@ -101,7 +108,8 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
             rows.Add(($"VAT {percent}%", quote.VatVnd));
         }
         // The total, its words and the remarks on it stay on one page.
-        flow.Need(rows.Count * 5.5 + 30);
+        var signatures = HasTerms ? 0 : ClosingHeight(flow.Width);
+        flow.Need(rows.Count * 5.5 + 30 + signatures);
         flow.Gap(1.5);
         var left = flow.Right - TotalsWidth;
         foreach (var (label, amount) in rows)
@@ -133,6 +141,16 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
         flow.Page.TextAt(VietnameseMoney.Format(order.Quote.TotalVnd), flow.Right - 1.6, flow.Y + height / 2, style,
             TextAnchor.Right);
         flow.Gap(height + 3);
+    }
+
+    private bool HasTerms => !string.IsNullOrWhiteSpace(shop.QuoteTerms + shop.PaymentNote);
+
+    private double ClosingHeight(double width)
+    {
+        const double headingAndGap = 10;
+        var notes = new[] { shop.QuoteTerms, shop.PaymentNote }.Where(text => !string.IsNullOrWhiteSpace(text))
+            .Sum(text => headingAndGap + PrintText.Wrap(text, TextStyle.Body, width).Count * TextStyle.Body.LineMm);
+        return notes + GapAboveSignatures + PaperFlow.SignaturesHeight;
     }
 
     private void DrawTerms(PaperFlow flow)

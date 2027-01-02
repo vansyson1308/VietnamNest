@@ -1,5 +1,6 @@
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;
+using VietnamNest.Shop.Shapes;
 
 namespace VietnamNest.Shop.Documents;
 
@@ -43,8 +44,10 @@ internal sealed class OffcutLabels(IReadOnlyList<Offcut> items, PriceBook prices
         var isRectangle = item.Shape.Area > 0.999 * item.Shape.Width * item.Shape.Height;
         var details = new[]
         {
-            isRectangle ? "" : "Không vuông, xem hình",
-            OrderText.Labeled("Kệ", item.Shelf),
+            isRectangle ? "" : ShapeNote(item.Shape),
+            item.Shelf.TrimStart().StartsWith("kệ", StringComparison.CurrentCultureIgnoreCase)
+                ? item.Shelf
+                : OrderText.Labeled("Kệ", item.Shelf),
             OrderText.Labeled("Dư từ đơn", item.FromOrder ?? ""),
             OrderText.Labeled("Nhập kho", OrderText.Date(item.CreatedAt)),
         };
@@ -52,6 +55,26 @@ internal sealed class OffcutLabels(IReadOnlyList<Offcut> items, PriceBook prices
             y = DrawLine(page, detail, box, y, textWidth, TextStyle.Body);
         var room = new Box(box.Right - PictureSize, box.Bottom - PictureSize + 2, PictureSize, PictureSize - 2);
         page.Shape(item.Shape, Placement.Fit(Bounds.Of(item.Shape), room), Ink.Tint, Ink.Text, 0.3);
+    }
+
+    /// <summary>An L is given by the corner it lacks, which a worker can check with a tape.</summary>
+    private static string ShapeNote(Region shape)
+    {
+        var bounds = shape.Width * shape.Height;
+        if (shape.Paths is not [{ Count: 6 } corners])
+            return "Không vuông, xem hình";
+        var inner = corners.FirstOrDefault(corner => corner.x > shape.MinX + 0.5 && corner.x < shape.MaxX - 0.5
+            && corner.y > shape.MinY + 0.5 && corner.y < shape.MaxY - 0.5);
+        var missing = bounds - shape.Area;
+        foreach (var width in new[] { inner.x - shape.MinX, shape.MaxX - inner.x })
+        {
+            foreach (var height in new[] { inner.y - shape.MinY, shape.MaxY - inner.y })
+            {
+                if (Math.Abs(width * height - missing) < 0.001 * bounds)
+                    return $"Khuyết góc {OrderText.Size(width, height)}";
+            }
+        }
+        return "Không vuông, xem hình";
     }
 
     private static double DrawLine(PrintPage page, string text, Box box, double top, double width, TextStyle style)

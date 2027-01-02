@@ -50,6 +50,8 @@ internal sealed class PaperFlow
 
     public void Gap(double height) => Y += height;
 
+    public const double SignaturesHeight = 34;
+
     /// <summary>A heading that stays with what follows it.</summary>
     public void Heading(string text, double roomBelow = 20)
     {
@@ -84,7 +86,7 @@ internal sealed class PaperFlow
     /// <summary>Empty boxes to sign in, kept together on one page.</summary>
     public void Signatures(params string[] people)
     {
-        const double height = 34;
+        const double height = SignaturesHeight;
         Need(height);
         var width = Width / people.Length;
         for (var i = 0; i < people.Length; i++)

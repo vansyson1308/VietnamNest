@@ -315,7 +315,24 @@ public class PrintedPapersTests
             Assert.Contains(pages[0].Texts, text => text.Text == $"T-{i:000}");
         Assert.Contains("820 × 410 mm", pages[0].AllText);
         Assert.Contains("Mica trắng sữa 3 mm", pages[0].AllText);
-        Assert.Contains("Không vuông, xem hình", pages[1].AllText);
+        // 900 x 600 over all, 200 high on the right and 300 wide on the left.
+        Assert.Contains("Khuyết góc 600 × 400 mm", pages[1].AllText);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WriteQuote_NeverLeavesTheSignaturesAloneOnAPage(bool hasTerms)
+    {
+        var shop = hasTerms ? Workshop : Workshop with { QuoteTerms = "", PaymentNote = "" };
+        for (var count = 18; count < 34; count++)
+        {
+            var order = WithLines(Enumerable.Range(1, count)
+                .Select(i => new QuoteLine { Description = $"Hạng mục {i}", UnitPriceVnd = 1000 }).ToArray());
+            var last = Print(file => ShopDocuments.WriteQuote(order, shop, [], file))[^1].AllText;
+            Assert.Contains("ĐẠI DIỆN XƯỞNG", last);
+            Assert.Contains(hasTerms ? "Điều kiện" : "TỔNG CỘNG", last);
+        }
     }
 
     private static void AssertInsideMargins(PdfProbe page)
