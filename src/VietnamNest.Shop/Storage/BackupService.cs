@@ -39,6 +39,7 @@ public sealed class BackupService(ShopFolder folder)
                 var safety = Path.Combine(folder.SafetyBackups,
                     $"truoc-khoi-phuc-{folder.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..6]}.zip");
                 Pack(safety);
+                GoOnCounting(incoming);
                 Swap(incoming, outgoing);
                 return safety;
             }
@@ -53,6 +54,16 @@ public sealed class BackupService(ShopFolder folder)
                 TryDeleteFolder(work);
             }
         }
+    }
+
+    /// <summary>
+    /// Papers and labels given out since the backup carry numbers that must not be given out a second time, so the
+    /// counters never go back with the data.
+    /// </summary>
+    private void GoOnCounting(string incoming)
+    {
+        OrderStore.KeepCounting(folder.Orders, Path.Combine(incoming, ShopFolder.OrdersName));
+        OffcutStore.KeepCounting(folder.OffcutFile, Path.Combine(incoming, Path.GetFileName(folder.OffcutFile)));
     }
 
     private BackupInfo Pack(string zipPath)

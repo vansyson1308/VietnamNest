@@ -31,8 +31,15 @@ internal sealed class OrderDesk(ShopSession session)
         }
         if (to == OrderStatus.Cancelled)
             session.Offcuts.ReleaseAll(number);
-        return order.Status == to ? order : session.Orders.Save(order with { Status = to });
+        if (order.Status == to)
+            return order;
+        return order.Status == OrderStatus.Cancelled && IsBeforeCut(to)
+            ? session.TakeUpAgain(order with { Status = to })
+            : session.Orders.Save(order with { Status = to });
     }
+
+    /// <summary>True when an order lost its sheets because its leftovers went to another one.</summary>
+    public static bool LostItsSheets(Order before, Order after) => HasSheets(before) && !HasSheets(after);
 
     /// <summary>What to ask before the change, or null when it changes nothing but the status.</summary>
     public string? QuestionFor(Order order, OrderStatus to)
@@ -76,7 +83,14 @@ internal sealed class OrderDesk(ShopSession session)
         return order.Laser?.Items.FirstOrDefault()?.Shape ?? Region.Empty;
     }
 
-    public void BringBack(string number) => session.Orders.BringBack(number);
+    /// <summary>Puts a removed order back on the list and holds its leftovers again.</summary>
+    public void BringBack(string number)
+    {
+        session.Orders.BringBack(number);
+        var order = session.Orders.Load(number);
+        if (IsBeforeCut(order.Status) && HasSheets(order) && !IsOnRecord(number))
+            session.TakeUpAgain(order);
+    }
 
     private bool IsOnRecord(string number) =>
         session.Offcuts.Load().Value.Cuts.Any(cut => cut.OrderNumber == number);

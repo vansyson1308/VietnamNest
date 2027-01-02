@@ -71,6 +71,19 @@ public sealed partial class OrderStore
         }
     }
 
+    /// <summary>
+    /// Puts back an order exactly as it was before <paramref name="saved"/>, unless someone changed it since. Whoever
+    /// holds <paramref name="before"/> can then go on with it.
+    /// </summary>
+    internal void TakeBack(Order saved, Order before)
+    {
+        using (folder.Lock())
+        {
+            if (Load(saved.Number).ChangedAt == saved.ChangedAt)
+                ShopJson.Write(PathOf(before.Number), before);
+        }
+    }
+
     public Order Load(string number) => Read(PathOf(number));
 
     /// <summary>Goes back to the version before a broken file. The broken file stays, under another name.</summary>
@@ -161,6 +174,16 @@ public sealed partial class OrderStore
         var next = Math.Max(counters.Last.GetValueOrDefault(month), HighestOnDisk(month)) + 1;
         ShopJson.Write(path, new Counters(new Dictionary<string, int>(counters.Last) { [month] = next }));
         return $"BG-{month}-{next:000}";
+    }
+
+    /// <summary>Carries the numbers given out over to a folder of orders that is about to replace this one.</summary>
+    internal static void KeepCounting(string current, string replacement)
+    {
+        var merged = new Dictionary<string, int>(ReadCounters(Path.Combine(replacement, CounterName)).Last);
+        foreach (var (month, last) in ReadCounters(Path.Combine(current, CounterName)).Last)
+            merged[month] = Math.Max(last, merged.GetValueOrDefault(month));
+        if (merged.Count > 0)
+            ShopJson.Write(Path.Combine(replacement, CounterName), new Counters(merged), keepBackup: false);
     }
 
     private static Counters ReadCounters(string path)

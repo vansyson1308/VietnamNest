@@ -234,9 +234,9 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
             return order!;
         var wasCut = order?.Status is OrderStatus.Cut or OrderStatus.Delivered;
         if (order is null || wasCut && !order.Signs.SequenceEqual(input.Specs))
-            order = session.Orders.Create(FillIn(new Order { Id = "", Number = "" }, input));
+            order = session.SaveOrder(FillIn(new Order { Id = "", Number = "" }, input));
         else
-            order = session.Orders.Save(FillIn(order, input));
+            order = session.SaveOrder(FillIn(order, input));
         saved = new SavedJob(order, input);
         isPrinted = false;
         Changed?.Invoke();
@@ -252,6 +252,8 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
 
     public ExportResult Export(IReadOnlyList<MachineChoice> machines, string folder, bool overwrite)
     {
+        if (Order is { } saving)
+            session.CheckOffcuts(saving);
         var result = session.ExportCutting(Layout!, machines, folder, overwrite);
         if (!result.Succeeded)
             return result;
@@ -456,5 +458,9 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
         Quote = Quote,
         UsesSamplePrices = ShowsSavedQuote ? order.UsesSamplePrices : session.Prices.IsSample,
         CutPlans = Layout?.Plans ?? [],
+
+        // Files sent to the machine no longer match, so they have to be made again.
+        Status = order.Status == OrderStatus.InProduction && order.CutPlans.Count > 0
+            && (Layout is null || HasNewLayout(order)) ? OrderStatus.Accepted : order.Status,
     };
 }

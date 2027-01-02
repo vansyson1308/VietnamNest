@@ -178,6 +178,49 @@ public sealed class ShopSession
     }
 
     /// <summary>
+    /// Saves an order, under a new number when it has none, and keeps the leftovers on its sheets aside for it, so
+    /// that no other order plans on them.
+    /// </summary>
+    /// <exception cref="ShopDataException">
+    /// The order was changed in another window, or another order took one of the leftovers; nothing is saved then.
+    /// </exception>
+    public Order SaveOrder(Order order)
+    {
+        // What a cut order used has left the shelf for good.
+        if (order.Status is OrderStatus.Cut or OrderStatus.Delivered or OrderStatus.Cancelled)
+            return order.Number.Length == 0 ? Orders.Create(order) : Orders.Save(order);
+        var wanted = OffcutsOf(order);
+        Offcuts.RequireAvailable(wanted, order.Number.Length > 0 ? order.Number : null);
+        var saved = order.Number.Length == 0 ? Orders.Create(order) : Orders.Save(order);
+        Offcuts.HoldOnly(wanted, saved.Number);
+        return saved;
+    }
+
+    /// <summary>Call before cutting files are made: a leftover may have been let go or used since.</summary>
+    /// <exception cref="ShopDataException">A leftover on the order's sheets is not there for it any more.</exception>
+    public void CheckOffcuts(Order order) => Offcuts.RequireAvailable(OffcutsOf(order), order.Number);
+
+    /// <summary>
+    /// Takes up an order that was cancelled or removed. Its leftovers are held again; when another order has
+    /// taken one meanwhile, the sheets are dropped and have to be laid out anew.
+    /// </summary>
+    public Order TakeUpAgain(Order order)
+    {
+        try
+        {
+            return SaveOrder(order);
+        }
+        catch (ShopDataException error) when (error.Fault == DataFault.Conflict && OffcutsOf(order).Count > 0
+            && !Offcuts.AreAvailable(OffcutsOf(order), order.Number))
+        {
+            return SaveOrder(order with { CutPlans = [] });
+        }
+    }
+
+    private static List<string> OffcutsOf(Order order) => order.CutPlans.SelectMany(plan => plan.Sheets)
+        .Select(sheet => sheet.Stock.OffcutId).OfType<string>().Distinct().ToList();
+
+    /// <summary>
     /// Records that the sheets were cut: leftovers used leave the shelf, those kept go on it, and the order
     /// becomes <see cref="OrderStatus.Cut"/>. Returns the order as saved.
     /// </summary>
@@ -204,7 +247,7 @@ public sealed class ShopSession
         }
         catch
         {
-            Orders.Save(before with { ChangedAt = saved.ChangedAt });
+            Orders.TakeBack(saved, before);
             throw;
         }
     }
@@ -242,7 +285,8 @@ public sealed class ShopSession
         var drafts = signs.Select((sign, i) => ToDraft(sign, IsEmpty(sign)
             ? Unpriced
             : SignPricer.Estimate(sign.Build, signPlans, book, customer.Kind, shares[i]))).ToList();
-        var priced = laser is null ? null : LaserPricer.Estimate(laser, laserPlans, book);
+        var priced = laser is null ? null : LaserPricer.Estimate(laser, laserPlans, book,
+            CutFrom(laserPlans, leftovers));
         return new JobLayout
         {
             Plans = plans,
@@ -252,6 +296,10 @@ public sealed class ShopSession
             Notices = NoticeDigest.Of([.. Unplaced(plans), .. EdgeToEdge(plans), .. priced?.Notices ?? []]),
         };
     }
+
+    private static List<OffcutProposal> CutFrom(IReadOnlyList<CutPlan> plans, List<OffcutProposal> leftovers) =>
+        leftovers.Where(piece => plans.Any(plan => plan.MaterialId == piece.MaterialId
+            && plan.Sheets.Any(sheet => sheet.Number == piece.SheetNumber))).ToList();
 
     private static List<CutPlan> Only(IReadOnlyList<CutPlan> plans, bool isLaser) => plans.Select(plan => plan with
     {

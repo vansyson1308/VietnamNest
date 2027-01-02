@@ -12,7 +12,7 @@ internal sealed class LaserDeskBuilder(LaserDesk desk, PriceBook prices)
 
     public LaserDeskView Build()
     {
-        var estimate = LaserPricer.Estimate(job, desk.Layout?.Plans ?? [], prices);
+        var estimate = LaserPricer.Estimate(job, desk.Layout?.Plans ?? [], prices, desk.KeptOffcuts);
         var rows = Rows(estimate);
         var (next, hint, can) = Next(rows, estimate);
         var counted = rows.Where(row => row.Row is not null).ToList();
@@ -39,7 +39,8 @@ internal sealed class LaserDeskBuilder(LaserDesk desk, PriceBook prices)
     private Quote Price(LaserEstimate estimate)
     {
         var quote = QuoteBuilder.ForLaser(estimate, draft.Extras, prices);
-        return draft.DiscountPercent is { } percent ? quote with { DiscountPercent = percent } : quote;
+        return draft.DiscountPercent is { } percent ? quote with { DiscountPercent = percent, DiscountedVnd = null }
+            : quote;
     }
 
     private List<LaserRowView> Rows(LaserEstimate estimate)

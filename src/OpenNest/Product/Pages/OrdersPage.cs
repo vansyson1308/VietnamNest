@@ -261,7 +261,9 @@ internal sealed class OrdersPage : ShopPage
             }
             work.Start(() => desk.ChangeStatus(order.Number, to), changed =>
             {
-                Host.Toast($"Đơn {changed.Number}: {StatusText.Of(changed.Status)}");
+                Host.Toast(OrderDesk.LostItsSheets(order, changed)
+                    ? $"Đơn {changed.Number}: tấm thừa của đơn đã sang đơn khác, mở đơn và xếp tấm lại."
+                    : $"Đơn {changed.Number}: {StatusText.Of(changed.Status)}");
                 Refill();
             }, error =>
             {

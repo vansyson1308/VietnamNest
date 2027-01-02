@@ -84,7 +84,11 @@ internal sealed partial class LaserPage
     {
         var layout = desk.Layout!;
         var order = desk.Order!;
-        var result = await Task.Run(() => Session.ExportCutting(layout, machines, folder, overwrite: false));
+        var result = await Task.Run(() =>
+        {
+            Session.CheckOffcuts(order);
+            return Session.ExportCutting(layout, machines, folder, overwrite: false);
+        });
         if (result.ExistingFiles.Count > 0)
         {
             if (!Ui.Ask(this, string.Join("\n", result.Notices.Select(notice => notice.Text)), "Ghi đè"))
