@@ -17,9 +17,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import customer_files  # noqa: E402
+import english  # noqa: E402
 from screen import AppUnderTest, DriveError, close_readers, set_scale, set_screen  # noqa: E402
 
 SCENARIOS = {}
+ENGLISH = english.english_words()
 MAIN = r"^VietnamNest$"
 
 
@@ -278,11 +280,11 @@ def hai_cua_so(stage):
 
 @scenario
 def nang_cao(stage):
-    """The original nesting window: opened from the shop, a part nested, written for a shop's machine."""
+    """The original nesting window: opened from the shop, parts nested, written for a shop's machine."""
     files = customer_files.write(stage.home / "khach gui")
     app = stage.start()
     app.click("Xếp tấm nâng cao")
-    app.window(r"^VietnamNest - \[", timeout=40)
+    app.wait("mở cửa sổ xếp", lambda: app.has("Tệp", "MenuItem"), timeout=40)
     app.shot("1-mo", settle=2)
     dump(app)
     for menu in ("Tệp", "Sửa", "Xem", "Công cụ", "Bản xếp", "Tấm", "Cửa sổ", "Trợ giúp"):
@@ -290,8 +292,49 @@ def nang_cao(stage):
             app.click(item)
             app.shot(f"2-menu-{len(app.texts)}", settle=0.3)
             app.keys("{ESC}{ESC}")
-    app.close()
-    stage.note(f"thư mục cài đặt: {sorted(path.name for path in app.settings.iterdir())}, file khách {files.name}")
+    if not app.has("Nhập bản vẽ"):
+        app.click("Mới")
+        time.sleep(1)
+    app.click("Bản xếp", "MenuItem")
+    app.click("Nhập bản vẽ", "MenuItem")
+    app.choose_files("^(Open|Mở)$", [files / "ban ma thep 5mm x12.dxf", files / "gan tang cung thep 5mm x8.dxf"])
+    app.find("Nhận", timeout=30)
+    app.shot("3-nhap-ban-ve", settle=1.5)
+    app.click("Nhận")
+    app.shot("4-da-nhap", settle=1)
+    app.click("Xếp tự động")
+    app.find("Bắt đầu xếp")
+    app.shot("5-xep-tu-dong", settle=1)
+    app.click("Bắt đầu xếp")
+    time.sleep(1)
+    app.shot("6-dang-xep")
+    app.wait("xếp xong", lambda: app.has(re.compile("^(Nhận|Đóng)$")) or not app.has("Dừng"), timeout=60)
+    if button := app.has(re.compile("^(Nhận|Đóng)$")):
+        app.shot("7-xep-xong")
+        app.click(button)
+    app.shot("8-tren-tam", settle=1.5)
+    out = stage.home / "usb"
+    app.click("Tệp", "MenuItem")
+    app.click("Xuất cho máy ở xưởng...", "MenuItem")
+    dialog = app.window("^Xuất cho máy ở xưởng$")
+    app.pick("Máy cắt", "DXF laser kim loại", inside=dialog)
+    app.write("Thư mục hoặc USB", str(out))
+    app.shot("9-xuat")
+    app.click("Xuất file", inside=dialog)
+    app.find("Xong")
+    app.shot("10-da-xuat")
+    app.click("Xong")
+    stage.note(f"file cho máy: {sorted(path.name for path in out.rglob('*') if path.is_file())}")
+    if not list(out.rglob("*.dxf")):
+        raise DriveError("no file for the machine was written")
+    app.keys("%{F4}", wait=1)
+    app.shot("11-hoi-luu")
+    if no := app.has(re.compile("^(Không|No)$"), timeout=3):
+        app.click(no)
+    app.find("Báo giá cắt laser", timeout=10)
+    app.shot("12-ve-xuong", settle=1)
+    stage.note(f"cài đặt: {sorted(path.name for path in app.settings.iterdir())}")
+    stage.note(f"handle {app.handles()}, {app.memory_mb()} MB")
 
 
 @scenario
@@ -432,6 +475,13 @@ def run(name, exe, shots):
         "runs": [{"actions": app.actions, "times": app.times} for app in stage.apps],
         "texts": {f"{i}/{shot}": words for i, app in enumerate(stage.apps) for shot, words in app.texts.items()},
     }
+    for shot, texts in result["texts"].items():
+        for text in english.left_in_english(texts, ENGLISH):
+            print(f"    ENGLISH {shot}: {text!r}", flush=True)
+            result["failure"] = result["failure"] or f"English on {shot}: {text}"
+        # Only the about box names the project this app grew from, as its license asks.
+        if "gioi-thieu" not in shot and any("opennest" in text.lower() for text in texts):
+            result["failure"] = result["failure"] or f"OpenNest on {shot}"
     for app in stage.apps:
         for what, seconds in app.times:
             print(f"    {what}: {seconds} s", flush=True)
