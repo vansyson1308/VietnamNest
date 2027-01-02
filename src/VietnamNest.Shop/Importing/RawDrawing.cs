@@ -9,6 +9,8 @@ internal sealed class ImportStoppedException(string text, Exception? cause = nul
 /// <summary>What a file reader hands over, and the one place it counts what it has read.</summary>
 internal sealed class RawDrawing(ImportSettings settings, CancellationToken cancel)
 {
+    public const string White = "#FFFFFF";
+
     // Farther out than this a coordinate is damage, not a drawing.
     private const double FarthestMm = 1e8;
 
@@ -49,6 +51,11 @@ internal sealed class RawDrawing(ImportSettings settings, CancellationToken canc
     public List<double> DimensionRatios { get; } = [];
 
     public double ScaleToMm => MmPerUnit * settings.Scale;
+
+    /// <summary>True for what paints the whole sheet of paper, as many programs do first.</summary>
+    public static bool Covers(RectD bounds, RectD page) =>
+        bounds.left <= page.left + 0.5 && bounds.right >= page.right - 0.5 && bounds.top <= page.top + 0.5
+        && bounds.bottom >= page.bottom - 0.5;
 
     public void Add(DrawnPath path)
     {

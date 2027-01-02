@@ -72,6 +72,11 @@ def dxf_lines():
         dict(pieces=2, holes=0, area=5000))
     dxf("hole-over-the-edge", lambda d: d.add(d.rectangle(0, 0, 200, 100), d.circle(200, 50, 20)),
         dict(pieces=1, holes=0, area=20000 - 200 * PI))
+    dxf("plates-overlap-at-equal-height", lambda d: d.add(d.rectangle(0, 0, 200, 100), d.rectangle(150, 0, 200, 100)),
+        dict(pieces=1, holes=0, area=35000))
+    dxf("hole-touches-the-edge", lambda d: d.add(d.rectangle(0, 0, 200, 100), d.circle(100, 20, 20)), PLATE)
+    dxf("notch-drawn-as-a-rectangle", lambda d: d.add(d.rectangle(0, 0, 200, 100), d.rectangle(80, 70, 40, 30)),
+        dict(pieces=1, holes=0, area=18800))
     dxf("island-in-the-hole", lambda d: d.add(d.rectangle(0, 0, 200, 100), d.circle(100, 50, 40), d.circle(100, 50, 20)),
         dict(pieces=2, holes=1, area=20000 - 1600 * PI + 400 * PI), True)
     dxf("a4-frame", lambda d: d.add(*plate(d, 50, 50), d.rectangle(0, 0, 297, 210)), PLATE)
@@ -172,7 +177,15 @@ def dxf_places():
     dxf("inch-not-said", small, PLATE, units=None)
     dxf("centimeters", lambda d: d.add(d.rectangle(0, 0, 20, 10), d.circle(10, 5, 2)), PLATE, units=5)
     dxf("meters", lambda d: d.add(d.rectangle(0, 0, 0.2, 0.1), d.circle(0.1, 0.05, 0.02)), PLATE, units=6)
-    dxf("paper-space-too", lambda d: d.add(*plate(d), d.rectangle(0, 0, 297, 210, extra=[(67, 1)])), PLATE, True)
+    # The saved file names the block a paper space object belongs to; a simple program only flags it.
+    dxf("paper-space-flagged-only", lambda d: d.add(*plate(d), d.rectangle(0, 0, 297, 210, extra=[(67, 1)])), PLATE)
+    dxf("paper-space-too", lambda d: d.add(*plate(d), d.rectangle(0, 0, 297, 210, extra=[(67, 1), (330, "PAPER")])),
+        PLATE, True)
+    path = OUT / "paper-space-too.dxf"
+    text = path.read_text(encoding="utf-8")
+    at = text.index("BLOCK_RECORD\n", text.index("*Model_Space"))
+    handle = text[at:].split("\n")[2]
+    path.write_text(text.replace("330\nPAPER\n", f"330\n{handle}\n"), encoding="utf-8", newline="\n")
     dxf("only-paper-space", lambda d: d.add(d.rectangle(0, 0, 200, 100, extra=[(67, 1)]),
                                             d.circle(100, 50, 20, extra=[(67, 1)])), PLATE)
 
@@ -357,7 +370,7 @@ def dxf_old():
     write("with-a-byte-order-mark.dxf", sides, "\r\n", "utf-8-sig")
     truth("with-a-byte-order-mark.dxf", PLATE, True)
     write("utf-16.dxf", sides, "\r\n", "utf-16")
-    truth("utf-16.dxf", PLATE)
+    truth("utf-16.dxf", PLATE, True)
     lines = [(code, str(value).replace(".", ",")) for code, value in sides]
     halves = [(code, value.replace("200", "200,5") if code == 10 else value) for code, value in lines]
     write("decimal-commas.dxf", halves)

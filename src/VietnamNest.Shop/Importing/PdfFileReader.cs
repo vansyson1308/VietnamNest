@@ -315,18 +315,17 @@ internal sealed class PdfFileReader
             step.EndsWith('*'));
         foreach (var path in outline.Finish(style))
         {
-            if (IsPageBackground(Geo.Bounds([path.Points]), stroked))
+            if (!stroked && RawDrawing.Covers(Geo.Bounds([path.Points]), page))
+            {
+                if (state.Fill != RawDrawing.White)
+                    drawing.Skip("mảng màu phủ kín trang giấy, coi là nền. Nếu là tấm cần cắt thì vẽ thêm nét viền");
                 continue;
+            }
             if (stroked)
                 drawing.NoteStroke(state.LineWidth * state.Map.Size);
             drawing.Add(path, state.Clip);
         }
     }
-
-    // Many programs paint the whole sheet of paper first.
-    private bool IsPageBackground(RectD bounds, bool stroked) =>
-        !stroked && bounds.left <= page.left + 0.5 && bounds.right >= page.right - 0.5
-        && bounds.top <= page.top + 0.5 && bounds.bottom >= page.bottom - 0.5;
 
     private static State Clipped(State state, OutlineBuilder outline)
     {

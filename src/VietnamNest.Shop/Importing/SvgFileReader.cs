@@ -45,6 +45,9 @@ internal sealed class SvgFileReader
     private readonly Dictionary<string, XElement> byId = [];
     private readonly HashSet<XElement> activeUses = [];
 
+    /// <summary>The whole drawing area in millimeters, or everywhere when the file does not say.</summary>
+    private RectD paper = Everywhere;
+
     /// <summary>What an element passes to its children. The clip is in millimeters on the page.</summary>
     private readonly record struct Look(string Fill, string Stroke, string StrokeWidth, bool Dashed, bool Visible,
         string Layer, int Depth, RectD Clip);
@@ -66,6 +69,7 @@ internal sealed class SvgFileReader
         var root = Load(file);
         var reader = new SvgFileReader(root, drawing);
         var page = reader.Page();
+        reader.paper = reader.Paper(page);
         reader.WalkChildren(root, page, new Look("black", "none", "1", false, true, "", 0, Everywhere));
     }
 
@@ -123,6 +127,14 @@ internal sealed class SvgFileReader
         drawing.MmPerUnit = x;
         var scale = drawing.Settings.Scale;
         return Affine.Scale(x * scale, -y * scale);
+    }
+
+    private RectD Paper(Affine page)
+    {
+        var box = Numbers(root.Attribute("viewBox")?.Value);
+        if (box.Count != 4 || box[2] <= 0 || box[3] <= 0)
+            return Everywhere;
+        return Geo.Bounds([[page.Apply(box[0], box[1]), page.Apply(box[0] + box[2], box[1] + box[3])]]);
     }
 
     private double PixelsPerUnit(List<double> box, bool hasBox) =>
@@ -284,7 +296,10 @@ internal sealed class SvgFileReader
         if (hasStroke)
             drawing.NoteStroke((Number(look.StrokeWidth) ?? 1) * map.Size);
         foreach (var path in outline.Finish(style))
-            drawing.Add(path, look.Clip);
+        {
+            if (hasStroke || style.Color != RawDrawing.White || !RawDrawing.Covers(Geo.Bounds([path.Points]), paper))
+                drawing.Add(path, look.Clip);
+        }
     }
 
     private bool Trace(XElement element, OutlineBuilder outline)

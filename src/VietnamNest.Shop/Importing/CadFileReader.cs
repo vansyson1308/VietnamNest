@@ -29,6 +29,16 @@ internal sealed class CadFileReader
     private static readonly string[] HelpLineTypes =
         ["CENTER", "HIDDEN", "DASH", "PHANTOM", "DOT", "DIVIDE", "BORDER", "ACAD_ISO"];
 
+    private static readonly HashSet<string> Pictures = ["IMAGE", "OLEFRAME", "OLE2FRAME", "PDFUNDERLAY"];
+
+    /// <summary>Parts of other objects, and help for the reader of the drawing.</summary>
+    private static readonly HashSet<string> NeverCut =
+    [
+        "SECTION", "ENDSEC", "EOF", "BLOCK", "ENDBLK", "VERTEX", "SEQEND", "ATTRIB", "ATTDEF", "POINT", "RAY", "XLINE",
+        "LEADER", "MULTILEADER", "MLEADER", "TOLERANCE", "VIEWPORT", "WIPEOUT", "DIMENSION", "ARC_DIMENSION",
+        "LARGE_RADIAL_DIMENSION", "LIGHT",
+    ];
+
     private readonly RawDrawing drawing;
 
     // The library hands over a hatch's angles as the file has them: degrees in DXF, radians in DWG.
@@ -90,17 +100,42 @@ internal sealed class CadFileReader
         }
 
         // The cache it would clear is shared with files being read at the same time.
-        using var dxf = new DxfReader(DxfText.Mend(file));
+        using var dxf = new DxfReader(DxfText.Mend(file, out var objects));
         dxf.Configuration.ClearCache = false;
         dxf.Configuration.KeepUnknownEntities = true;
         dxf.OnNotification += Watch;
-        return dxf.Read();
+        var document = dxf.Read();
+        NoteLostObjects(document, objects, drawing);
+        return document;
 
         // The library goes on after an object it cannot read, and says so only here.
         void Watch(object sender, NotificationEventArgs note)
         {
             if (note.NotificationType == NotificationType.Error)
                 drawing.Skip("chỗ hỏng trong file. So lại hình với bản khách xem");
+        }
+    }
+
+    /// <summary>
+    /// The library leaves out objects it does not know without a word, so those in the file are counted against
+    /// those it hands over.
+    /// </summary>
+    private static void NoteLostObjects(CadDocument document, IReadOnlyDictionary<string, int> objects,
+        RawDrawing drawing)
+    {
+        var read = document.BlockRecords.SelectMany(block => block.Entities)
+            .GroupBy(entity => entity.ObjectName).ToDictionary(group => group.Key, group => group.Count());
+        foreach (var (name, count) in objects)
+        {
+            if (NeverCut.Contains(name))
+                continue;
+            for (var lost = count - read.GetValueOrDefault(name); lost > 0; lost--)
+            {
+                if (Pictures.Contains(name))
+                    drawing.Images++;
+                else
+                    drawing.Skip($"đối tượng {name} không đọc được. Trong CAD dùng lệnh Explode rồi lưu lại");
+            }
         }
     }
 
@@ -135,7 +170,6 @@ internal sealed class CadFileReader
                     drawing.Skip("khối 3D. Xuất lại bản vẽ phẳng 2D nếu đó là hình cần cắt");
                     break;
                 case ProxyEntity or UnknownEntity:
-                    // REGION is among them.
                     drawing.Skip("đối tượng lạ không đọc được. Trong CAD dùng lệnh Explode rồi lưu lại");
                     break;
                 default:

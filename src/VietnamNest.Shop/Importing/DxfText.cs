@@ -25,8 +25,10 @@ internal static class DxfText
     private static readonly Regex Escaped = new(@"\\U\+([0-9A-Fa-f]{4})", RegexOptions.CultureInvariant, RegexTime);
 
     /// <summary>The mended file, or the file itself when it needs nothing.</summary>
-    public static Stream Mend(Stream file)
+    /// <param name="objects">How many of each object the file holds, by DXF name, blocks included.</param>
+    public static Stream Mend(Stream file, out IReadOnlyDictionary<string, int> objects)
     {
+        objects = new Dictionary<string, int>();
         var bytes = new byte[file.Length];
         file.ReadExactly(bytes);
         file.Position = 0;
@@ -37,10 +39,13 @@ internal static class DxfText
         var version = Version.Match(header);
         var isUnicode = version.Success && int.Parse(version.Groups[1].Value, CultureInfo.InvariantCulture) >= 1021;
         var needsEscapes = !isUnicode && !Ascii.IsValid(bytes);
-        var text = Decode(bytes, header);
-        var mended = WithAllLayers(text);
+        var decoded = Decode(bytes, header);
+        var text = decoded.TrimStart('\uFEFF');
+        var scan = new LayerScan(text);
+        objects = scan.Objects;
+        var mended = WithAllLayers(text, scan);
         if (!needsEscapes)
-            return ReferenceEquals(mended, text) ? file : new MemoryStream(Encoding.UTF8.GetBytes(mended));
+            return ReferenceEquals(mended, decoded) ? file : new MemoryStream(Encoding.UTF8.GetBytes(mended));
         return new MemoryStream(Encoding.ASCII.GetBytes(Escape(mended.Normalize(NormalizationForm.FormC))));
     }
 
@@ -64,6 +69,8 @@ internal static class DxfText
     // Many programs write UTF-8 whatever their header says, and text in a code page is hardly ever valid UTF-8.
     private static string Decode(byte[] bytes, string header)
     {
+        if (bytes is [0xFF, 0xFE, ..])
+            return Encoding.Unicode.GetString(bytes);
         try
         {
             return new UTF8Encoding(false, true).GetString(bytes);
@@ -91,9 +98,8 @@ internal static class DxfText
         }
     }
 
-    private static string WithAllLayers(string text)
+    private static string WithAllLayers(string text, LayerScan layers)
     {
-        var layers = new LayerScan(text);
         var additions = layers.Additions().OrderBy(addition => addition.At).ToList();
         if (additions.Count == 0)
             return text;
@@ -108,7 +114,7 @@ internal static class DxfText
         return mended.Append(text, copied, text.Length - copied).ToString();
     }
 
-    /// <summary>Notes the layers listed, the layers used and where the list is.</summary>
+    /// <summary>Notes the layers listed, the layers used, where the list is, and what is drawn.</summary>
     private sealed class LayerScan
     {
         // Far above the handles CAD programs give out.
@@ -117,6 +123,7 @@ internal static class DxfText
         private readonly HashSet<string> listed = new(StringComparer.OrdinalIgnoreCase) { "0" };
         private readonly HashSet<string> used = new(StringComparer.OrdinalIgnoreCase);
         private readonly List<int> withoutHandle = [];
+        private readonly Dictionary<string, int> objects = [];
         private int listEnd = -1;
         private int tablesStart = -1;
         private int drawingStart = -1;
@@ -136,6 +143,8 @@ internal static class DxfText
                     if (entryAt >= 0)
                         withoutHandle.Add(entryAt);
                     (kind, kindAt) = (value.ToString(), pairAt);
+                    if (section is "BLOCKS" or "ENTITIES")
+                        objects[kind] = objects.GetValueOrDefault(kind) + 1;
                     entryAt = kind == "LAYER" && table == "LAYER" ? at : -1;
                     if (kind == "ENDTAB" && table == "LAYER")
                         listEnd = pairAt;
@@ -168,6 +177,8 @@ internal static class DxfText
                 }
             }
         }
+
+        public IReadOnlyDictionary<string, int> Objects => objects;
 
         /// <summary>What to put in, and where. Without a handle the library passes a layer over.</summary>
         public IEnumerable<(int At, string Text)> Additions()

@@ -1,4 +1,5 @@
 using Clipper2Lib;
+using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs;
 
 namespace VietnamNest.Shop.Importing;
@@ -11,6 +12,9 @@ internal sealed class CloseLines(ImportSettings settings, List<FileIssue> issues
     private const double SamePoint = LineCleaner.SamePoint;
     private const double SameEdge = 0.005;
 
+    /// <summary>A corner this little inside or outside another outline still only lies on its edge.</summary>
+    private const double OnEdge = 0.05;
+
     /// <summary>One side of an outline, or of an open line, with how far along it starts.</summary>
     private readonly record struct Side(PointD A, PointD B, int Line, double At);
 
@@ -18,6 +22,7 @@ internal sealed class CloseLines(ImportSettings settings, List<FileIssue> issues
     private readonly List<double> lengths = [];
     private readonly Dictionary<(int, int), (PointD At, int Count)> crossings = [];
     private readonly Dictionary<(int, int), (PointD At, double Length)> shared = [];
+    private readonly Dictionary<(int, int), PointD> touching = [];
     private readonly Dictionary<(long, long), (PointD At, double Gap)> narrow = [];
 
     public void Check(IReadOnlyList<Loop> loops, IReadOnlyList<(PathD Points, int Group)> open)
@@ -46,7 +51,69 @@ internal sealed class CloseLines(ImportSettings settings, List<FileIssue> issues
                     Compare(sides[i], sides[j], loops.Count);
             }
         }
+        foreach (var (pair, at) in touching)
+            CheckTouching(loops, pair, at);
         Report(loops.Count);
+    }
+
+    /// <summary>
+    /// Outlines may cross exactly at their corners, as a circle does whose center lies on an edge, and then no two
+    /// sides cross. What lies on which side of the other outline tells.
+    /// </summary>
+    private void CheckTouching(IReadOnlyList<Loop> loops, (int First, int Second) pair, PointD at)
+    {
+        cancel.ThrowIfCancellationRequested();
+        if (crossings.ContainsKey(pair))
+            return;
+        var (outer, inner) = (loops[pair.First], loops[pair.Second]);
+        if (outer.Area < inner.Area)
+            (outer, inner) = (inner, outer);
+        var (isIn, isOut) = Places(inner, outer);
+        if (isIn && isOut || Places(outer, inner).IsIn)
+        {
+            crossings[pair] = (at, 1);
+            return;
+        }
+        if (!isIn)
+            return;
+        var length = shared.Remove(pair, out var edge) ? edge.Length : 0;
+        issues.Add(new FileIssue(IssueKind.SharedEdge, NoticeLevel.Warning,
+            $"Hình {inner.Width:0.#} × {inner.Height:0.#} mm nằm sát mép trong một hình lớn hơn, nên bị hiểu là phần "
+            + "khoét. Nếu hình lớn là khung bản vẽ thì xóa khung trong file vẽ.", at.x, at.y)
+        {
+            SizeMm = length > 0 ? length : null,
+        });
+    }
+
+    private static (bool IsIn, bool IsOut) Places(Loop points, Loop outline)
+    {
+        var (isIn, isOut) = (false, false);
+        for (var i = 0; i < points.Points.Count && !(isIn && isOut); i++)
+        {
+            var corner = points.Points[i];
+            foreach (var point in new[] { corner, Geo.Middle(corner, points.Points[(i + 1) % points.Points.Count]) })
+            {
+                var place = Clipper.PointInPolygon(point, outline.Points, Region.Precision);
+                if (place == PointInPolygonResult.IsOn || (place == PointInPolygonResult.IsInside ? isIn : isOut)
+                    || IsOnEdge(point, outline.Points))
+                    continue;
+                if (place == PointInPolygonResult.IsInside)
+                    isIn = true;
+                else
+                    isOut = true;
+            }
+        }
+        return (isIn, isOut);
+    }
+
+    private static bool IsOnEdge(PointD point, PathD outline)
+    {
+        for (var i = 0; i < outline.Count; i++)
+        {
+            if (Geo.DistanceToSegment(point, outline[i], outline[(i + 1) % outline.Count]) <= OnEdge)
+                return true;
+        }
+        return false;
     }
 
     private void AddLine(PathD points, bool closed)
@@ -64,19 +131,25 @@ internal sealed class CloseLines(ImportSettings settings, List<FileIssue> issues
     private void Compare(Side a, Side b, int loopCount)
     {
         var lines = (a.Line, b.Line);
-        if (Geo.Crossing(a.A, a.B, b.A, b.B) is { } crossing && IsAwayFromEnds(crossing, a)
-            && IsAwayFromEnds(crossing, b))
+        var areLoops = a.Line < loopCount && b.Line < loopCount;
+        if (Geo.Crossing(a.A, a.B, b.A, b.B) is { } crossing)
         {
-            var before = crossings.GetValueOrDefault(lines);
-            crossings[lines] = (before.Count == 0 ? crossing : before.At, before.Count + 1);
-            return;
+            if (IsAwayFromEnds(crossing, a) && IsAwayFromEnds(crossing, b))
+            {
+                var before = crossings.GetValueOrDefault(lines);
+                crossings[lines] = (before.Count == 0 ? crossing : before.At, before.Count + 1);
+                return;
+            }
+            if (areLoops && a.Line != b.Line)
+                touching.TryAdd(lines, crossing);
         }
-        if (a.Line >= loopCount || b.Line >= loopCount)
+        if (!areLoops)
             return;
         if (a.Line != b.Line && SharedLength(a, b) is > 0 and var length)
         {
             var before = shared.GetValueOrDefault(lines);
             shared[lines] = (before.Length == 0 ? a.A : before.At, before.Length + length);
+            touching.TryAdd(lines, a.A);
             return;
         }
         if (settings.KerfMm > 0)
