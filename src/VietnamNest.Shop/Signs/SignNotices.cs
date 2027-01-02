@@ -1,4 +1,5 @@
 using VietnamNest.Shop.Leds;
+using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Shapes;
 
 namespace VietnamNest.Shop.Signs;
@@ -11,6 +12,14 @@ internal sealed class SignNotices(SignContext context)
     private const double NarrowestWebMm = 5;
     private const double SmallestLoosePieceMm = 15;
     private const double LongSignMm = 4000;
+
+    // Research 1, 4: acrylic faces wider than this are made from 5 mm, or they sag and drum.
+    private const double WidestThinAcrylicMm = 1000;
+    private const double ThickAcrylicMm = 5;
+
+    // Research 1, 4: how thick painted steel is up to a letter height.
+    private static readonly (double UpTo, double Thickness)[] SteelFaces =
+        [(325, 1), (650, 1.2), (double.MaxValue, 1.5)];
 
     // Modules with one or two LEDs are sold from about 20 mm long.
     private static readonly double[] ShorterLengths = [60, 50, 40, 30, 20];
@@ -60,6 +69,35 @@ internal sealed class SignNotices(SignContext context)
                 + "Muốn thành cao hơn thì chọn kiểu có thành cắt từ tấm.");
         }
     }
+
+    /// <summary>A large letter needs a thicker front than the usual one.</summary>
+    public IEnumerable<Notice> ForThinFaces()
+    {
+        var layer = context.Construction.Layers.FirstOrDefault(layer => layer.Role == LayerRole.Face);
+        if (context.Sides is null || layer is null || context.Prices.Material(layer.MaterialId) is not { } used)
+            yield break;
+        var glyphs = context.Artwork.Glyphs;
+        var large = Enumerable.Range(0, glyphs.Count)
+            .Where(i => used.ThicknessMm < ThicknessFor(used.Family, glyphs[i]) - 0.01).ToList();
+        if (large.Count == 0)
+            yield break;
+        var needed = large.Max(i => ThicknessFor(used.Family, glyphs[i]));
+        var better = context.Prices.Materials.Where(other => other.Family == used.Family && other.Color == used.Color
+            && other.ThicknessMm >= needed - 0.01).MinBy(other => other.ThicknessMm);
+        var advice = better is null ? $"Dùng tấm dày từ {PartNames.Mm(needed)} mm" : $"Chọn {better.Name}";
+        yield return new Notice(NoticeLevel.Warning,
+            $"{PartNames.Capitalize(PartNames.Letters(large.Select(i => glyphs[i].Text)))} lớn, mặt "
+            + $"{PartNames.Mm(used.ThicknessMm)} mm dễ võng và rung. {advice}.") { Glyphs = large };
+    }
+
+    private static double ThicknessFor(MaterialFamily family, SignGlyph glyph) => family switch
+    {
+        MaterialFamily.Acrylic => Math.Min(glyph.Shape.Width, glyph.Shape.Height) > WidestThinAcrylicMm
+            ? ThickAcrylicMm : 0,
+        MaterialFamily.Galvanized or MaterialFamily.Steel =>
+            SteelFaces.First(face => glyph.HeightMm <= face.UpTo).Thickness,
+        _ => 0,
+    };
 
     public IEnumerable<Notice> ForLeds(LedLayout? leds)
     {

@@ -1,4 +1,5 @@
 using VietnamNest.Shop.Cutting;
+using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs;
 using Xunit.Abstractions;
@@ -117,6 +118,37 @@ public class SignBuilderTests(ITestOutputHelper output)
         var back = build.Parts.Single(part => part.Name == "Đáy chữ E");
         var modules = build.Leds!.Positions.Count(position => position.Glyph == 0);
         Assert.Equal(2 * modules + EngravedText.Draw("1-1-D", 0, 0, 10).Count, back.Marks.Count);
+    }
+
+    [Theory]
+    [InlineData("ton-khong-den", 300, null)]
+    [InlineData("ton-khong-den", 500, "ton-1.2")]
+    [InlineData("ton-khong-den", 900, "ton-1.5")]
+    [InlineData("mica-sang-formex", 900, null)]
+    [InlineData("mica-sang-formex", 1200, "mica-sua-5")]
+    [InlineData("inox-hat-chan", 1200, null)]
+    public void Build_AsksForAThickerFrontOnLargeLetters(string kind, double height, string? better)
+    {
+        var prices = SamplePrices.Create();
+        var artwork = SignSamples.Row(height, ("O", SignSamples.O(height)));
+        var build = SignBuilder.Build(SignSamples.Spec(kind), artwork, prices);
+        var notice = build.Notices.SingleOrDefault(notice => notice.Text.Contains("dễ võng"));
+        if (better is null)
+        {
+            Assert.Null(notice);
+            return;
+        }
+        Assert.Contains(prices.Material(better)!.Name, notice!.Text);
+        var spec = SignSamples.Spec(kind);
+        var thick = spec with
+        {
+            Construction = spec.Construction with
+            {
+                Layers = [spec.Construction.Layers[0] with { MaterialId = better }, .. spec.Construction.Layers.Skip(1)],
+            },
+        };
+        Assert.DoesNotContain(SignBuilder.Build(thick, artwork, prices).Notices,
+            other => other.Text.Contains("dễ võng"));
     }
 
     [Theory]

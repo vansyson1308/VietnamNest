@@ -38,6 +38,7 @@ public static class SignBuilder
             leds = LetterLeds(context, readings);
         }
         notices.AddRange(words.ForSides());
+        notices.AddRange(words.ForThinFaces());
         notices.AddRange(words.ForLeds(leds));
         return new SignBuild
         {
