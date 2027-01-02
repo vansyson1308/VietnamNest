@@ -21,13 +21,19 @@ internal static class NestOutline
     private const double Slack = 0.004;
     private const int DensePointCount = 40;
 
+    // A panel with a whole line of letters cut out of it would take minutes to fill hole by hole.
+    private const int MostHoles = 4;
+
     /// <param name="shape">The piece at its true size.</param>
-    /// <param name="smallestPiece">Holes with less area than this take no other piece and are filled.</param>
+    /// <param name="smallestPiece">
+    /// Holes with less area than this take no other piece and are filled, as are all but the largest few.
+    /// </param>
     public static Region For(Region shape, double smallestPiece)
     {
         var outline = shape.Paths.Sum(path => path.Count) > DensePointCount ? Thin(shape) : shape;
-        var paths = new PathsD(outline.Paths.Where(path => Clipper.Area(path) is > 0 or < 0
-            && (Clipper.Area(path) > 0 || -Clipper.Area(path) >= smallestPiece)));
+        var holes = outline.Paths.Where(path => Clipper.Area(path) < 0 && -Clipper.Area(path) >= smallestPiece)
+            .OrderBy(Clipper.Area).Take(MostHoles);
+        var paths = new PathsD(outline.Paths.Where(path => Clipper.Area(path) > 0).Concat(holes));
         return paths.Count(path => Clipper.Area(path) > 0) > 1 ? Hull(paths) : Region.From(paths);
     }
 

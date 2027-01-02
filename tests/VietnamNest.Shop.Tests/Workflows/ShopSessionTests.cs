@@ -205,6 +205,15 @@ public sealed class ShopSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task Panel_With_Many_Letters_Cut_Out_Keeps_To_The_Time()
+    {
+        var clock = Stopwatch.StartNew();
+        var layout = await LayOut(ShopFloor.Sign("alu-khoet", ("NHÀ THUỐC ĐỨC TÍN", 200)));
+        OrderChecks.HoldsEveryPiece(layout);
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0, 20);
+    }
+
+    [Fact]
     public void Suggested_Price_Is_The_Middle_Of_The_Good_Ones()
     {
         var draft = Session.DraftSign(ShopFloor.Sign("mica-sang-formex", ("NHÀ THUỐC", 600)), Retail);
