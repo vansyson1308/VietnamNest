@@ -2,9 +2,9 @@
  {
   "name": "nhanh",
   "failure": null,
-  "seconds": 28.1,
+  "seconds": 29.6,
   "notes": [
-   "4 thao tác, 21.5 s từ lúc mở app, BG-2701-001 Báo giá.pdf"
+   "4 thao tác, 22.2 s từ lúc mở app, BG-2701-001 Báo giá.pdf"
   ],
   "runs": [
    {
@@ -17,19 +17,19 @@
     "times": [
      [
       "mở app",
-      2.69
+      2.18
      ],
      [
       "tính giá",
-      1.94
+      2.54
      ],
      [
       "xếp tấm",
-      9.71
+      10.82
      ],
      [
       "ra PDF báo giá",
-      0.55
+      0.03
      ]
     ]
    }
@@ -192,11 +192,11 @@
  {
   "name": "bien",
   "failure": null,
-  "seconds": 89.8,
+  "seconds": 98.0,
   "notes": [
    "3 file cắt: 01F5T01.dxf, 01M3T01.dxf, DOC TRUOC KHI CAT.txt",
-   "đơn sau dùng tấm: ['1232b29107d64e19b5210d8480ba9b82', 'aa7127cfcbfb4d5395a7f634b419e3c2', None]",
-   "22 thao tác cả luồng, handle (89, 325), 205 MB"
+   "đơn sau dùng tấm: ['39abf6260ef846dfac0c55269b25b238', 'bc73079cd0d14b5788887b382ff2b3fb', None]",
+   "22 thao tác cả luồng, handle (89, 324), 251 MB"
   ],
   "runs": [
    {
@@ -227,35 +227,35 @@
     "times": [
      [
       "mở app",
-      0.56
+      0.68
      ],
      [
       "tính giá",
-      4.39
+      5.29
      ],
      [
       "xếp tấm",
-      22.54
+      23.65
      ],
      [
       "ra PDF báo giá",
-      0.06
+      0.2
      ],
      [
       "ghi file",
-      0.31
+      0.46
      ],
      [
       "tính giá",
-      0.34
+      0.51
      ],
      [
       "xếp tấm",
-      11.95
+      12.43
      ],
      [
       "ra PDF báo giá",
-      0.11
+      0.17
      ]
     ]
    }
@@ -573,7 +573,7 @@
     "Biển 1: TRÀ SỮA NGỌC ÁNH",
     "Báo giá laser",
     "Bảng giá",
-    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-bien-zcrzp4a5\\a\\xuong\\file-cat\\BG-2701-001",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-bien-e8o45ude\\a\\xuong\\file-cat\\BG-2701-001",
     "Cao chữ dòng 1",
     "Cao thật cả hình",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
@@ -1075,11 +1075,11 @@
  {
   "name": "laser",
   "failure": null,
-  "seconds": 65.8,
+  "seconds": 72.5,
   "notes": [
    "BG-2701-001 Báo giá.pdf",
    "21 thao tác, file: ['01I1T01.dxf', '01T3T01.dxf', '01T5T01.dxf', 'DOC TRUOC KHI CAT.txt', 'Phieu cat BG-2701-001.pdf']",
-   "handle (118, 228), 200 MB"
+   "handle (118, 227), 199 MB"
   ],
   "runs": [
    {
@@ -1109,19 +1109,19 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.67
      ],
      [
       "đọc file",
-      0.98
+      0.6
      ],
      [
       "xếp tấm",
-      8.4
+      9.17
      ],
      [
       "ra PDF",
-      0.07
+      0.04
      ]
     ]
    }
@@ -1661,7 +1661,7 @@
     "Báo giá laser",
     "Báo giá mới",
     "Bảng giá",
-    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-laser-xdslxrv3\\usb",
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-laser-ddx8m2bt\\usb",
     "Chiết khấu",
     "Chép tin nhắn",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
@@ -1835,7 +1835,7 @@
  {
   "name": "sao-luu",
   "failure": null,
-  "seconds": 51.3,
+  "seconds": 56.3,
   "notes": [],
   "runs": [
    {
@@ -1861,23 +1861,23 @@
     "times": [
      [
       "mở app",
-      0.51
+      0.76
      ],
      [
       "tính giá",
-      2.44
+      3.65
      ],
      [
       "xếp tấm",
-      9.11
+      9.75
      ],
      [
       "ra PDF báo giá",
-      0.04
+      0.22
      ],
      [
       "sao lưu",
-      0.01
+      0.02
      ],
      [
       "khôi phục",
@@ -1975,7 +1975,7 @@
     "Dùng câu mẫu",
     "Email",
     "File cắt ra đúng dạng máy này đọc. Lúc xuất vẫn đổi được.",
-    "File sao lưu ngày 02/01/2027 06:44, 1 đơn. Thay toàn bộ dữ liệu hiện tại bằng file này? Dữ liệu hiện tại được cất lại trước.",
+    "File sao lưu ngày 02/01/2027 07:00, 1 đơn. Thay toàn bộ dữ liệu hiện tại bằng file này? Dữ liệu hiện tại được cất lại trước.",
     "Formex",
     "Giới thiệu",
     "Gỗ, MDF",
@@ -2161,7 +2161,7 @@
  {
   "name": "tat-ngang",
   "failure": null,
-  "seconds": 31.4,
+  "seconds": 35.8,
   "notes": [],
   "runs": [
    {
@@ -2176,15 +2176,15 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.67
      ],
      [
       "tính giá",
-      4.41
+      5.07
      ],
      [
       "đọc file",
-      0.38
+      0.49
      ]
     ]
    },
@@ -2197,11 +2197,11 @@
     "times": [
      [
       "mở app",
-      0.48
+      0.62
      ],
      [
       "mở lại báo giá",
-      0.23
+      0.36
      ]
     ]
    }
@@ -2220,7 +2220,7 @@
     "Chữ dòng 1",
     "Chữ trên biển",
     "Close",
-    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 06:45 ngày 02/01, chưa lưu.",
+    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 07:01 ngày 02/01, chưa lưu.",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
     "Font Arial Bold",
@@ -2289,7 +2289,7 @@
     "Chữ dòng 1",
     "Chữ trên biển",
     "Close",
-    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 06:45 ngày 02/01, chưa lưu.",
+    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 07:01 ngày 02/01, chưa lưu.",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
     "Font Arial Bold",
@@ -2417,7 +2417,7 @@
  {
   "name": "hai-cua-so",
   "failure": null,
-  "seconds": 8.1,
+  "seconds": 9.0,
   "notes": [
    "lần mở thứ hai tự nhường và gọi cửa sổ cũ lên"
   ],
@@ -2432,7 +2432,7 @@
     "times": [
      [
       "mở app",
-      0.51
+      0.67
      ]
     ]
    }
@@ -2515,11 +2515,11 @@
  {
   "name": "nang-cao",
   "failure": null,
-  "seconds": 64.5,
+  "seconds": 72.8,
   "notes": [
    "file cho máy: ['223T01.dxf', 'DOC TRUOC KHI CAT.txt']",
    "cài đặt: ['Machines', 'defaults.json', 'engine-selection.json', 'shop-rates.json', 'user-settings.json', 'xuat-xep-tam.json']",
-   "handle (132, 107), 195 MB"
+   "handle (132, 107), 224 MB"
   ],
   "runs": [
    {
@@ -2561,15 +2561,15 @@
     "times": [
      [
       "mở app",
-      0.51
+      0.67
      ],
      [
       "mở cửa sổ xếp",
-      0.25
+      0.4
      ],
      [
       "xếp xong",
-      0.3
+      0.45
      ]
     ]
    }
@@ -3958,7 +3958,7 @@
     "Bản xếp",
     "Bảng giá",
     "Bố trí: đạt",
-    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-nang-cao-j998cysp\\usb",
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-nang-cao-stc6fbdc\\usb",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
     "Chọn",
     "Chọn...",
@@ -4294,7 +4294,7 @@
  {
   "name": "go-bay",
   "failure": null,
-  "seconds": 32.1,
+  "seconds": 36.4,
   "notes": [],
   "runs": [
    {
@@ -4316,11 +4316,11 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.67
      ],
      [
       "tính giá",
-      0.32
+      0.46
      ]
     ]
    }
@@ -6716,7 +6716,7 @@
  {
   "name": "man-nho",
   "failure": null,
-  "seconds": 75.3,
+  "seconds": 82.9,
   "notes": [],
   "runs": [
    {
@@ -6746,23 +6746,23 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.67
      ],
      [
       "tính giá",
-      1.78
+      2.39
      ],
      [
       "xếp tấm",
-      9.32
+      10.25
      ],
      [
       "ra PDF báo giá",
-      0.08
+      0.05
      ],
      [
       "đọc file",
-      0.38
+      0.54
      ]
     ]
    }
@@ -6804,6 +6804,7 @@
     "Đang dùng giá mẫu. Xem lại và sửa theo giá của xưởng trước khi báo khách.",
     "Điền thông tin",
     "Điền tên, địa chỉ và số điện thoại xưởng để in lên báo giá.",
+    "Đoán từ tên file. Xem lại vật liệu, độ dày và số lượng.",
     "Đơn gần đây",
     "Đơn hàng"
    ],
@@ -9051,7 +9052,6 @@
     "Chiết khấu",
     "Chép tin nhắn",
     "Chỉ lưu",
-    "Chọn dòng để sửa",
     "Close",
     "Column left",
     "Column right",
@@ -11070,7 +11070,7 @@
  {
   "name": "dong-mo",
   "failure": null,
-  "seconds": 66.2,
+  "seconds": 78.8,
   "notes": [],
   "runs": [
    {
@@ -11086,23 +11086,23 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.76
      ],
      [
       "tính giá",
-      3.99
+      5.15
      ],
      [
       "xếp tấm",
-      20.96
+      23.02
      ],
      [
       "ra PDF báo giá",
-      0.02
+      5.12
      ],
      [
       "tính giá",
-      1.47
+      1.99
      ]
     ]
    },
@@ -11120,7 +11120,7 @@
     "times": [
      [
       "mở app",
-      0.48
+      0.63
      ]
     ]
    }
@@ -11289,7 +11289,7 @@
     "Bản quyền",
     "Bản thử nghiệm: dùng đủ chức năng, không giới hạn ngày, chưa phải bản bán.",
     "Bảng giá",
-    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-dong-mo-vq117vej\\a\\xuong",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-dong-mo-we6333i3\\a\\xuong",
     "Chưa có số điện thoại",
     "Chọn một đơn để xem.",
     "Close",
@@ -11382,7 +11382,7 @@
  {
   "name": "chu-to",
   "failure": null,
-  "seconds": 21.8,
+  "seconds": 24.2,
   "notes": [
    "màn (1920, 1080), cỡ chữ 150% (answer 0, range 0..3)",
    "trả lại 100% (answer 0, range 0..3), (1366, 768)"
@@ -11397,11 +11397,11 @@
     "times": [
      [
       "mở app",
-      0.53
+      0.69
      ],
      [
       "tính giá",
-      1.6
+      2.26
      ]
     ]
    }
