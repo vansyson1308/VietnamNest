@@ -19,7 +19,7 @@ namespace OpenNest.Forms
         {
             components = new System.ComponentModel.Container();
             toolTip = new System.Windows.Forms.ToolTip(components);
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             partsTable = new System.Windows.Forms.TableLayoutPanel();
             partsHeading = new System.Windows.Forms.Label();
             loadRequiredButton = new System.Windows.Forms.Button();

@@ -13,7 +13,7 @@ namespace OpenNest.Forms
 
         private void InitializeComponent()
         {
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             drawingListBox = new OpenNest.Controls.DrawingListBox();
             gridPanel = new System.Windows.Forms.TableLayoutPanel();
             navPanel = new System.Windows.Forms.Panel();

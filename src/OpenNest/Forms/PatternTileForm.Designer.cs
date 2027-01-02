@@ -31,9 +31,9 @@ namespace OpenNest.Forms
             nudPartSpacing = new System.Windows.Forms.NumericUpDown();
             btnAutoArrange = new System.Windows.Forms.Button();
             btnApply = new System.Windows.Forms.Button();
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             cellView = new OpenNest.Controls.PlateView();
-            splitContainer1 = new System.Windows.Forms.SplitContainer();
+            splitContainer1 = new OpenNest.Controls.SteadySplitContainer();
             hPreview = new OpenNest.Controls.PlateView();
             hLabel = new System.Windows.Forms.Label();
             vPreview = new OpenNest.Controls.PlateView();
