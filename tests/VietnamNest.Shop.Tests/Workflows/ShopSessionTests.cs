@@ -176,6 +176,65 @@ public sealed class ShopSessionTests : IDisposable
         var refused = Assert.Throws<ShopDataException>(() => Session.MarkCut(order, second, []));
         Assert.Contains("BG-2701-999", refused.Message);
         Assert.Equal(OrderStatus.Quoted, Session.Orders.Load(order.Number).Status);
+
+        // The order on screen is still the newest one, so it can be laid out again and saved.
+        Assert.Equal("Xếp lại", Session.SaveOrder(order with { Notes = "Xếp lại", CutPlans = [] }).Notes);
+    }
+
+    /// <summary>The leftover goes to the order saved first; the other one is told before anything is written.</summary>
+    [Fact]
+    public async Task A_Leftover_Is_Promised_To_One_Order_Only()
+    {
+        var spec = ShopFloor.Sign("cat-phang", ("N", 200));
+        var first = await LayOut(spec);
+        Session.MarkCut(Save(first), first, first.Offcuts);
+        var (ours, theirs) = (await LayOut(spec), await LayOut(spec));
+        var piece = ours.Plans[0].Sheets[0].Stock.OffcutId!;
+        Assert.Equal(piece, theirs.Plans[0].Sheets[0].Stock.OffcutId);
+
+        var saved = Session.SaveOrder(Unsaved(ours));
+        Assert.Equal(saved.Number, HolderOf(piece));
+        var refused = Assert.Throws<ShopDataException>(() => Session.SaveOrder(Unsaved(theirs)));
+        Assert.Contains(saved.Number, refused.Message);
+        Assert.Equal(2, Session.Orders.List().Orders.Count);
+        Assert.NotEqual(piece, (await LayOut(spec)).Plans[0].Sheets[0].Stock.OffcutId);
+
+        // Laid out again without it, the order lets the piece go.
+        saved = Session.SaveOrder(saved with { CutPlans = [] });
+        Assert.Null(HolderOf(piece));
+        Session.SaveOrder(Unsaved(theirs));
+
+        // The first order, cancelled meanwhile, comes back without the sheet it no longer has.
+        var lost = Session.TakeUpAgain(saved with { CutPlans = ours.Plans });
+        Assert.Empty(lost.CutPlans);
+        Assert.NotEqual(saved.Number, HolderOf(piece));
+    }
+
+    private string? HolderOf(string id) => Session.Offcuts.Load().Value.Items.Single(item => item.Id == id).ReservedBy;
+
+    private Order Unsaved(JobLayout layout) => new()
+    {
+        Id = "",
+        Number = "",
+        Signs = layout.Signs.Select(sign => sign.Spec).ToList(),
+        Quote = Session.QuoteFor(layout, [], []),
+        CutPlans = layout.Plans,
+    };
+
+    /// <summary>
+    /// A machine hour is only spent once: a whole sheet laid out for a cutting job may not show a loss while the
+    /// cutting itself earns its price.
+    /// </summary>
+    [Fact]
+    public async Task Whole_Sheets_Earn_Their_Markup()
+    {
+        var laser = new LaserJob { Items = [Plate("thep-3", 150)], SheetCharge = SheetCharge.WholeSheets };
+        var layout = await LayOut([], laser);
+        var quote = Session.QuoteFor(layout, [], []);
+        var sheets = quote.Lines.Where(line => line.Unit == "tấm").ToList();
+        Assert.NotEmpty(sheets);
+        Assert.All(sheets, line => Assert.Equal(1.1, (double)line.AmountVnd / line.CostVnd, 3));
+        Assert.InRange(quote.Margin, 0.1, 0.45);
     }
 
     [Fact]

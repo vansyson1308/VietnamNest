@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using VietnamNest.Shop.Orders;
+using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Storage;
 
 namespace VietnamNest.Shop.Tests.Storage;
@@ -140,21 +141,47 @@ public sealed class OrderStoreTests : IDisposable
     }
 
     [Fact]
-    public void List_OpensTwoThousandOrdersWithinASecond()
+    public void List_OpensFiveThousandOrdersWithinASecond()
     {
         var order = store.Create(SampleOrders.Simple());
         var text = File.ReadAllText(PathOf(order));
-        for (var number = 2; number <= 2000; number++)
+        for (var number = 2; number <= 5000; number++)
         {
             var name = $"BG-2701-{number:000}";
             File.WriteAllText(folder.PathOf("don-hang", name + ".json"), text.Replace(order.Number, name));
         }
-        Assert.Equal(2000, store.List().Orders.Count);
+        Assert.Equal(5000, store.List().Orders.Count);
 
         var later = new OrderStore(folder.Open());
         var time = Stopwatch.StartNew();
-        Assert.Equal(2000, later.List().Orders.Count);
+        Assert.Equal(5000, later.List().Orders.Count);
         Assert.True(time.ElapsedMilliseconds < 1000, $"{time.ElapsedMilliseconds} ms");
+
+        time.Restart();
+        Assert.Equal("BG-2701-5001", later.Create(SampleOrders.Simple()).Number);
+        Assert.Equal(5001, later.List().Orders.Count);
+        Assert.True(time.ElapsedMilliseconds < 1500, $"{time.ElapsedMilliseconds} ms after one more");
+    }
+
+    /// <summary>
+    /// What version 1 wrote before discounts said what they are taken from: 5% of 2,000,001 is 100,000 and VAT 8%
+    /// of the rest 152,000. Money agreed must never move.
+    /// </summary>
+    [Fact]
+    public void Load_KeepsTheMoneyOfAnOlderOrder()
+    {
+        File.WriteAllText(folder.PathOf("don-hang", "BG-2612-007.json"), """
+            {"Version":1,"Id":"a","Number":"BG-2612-007","CreatedAt":"2026-12-30T09:00:00",
+             "ChangedAt":"2026-12-30T09:00:00","Status":"Accepted","Customer":{"Name":"Anh Bình","Kind":"Trade"},
+             "Quote":{"Lines":[{"Description":"Cắt Thép 3 mm","Unit":"m","Quantity":2.5,"UnitPriceVnd":800000,
+               "CostVnd":900000},{"Description":"Lẻ","Quantity":1,"UnitPriceVnd":1}],
+               "DiscountPercent":5,"VatPercent":8},"UsesSamplePrices":true}
+            """);
+        var quote = store.Load("BG-2612-007").Quote;
+        Assert.Equal((2_000_001L, 100_000L), (quote.SubtotalVnd, quote.DiscountVnd));
+        Assert.Equal((152_000L, 2_052_001L), (quote.VatVnd, quote.TotalVnd));
+        Assert.Equal("Chiết khấu 5%", QuoteBuilder.DiscountName(quote));
+        Assert.Equal(quote.TotalVnd, store.List().Orders.Single().TotalVnd);
     }
 
     [Theory]
