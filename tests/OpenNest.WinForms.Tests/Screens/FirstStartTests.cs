@@ -24,7 +24,10 @@ public sealed class FirstStartTests : IDisposable
         Assert.Equal(Units.Millimeters, nest.Units);
         Assert.Equal((1500.0, 3000.0), (nest.PlateDefaults.Size.Width, nest.PlateDefaults.Size.Length));
         Assert.Equal("Laser fiber 1530", nest.Machine.Name);
-        Assert.Equal(WeightUnit.Kilograms, ShopRates.Load(Path.Combine(settings, "shop-rates.json"), out _).WeightUnit);
+        Assert.Equal(300, nest.MinimumRemnantDimension);
+        var rates = ShopRates.Load(Path.Combine(settings, "shop-rates.json"), out _);
+        Assert.Equal(WeightUnit.Kilograms, rates.WeightUnit);
+        Assert.Equal(300, rates.RemnantCredit.MinimumDimension * 25.4, 6);
     }
 
     [Fact]

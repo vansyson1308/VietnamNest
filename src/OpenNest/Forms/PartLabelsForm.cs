@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Desktop;
 using OpenNest.Reporting;
+using OpenNest.Translated;
 
 namespace OpenNest.Forms
 {
@@ -167,8 +168,8 @@ namespace OpenNest.Forms
             StartColumn = sheetPicker.StartColumn,
             BoxLabelsPerPlate = boxesPerPlateBox.Checked,
             MaxBoxWeight = MaxBoxPounds,
-            OffsetX = OffsetInches(offsetXBox),
-            OffsetY = OffsetInches(offsetYBox),
+            OffsetX = PcLength.Inches(offsetXBox.Value),
+            OffsetY = PcLength.Inches(offsetYBox.Value),
         }).Remember(GridChoices());
 
         /// <summary>The choices for this print, drawings skipped once included.</summary>
@@ -391,22 +392,17 @@ namespace OpenNest.Forms
             boxWeightBox.Value = (decimal)shown;
         }
 
-        // The printer offset is kept in inches and typed in millimeters in Vietnamese.
-        private static decimal OffsetUnitsPerInch => Tr.Language == "vi" ? 25.4m : 1m;
-
-        private static double OffsetInches(NumericUpDown box) => (double)(box.Value / OffsetUnitsPerInch);
-
         private static void ShowOffset(NumericUpDown box, double inches)
         {
-            box.Maximum = (decimal)PartLabelOptions.MaximumOffset * OffsetUnitsPerInch;
+            box.Maximum = PcLength.Shown(PartLabelOptions.MaximumOffset);
             box.Minimum = -box.Maximum;
-            if (OffsetUnitsPerInch != 1)
+            if (PcLength.InMillimeters)
             {
                 box.DecimalPlaces = 1;
                 box.Increment = 0.1m;
             }
-            var kept = System.Math.Clamp(inches, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
-            box.Value = (decimal)kept * OffsetUnitsPerInch;
+            box.Value = PcLength.Shown(
+                System.Math.Clamp(inches, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset));
         }
 
         private void boxWeightBox_ValueChanged(object sender, EventArgs e)
@@ -428,7 +424,7 @@ namespace OpenNest.Forms
         }
 
         private void alignmentButton_Click(object sender, EventArgs e) => ShowAlignmentPage?.Invoke(SelectedLayout,
-            OffsetInches(offsetXBox), OffsetInches(offsetYBox));
+            PcLength.Inches(offsetXBox.Value), PcLength.Inches(offsetYBox.Value));
 
         private sealed record PlateItem(int Number, string Text)
         {

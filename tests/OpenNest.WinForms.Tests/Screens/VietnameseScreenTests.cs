@@ -85,6 +85,16 @@ public class VietnameseScreenTests
         Assert.Equal(0.5, form.Settings.OffsetY, 9);
     });
 
+    [Fact]
+    public void TabDialogs_StartWithATabThatHoldsInTheDrawingsUnits() => StaTestThread.Run(() =>
+    {
+        using var breakoff = new BreakoffDialog(Units.Millimeters);
+        using var cutout = new TabbedCutoutDialog(Units.Millimeters);
+        using var inches = new BreakoffDialog();
+
+        Assert.Equal((1.5, 1.5, 0.0625), (breakoff.TabWidth, cutout.TabWidth, inches.TabWidth));
+    }, TimeSpan.FromMinutes(1), "The dialogs did not open.");
+
     [Theory]
     [MemberData(nameof(Names))]
     public void Window_Shows_Whole_Vietnamese_Texts(string name) => InVietnamese(() =>

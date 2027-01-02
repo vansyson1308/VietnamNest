@@ -60,7 +60,11 @@ namespace OpenNest.Translated
         private static void AddShopRates(string path)
         {
             if (!File.Exists(path))
-                new ShopRates { WeightUnit = WeightUnit.Kilograms }.Save(path);
+                new ShopRates
+                {
+                    WeightUnit = WeightUnit.Kilograms,
+                    RemnantCredit = { MinimumDimension = 300 / 25.4 },
+                }.Save(path);
         }
     }
 }

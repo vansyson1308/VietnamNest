@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using OpenNest.Data;
 using OpenNest.Desktop.Estimating;
 using OpenNest.Help;
+using OpenNest.Translated;
 
 namespace OpenNest.Forms
 {
@@ -110,7 +111,7 @@ namespace OpenNest.Forms
                 LaborRate = (double)laborBox.Value,
                 RemnantCreditEnabled = remnantEnabledBox.Checked,
                 SalvageRate = (double)salvageBox.Value,
-                MinimumDimension = (double)minimumBox.Value,
+                MinimumDimension = PcLength.Inches(minimumBox.Value),
                 LoadMinutesPerSheet = (double)loadBox.Value,
                 OnePersonMinutes = (double)onePersonBox.Value,
                 TwoPeopleMinutes = (double)twoPeopleBox.Value,
@@ -142,7 +143,8 @@ namespace OpenNest.Forms
             laborBox.Value = Clamp(laborBox, values.LaborRate);
             remnantEnabledBox.Checked = values.RemnantCreditEnabled;
             salvageBox.Value = Clamp(salvageBox, values.SalvageRate);
-            minimumBox.Value = Clamp(minimumBox, values.MinimumDimension);
+            minimumBox.Suffix = PcLength.Suffix;
+            minimumBox.Value = System.Math.Clamp(PcLength.Shown(values.MinimumDimension), 0, minimumBox.Maximum);
             loadBox.Value = Clamp(loadBox, values.LoadMinutesPerSheet);
             onePersonBox.Value = Clamp(onePersonBox, values.OnePersonMinutes);
             twoPeopleBox.Value = Clamp(twoPeopleBox, values.TwoPeopleMinutes);
