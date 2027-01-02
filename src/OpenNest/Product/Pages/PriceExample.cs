@@ -24,7 +24,7 @@ internal sealed class PriceExample(ShopSession session)
     private static readonly LaserJob Job = new()
     {
         Items = [new LaserItem { Name = "Mặt bích 200 × 200, 4 lỗ", Shape = Flange(), MaterialId = SheetId,
-            Quantity = 20 }],
+            Quantity = 80 }],
         SheetCharge = SheetCharge.UsedArea,
     };
 
@@ -32,7 +32,7 @@ internal sealed class PriceExample(ShopSession session)
     private FontChoice? font;
 
     public static string SignTitle => $"Biển \"{Text}\", chữ cao {LetterHeight:0} mm";
-    public static string CuttingTitle => "Cắt 20 mặt bích 200 × 200, thép 3 mm";
+    public static string CuttingTitle => "Cắt 80 mặt bích 200 × 200, thép 3 mm";
 
     /// <summary>Every way of selling the sign, then its cost. Changed amounts show the old one too.</summary>
     public IReadOnlyList<AmountRow> ForSign(PriceBook edited, string constructionId, CustomerKind customer)
