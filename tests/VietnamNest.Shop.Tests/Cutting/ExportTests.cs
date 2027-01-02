@@ -60,6 +60,12 @@ public sealed class ExportTests : IDisposable
         checker.Add(file, format, sheet, gap: 4, format.NeedsRouterSettings ? Router : null, maxSegments: 120);
         checker.AssertPasses();
         Assert.Empty(Directory.GetFiles(checker.Folder, "*.tmp"));
+        var note = File.ReadAllText(Path.Combine(checker.Folder, CutExporter.NoteFileName));
+        Assert.Contains("CHƯA THỬ TRÊN MÁY THẬT", note);
+        Assert.Contains(format.Instructions, note);
+        // A G-code file holds nothing but motion; the note beside it speaks for it.
+        Assert.Equal(!format.NeedsRouterSettings,
+            File.ReadAllText(file.Path).Contains("CHUA THU TREN MAY THAT", StringComparison.Ordinal));
     }
 
     [Fact]

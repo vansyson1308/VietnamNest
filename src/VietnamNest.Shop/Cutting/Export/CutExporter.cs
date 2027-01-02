@@ -8,7 +8,13 @@ public sealed record SheetExport(IReadOnlyList<CutSheet> Sheets, MachineFormat F
 /// <summary>Writes layouts to machine files: a file per sheet, or a file per piece.</summary>
 public static class CutExporter
 {
+    /// <summary>The note left beside machine files nobody has cut from yet.</summary>
+    public const string NoteFileName = "DOC TRUOC KHI CAT.txt";
+
     private const double TouchingMm = 0.001;
+
+    // Without accents: machine software reads files in many alphabets.
+    private const string NoteInFile = "CHUA THU TREN MAY THAT - CAT THU 1 CHI TIET TRUOC";
 
     /// <summary>
     /// One file per sheet ("D12T01.dxf"). Sheets are numbered by <see cref="CutSheet.Number"/>, or in the
@@ -61,7 +67,10 @@ public static class CutExporter
 
     /// <summary>The files as text, by name, with what to tell the worker.</summary>
     private sealed record Rendering(IReadOnlyList<(string Name, string Title, string Text)> Files,
-        IReadOnlyList<Notice> Notices);
+        IReadOnlyList<Notice> Notices)
+    {
+        public bool IsUntested { get; init; }
+    }
 
     private static Rendering Render(List<CutPage> pages, MachineFormat format, ExportSettings settings)
     {
@@ -83,7 +92,12 @@ public static class CutExporter
                 $"{format.Name}: chưa thử trên máy thật. Xem lại hình trong phần mềm máy rồi cắt thử một chi tiết."));
         }
         notices.Add(new Notice(NoticeLevel.Info, format.Instructions));
-        return new Rendering(rendered.Select(item => (item.Name, item.Title, item.File.Text)).ToList(), notices);
+        return new Rendering(rendered.Select(item => (item.Name, item.Title, format.FieldTested
+            ? item.File.Text
+            : format.WithNote(item.File.Text, NoteInFile))).ToList(), notices)
+        {
+            IsUntested = !format.FieldTested,
+        };
     }
 
     private static ExportResult Save(IReadOnlyList<Rendering> renderings, string folder, bool overwrite)
@@ -101,6 +115,8 @@ public static class CutExporter
         try
         {
             Directory.CreateDirectory(folder);
+            if (renderings.Any(rendering => rendering.IsUntested))
+                AtomicFiles.Write([(Path.Combine(folder, NoteFileName), NoteFor(notices))], overwrite: true);
             AtomicFiles.Write(placed.Select(file => (file.Name, file.Text)).ToList(), overwrite);
         }
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException
@@ -111,6 +127,15 @@ public static class CutExporter
         }
         return new ExportResult(placed.Select(file => new ExportedFile(file.Name, file.Title)).ToList(), notices);
     }
+
+    private static string NoteFor(List<Notice> notices) => string.Join("\r\n",
+    [
+        "Các file cắt VietnamNest ghi trong thư mục này CHƯA THỬ TRÊN MÁY THẬT.",
+        "Cắt thử 1 chi tiết trên tấm bỏ, đo lại, đạt rồi mới cắt cả tấm.",
+        "",
+        .. notices.Select(notice => $"- {notice.Text}"),
+        "",
+    ]);
 
     private static Notice Existing(List<string> names) => new(NoticeLevel.Problem,
         $"Thư mục đã có {string.Join(", ", names.Take(3))}"

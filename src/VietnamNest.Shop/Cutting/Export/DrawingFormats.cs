@@ -10,6 +10,9 @@ internal abstract class DrawingFormat : MachineFormat
     /// <summary>What to look at in this software for this drawing.</summary>
     protected virtual IEnumerable<Notice> Look(CutDrawing drawing) => [];
 
+    // 999 is the comment of a DXF file; drawing programs commonly sign their files with one at the top.
+    internal override string WithNote(string text, string note) => $"999\r\n{note}\r\n{text}";
+
     internal sealed override IReadOnlyList<RenderedFile> Render(CutPage page, ExportSettings settings)
     {
         var drawing = CutDrawing.Of(page, settings);
@@ -71,6 +74,12 @@ internal sealed class LightBurnSvg : DrawingFormat
         "Lớp 02 (đỏ) là cắt đứt, lớp 01 (xanh dương) là khắc. Mở xong đo lại một cạnh để chắc đúng cỡ mm.";
 
     protected override string Write(CutDrawing drawing) => SvgText.Write(drawing);
+
+    internal override string WithNote(string text, string note)
+    {
+        var afterTag = text.IndexOf('>', text.IndexOf("<svg", StringComparison.Ordinal)) + 1;
+        return text.Insert(afterTag, $"\n<!-- {note} -->");
+    }
 }
 
 internal sealed class OldPolylineDxf : DrawingFormat

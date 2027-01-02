@@ -40,6 +40,12 @@ public abstract class MachineFormat
 
     public static MachineFormat? Find(string id) => All.FirstOrDefault(format => format.Id == id);
 
+    /// <summary>
+    /// The same file with a note no machine acts on. Formats where old controllers may trip over one return the
+    /// text as it is; the note in the folder speaks for them.
+    /// </summary>
+    internal virtual string WithNote(string text, string note) => text;
+
     internal abstract IReadOnlyList<RenderedFile> Render(CutPage page, ExportSettings settings);
 }
 

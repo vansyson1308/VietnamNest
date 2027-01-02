@@ -51,7 +51,7 @@ public sealed class MachineExportTests : IDisposable
         dialog.Press();
         Assert.Equal(12, dialog.Written.Count);
         Assert.Equal("0012T01.dxf", Path.GetFileName(dialog.Written[0].Path));
-        Assert.Equal(12, Directory.GetFiles(folder).Length);
+        Assert.Equal(12, Directory.GetFiles(folder, "*.dxf").Length);
         Stage.Shoot(dialog, "dialog-machine-export-done");
         LayoutCheck.AssertClean(dialog);
         Assert.Equal("dxf-laser-kim-loai", dialog.Choice.FormatId);
