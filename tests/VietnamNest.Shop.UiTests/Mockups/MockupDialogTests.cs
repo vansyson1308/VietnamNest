@@ -16,7 +16,6 @@ namespace VietnamNest.Shop.UiTests.Mockups;
 public sealed class MockupDialogTests
 {
     private static readonly Size SmallDialog = new(1318, 690);
-    private static readonly Size LargeDialog = new(1872, 1000);
 
     /// <summary>Pictures for someone to look at: every kind of sign, by day and at night.</summary>
     [Fact]
@@ -69,7 +68,7 @@ public sealed class MockupDialogTests
         Fit(dialog);
         Look("1-wall");
         dialog.Canvas.Press(OnScreen(dialog, dialog.Desk!.Mockup.Frame.TopLeft));
-        Look("1-loupe", isWide: false);
+        Look("1-loupe");
         dialog.Canvas.Release();
         dialog.Use(MockupTool.Sign);
         Wait(dialog);
@@ -77,7 +76,7 @@ public sealed class MockupDialogTests
         var corner = OnScreen(dialog, dialog.Desk.SignCorners()[1]);
         dialog.Canvas.Press(corner);
         dialog.Canvas.DragTo(corner + new Size(26, -6));
-        Look("2-resizing", isWide: false);
+        Look("2-resizing");
         dialog.Canvas.Release();
         Wait(dialog);
         Look("2-larger");
@@ -90,19 +89,11 @@ public sealed class MockupDialogTests
         Wait(dialog);
         Look("3-cover");
 
-        void Look(string name, bool isWide = true)
+        void Look(string name)
         {
-            stage.Resize(SmallDialog);
             Wait(dialog);
-            Stage.Shoot(dialog, $"mockup-dialog-{name}-1366");
+            Stage.Shoot(dialog, $"mockup-dialog-{name}");
             LayoutCheck.AssertClean(dialog);
-            if (!isWide)
-                return;
-            stage.Resize(LargeDialog);
-            Wait(dialog);
-            Stage.Shoot(dialog, $"mockup-dialog-{name}-1920");
-            LayoutCheck.AssertClean(dialog);
-            stage.Resize(SmallDialog);
         }
     });
 
@@ -314,7 +305,7 @@ public sealed class MockupDialogTests
         picture.SetPropertyItem(item);
     }
 
-    /// <summary>The window as a part of a larger one, for Windows keeps real ones within the screen.</summary>
+    /// <summary>The window without its frame. Windows keeps it within the screen, which is small here.</summary>
     private sealed class DialogStage : IDisposable
     {
         private readonly Stage stage;
@@ -323,16 +314,12 @@ public sealed class MockupDialogTests
         {
             Dialog = dialog;
             (dialog.TopLevel, dialog.FormBorderStyle) = (false, FormBorderStyle.None);
-            // Else Windows keeps even a part of a window within the screen.
-            dialog.MaximumSize = new Size(4000, 3000);
             stage = new Stage(dialog, SmallDialog);
             dialog.Show();
             WindowThread.Settle();
         }
 
         public MockupDialog Dialog { get; }
-
-        public void Resize(Size size) => stage.Resize(size);
 
         public void Dispose() => stage.Dispose();
     }

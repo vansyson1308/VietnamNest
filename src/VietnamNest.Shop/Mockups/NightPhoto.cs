@@ -6,7 +6,7 @@ namespace VietnamNest.Shop.Mockups;
 internal sealed class NightPhoto
 {
     private const int SkyWidth = 200;
-    private const float WallAtNight = 0.085f;
+    private const float WallAtNight = 0.11f;
     private const float UsualAverage = 0.28f;
 
     // How far from the sky's color next to it a pixel may be and still be sky.
@@ -23,7 +23,7 @@ internal sealed class NightPhoto
 
     // How many squares a cable with its blurred sides may take.
     private const int LongestJump = 5;
-    private const int EdgeReach = 2;
+    private const int EdgeReach = 3;
 
     private readonly PixelImage photo;
     private readonly float[] sky;
@@ -157,7 +157,7 @@ internal sealed class NightPhoto
         }
     }
 
-    /// <summary>Two squares more on every side: the edge itself is then found in the full picture.</summary>
+    /// <summary>A few squares more on every side: the edge itself is then found in the full picture.</summary>
     private static float[] Widen(float[] found, int width) =>
         found.Select((_, i) => Around(i, width, found.Length, EdgeReach).Max(at => found[at])).ToArray();
 }
