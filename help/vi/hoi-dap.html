@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câu hỏi hay gặp - Hướng dẫn VietnamNest</title>
+<link rel="stylesheet" href="giao-dien.css">
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Tới nội dung</a>
+<header>
+<a class="ten" href="index.html">VietnamNest<span>Hướng dẫn</span></a>
+<div class="tim" role="search">
+<input id="tim" type="search" placeholder="Tìm, ví dụ: nét hở, Z0, sao lưu"
+ aria-label="Tìm trong hướng dẫn" autocomplete="off" spellcheck="false">
+<ul id="thay" hidden></ul>
+</div>
+<button id="nut-in" type="button">In trang này</button>
+</header>
+<div class="khung-trang">
+<nav class="muc-luc" aria-label="Mục lục">
+<h2>Bắt đầu</h2>
+<ul>
+<li><a href="bat-dau.html">Bắt đầu trong 10 phút</a></li>
+</ul>
+<h2>Làm hằng ngày</h2>
+<ul>
+<li><a href="lam-bien.html">Làm biển chữ nổi</a></li>
+<li><a href="bao-gia-laser.html">Báo giá cắt laser</a></li>
+<li><a href="soi-file.html">Soi file lỗi</a></li>
+<li><a href="don-hang.html">Đơn hàng và bản in</a></li>
+<li><a href="duong-lap.html">Dưỡng lắp 1:1</a></li>
+</ul>
+<h2>Máy và xưởng</h2>
+<ul>
+<li><a href="may-cat.html">Mở file trên máy cắt</a></li>
+<li><a href="bang-gia.html">Bảng giá và lãi lỗ</a></li>
+<li><a href="kho-tam-thua.html">Kho tấm thừa</a></li>
+<li><a href="xep-nang-cao.html">Xếp tấm nâng cao</a></li>
+<li><a href="sao-luu.html">Sao lưu, chuyển máy</a></li>
+</ul>
+<h2>Khi cần</h2>
+<ul>
+<li><a href="hoi-dap.html" aria-current="page">Câu hỏi hay gặp</a></li>
+<li><a href="loi.html">Lỗi và cách xử lý</a></li>
+<li><a href="phim-tat.html">Phím tắt</a></li>
+</ul>
+</nav>
+<main id="noi-dung">
+<h1>Câu hỏi hay gặp</h1>
+<p class="tom">Trả lời ngắn các câu thợ và chủ xưởng hay hỏi.</p>
+<nav class="trong-trang" aria-label="Trong trang này"><p>Trong trang này</p>
+<ul>
+<li><a href="#dung-app">Dùng app</a></li>
+<li><a href="#gia">Giá và thuế</a></li>
+<li><a href="#cat">Cắt và lắp</a></li>
+<li><a href="#ban-quyen">Bản quyền</a></li>
+</ul></nav>
+<h2 id="dung-app">Dùng app</h2>
+<h3 id="corel">Có cần CorelDRAW không?</h3>
+<p>Không. Có file Corel thì xuất SVG, PDF hoặc DXF rồi đưa vào app. File .cdr chưa đọc thẳng được.</p>
+<h3 id="mang">Có cần mạng không?</h3>
+<p>Không. App không tự kết nối mạng, không gửi dữ liệu của xưởng đi đâu.</p>
+<h3 id="font-cu">Font VNI, TCVN3 có dùng được không?</h3>
+<p>Được. Gõ tên biển bằng Unicode như bình thường, app tự đổi sang mã của font cũ khi font có đủ chữ. Font không đủ dấu thì danh sách ghi rõ "thiếu dấu tiếng Việt".</p>
+<h3 id="font-moi">Cài font mới mà không thấy trong danh sách?</h3>
+<p>Đóng app rồi mở lại. Vẫn không thấy thì bỏ dấu ở ô <b class="nut">Chỉ hiện font đủ dấu tiếng Việt</b>.</p>
+<h3 id="doi-y">Khách đổi ý sau khi đã in báo giá?</h3>
+<p>Mở đơn, sửa, bấm <b class="nut">Lưu và in báo giá</b> lại. Số đơn giữ nguyên. Muốn giữ cả hai phương án thì bấm <b class="nut">Nhân bản</b> trước khi sửa.</p>
+<h3 id="hai-bien">Hai tên biển trong một đơn?</h3>
+<p>Bấm <b class="nut">Thêm biển</b>. Cả đơn chung một báo giá và xếp chung tấm.</p>
+<h3 id="mat-dien">Đang làm dở mà mất điện?</h3>
+<p>App tự giữ bản đang làm. Mở lại trang Làm biển, bấm <b class="nut">Làm tiếp</b>. Trang Báo giá laser tự mở lại việc đang dở.</p>
+<h2 id="gia">Giá và thuế</h2>
+<h3 id="gia-mau">Giá mẫu lấy ở đâu?</h3>
+<p>Từ giá các xưởng và nơi bán vật tư đăng trên mạng trong năm 2026. Đó là giá mời chào, mỗi nơi một khác. Chỉ dùng để xem app chạy.</p>
+<h3 id="khac-nhau">Giá theo m² và theo cm ra khác nhau nhiều, chọn cái nào?</h3>
+<p>Khác nhau là bình thường. Chữ dài, nét mảnh thì m² thường cao hơn. Nhìn dòng lãi bên dưới mỗi cách, chọn cách còn lãi mà khách chấp nhận được.</p>
+<h3 id="khong-vat">Xưởng không xuất hoá đơn thì sao?</h3>
+<p>Chọn <b class="nut">Không tách thuế</b> ở <b class="nut">Thông tin xưởng</b>. Đơn nào cần thuế thì đổi riêng trong <b class="nut">Giảm giá, VAT, hẹn giao</b>.</p>
+<h3 id="giau">Giấu giá vốn khi có khách?</h3>
+<p>Bấm <kbd>F8</kbd>.</p>
+<h2 id="cat">Cắt và lắp</h2>
+<h3 id="da-thu">File cắt đã chạy thật chưa?</h3>
+<p>Chưa. File đã được kiểm bằng chương trình đọc lại, chưa chạy trên máy cắt nào. Vì vậy phải làm đủ <a href="may-cat.html#cat-thu">các bước cắt thử</a>.</p>
+<h3 id="bu-mach">App có bù mạch cắt không?</h3>
+<p>File DXF và SVG thì không, bù trong phần mềm máy. File G-code thì đã bù nửa đường kính dao.</p>
+<h3 id="plasma">Sao app không cho máy Plasma?</h3>
+<p>Chưa làm.</p>
+<h3 id="led-deu">LED có đều sáng không?</h3>
+<p>App rải theo bước LED và báo chỗ module không vừa. Số khởi đầu lấy từ tài liệu, chưa đo trên biển thật. Làm thử một chữ rồi chỉnh <b class="nut">Bước LED</b>.</p>
+<h2 id="ban-quyen">Bản quyền</h2>
+<figure style="max-width:576px"><svg viewBox="0 0 576 500" role="img" aria-label="Cửa sổ Giới thiệu, bản dùng thử"><image href="anh/gioi-thieu.png" width="576" height="500"/><g class="so"><circle cx="20" cy="222" r="13.0"/><text x="20" y="227.2" font-size="15.0">1</text></g><g class="so"><circle cx="370" cy="224" r="13.0"/><text x="370" y="229.2" font-size="15.0">2</text></g><g class="so"><circle cx="204" cy="343" r="13.0"/><text x="204" y="348.2" font-size="15.0">3</text></g></svg><figcaption>Cửa sổ Giới thiệu, bản dùng thử</figcaption></figure>
+<ol>
+<li>Mã máy. Gửi mã này cho nơi bán.</li>
+<li><b class="nut">Nhập khoá bản quyền</b>: dán cả dòng bắt đầu bằng <code>VN1-</code>. Không cần mạng.</li>
+<li><b class="nut">Mở thư mục nhật ký</b>: dùng khi báo lỗi.</li>
+</ol>
+<p>Bản thử nghiệm không hỏi khoá và không giới hạn ngày. Bản bán cho dùng thử đủ chức năng 30 ngày. Hết hạn thì chưa tạo được đơn mới và chưa xuất được file cắt. Đơn cũ vẫn mở, in và sao lưu bình thường.</p>
+<p>Đổi máy hoặc cài lại Windows thì mã máy đổi, xin khoá mới.</p>
+<p>App dựa trên phần mềm mã mở OpenNest của AJ Isaacs, giấy phép MIT. Giấy phép đầy đủ nằm trong <b class="nut">Giới thiệu</b> &gt; <b class="nut">Giấy phép thư viện</b>.</p>
+<nav class="ke-tiep" aria-label="Trang trước, trang sau">
+<a rel="prev" href="sao-luu.html"><span>Trang trước</span>Sao lưu, chuyển máy</a>
+<a rel="next" href="loi.html"><span>Trang sau</span>Lỗi và cách xử lý</a>
+</nav>
+</main>
+</div>
+<script src="tim-kiem.js"></script>
+<script src="trang.js"></script>
+</body>
+</html>

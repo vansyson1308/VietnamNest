@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đơn hàng và bản in - Hướng dẫn VietnamNest</title>
+<link rel="stylesheet" href="giao-dien.css">
+</head>
+<body>
+<a class="bo-qua" href="#noi-dung">Tới nội dung</a>
+<header>
+<a class="ten" href="index.html">VietnamNest<span>Hướng dẫn</span></a>
+<div class="tim" role="search">
+<input id="tim" type="search" placeholder="Tìm, ví dụ: nét hở, Z0, sao lưu"
+ aria-label="Tìm trong hướng dẫn" autocomplete="off" spellcheck="false">
+<ul id="thay" hidden></ul>
+</div>
+<button id="nut-in" type="button">In trang này</button>
+</header>
+<div class="khung-trang">
+<nav class="muc-luc" aria-label="Mục lục">
+<h2>Bắt đầu</h2>
+<ul>
+<li><a href="bat-dau.html">Bắt đầu trong 10 phút</a></li>
+</ul>
+<h2>Làm hằng ngày</h2>
+<ul>
+<li><a href="lam-bien.html">Làm biển chữ nổi</a></li>
+<li><a href="bao-gia-laser.html">Báo giá cắt laser</a></li>
+<li><a href="soi-file.html">Soi file lỗi</a></li>
+<li><a href="don-hang.html" aria-current="page">Đơn hàng và bản in</a></li>
+<li><a href="duong-lap.html">Dưỡng lắp 1:1</a></li>
+</ul>
+<h2>Máy và xưởng</h2>
+<ul>
+<li><a href="may-cat.html">Mở file trên máy cắt</a></li>
+<li><a href="bang-gia.html">Bảng giá và lãi lỗ</a></li>
+<li><a href="kho-tam-thua.html">Kho tấm thừa</a></li>
+<li><a href="xep-nang-cao.html">Xếp tấm nâng cao</a></li>
+<li><a href="sao-luu.html">Sao lưu, chuyển máy</a></li>
+</ul>
+<h2>Khi cần</h2>
+<ul>
+<li><a href="hoi-dap.html">Câu hỏi hay gặp</a></li>
+<li><a href="loi.html">Lỗi và cách xử lý</a></li>
+<li><a href="phim-tat.html">Phím tắt</a></li>
+</ul>
+</nav>
+<main id="noi-dung">
+<h1>Đơn hàng và bản in</h1>
+<p class="tom">Tìm đơn cũ, đổi trạng thái, in lại phiếu, nhân bản đơn.</p>
+<nav class="trong-trang" aria-label="Trong trang này"><p>Trong trang này</p>
+<ul>
+<li><a href="#trang-thai">Trạng thái đơn</a></li>
+<li><a href="#ban-in">Các bản in</a></li>
+<li><a href="#xoa">Xoá và lấy lại</a></li>
+<li><a href="#gia-cu">Giá của đơn cũ có đổi theo bảng giá mới không</a></li>
+</ul></nav>
+<figure style="max-width:1366px"><svg viewBox="0 0 1366 697" role="img" aria-label="Trang Đơn hàng"><image href="anh/don-hang.png" width="1366" height="697"/><g class="so"><circle cx="241" cy="102" r="20.6"/><text x="241" y="110.3" font-size="23.8">1</text></g><g class="so"><circle cx="598" cy="102" r="20.6"/><text x="598" y="110.3" font-size="23.8">2</text></g><g class="so"><circle cx="230" cy="200" r="20.6"/><text x="230" y="208.3" font-size="23.8">3</text></g><g class="so"><circle cx="1262" cy="311" r="20.6"/><text x="1262" y="319.3" font-size="23.8">4</text></g><g class="so"><circle cx="973" cy="440" r="20.6"/><text x="973" y="448.3" font-size="23.8">5</text></g><g class="so"><circle cx="987" cy="570" r="20.6"/><text x="987" y="578.3" font-size="23.8">6</text></g><g class="so"><circle cx="1218" cy="570" r="20.6"/><text x="1218" y="578.3" font-size="23.8">7</text></g><g class="so"><circle cx="987" cy="614" r="20.6"/><text x="987" y="622.3" font-size="23.8">8</text></g><g class="so"><circle cx="1202" cy="34" r="20.6"/><text x="1202" y="42.3" font-size="23.8">9</text></g></svg><figcaption>Trang Đơn hàng</figcaption></figure>
+<ol>
+<li>Tìm theo số đơn, tên khách, số điện thoại hoặc tên biển. Không cần gõ dấu.</li>
+<li>Lọc theo trạng thái.</li>
+<li>Bấm một lần để xem bên phải. Bấm đúp để mở đơn.</li>
+<li>Đổi trạng thái đơn.</li>
+<li>Tổng tiền, giá vốn và lãi. Bấm <kbd>F8</kbd> để giấu giá vốn.</li>
+<li><b class="nut">Mở đơn</b>: sửa tiếp trên trang đã làm ra đơn.</li>
+<li><b class="nut">In</b>: in lại bất kỳ phiếu nào.</li>
+<li><b class="nut">Nhân bản</b>: đơn mới giống đơn này, dùng khi khách đặt lại.</li>
+<li><b class="nut">Đơn mới</b>.</li>
+</ol>
+<h2 id="trang-thai">Trạng thái đơn</h2>
+<div class="bang"><table>
+<tr><th>Trạng thái</th><th>Nghĩa</th><th>App làm thêm gì</th></tr>
+<tr><td><b class="nut">Đã báo giá</b></td><td>Mới gửi giá, khách chưa trả lời</td><td></td></tr>
+<tr><td><b class="nut">Khách chốt</b></td><td>Khách đồng ý, đã cọc</td><td></td></tr>
+<tr><td><b class="nut">Đang làm</b></td><td>Đã giao việc cho thợ</td><td></td></tr>
+<tr><td><b class="nut">Đã cắt</b></td><td>Cắt xong mọi tấm</td><td>Nhập tấm thừa vào kho, trừ tấm thừa đã dùng</td></tr>
+<tr><td><b class="nut">Đã giao</b></td><td>Khách nhận hàng</td><td></td></tr>
+<tr><td><b class="nut">Đã huỷ</b></td><td>Khách bỏ</td><td>Nhả tấm thừa đang giữ cho đơn. Đơn vẫn còn trong danh sách</td></tr>
+</table></div>
+<p>Đưa đơn từ <b class="nut">Đã cắt</b> về trước thì tấm thừa của đơn ra khỏi kho. App hỏi trước khi làm.</p>
+<h2 id="ban-in">Các bản in</h2>
+<div class="bang"><table>
+<tr><th>Bản in</th><th>Đưa cho</th><th>Có gì</th></tr>
+<tr><td><b class="nut">Báo giá</b></td><td>Khách</td><td>Hình biển có kích thước, hạng mục, thuế, tổng tiền, điều kiện. Không in giá vốn và lãi</td></tr>
+<tr><td><b class="nut">Phiếu sản xuất</b></td><td>Thợ</td><td>Chỗ cần nhớ, vật tư, tên từng mảnh, sơ đồ LED, số đo thành. Không có tiền</td></tr>
+<tr><td><b class="nut">Phiếu cắt từng tấm</b></td><td>Thợ đứng máy</td><td>Hình mỗi tấm, số thứ tự từng chi tiết, ô đánh dấu</td></tr>
+<tr><td><b class="nut">Phiếu giao hàng</b></td><td>Khách ký nhận</td><td>Tên hàng, số lượng, chỗ ghi thiếu hỏng</td></tr>
+<tr><td><b class="nut">Dưỡng lắp tỉ lệ 1:1</b></td><td>Thợ lắp</td><td>Nét chữ cỡ thật, tâm lỗ khoan. Xem <a href="duong-lap.html">Dưỡng lắp</a></td></tr>
+</table></div>
+<figure style="max-width:662px"><svg viewBox="0 0 662 936" role="img" aria-label="Báo giá gửi khách, dữ liệu ví dụ"><image href="anh/in-bao-gia.png" width="662" height="936"/></svg><figcaption>Báo giá gửi khách, dữ liệu ví dụ</figcaption></figure>
+<figure style="max-width:936px"><svg viewBox="0 0 936 662" role="img" aria-label="Phiếu cắt: số trên hình khớp số trong danh sách"><image href="anh/in-phieu-cat.png" width="936" height="662"/></svg><figcaption>Phiếu cắt: số trên hình khớp số trong danh sách</figcaption></figure>
+<figure style="max-width:662px"><svg viewBox="0 0 662 936" role="img" aria-label="Phiếu sản xuất: chỗ cần nhớ nằm trên cùng"><image href="anh/in-phieu-san-xuat.png" width="662" height="936"/></svg><figcaption>Phiếu sản xuất: chỗ cần nhớ nằm trên cùng</figcaption></figure>
+<p class="o meo"><strong class="nhan">Nên biết</strong> Còn dòng "Theo bảng giá mẫu, xưởng chưa xác nhận giá" trên báo giá thì vào <a href="bang-gia.html#xac-nhan">Bảng giá</a> xác nhận giá xưởng.</p>
+<p>Báo giá và phiếu giao hàng không thay hoá đơn GTGT.</p>
+<p>Bản in là file PDF, nằm trong thư mục dữ liệu xưởng, mỗi đơn một thư mục. Đang mở bản cũ mà in lại thì app ghi thêm file mới có số (2).</p>
+<h2 id="xoa">Xoá và lấy lại</h2>
+<p><b class="nut">Xoá</b> đưa đơn vào <b class="nut">Đơn đã xoá</b>, chưa mất hẳn. Muốn lấy lại: bấm <b class="nut">Đơn đã xoá</b>, chọn đơn, bấm <b class="nut">Khôi phục đơn</b>.</p>
+<h2 id="gia-cu">Giá của đơn cũ có đổi theo bảng giá mới không</h2>
+<p>Không. Mở đơn cũ vẫn thấy giá đã báo khách. Chỉ khi sửa biển trong đơn, app mới tính lại theo bảng giá hôm nay. Trang Báo giá laser có nút <b class="nut">Tính lại theo giá hôm nay</b>.</p>
+<nav class="ke-tiep" aria-label="Trang trước, trang sau">
+<a rel="prev" href="soi-file.html"><span>Trang trước</span>Soi file lỗi</a>
+<a rel="next" href="duong-lap.html"><span>Trang sau</span>Dưỡng lắp 1:1</a>
+</nav>
+</main>
+</div>
+<script src="tim-kiem.js"></script>
+<script src="trang.js"></script>
+</body>
+</html>

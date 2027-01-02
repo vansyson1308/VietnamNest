@@ -7,6 +7,8 @@ namespace OpenNest.Product;
 /// <summary>Tells the user an unexpected error happened, that it was written down here, and what to do.</summary>
 internal sealed class ErrorDialog : ShopDialog
 {
+    protected internal override string HelpTopic => ShopHelp.Errors;
+
     /// <param name="logFile">Where the error was written, or null when it could not be.</param>
     /// <param name="mustClose">The app cannot go on after this one.</param>
     public ErrorDialog(Exception error, string? logFile, bool mustClose) : base("Có lỗi vừa xảy ra", 560)

@@ -22,7 +22,7 @@ param(
     [string] $OutputDirectory = 'artifacts',
     # The seller's public key (docs/ban-hang.md). Blank makes a test copy without limits.
     [string] $LicensePublicKey = $env:VIETNAMNEST_LICENSE_PUBLIC_KEY,
-    # A built help site. By default help/vi, when the repository has one.
+    # A built help site. By default help/vi.
     [string] $HelpDirectory
 )
 
@@ -143,18 +143,19 @@ function Add-Papers([string] $package) {
 function Add-Help([string] $package) {
     $help = if ($HelpDirectory) { $HelpDirectory } else { Join-Path $root 'help/vi' }
     if (-not (Test-Path (Join-Path $help 'index.html'))) {
-        if ($HelpDirectory) { throw "No help in $HelpDirectory (index.html is missing)." }
-        Write-Warning 'No Vietnamese help yet (help/vi/index.html): the package has none.'
-        return
+        throw "No guide in $help (index.html is missing). python help/vi/build.py makes it."
     }
     Copy-Item $help (Join-Path $package 'Help') -Recurse
+    # What the pages are made from.
+    Get-ChildItem (Join-Path $package 'Help') | Where-Object Name -in 'nguon', 'build.py', '__pycache__' |
+        Remove-Item -Recurse
 }
 
 function Assert-Package([string] $package) {
     $required = @(
         "$app.exe", "$app.dll", 'VietnamNest.Shop.dll', 'OpenNest.Engine.dll', 'OpenNest.Localization.dll',
         'coreclr.dll', 'System.Windows.Forms.dll', 'WebView2Loader.dll', 'Configurations/PipeFlangeShape.json',
-        'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'build-info.json')
+        'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'build-info.json', 'Help/index.html', 'Help/topics.json')
     foreach ($file in $required) {
         if (-not (Test-Path (Join-Path $package $file) -PathType Leaf)) { throw "The package has no $file." }
     }

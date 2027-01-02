@@ -33,7 +33,9 @@ internal sealed class ShopShell : UserControl, IShopHost
 
     /// <summary>The person asked for the original nesting window.</summary>
     public event EventHandler? AdvancedRequested;
-    public event EventHandler? HelpRequested;
+
+    /// <summary>The person asked for the guide, at this topic.</summary>
+    public event Action<string>? HelpRequested;
     public event EventHandler? AboutRequested;
 
     /// <summary>Raised when another page comes on screen.</summary>
@@ -42,6 +44,9 @@ internal sealed class ShopShell : UserControl, IShopHost
     public ShopSession Session { get; }
 
     public PageId? Current { get; private set; }
+
+    /// <summary>What the guide opens at for the page on screen.</summary>
+    public string HelpTopic => CurrentPage?.HelpTopic ?? ShopHelp.TopicOf(Current);
 
     public ShopPage? CurrentPage => Current is { } id ? pages[id] : null;
 
@@ -76,6 +81,11 @@ internal sealed class ShopShell : UserControl, IShopHost
     {
         if (CurrentPage?.HandleShortcut(keyData) == true)
             return true;
+        if (keyData == Keys.F1)
+        {
+            AskForHelp();
+            return true;
+        }
         if (keyData == Keys.F8)
         {
             Privacy.HidesCosts = !Privacy.HidesCosts;
@@ -89,6 +99,8 @@ internal sealed class ShopShell : UserControl, IShopHost
         }
         return base.ProcessCmdKey(ref msg, keyData);
     }
+
+    private void AskForHelp() => HelpRequested?.Invoke(HelpTopic);
 
     private bool Switch(PageId id)
     {
@@ -120,11 +132,13 @@ internal sealed class ShopShell : UserControl, IShopHost
 
     private Control SideBar()
     {
+        var help = LinkButton("Hướng dẫn", IconKind.Help, AskForHelp);
+        Ui.Tip(help, "Mở đúng phần nói về trang đang xem (F1)");
         var top = Ui.Stack(4, [Brand(), .. ShopPages.All.Select(PageButton)]);
         top.Dock = DockStyle.Top;
         var bottom = Ui.Stack(4,
             LinkButton("Xếp tấm nâng cao", IconKind.Advanced, () => AdvancedRequested?.Invoke(this, EventArgs.Empty)),
-            LinkButton("Hướng dẫn", IconKind.Help, () => HelpRequested?.Invoke(this, EventArgs.Empty)),
+            help,
             LinkButton("Giới thiệu", IconKind.About, () => AboutRequested?.Invoke(this, EventArgs.Empty)));
         bottom.Dock = DockStyle.Bottom;
         var side = new SidePanel

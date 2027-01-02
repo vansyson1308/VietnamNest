@@ -17,6 +17,8 @@ internal sealed class TemplateDialog : ShopDialog
     private readonly System.Windows.Forms.Label count = Ui.Muted(" ");
     private readonly ShopButton print;
 
+    protected internal override string HelpTopic => ShopHelp.Template;
+
     public TemplateDialog(IReadOnlyList<SignBuild> signs) : base("Dưỡng lắp tỉ lệ 1:1")
     {
         sign.SetItems(signs, build => QuoteBuilder.NameOf(build.Spec) is { Length: > 0 } name ? name : "Biển chữ");

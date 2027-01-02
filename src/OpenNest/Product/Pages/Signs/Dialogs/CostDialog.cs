@@ -12,6 +12,8 @@ internal sealed class CostDialog : ShopDialog
     private const int RowHeight = 28;
     private const int MostRows = 15;
 
+    protected internal override string HelpTopic => ShopHelp.Cost;
+
     public CostDialog(SignCost cost, bool isLaidOut) : base("Giá vốn", 680)
     {
         var grid = new ShopGrid { Margin = new Padding(0), ColumnHeadersHeight = 34 };

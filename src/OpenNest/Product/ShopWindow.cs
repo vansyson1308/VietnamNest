@@ -3,7 +3,6 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using OpenNest.Forms;
-using OpenNest.Help;
 using OpenNest.Properties;
 using VietnamNest.Shop.Workflows;
 
@@ -27,7 +26,7 @@ internal sealed class ShopWindow : Form
         PlaceOnScreen();
         shell = new ShopShell(session) { Dock = DockStyle.Fill };
         shell.AdvancedRequested += (_, _) => OpenAdvanced();
-        shell.HelpRequested += (_, _) => HelpTopics.Show(this, HelpTopics.Home);
+        shell.HelpRequested += topic => ShopHelp.Open(this, topic);
         shell.AboutRequested += (_, _) => AboutDialog.Show(this, session.Folder.Root);
         Controls.Add(shell);
         Load += (_, _) => shell.GoTo(PageId.Home);

@@ -25,9 +25,9 @@ selling. The script refuses an existing output folder and stops when:
 
 The package is self-contained. It leaves out the writers and machines for American shops (`OpenNest.Posts.*`,
 `Machines/cincinnati-*`) and `onnxruntime.dll`: the angle model it would run is not shipped, and
-`AnglePredictor` checks for the model before it touches the runtime. Vietnamese help is packed from `help/vi`
-once that folder holds a built site (`index.html` and `topics.json`); the English help in `help/docs` describes
-OpenNest and is never shipped.
+`AnglePredictor` checks for the model before it touches the runtime. The Vietnamese guide is packed
+from `help/vi`, and the script stops when it is missing; the English help in `help/docs` describes OpenNest and is
+never shipped.
 
 ## What is checked
 
