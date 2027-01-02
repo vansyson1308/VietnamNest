@@ -96,6 +96,10 @@ public sealed record SellingPrice
         get
         {
             var percent = PriceText.Number(Math.Abs(Margin) * 100, 0);
+
+            // 29.6% must not read as "30%, below 30%".
+            if (Verdict == PriceVerdict.BelowTarget && percent == PriceText.Number(TargetMarginPercent, 0))
+                percent = PriceText.Number(Math.Floor(Margin * 1000) / 10, 1);
             return Verdict switch
             {
                 PriceVerdict.Loss => $"Lỗ {VietnameseMoney.Format(-ProfitVnd)}",

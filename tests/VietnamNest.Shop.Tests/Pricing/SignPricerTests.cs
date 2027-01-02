@@ -137,6 +137,22 @@ public class SignPricerTests
         Assert.Equal(expected, price.Verdict);
     }
 
+    [Theory]
+    [InlineData(703_980, "Lãi 296.020 đ (29.6%), dưới mức 30%")]
+    [InlineData(700_100, "Lãi 299.900 đ (29.9%), dưới mức 30%")]
+    [InlineData(700_000, "Lãi 300.000 đ (30%)")]
+    [InlineData(810_000, "Lãi 190.000 đ (19%), dưới mức 30%")]
+    public void VerdictText_Never_Contradicts_Itself(long cost, string expected) => Assert.Equal(expected,
+        new SellingPrice
+        {
+            Method = PriceMethod.Own,
+            Name = "",
+            Explanation = "",
+            UnitVnd = 1_000_000,
+            CostVnd = cost,
+            TargetMarginPercent = 30,
+        }.VerdictText);
+
     [Fact]
     public void Estimate_MultipliesByTheNumberOfSigns()
     {
