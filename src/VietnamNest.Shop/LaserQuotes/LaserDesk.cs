@@ -285,13 +285,6 @@ public sealed class LaserDesk
         Refresh();
     }
 
-    /// <summary>The same drawings as a new quote, at today's prices and on new sheets.</summary>
-    public void CopyAsNew()
-    {
-        Start(Draft with { OrderNumber = null, DueOn = null });
-        Refresh();
-    }
-
     /// <summary>Takes a changed price book. Materials already chosen stay chosen.</summary>
     public void UsePrices(PriceBook changed)
     {
