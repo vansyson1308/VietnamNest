@@ -153,7 +153,9 @@ namespace OpenNest.Translated
                 return 0;
             var wrapped = TextRenderer.MeasureText(label.Text, label.Font, new DrawingSize(inside.Width, int.MaxValue),
                 TextFormatFlags.WordBreak);
-            return wrapped.Height - inside.Height;
+            // Drawn lines stand a little further apart than measured ones.
+            var lines = wrapped.Height / label.Font.Height;
+            return wrapped.Height + (lines > 1 ? 2 * lines : 0) - inside.Height;
         }
 
         private static int MissingForButton(ButtonBase button)
