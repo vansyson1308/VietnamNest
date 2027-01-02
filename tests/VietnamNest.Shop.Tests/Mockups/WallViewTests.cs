@@ -140,13 +140,15 @@ public class WallViewTests(ITestOutputHelper output)
             var photo = new StreetPhoto(1400, 1050, eye, eye.X < 0 ? 19 : -28, 14);
             var guess = FrameGuess.For(photo.Take());
             Assert.True(guess.IsUsable);
-            var truth = photo.FrameOf(200, 2900, 4300, 4420);
-            var (top, trueTop) = (Slope(guess.TopLeft, guess.TopRight), Slope(truth.TopLeft, truth.TopRight));
-            var (foot, trueFoot) = (Slope(guess.BottomLeft, guess.BottomRight),
-                Slope(truth.BottomLeft, truth.BottomRight));
-            output.WriteLine($"upper edge {top:0.0}° of {trueTop:0.0}°, lower edge {foot:0.0}° of {trueFoot:0.0}°");
-            Assert.InRange(top - trueTop, -4, 4);
-            Assert.InRange(foot - trueFoot, -4, 4);
+            // How a ledge through the same place would run.
+            var wall = WallView.Find(MockupSamples.On(photo), 1)!;
+            foreach (var (from, to) in new[] { (guess.TopLeft, guess.TopRight), (guess.BottomLeft, guess.BottomRight) })
+            {
+                var (x, y) = wall.ToWall(from);
+                var (guessed, truth) = (Slope(from, to), Slope(from, wall.Project(x + 3000, y)));
+                output.WriteLine($"edge tilted {guessed:0.0}°, a ledge there {truth:0.0}°");
+                Assert.InRange(guessed - truth, -3, 3);
+            }
         }
 
         static double Slope(PixelPoint a, PixelPoint b) => Math.Atan2(b.Y - a.Y, b.X - a.X) * 180 / Math.PI;

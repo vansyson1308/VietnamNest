@@ -202,9 +202,9 @@ internal sealed class MockupPainter
             }))))));
         var source = WallRaster.Cover(area, photo.Width / GlareColumns, shapes);
         var strength = light.Lighting == Lighting.Halo ? 0.35f : 1;
-        return source.Blur(photo.Width * 0.004).Times(0.15f * strength)
-            .Plus(source.Blur(photo.Width * 0.013).Times(0.11f * strength))
-            .Plus(source.Blur(photo.Width * 0.045).Times(0.07f * strength));
+        return source.Blur(photo.Width * 0.004).Times(0.24f * strength)
+            .Plus(source.Blur(photo.Width * 0.013).Times(0.17f * strength))
+            .Plus(source.Blur(photo.Width * 0.045).Times(0.11f * strength));
     }
 
     private static bool IsSeen(SideWall wall, Triple eye)

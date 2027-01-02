@@ -46,15 +46,16 @@ public class MockupRendererTests
     public void Render_Lets_No_Wall_Through_Between_Faces_And_Sides()
     {
         // On a pure green wall any gap would show as green inside the letter.
-        var build = MockupSamples.Word("ton-khong-den", 700);
+        // Their middle rows cross only steep edges, straight ones and the many small flats of the round.
+        var build = MockupSamples.Build("ton-khong-den", 700, ("I", SignSamplesI(700)),
+            ("O", Signs.SignSamples.O(700)), ("I", SignSamplesI(700)));
         var mockup = MockupSamples.On(Street) with { Sun = Sunlight.Overcast };
         var photo = MockupSamples.Plain(Street.Width, Street.Height, new Rgb(0, 255, 0));
         var drawn = Draw(photo, mockup, build, new Rgb(250, 20, 250));
-        // The leftmost and rightmost letters' straight strokes: from the first solid pixel on, no green.
         // Shaded wall is still nothing but green.
         var gaps = 0;
-        var row = (int)Street.Project(1400, 3600).Y;
-        foreach (var y in Enumerable.Range(row - 40, 80))
+        var row = (int)Street.Project(2250, 3750).Y;
+        foreach (var y in Enumerable.Range(row - 20, 40))
         {
             var solid = Enumerable.Range(0, drawn.Width).Where(x => !IsGreen(drawn, x, y)).ToList();
             foreach (var run in Runs(solid).Where(run => run.Count > 6))

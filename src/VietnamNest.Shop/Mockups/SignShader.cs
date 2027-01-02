@@ -36,7 +36,11 @@ internal sealed class SignShader(SignSolid solid, SignLook look, WallView view, 
         var surface = look.Rim is { } rim && !isInset ? rim.Surface : look.Face;
         var inside = light.InsideAt(at.X, at.Y);
         if (light.Lighting == Signs.Lighting.Front && (look.Rim is null || isInset))
-            return light.LampColor * (FaceGlow * (0.72f + 0.28f * Tones.Smooth(0.45f, 1, inside)));
+        {
+            // The camera takes the brightest part, away from the edge, a little toward white.
+            var middle = Tones.Smooth(0.45f, 1, inside);
+            return light.LampColor * (FaceGlow * (0.72f + 0.28f * middle)) + new Vector3(0.07f * middle);
+        }
         var turn = light.TurnAt(at.X, at.Y);
         var wave = Wave(surface.Finish, at, glyph);
         var normal = Vector3.Normalize(new Vector3(turn.X * 0.55f + wave.X, turn.Y * 0.55f + wave.Y, 1));

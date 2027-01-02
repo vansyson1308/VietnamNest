@@ -15,11 +15,11 @@ internal sealed class WallLight
     private const double OvercastDown = 0.3;
 
     // Light thrown back spreads from where the LEDs sit, some way inside the letter.
-    private const double LedsInsideMm = 22;
-    private const double HaloPower = 3.4;
+    private const double LedsInsideMm = 28;
+    private const double HaloPower = 4.2;
 
     // The little light that leaves a lit letter through its sides.
-    private const double SpillPower = 0.22;
+    private const double SpillPower = 0.5;
 
     private static readonly Vector3 WarmWhite = new(1, 0.80f, 0.50f);
     private static readonly Vector3 NeutralWhite = new(1, 0.95f, 0.86f);

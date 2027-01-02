@@ -124,7 +124,7 @@ internal sealed class StreetPhoto
             if (Nearest(at + normal * 2, toward) < 1800)
                 open -= 0.14f;
         }
-        var stain = 0.93f + 0.07f * Chance((int)(at.X + at.Z) / 260, (int)at.Y / 340);
+        var stain = 0.90f + 0.10f * Cloud((at.X + at.Z) / 620, at.Y / 900) + 0.03f * Cloud(at.X / 90, at.Y / 160);
         var light = open * new Vector3(0.50f, 0.53f, 0.58f);
         if (isLit)
             light += toSun * new Vector3(0.78f, 0.74f, 0.66f);
@@ -236,6 +236,17 @@ internal sealed class StreetPhoto
         var mixed = (uint)(x * 73856093) ^ (uint)(y * 19349663);
         mixed = (mixed ^ (mixed >> 15)) * 2246822519u;
         return ((mixed >> 8) & 0xFFFF) / 65535f;
+    }
+
+    /// <summary>Like <see cref="Chance"/>, but changing smoothly.</summary>
+    private static float Cloud(float x, float y)
+    {
+        var (left, low) = ((int)MathF.Floor(x), (int)MathF.Floor(y));
+        var (right, high) = (Ease(x - left), Ease(y - low));
+        return float.Lerp(float.Lerp(Chance(left, low), Chance(left + 1, low), right),
+            float.Lerp(Chance(left, low + 1), Chance(left + 1, low + 1), right), high);
+
+        static float Ease(float share) => share * share * (3 - 2 * share);
     }
 
     private sealed record Block(Vector3 Min, Vector3 Max, Vector3 Color)
