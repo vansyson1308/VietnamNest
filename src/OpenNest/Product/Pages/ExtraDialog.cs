@@ -3,24 +3,28 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
-using OpenNest.Product.Pages.Signs.Model;
 
-namespace OpenNest.Product.Pages.Signs.Dialogs;
+namespace OpenNest.Product.Pages;
 
-/// <summary>One thing sold beside the signs: its name, its price and, for the shop alone, what it costs.</summary>
+/// <summary>Something sold with the goods: installing, bending, delivery.</summary>
+public sealed record ExtraItem(string Name, long PriceVnd, long CostVnd = 0);
+
+/// <summary>One thing sold beside the goods: its name, its price and, for the shop alone, what it costs.</summary>
 internal sealed class ExtraDialog : ShopDialog
 {
-    private static readonly string[] Common = ["Lắp đặt", "Khung sắt", "Vận chuyển", "Thiết kế"];
-
-    private readonly TextField name = new("Ví dụ: Lắp đặt tại chỗ");
+    private readonly TextField name = new();
     private readonly MoneyBox price = new();
     private readonly MoneyBox cost = new() { MayBeEmpty = true, Hint = "để trống nếu chưa biết" };
     private readonly ExtraItem? before;
 
-    public ExtraDialog(ExtraItem? item, bool asksCost) : base(item is null ? "Thêm khoản" : "Sửa khoản", 500)
+    /// <param name="usual">Names to pick with one press.</param>
+    /// <param name="item">What to change, or null to add one.</param>
+    public ExtraDialog(string title, IReadOnlyList<string> usual, ExtraItem? item = null, bool asksCost = false)
+        : base(title, 500)
     {
         before = item;
-        List<Control> fields = [Ui.Row(6, [.. Common.Select(NameButton)]), Ui.Field("Ghi trên báo giá", name),
+        name.Hint = $"Ví dụ: {usual[0]}";
+        List<Control> fields = [Ui.Row(6, [.. usual.Select(NameButton)]), Ui.Field("Ghi trên báo giá", name),
             Ui.Field("Giá báo khách", price)];
         if (asksCost)
             fields.Add(Ui.Field("Vốn của xưởng (không in ra)", cost));

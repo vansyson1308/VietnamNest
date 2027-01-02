@@ -147,10 +147,11 @@ public sealed class SignPageTests(ITestOutputHelper output)
         desk.Save();
 
         Look("cost", () => new CostDialog(desk.Cost!, true));
-        Look("extra", () => new ExtraDialog(null, true));
+        Look("extra", () => new ExtraDialog("Thêm khoản", ["Lắp đặt", "Khung sắt"], asksCost: true));
         Look("terms", () => new TermsDialog(desk.Input));
         Look("customer", () => new CustomerDialog(desk.Input.Customer));
-        Look("export", () => new ExportDialog(desk, shop.Session, @"E:\CAT"));
+        Look("export", () => new ExportDialog(shop.Session, desk.Layout!, desk.Order!.Number, @"E:\CAT",
+            offersTicket: false, _ => throw new InvalidOperationException()));
         Look("cut-done", () => new CutDoneDialog(desk.Layout!.Offcuts, shop.Session.Prices));
         Look("router", () => new RouterDialog("Formex 5 mm",
             shop.Session.StartingRouter("formex-5", Cutting.Export.RouterZero.SheetTop), false));

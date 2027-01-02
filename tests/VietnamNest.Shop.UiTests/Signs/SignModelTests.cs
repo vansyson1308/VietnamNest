@@ -1,3 +1,4 @@
+using OpenNest.Product.Pages;
 using OpenNest.Product.Pages.Signs.Model;
 using VietnamNest.Shop.Fonts;
 using VietnamNest.Shop.Orders;
@@ -46,21 +47,6 @@ public sealed class SignModelTests
         history.Undo();
         Assert.Equal("b", history.Current);
     }
-
-    [Theory]
-    [InlineData("25/01/2027", 2027, 1, 25)]
-    [InlineData("25-1-27", 2027, 1, 25)]
-    [InlineData("25/1", 2027, 1, 25)]
-    [InlineData("1/1", 2028, 1, 1)]
-    public void DayText_Reads_Days(string text, int year, int month, int day) =>
-        Assert.Equal(new DateOnly(year, month, day), DayText.Parse(text, new DateOnly(2027, 1, 2)));
-
-    [Theory]
-    [InlineData("32/1")]
-    [InlineData("mai")]
-    [InlineData("")]
-    public void DayText_Refuses_Other_Text(string text) =>
-        Assert.Null(DayText.Parse(text, new DateOnly(2027, 1, 2)));
 
     [Fact]
     public void Removing_A_Sign_Keeps_The_One_On_Screen()

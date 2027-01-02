@@ -3,9 +3,8 @@ using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using OpenNest.Product.Controls;
 
-namespace OpenNest.Product.Pages.Signs.Widgets;
+namespace OpenNest.Product.Controls;
 
 /// <summary>A few choices side by side, one of them on.</summary>
 internal sealed class SegmentBar : Control

@@ -23,6 +23,8 @@ internal sealed class LaserSidePanel : Panel
         (SheetCharge.CustomerSupplied, "Khách mang tấm đến"),
     ];
 
+    private static readonly string[] UsualExtras = ["Chấn", "Sơn tĩnh điện", "Vận chuyển"];
+
     private readonly LaserDesk desk;
     private readonly TextField customer = new("Tên khách");
     private readonly TextField phone = new("Số điện thoại");
@@ -199,9 +201,11 @@ internal sealed class LaserSidePanel : Panel
 
     private void AddExtra()
     {
-        using var dialog = new ExtraDialog();
-        if (dialog.ShowDialog(FindForm()) == DialogResult.OK && dialog.Line is { } line)
-            desk.Edit(draft => draft with { Extras = [.. draft.Extras, line] });
+        using var dialog = new ExtraDialog(addExtra.Text, UsualExtras);
+        if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+            return;
+        var line = QuoteBuilder.Extra(dialog.Item.Name, dialog.Item.PriceVnd);
+        desk.Edit(draft => draft with { Extras = [.. draft.Extras, line] });
     }
 
     private void ShowExtras()
