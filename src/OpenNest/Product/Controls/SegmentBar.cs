@@ -10,7 +10,7 @@ namespace OpenNest.Product.Controls;
 internal sealed class SegmentBar : Control
 {
     private const int TextPadding = 12;
-    private const int SmallestPadding = 4;
+    private const int SmallestPadding = 3;
 
     private readonly string[] names;
     private int selected;
@@ -43,6 +43,9 @@ internal sealed class SegmentBar : Control
             Invalidate();
         }
     }
+
+    /// <summary>Below this names would be cut off.</summary>
+    public int SmallestWidth => names.Sum(WidthOf) + 2 - names.Length * (TextPadding - SmallestPadding);
 
     public override Size GetPreferredSize(Size proposedSize) =>
         new(names.Sum(WidthOf) + 2, Theme.FieldHeight);

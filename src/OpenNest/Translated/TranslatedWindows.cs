@@ -46,16 +46,19 @@ namespace OpenNest.Translated
 
         private static IntPtr OnWindowEvent(int code, IntPtr wParam, IntPtr lParam)
         {
-            if (code == Activating && Control.FromHandle(wParam) is Form form)
+            if (code == Activating)
             {
                 try
                 {
-                    Prepare(form);
+                    if (Control.FromHandle(wParam) is Form form)
+                        Prepare(form);
+                    else
+                        MessageBoxButtons.Name(wParam);
                 }
                 catch (Exception ex)
                 {
                     // An exception must not cross into Windows; the window only looks tighter.
-                    Trace.TraceError($"Preparing {form.GetType().Name} failed: {ex}");
+                    Trace.TraceError($"Preparing a window failed: {ex}");
                 }
             }
             return CallNextHookEx(hook, code, wParam, lParam);

@@ -483,8 +483,8 @@ def run(name, exe, shots):
         for text in english.left_in_english(texts, ENGLISH):
             print(f"    ENGLISH {shot}: {text!r}", flush=True)
             result["failure"] = result["failure"] or f"English on {shot}: {text}"
-        # Only the about box names the project this app grew from, as its license asks.
-        if "gioi-thieu" not in shot and any("opennest" in text.lower() for text in texts):
+        # Only the about box and the help name the project this app grew from, as its license asks.
+        if "gioi-thieu" not in shot and "huong-dan" not in shot and any("opennest" in text.lower() for text in texts):
             result["failure"] = result["failure"] or f"OpenNest on {shot}"
     for app in stage.apps:
         for what, seconds in app.times:

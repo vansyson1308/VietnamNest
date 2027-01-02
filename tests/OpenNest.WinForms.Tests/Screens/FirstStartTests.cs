@@ -38,7 +38,9 @@ public sealed class FirstStartTests : IDisposable
         var stored = UserSettingsFile.Read(Path.Combine(settings, "user-settings.json"));
         var hidden = PostProcessorVisibility.ParseHidden(stored["HiddenPostProcessors"]);
         var loaded = PostProcessorLoader.Load(PostProcessorLoader.DefaultDirectory).PostProcessors;
-        Assert.NotEmpty(loaded);
+        Assert.Equal(4, hidden.Count);
+        Assert.Contains("Cincinnati CL-707", hidden);
+        // Empty where the tests run without the posts beside them.
         Assert.Empty(PostProcessorVisibility.Shown(loaded, hidden).Select(post => post.Name));
     }
 

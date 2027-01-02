@@ -23,7 +23,7 @@ def words(text):
 
 
 def english_words():
-    english, allowed = set(), {"opennest", "vietnamnest"}
+    english, allowed = set(), {"opennest", "vietnamnest", "polyline"}
     for path in CATALOG.glob("*.json"):
         catalog = json.loads(path.read_text("utf-8"))
         for texts in [catalog.get("texts", {}), *catalog.get("in", {}).values()]:
