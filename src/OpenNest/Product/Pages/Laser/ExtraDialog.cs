@@ -12,13 +12,13 @@ internal sealed class ExtraDialog : ShopDialog
 {
     private readonly TextField name = new("Chấn, sơn tĩnh điện, vận chuyển...");
     private readonly MoneyBox amount = new();
-    private readonly MoneyBox cost = new() { MayBeEmpty = true, Hint = "để trống nếu chưa biết" };
+    private readonly MoneyBox cost = new() { MayBeEmpty = true };
 
     public ExtraDialog() : base("Thêm việc khác")
     {
         List<Control> fields = [Ui.Field("Việc gì", name), Ui.Field("Tính khách bao nhiêu", amount)];
         if (!Privacy.HidesCosts)
-            fields.Add(Ui.Field("Vốn của xưởng (không in ra)", cost));
+            fields.Add(Ui.Field("Vốn của xưởng, không in ra. Chưa biết thì để trống", cost));
         SetContent(Ui.Stack(Theme.Space, [.. fields]));
         AddConfirm("Thêm vào báo giá", IconKind.Add);
         AddCancel();
