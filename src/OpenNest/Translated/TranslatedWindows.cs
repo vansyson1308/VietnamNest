@@ -28,7 +28,7 @@ namespace OpenNest.Translated
 
         private delegate IntPtr HookProcedure(int code, IntPtr wParam, IntPtr lParam);
 
-        /// <summary>Watches the calling (UI) thread's windows. Windows reports one as it is about to be active.</summary>
+        /// <summary>Watches the calling (UI) thread's windows; each is reported as it is about to be active.</summary>
         internal static void Watch()
         {
             if (hook == IntPtr.Zero)

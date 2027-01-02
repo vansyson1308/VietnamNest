@@ -195,10 +195,11 @@ internal sealed class MachineExportDialog : ShopDialog
     private RouterSettings WithThickness(RouterSettings known) =>
         nest.Thickness > 0 ? known with { ThicknessMm = HandLayout.StartingRouter(nest).ThicknessMm } : known;
 
-    /// <summary>The end of a nest's name tells it from the others: "N26-0012" gives "0012", "N27-223" "223".</summary>
+    /// <summary>The end of a nest's name tells it from the others: "N27-223" gives "223".</summary>
     private static string CodeOf(string name)
     {
-        var plain = string.Concat(PlainText.Of(name[(name.LastIndexOf('-') + 1)..]).Where(char.IsAsciiLetterOrDigit)).ToUpperInvariant();
+        var end = PlainText.Of(name[(name.LastIndexOf('-') + 1)..]);
+        var plain = string.Concat(end.Where(char.IsAsciiLetterOrDigit)).ToUpperInvariant();
         return plain.Length > 4 ? plain[^4..] : plain;
     }
 }
