@@ -43,6 +43,19 @@ public class SheetNesterTests
     }
 
     [Fact]
+    public void Plan_GivesAPanelAsLargeAsTheSheetASheetOfItsOwn()
+    {
+        var panel = Part("panel", Region.Rectangle(0, 0, 500, 2440), 2);
+        var plan = SheetNester.Plan([panel, Part("l", LetterL())], [Sheet()], Quick).Single();
+        Assert.True(plan.IsComplete);
+        Assert.Equal(2, plan.Sheets.Count(sheet => ReferenceEquals(sheet.Parts[0].Part, panel)));
+        var placed = plan.Sheets[0].Parts.Single().OnSheet();
+        Assert.Equal((0.0, 2440.0), (Math.Round(placed.MinX, 3), Math.Round(placed.MaxX, 3)));
+        Assert.Equal(Quick.EffectiveMarginMm, placed.MinY, 3);
+        Assert.Equal(Enumerable.Range(1, plan.Sheets.Count), plan.Sheets.Select(sheet => sheet.Number));
+    }
+
+    [Fact]
     public void Plan_PlacesEveryPieceOfASign()
     {
         CutPart[] parts =

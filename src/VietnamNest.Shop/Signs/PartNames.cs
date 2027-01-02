@@ -37,9 +37,9 @@ internal static class PartNames
         if (groups.Count == 1)
             return OfPiece(groups[0]);
         var letters = Letters(groups.SelectMany(group => group.Uses).Select(use => use.Text));
-        if (groups.TrueForAll(group => group.First.IsBody))
+        if (groups.Exists(group => group.First.IsBody))
             return Capitalize(letters);
-        var areMarks = groups.TrueForAll(group => !group.First.IsBody && IsMark(group.First.Name));
+        var areMarks = groups.TrueForAll(group => IsMark(group.First.Name));
         return areMarks ? $"Dấu của {letters}" : $"Mảnh rời của {letters}";
     }
 

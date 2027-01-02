@@ -114,12 +114,17 @@ public sealed class ShopSession
     }
 
     /// <summary>
-    /// The first price on the shop's own list that reaches the margin it wants, else the price worked out
-    /// from cost. Null when nothing could be priced.
+    /// The middle one of the shop's own prices that reach the margin it wants: each way of pricing goes wrong
+    /// on some sign, and the middle is rarely the one that did. Without any, the price worked out from cost.
+    /// Null when nothing could be priced.
     /// </summary>
-    public static SellingPrice? SuggestPrice(SignDraft sign) =>
-        sign.Estimate.Prices.FirstOrDefault(price => price.Verdict == PriceVerdict.Good)
-        ?? sign.Estimate.Prices.LastOrDefault();
+    public static SellingPrice? SuggestPrice(SignDraft sign)
+    {
+        var good = sign.Estimate.Prices
+            .Where(price => price.Method != PriceMethod.CostPlusMargin && price.Verdict == PriceVerdict.Good)
+            .OrderBy(price => price.UnitVnd).ToList();
+        return good.Count > 0 ? good[(good.Count - 1) / 2] : sign.Estimate.Prices.LastOrDefault();
+    }
 
     /// <summary>
     /// A machine for each material on the sheets: the one it, or another thickness of it, was last sent to,
@@ -244,7 +249,7 @@ public sealed class ShopSession
             Signs = drafts,
             Laser = priced,
             Offcuts = leftovers,
-            Notices = NoticeDigest.Of([.. Unplaced(plans), .. priced?.Notices ?? []]),
+            Notices = NoticeDigest.Of([.. Unplaced(plans), .. EdgeToEdge(plans), .. priced?.Notices ?? []]),
         };
     }
 
@@ -263,6 +268,21 @@ public sealed class ShopSession
             return new Notice(NoticeLevel.Problem,
                 $"{string.Join("; ", names.Take(2))}{more} chưa xếp được. {group.Key}");
         });
+
+    /// <summary>Pieces as large as their sheet: sheets differ by a few millimeters, so measure first.</summary>
+    private static IEnumerable<Notice> EdgeToEdge(IReadOnlyList<CutPlan> plans)
+    {
+        const double noMargin = 1;
+        var names = plans.SelectMany(plan => plan.Sheets).Where(sheet => sheet.Parts is [var only]
+                && Math.Min(sheet.Stock.LengthMm - only.OnSheet().Width, sheet.Stock.WidthMm - only.OnSheet().Height)
+                    < noMargin)
+            .Select(sheet => sheet.Parts[0].Part.Name).Distinct().ToList();
+        if (names.Count > 0)
+        {
+            yield return new Notice(NoticeLevel.Info, $"{string.Join("; ", names)} lấy hết khổ tấm, không còn mép "
+                + "để chừa. Đo tấm thật trước khi cắt.");
+        }
+    }
 
     private SheetMaterial MaterialOf(CutPlan plan) => Prices.Material(plan.MaterialId) ?? Unknown(plan.MaterialId);
 
