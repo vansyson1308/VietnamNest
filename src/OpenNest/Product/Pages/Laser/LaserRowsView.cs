@@ -14,12 +14,15 @@ namespace OpenNest.Product.Pages.Laser;
 internal sealed class LaserRowsView : Panel
 {
     private const int NoticesShown = 2;
+    private const int NarrowBelow = 680;
+    private const int KindWidth = 190;
+    private const int NarrowKindWidth = 130;
 
     private readonly LaserDesk desk;
     private readonly IShopHost host;
     private readonly LaserRowsGrid grid = new() { Dock = DockStyle.Fill };
     private readonly Label chosen = Ui.Text("", Theme.BodyBold);
-    private readonly ChoiceBox kind = new() { Hint = "Vật liệu", Width = 190, AccessibleName = "Vật liệu" };
+    private readonly ChoiceBox kind = new() { Hint = "Vật liệu", Width = KindWidth, AccessibleName = "Vật liệu" };
     private readonly ChoiceBox thickness = new() { Hint = "Dày", Width = 104, AccessibleName = "Độ dày" };
     private readonly NumberBox quantity = new("cái", 1, 100_000, 0) { MayBeEmpty = true, Width = 104 };
     private readonly QuietButton inspect = new("Soi file", IconKind.Search);
@@ -79,6 +82,15 @@ internal sealed class LaserRowsView : Panel
         }
         grid.Show(view.Rows, view.IsLocked);
         ShowSelection();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        // On a 1024 screen the boxes need the room of the text before them; the table shows what is selected.
+        var isNarrow = Width < NarrowBelow;
+        chosen.Visible = !isNarrow;
+        kind.Width = isNarrow ? NarrowKindWidth : KindWidth;
     }
 
     /// <summary>Selects the lines that still need something, so the next pick fills them all.</summary>

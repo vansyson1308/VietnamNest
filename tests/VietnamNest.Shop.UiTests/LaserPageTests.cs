@@ -75,6 +75,18 @@ public sealed class LaserPageTests
     });
 
     [Fact]
+    public void A_Full_Table_Is_Clean_On_An_Old_Screen() => WindowThread.Run(() =>
+    {
+        using var shop = new TestShop();
+        using var work = new TestFiles();
+        using var bench = new Bench(shop);
+        bench.Page.AddFiles([work.Copy(Flange), work.Copy("broken.dxf", "ke góc thép 5mm sl4.dxf")]);
+        bench.WaitForFiles(2);
+        bench.Shoot("laser-old-screen", (new Size(1024, 697), 1024));
+        bench.AssertClean();
+    });
+
+    [Fact]
     public void Two_Hundred_Files_Keep_The_Window_Alive() => WindowThread.Run(() =>
     {
         using var shop = new TestShop();
@@ -272,9 +284,11 @@ public sealed class LaserPageTests
         /// Pictures of both screen sizes, each checked for cut-off or covered texts. What is found fails the
         /// test in <see cref="AssertClean"/>, after the other pictures are taken too.
         /// </summary>
-        public void Shoot(string name)
+        public void Shoot(string name) => Shoot(name, (Stage.LargeScreen, 1920), (Stage.SmallScreen, 1366));
+
+        public void Shoot(string name, params (Size, int)[] screens)
         {
-            foreach (var (size, width) in new[] { (Stage.LargeScreen, 1920), (Stage.SmallScreen, 1366) })
+            foreach (var (size, width) in screens)
             {
                 stage.Resize(size);
                 stage.Shoot($"{name}-{width}");
