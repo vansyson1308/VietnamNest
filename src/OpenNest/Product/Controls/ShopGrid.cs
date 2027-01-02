@@ -15,8 +15,8 @@ internal class ShopGrid : DataGridView
     private string emptyText = "";
 
     /// <summary>How small columns may get on a narrow screen. Names end in dots; amounts must stay whole.</summary>
-    private const double LeastOfName = 0.55;
-    private const double LeastOfAmount = 0.82;
+    private const double LeastOfName = 0.68;
+    private const double LeastOfAmount = 0.84;
 
     public ShopGrid()
     {
@@ -159,7 +159,7 @@ internal class ShopGrid : DataGridView
         var share = System.Math.Clamp(1 - (double)System.Math.Max(0, missing) / total, least, 1);
         foreach (var (column, width) in columns)
         {
-            var given = (int)System.Math.Ceiling(width * share);
+            var given = (int)(width * share);
             if (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill)
                 column.MinimumWidth = given;
             else if (column.Width != given)
