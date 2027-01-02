@@ -10,7 +10,7 @@ namespace VietnamNest.Shop.UiTests;
 /// <summary>Runs a test on a thread that may own windows, and waits for background work there.</summary>
 internal static class WindowThread
 {
-    private const int LongestSeconds = 180;
+    private const int LongestSeconds = 90;
 
     /// <summary>What failed while windows handled messages, where a test cannot catch it.</summary>
     [ThreadStatic]
@@ -68,8 +68,7 @@ internal static class WindowThread
     {
         Application.EnableVisualStyles();
         Application.ThreadException += (_, e) => crash ??= e.Exception;
-        // Without this every DoEvents takes the context away again, and awaited work would go on beside the
-        // window's thread instead of on it.
+        // Left to itself, the context goes away with every DoEvents, and results would arrive on other threads.
         WindowsFormsSynchronizationContext.AutoInstall = false;
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         ProductLanguage.Apply();

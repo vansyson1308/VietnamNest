@@ -49,15 +49,17 @@ internal static class Painting
         graphics.SmoothingMode = before;
     }
 
-    /// <summary>The ring that shows where the keyboard is.</summary>
-    public static void FocusRing(Graphics graphics, Rectangle box)
+    /// <summary>
+    /// The ring that shows where the keyboard is. White on a filled button, where blue would not show.
+    /// </summary>
+    public static void FocusRing(Graphics graphics, Rectangle box, bool isOnDark = false)
     {
+        if (box.Width < 12 || box.Height < 12)
+            return;
         graphics.SmoothingMode = SmoothingMode.AntiAlias;
         using var path = Rounded(new RectangleF(box.X + 2.5f, box.Y + 2.5f, box.Width - 5, box.Height - 5),
             Theme.Radius - 2);
-        using var outer = new Pen(Color.FromArgb(200, Color.White), 1);
-        using var pen = new Pen(Theme.Accent, 1) { DashStyle = DashStyle.Dot };
-        graphics.DrawPath(outer, path);
+        using var pen = new Pen(isOnDark ? Color.White : Theme.Accent, 1.5f);
         graphics.DrawPath(pen, path);
         graphics.SmoothingMode = SmoothingMode.Default;
     }

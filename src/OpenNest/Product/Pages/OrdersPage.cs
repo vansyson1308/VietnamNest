@@ -24,6 +24,7 @@ internal sealed class OrdersPage : ShopPage
     private readonly OrderDesk desk;
     private readonly BackgroundRead listRead;
     private readonly BackgroundRead orderRead;
+    private readonly BackgroundRead pictureRead;
     private readonly BackgroundRead work;
     private readonly BackgroundRead printing;
     private readonly TextField search = new("Tìm số đơn, tên khách, điện thoại, tên biển") { Icon = IconKind.Search };
@@ -42,6 +43,7 @@ internal sealed class OrdersPage : ShopPage
         desk = new OrderDesk(Session);
         listRead = NewRead();
         orderRead = NewRead();
+        pictureRead = NewRead();
         work = NewRead();
         printing = NewRead();
         detail = new OrderDetail { Dock = DockStyle.Right, Width = DetailWidth };
@@ -230,7 +232,13 @@ internal sealed class OrdersPage : ShopPage
         if (showsBin)
             detail.ShowRemoved(summary);
         else
-            orderRead.Start(() => Session.Orders.Load(summary.Number), order => detail.Show(order, true));
+            orderRead.Start(() => Session.Orders.Load(summary.Number), ShowOrder);
+    }
+
+    private void ShowOrder(Order order)
+    {
+        detail.Show(order, true);
+        pictureRead.Start(() => desk.PictureOf(order), detail.ShowPicture);
     }
 
     private void OpenSelected()
@@ -247,7 +255,7 @@ internal sealed class OrdersPage : ShopPage
         {
             if (question is not null && !Ui.Ask(this, question, StatusText.Of(to)))
             {
-                detail.Show(order, true);
+                ShowOrder(order);
                 return;
             }
             work.Start(() => desk.ChangeStatus(order.Number, to), changed =>

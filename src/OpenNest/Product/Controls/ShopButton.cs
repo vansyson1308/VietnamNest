@@ -97,7 +97,7 @@ internal class ShopButton : Button
         Painting.Box(graphics, ClientRectangle, back, border);
         DrawContent(graphics, Enabled ? look.Text : Theme.Disabled);
         if (Focused && ShowFocusCues)
-            Painting.FocusRing(graphics, ClientRectangle);
+            Painting.FocusRing(graphics, ClientRectangle, look.Text == Color.White);
     }
 
     private void DrawContent(Graphics graphics, Color color)
