@@ -2,9 +2,9 @@
  {
   "name": "nhanh",
   "failure": null,
-  "seconds": 30.2,
+  "seconds": 28.1,
   "notes": [
-   "4 thao tác, 22.8 s từ lúc mở app, BG-2701-001 Báo giá.pdf"
+   "4 thao tác, 21.5 s từ lúc mở app, BG-2701-001 Báo giá.pdf"
   ],
   "runs": [
    {
@@ -17,19 +17,19 @@
     "times": [
      [
       "mở app",
-      2.33
+      2.69
      ],
      [
       "tính giá",
-      2.74
+      1.94
      ],
      [
       "xếp tấm",
-      10.78
+      9.71
      ],
      [
       "ra PDF báo giá",
-      0.02
+      0.55
      ]
     ]
    }
@@ -192,11 +192,11 @@
  {
   "name": "bien",
   "failure": null,
-  "seconds": 98.7,
+  "seconds": 89.8,
   "notes": [
    "3 file cắt: 01F5T01.dxf, 01M3T01.dxf, DOC TRUOC KHI CAT.txt",
-   "đơn sau dùng tấm: ['c2816d2dbc544ca9a310265ecaefb4d4', '7a0ecaddef0343038182258e37f070fa', None]",
-   "22 thao tác cả luồng, handle (89, 324), 246 MB"
+   "đơn sau dùng tấm: ['1232b29107d64e19b5210d8480ba9b82', 'aa7127cfcbfb4d5395a7f634b419e3c2', None]",
+   "22 thao tác cả luồng, handle (89, 325), 205 MB"
   ],
   "runs": [
    {
@@ -227,35 +227,35 @@
     "times": [
      [
       "mở app",
-      0.77
+      0.56
      ],
      [
       "tính giá",
-      5.13
+      4.39
      ],
      [
       "xếp tấm",
-      23.59
+      22.54
      ],
      [
       "ra PDF báo giá",
-      0.87
+      0.06
      ],
      [
       "ghi file",
-      0.47
+      0.31
      ],
      [
       "tính giá",
-      0.54
+      0.34
      ],
      [
       "xếp tấm",
-      12.67
+      11.95
      ],
      [
       "ra PDF báo giá",
-      0.05
+      0.11
      ]
     ]
    }
@@ -573,7 +573,7 @@
     "Biển 1: TRÀ SỮA NGỌC ÁNH",
     "Báo giá laser",
     "Bảng giá",
-    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-bien-x3tc3i__\\a\\xuong\\file-cat\\BG-2701-001",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-bien-zcrzp4a5\\a\\xuong\\file-cat\\BG-2701-001",
     "Cao chữ dòng 1",
     "Cao thật cả hình",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
@@ -1075,11 +1075,11 @@
  {
   "name": "laser",
   "failure": null,
-  "seconds": 73.6,
+  "seconds": 65.8,
   "notes": [
    "BG-2701-001 Báo giá.pdf",
    "21 thao tác, file: ['01I1T01.dxf', '01T3T01.dxf', '01T5T01.dxf', 'DOC TRUOC KHI CAT.txt', 'Phieu cat BG-2701-001.pdf']",
-   "handle (119, 224), 198 MB"
+   "handle (118, 228), 200 MB"
   ],
   "runs": [
    {
@@ -1109,19 +1109,19 @@
     "times": [
      [
       "mở app",
-      0.71
+      0.5
      ],
      [
       "đọc file",
-      0.6
+      0.98
      ],
      [
       "xếp tấm",
-      10.31
+      8.4
      ],
      [
       "ra PDF",
-      0.03
+      0.07
      ]
     ]
    }
@@ -1661,7 +1661,7 @@
     "Báo giá laser",
     "Báo giá mới",
     "Bảng giá",
-    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-laser-fpzih1hm\\usb",
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-laser-xdslxrv3\\usb",
     "Chiết khấu",
     "Chép tin nhắn",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
@@ -1835,7 +1835,7 @@
  {
   "name": "sao-luu",
   "failure": null,
-  "seconds": 54.7,
+  "seconds": 51.3,
   "notes": [],
   "runs": [
    {
@@ -1843,7 +1843,7 @@
      "bấm Làm biển",
      "gõ 'TIỆM VÀNG AN'",
      "bấm Xếp tấm",
-     "bấm Lưu và in báo giá",
+     "bấm Xuất file cắt",
      "bấm Thông tin xưởng",
      "bấm Sao lưu ra file",
      "chọn 1 file",
@@ -1861,23 +1861,23 @@
     "times": [
      [
       "mở app",
-      0.69
+      0.51
      ],
      [
       "tính giá",
-      2.45
+      2.44
      ],
      [
       "xếp tấm",
-      9.9
+      9.11
      ],
      [
       "ra PDF báo giá",
-      0.03
+      0.04
      ],
      [
       "sao lưu",
-      0.02
+      0.01
      ],
      [
       "khôi phục",
@@ -1975,7 +1975,7 @@
     "Dùng câu mẫu",
     "Email",
     "File cắt ra đúng dạng máy này đọc. Lúc xuất vẫn đổi được.",
-    "File sao lưu ngày 02/01/2027 06:10, 1 đơn. Thay toàn bộ dữ liệu hiện tại bằng file này? Dữ liệu hiện tại được cất lại trước.",
+    "File sao lưu ngày 02/01/2027 06:44, 1 đơn. Thay toàn bộ dữ liệu hiện tại bằng file này? Dữ liệu hiện tại được cất lại trước.",
     "Formex",
     "Giới thiệu",
     "Gỗ, MDF",
@@ -2161,7 +2161,7 @@
  {
   "name": "tat-ngang",
   "failure": null,
-  "seconds": 34.7,
+  "seconds": 31.4,
   "notes": [],
   "runs": [
    {
@@ -2176,15 +2176,15 @@
     "times": [
      [
       "mở app",
-      0.7
+      0.5
      ],
      [
       "tính giá",
-      3.98
+      4.41
      ],
      [
       "đọc file",
-      0.51
+      0.38
      ]
     ]
    },
@@ -2197,11 +2197,11 @@
     "times": [
      [
       "mở app",
-      0.66
+      0.48
      ],
      [
       "mở lại báo giá",
-      0.4
+      0.23
      ]
     ]
    }
@@ -2220,7 +2220,7 @@
     "Chữ dòng 1",
     "Chữ trên biển",
     "Close",
-    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 06:10 ngày 02/01, chưa lưu.",
+    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 06:45 ngày 02/01, chưa lưu.",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
     "Font Arial Bold",
@@ -2282,7 +2282,6 @@
     "Biển 1: PHỞ THÌN BỜ HỒ",
     "Báo giá laser",
     "Bảng giá",
-    "Bấm vào một chữ để xem chữ đó làm được không.",
     "Cao chữ dòng 1",
     "Cao thật cả hình",
     "Chỉnh kỹ hơn",
@@ -2290,7 +2289,7 @@
     "Chữ dòng 1",
     "Chữ trên biển",
     "Close",
-    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 06:10 ngày 02/01, chưa lưu.",
+    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 06:45 ngày 02/01, chưa lưu.",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
     "Font Arial Bold",
@@ -2329,7 +2328,7 @@
     "Tin Zalo",
     "Trang chủ",
     "Tên khách",
-    "Tổng 3.264.800 đ",
+    "Tổng 0 đ",
     "Tự đặt giá",
     "Vertical",
     "VietnamNest",
@@ -2418,7 +2417,7 @@
  {
   "name": "hai-cua-so",
   "failure": null,
-  "seconds": 9.0,
+  "seconds": 8.1,
   "notes": [
    "lần mở thứ hai tự nhường và gọi cửa sổ cũ lên"
   ],
@@ -2433,7 +2432,7 @@
     "times": [
      [
       "mở app",
-      0.68
+      0.51
      ]
     ]
    }
@@ -2454,7 +2453,6 @@
     "Close",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
-    "Dấu của chữ Ộ quá nhỏ, module LED 75 × 12 mm không nằm lọt. Chữ phải cao từ 600 mm, hoặc cắt dấu đặc không đèn.",
     "Font Arial Bold",
     "Giá bán",
     "Giá mẫu, sửa ở trang Bảng giá.",
@@ -2474,6 +2472,7 @@
     "Mica sáng mặt, chân formex",
     "Minimize",
     "Module LED",
+    "Mũ của chữ Ộ chỉ rộng 15.2 mm, không đặt được LED. Chữ phải cao từ 600 mm, hoặc cắt dấu đặc không đèn. Dấu nặng của chữ Ộ rộng 57.5 mm nhưng module 75 × 12 mm không nằm lọt. Chữ phải cao từ 720 mm, hoặc dùng module dài không quá 50 mm, hoặc cắt dấu đặc không đèn.",
     "Mặt chữ",
     "Mặt trước",
     "MỘT",
@@ -2516,11 +2515,11 @@
  {
   "name": "nang-cao",
   "failure": null,
-  "seconds": 73.3,
+  "seconds": 64.5,
   "notes": [
    "file cho máy: ['223T01.dxf', 'DOC TRUOC KHI CAT.txt']",
    "cài đặt: ['Machines', 'defaults.json', 'engine-selection.json', 'shop-rates.json', 'user-settings.json', 'xuat-xep-tam.json']",
-   "handle (133, 107), 219 MB"
+   "handle (132, 107), 195 MB"
   ],
   "runs": [
    {
@@ -2562,15 +2561,15 @@
     "times": [
      [
       "mở app",
-      0.68
+      0.51
      ],
      [
       "mở cửa sổ xếp",
-      0.38
+      0.25
      ],
      [
       "xếp xong",
-      0.46
+      0.3
      ]
     ]
    }
@@ -3424,8 +3423,8 @@
    "0/3-nhap-ban-ve": [
     "#FFFFFF",
     "0",
-    "150 x 150",
-    "4 nét",
+    "120 x 200",
+    "8 nét",
     "Báo giá cắt laser",
     "Báo giá laser",
     "Bản vẽ",
@@ -3959,7 +3958,7 @@
     "Bản xếp",
     "Bảng giá",
     "Bố trí: đạt",
-    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-nang-cao-70j0yrct\\usb",
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-nang-cao-j998cysp\\usb",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
     "Chọn",
     "Chọn...",
@@ -4295,7 +4294,7 @@
  {
   "name": "go-bay",
   "failure": null,
-  "seconds": 36.6,
+  "seconds": 32.1,
   "notes": [],
   "runs": [
    {
@@ -4317,11 +4316,11 @@
     "times": [
      [
       "mở app",
-      0.68
+      0.5
      ],
      [
       "tính giá",
-      0.49
+      0.32
      ]
     ]
    }
@@ -6717,7 +6716,7 @@
  {
   "name": "man-nho",
   "failure": null,
-  "seconds": 85.0,
+  "seconds": 75.3,
   "notes": [],
   "runs": [
    {
@@ -6747,23 +6746,23 @@
     "times": [
      [
       "mở app",
-      0.7
+      0.5
      ],
      [
       "tính giá",
-      2.44
+      1.78
      ],
      [
       "xếp tấm",
-      11.48
+      9.32
      ],
      [
       "ra PDF báo giá",
-      0.12
+      0.08
      ],
      [
       "đọc file",
-      0.52
+      0.38
      ]
     ]
    }
@@ -6805,7 +6804,6 @@
     "Đang dùng giá mẫu. Xem lại và sửa theo giá của xưởng trước khi báo khách.",
     "Điền thông tin",
     "Điền tên, địa chỉ và số điện thoại xưởng để in lên báo giá.",
-    "Đoán từ tên file. Xem lại vật liệu, độ dày và số lượng.",
     "Đơn gần đây",
     "Đơn hàng"
    ],
@@ -11072,7 +11070,7 @@
  {
   "name": "dong-mo",
   "failure": null,
-  "seconds": 65.6,
+  "seconds": 66.2,
   "notes": [],
   "runs": [
    {
@@ -11080,7 +11078,7 @@
      "bấm Làm biển",
      "gõ 'NHÀ THUỐC ĐỨC TÍN'",
      "bấm Xếp tấm",
-     "bấm Xuất file cắt",
+     "bấm Lưu và in báo giá",
      "bấm Đơn mới",
      "gõ 'CHƯA LƯU'",
      "phím %{F4}"
@@ -11088,23 +11086,23 @@
     "times": [
      [
       "mở app",
-      0.72
+      0.5
      ],
      [
       "tính giá",
-      4.32
+      3.99
      ],
      [
       "xếp tấm",
-      17.28
+      20.96
      ],
      [
       "ra PDF báo giá",
-      0.71
+      0.02
      ],
      [
       "tính giá",
-      1.76
+      1.47
      ]
     ]
    },
@@ -11122,7 +11120,7 @@
     "times": [
      [
       "mở app",
-      0.66
+      0.48
      ]
     ]
    }
@@ -11244,7 +11242,7 @@
    ],
    "1/3-don-hang": [
     "BG-2701-001",
-    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.167.254 đ, Lãi trước thuế 1.469.746 đ (40%), Tính bằng giá mẫu",
+    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.163.934 đ, Lãi trước thuế 1.473.066 đ (41%), Tính bằng giá mẫu",
     "Báo giá laser",
     "Bảng giá",
     "Chưa có số điện thoại",
@@ -11285,13 +11283,13 @@
    ],
    "1/4-gioi-thieu": [
     "BG-2701-001",
-    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.167.254 đ, Lãi trước thuế 1.469.746 đ (40%), Tính bằng giá mẫu",
+    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.163.934 đ, Lãi trước thuế 1.473.066 đ (41%), Tính bằng giá mẫu",
     "Báo giá laser",
     "Báo giá, vật tư và file cắt cho xưởng biển quảng cáo và xưởng cắt laser.",
     "Bản quyền",
     "Bản thử nghiệm: dùng đủ chức năng, không giới hạn ngày, chưa phải bản bán.",
     "Bảng giá",
-    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-dong-mo-05d6wxua\\a\\xuong",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-dong-mo-vq117vej\\a\\xuong",
     "Chưa có số điện thoại",
     "Chọn một đơn để xem.",
     "Close",
@@ -11336,7 +11334,7 @@
    ],
    "1/5-huong-dan": [
     "BG-2701-001",
-    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.167.254 đ, Lãi trước thuế 1.469.746 đ (40%), Tính bằng giá mẫu",
+    "Biển “NHÀ THUỐC ĐỨC TÍN”, Mica sáng mặt, chân formex, 14 chữ cao 300 mm, khung 4311 x 383 mm 3.637.000 đ, Thuế GTGT 10% 363.700 đ, Tổng cộng 4.000.700 đ, Giá vốn 2.163.934 đ, Lãi trước thuế 1.473.066 đ (41%), Tính bằng giá mẫu",
     "Báo giá laser",
     "Bảng giá",
     "Chưa có số điện thoại",
@@ -11384,7 +11382,7 @@
  {
   "name": "chu-to",
   "failure": null,
-  "seconds": 24.4,
+  "seconds": 21.8,
   "notes": [
    "màn (1920, 1080), cỡ chữ 150% (answer 0, range 0..3)",
    "trả lại 100% (answer 0, range 0..3), (1366, 768)"
@@ -11399,11 +11397,11 @@
     "times": [
      [
       "mở app",
-      0.72
+      0.53
      ],
      [
       "tính giá",
-      2.24
+      1.6
      ]
     ]
    }
