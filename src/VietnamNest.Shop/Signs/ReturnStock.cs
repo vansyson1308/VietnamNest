@@ -21,8 +21,6 @@ internal sealed record ReturnStock
         new() { Id = "thanh-ton-1.0", Name = "Tôn 1.0 mm", ThicknessMm = 1, SheetMaterialId = "ton-1.0" },
     ];
 
-    // Kept free at both ends of a sheet.
-    private const double SheetMargin = 10;
     private const double UsualSheetLength = 2440;
 
     public required string Id { get; init; }
@@ -56,7 +54,7 @@ internal sealed record ReturnStock
             ThicknessMm = ThicknessOf(id, prices),
             Heights = material.Heights.Select(height => height.HeightMm).Order().ToList(),
             SheetMaterialId = material.SheetMaterialId,
-            LongestMm = material.SheetMaterialId is null ? null : longest - 2 * SheetMargin,
+            LongestMm = material.SheetMaterialId is null ? null : longest - 2 * SheetRoom.MarginMm,
         };
     }
 

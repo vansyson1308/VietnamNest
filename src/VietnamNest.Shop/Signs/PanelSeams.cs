@@ -6,8 +6,6 @@ namespace VietnamNest.Shop.Signs;
 /// <summary>Divides a background panel that is larger than the sheets it is cut from.</summary>
 internal static class PanelSeams
 {
-    private const double SheetMargin = 10;
-
     /// <summary>
     /// The columns to cut, left to right, as X ranges. Seams go between letters where they can. The
     /// second value is false when the panel is too tall to make from one row of sheets.
@@ -21,7 +19,7 @@ internal static class PanelSeams
             return ([(panel.MinX, panel.MaxX)], true);
         if (height > longSide)
             return ([(panel.MinX, panel.MaxX)], false);
-        var widest = (height <= shortSide ? longSide : shortSide) - 2 * SheetMargin;
+        var widest = (height <= shortSide ? longSide : shortSide) - 2 * SheetRoom.MarginMm;
         return (Columns(panel.MinX, panel.MaxX, widest, GapsBetween(letters)), true);
     }
 

@@ -20,7 +20,7 @@ internal sealed class ShopFloor : IDisposable
     public ShopSession Session { get; }
     public string CutFolder { get; }
 
-    public static LayoutOptions Quick { get; } = new() { TimePerMaterial = TimeSpan.FromSeconds(4) };
+    public static LayoutOptions Quick { get; } = new() { TimePerMaterial = TimeSpan.FromSeconds(2) };
 
     /// <summary>A sign of one line for each text, in the bold font the tests carry.</summary>
     public static SignSpec Sign(string construction, params (string Text, double Height)[] lines) => new()
