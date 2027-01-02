@@ -39,6 +39,7 @@ internal sealed class MockupDialog : Form
     private readonly WallFields wall;
     private readonly PlaceFields place;
     private readonly CoverFields cover;
+    private readonly Panel middle = new() { Dock = DockStyle.Fill, Padding = new Padding(Theme.Space) };
     private readonly Panel side = new() { Dock = DockStyle.Right, Width = SideWidth, BackColor = Theme.Surface };
     private readonly CheckBox inQuote = new()
     {
@@ -182,7 +183,6 @@ internal sealed class MockupDialog : Form
         tools.Anchor = AnchorStyles.Left;
         bar.Dock = DockStyle.Top;
         bar.Padding = new Padding(0, 0, 0, 12);
-        var middle = new Panel { Dock = DockStyle.Fill, Padding = new Padding(Theme.Space) };
         middle.Controls.Add(canvas);
         middle.Controls.Add(bar);
         (bar.TabIndex, canvas.TabIndex) = (0, 1);
@@ -299,7 +299,7 @@ internal sealed class MockupDialog : Form
     {
         var hasPhoto = desk is not null;
         start.Visible = !hasPhoto;
-        side.Visible = hasPhoto;
+        side.Visible = middle.Visible = hasPhoto;
         if (desk is null)
             return;
         var tool = (MockupTool)tools.SelectedIndex;

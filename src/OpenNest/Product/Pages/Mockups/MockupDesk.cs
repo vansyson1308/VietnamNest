@@ -19,6 +19,7 @@ internal sealed class MockupDesk
     /// <summary>A sign this close to its size in the order is meant to be that size.</summary>
     private const double SameSize = 0.015;
     private const double Smallest = 0.05;
+    private const double MostOff = 2;
     private const double Largest = 20;
 
     private readonly Func<SignSpec, SignBuild> draft;
@@ -165,11 +166,16 @@ internal sealed class MockupDesk
             Edit(mockup => mockup with { FrameAspect = null }, "side");
             return true;
         }
-        if (View?.AspectWith(Mockup.Ruler, length) is not { } aspect || aspect is < 0.02 or > 50)
+        if (View?.AspectWith(Mockup.Ruler, length) is not { } aspect || !IsLikely(aspect))
             return false;
         Edit(mockup => mockup with { FrameAspect = aspect }, "side");
         return true;
     }
+
+    /// <summary>A lens guessed wrong is off by a third at most; more than that is a slip of the finger.</summary>
+    private bool IsLikely(double aspect) =>
+        MockupRenderer.ViewOf(Mockup with { FrameAspect = null }, Build) is { } guess
+        && aspect / (guess.WidthMm / guess.HeightMm) is > 1 / MostOff and < MostOff;
 
     /// <summary>Slides the sign along the wall by a distance in millimeters from where it was.</summary>
     public void MoveSign(SignMockup from, double dx, double dy)
