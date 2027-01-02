@@ -7,6 +7,10 @@ internal static class LitPiece
 {
     // Nobody makes a letter this many times larger to light it; another kind of letter is the answer then.
     private const double LargestScale = 5;
+
+    // A thin letter of 80 mm needs more than that, and up to this height it is still told.
+    private const double AlwaysAdvisedMm = 1500;
+
     private const double CloseEnough = 1.05;
 
     // Some shapes stay dark at any height. After a few close tries the steps get longer, and then it gives up.
@@ -52,7 +56,7 @@ internal static class LitPiece
         }
         return RoundUp(works);
 
-        bool IsTooLarge(double scale) => scale > LargestScale || scale * height > TallestAdvisedMm;
+        bool IsTooLarge(double scale) => scale * height > TallestFor(height);
 
         bool IsLit(double scale) => ModulePlacer.Place(map, fitAt(scale).Shrink(scale)).DarkPoints.Count == 0;
 
@@ -79,7 +83,7 @@ internal static class LitPiece
     /// </summary>
     public static double? LitFrom(double height, double first, Func<double, bool> isLitAt)
     {
-        var tallest = Math.Min(TallestAdvisedMm, LargestScale * height);
+        var tallest = TallestFor(height);
         var from = first;
         for (var attempt = 0; attempt < MostAttempts && from <= tallest; attempt++)
         {
@@ -91,4 +95,7 @@ internal static class LitPiece
         }
         return null;
     }
+
+    private static double TallestFor(double height) =>
+        Math.Min(TallestAdvisedMm, Math.Max(AlwaysAdvisedMm, LargestScale * height));
 }
