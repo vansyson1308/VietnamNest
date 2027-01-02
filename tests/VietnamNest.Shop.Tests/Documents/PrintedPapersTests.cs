@@ -66,6 +66,35 @@ public class PrintedPapersTests
         Assert.All(pages, AssertLinesDoNotCollide);
     }
 
+    /// <summary>A plain picture of 64 by 48 pixels.</summary>
+    private static readonly byte[] Jpeg = Convert.FromBase64String(
+        "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhl"
+        + "bXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8"
+        + "fHx8fHx8fHx8fHx8fHz/wAARCAAwAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAA"
+        + "AgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6"
+        + "Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXG"
+        + "x8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREA"
+        + "AgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5"
+        + "OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPE"
+        + "xcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCGiiiugxCiiigAooooAKKKKACiiigAoooo"
+        + "AKKKKACiiigAooooAKKKKACiiigAooooA//Z");
+
+    [Fact]
+    public void WriteQuote_PutsPhotosOnPagesAfterTheSignatures()
+    {
+        var photos = new[] { new QuotePhoto(Jpeg, "Biển “AN”, ban ngày"), new QuotePhoto(Jpeg, "Biển “AN”, buổi tối") };
+        var without = Quote(Order(), Cafe);
+        var pages = Print(file => ShopDocuments.WriteQuote(Order(), Workshop, [Cafe], file, photos));
+        Assert.Equal(without.Count + 2, pages.Count);
+        Assert.Contains("ĐẠI DIỆN XƯỞNG", pages[without.Count - 1].AllText);
+        Assert.Contains("ban ngày", pages[^2].AllText);
+        Assert.Contains("buổi tối", pages[^1].AllText);
+        Assert.All(pages.TakeLast(2), page => Assert.Contains("Hình minh hoạ", page.AllText));
+        Assert.Contains($"Trang {pages.Count}/{pages.Count}", pages[^1].AllText);
+        Assert.All(pages, AssertInsideMargins);
+        Assert.All(pages, AssertLinesDoNotCollide);
+    }
+
     [Fact]
     public void WriteQuote_ALineLongerThanAPage_ContinuesOnTheNext()
     {

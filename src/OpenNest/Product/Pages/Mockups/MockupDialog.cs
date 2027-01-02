@@ -113,7 +113,7 @@ internal sealed class MockupDialog : Form
         if (desk is null)
             return;
         var (mockup, build) = (desk.Mockup, desk.Build);
-        Finish("Đang vẽ ảnh...", () =>
+        DrawFinished( () =>
         {
             using var picture = MockupPictures.Draw(session, mockup, build, PhotoFiles.LongestSide);
             if (picture is null)
@@ -238,7 +238,20 @@ internal sealed class MockupDialog : Form
         };
         SaveButton.Click += (_, _) => AskWhereToSave();
         CopyButton.Click += (_, _) => CopyPicture();
-        DoneButton.Click += (_, _) => Close();
+        DoneButton.Click += (_, _) => Finish();
+    }
+
+    /// <summary>A size tried on the photo is easily forgotten, and then the quote is for another sign.</summary>
+    private void Finish()
+    {
+        if (desk is { IsOrderSize: false } tried)
+        {
+            var (width, height) = tried.Size;
+            if (Ui.Ask(this, $"Biển trên ảnh là {MockupText.SizeOf(width, height)}, khác cỡ trong đơn. "
+                + "Đổi cỡ biển trong đơn theo ảnh?", "Đổi cỡ", "Giữ nguyên đơn"))
+                tried.TakeSizeIntoOrder();
+        }
+        Close();
     }
 
     private void OpenSaved(SignMockup mockup) => Open(() =>
@@ -400,7 +413,7 @@ internal sealed class MockupDialog : Form
     {
         var (mockup, build) = (desk!.Mockup, desk.Build);
         Bitmap? picture = null;
-        Finish("Đang vẽ ảnh...", () => (picture = MockupPictures.Draw(session, mockup, build, PastedSide)) is not null,
+        DrawFinished( () => (picture = MockupPictures.Draw(session, mockup, build, PastedSide)) is not null,
             () =>
         {
             using (picture)
@@ -422,10 +435,10 @@ internal sealed class MockupDialog : Form
     }
 
     /// <summary>Draws the finished picture in the background, with the buttons off meanwhile.</summary>
-    private void Finish(string text, Func<bool> draw, Action whenDone)
+    private void DrawFinished(Func<bool> draw, Action whenDone)
     {
         SaveButton.Enabled = CopyButton.Enabled = false;
-        toast.Show(text);
+        toast.Show("Đang vẽ ảnh...");
         finishing.Start(draw, isDrawn =>
         {
             SaveButton.Enabled = CopyButton.Enabled = true;
