@@ -138,7 +138,8 @@ internal sealed class CuttingSheets(Order order, IReadOnlyList<CutPlan> plans, P
         }
         page.Circle(at.PageX(0), at.PageY(0), 1.1, Ink.Alert);
         var isOffSheet = stock.Outline is { } shape && !shape.Contains(0, 0);
-        page.Text(isOffSheet ? "Gốc 0,0: góc khung bao, ngoài tấm thừa" : "Gốc 0,0", at.PageX(0) + 1.5, area.Bottom + 2.9, TextStyle.Small);
+        var origin = isOffSheet ? "Gốc 0,0: góc khung bao, ngoài tấm thừa" : "Gốc 0,0";
+        page.Text(origin, at.PageX(0) + 1.5, area.Bottom + 2.9, TextStyle.Small);
     }
 
     private static void DrawNumber(PrintPage page, int number, double x, double y, double room)

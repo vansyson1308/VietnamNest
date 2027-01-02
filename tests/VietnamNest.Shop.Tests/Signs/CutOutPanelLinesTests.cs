@@ -1,3 +1,4 @@
+using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs;
@@ -22,7 +23,7 @@ public sealed class CutOutPanelLinesTests : IDisposable
         for (var gap = 20; gap <= 200; gap += 10)
         {
             var build = Draft(above, below, gap);
-            var acrylic = build.Parts.Where(part => part.Name.StartsWith("Mica độn", StringComparison.Ordinal)).ToList();
+            var acrylic = AcrylicOf(build);
             Assert.NotEmpty(acrylic);
             Assert.All(acrylic, part => Assert.Contains("chữ", part.Name));
             Assert.All(build.Parts, part => Assert.False(part.Shape.Offset(-0.9).IsEmpty, $"{part.Name} at {gap}"));
@@ -41,7 +42,7 @@ public sealed class CutOutPanelLinesTests : IDisposable
             if (!lines[0].Offset(7).Intersect(lines[1]).IsEmpty)
                 continue;
             checkedGaps++;
-            var acrylic = build.Parts.Where(part => part.Name.StartsWith("Mica độn", StringComparison.Ordinal));
+            var acrylic = AcrylicOf(build);
             var holes = lines.Sum(line => line.Area);
             // Every hole is backed without a seam when each sheet, moved over its line, hides all of it.
             var backed = acrylic.Sum(part => lines.Max(line => BackedBy(part.Shape, line)));
@@ -54,6 +55,9 @@ public sealed class CutOutPanelLinesTests : IDisposable
     private static double BackedBy(Region sheet, Region line) =>
         new[] { line.MinY - 12 - sheet.MinY, line.MaxY + 12 - sheet.MaxY }
             .Max(up => sheet.Move(line.MinX - 12 - sheet.MinX, up).Intersect(line).Area);
+
+    private static List<CutPart> AcrylicOf(SignBuild build) =>
+        build.Parts.Where(part => part.Name.StartsWith("Mica độn", StringComparison.Ordinal)).ToList();
 
     private SignBuild Draft(string above, string below, double gap)
     {

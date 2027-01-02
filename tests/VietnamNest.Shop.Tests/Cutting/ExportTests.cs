@@ -256,9 +256,13 @@ public sealed class ExportTests : IDisposable
         Assert.Contains(NoticesWith(2), text => text.StartsWith("Khe hẹp hơn dao") && text.Contains("Chi tiết móc"));
         Assert.DoesNotContain(NoticesWith(0), text => text.Contains("mấu giữ"));
 
-        List<string> NoticesWith(int tabs) => CutExporter.ExportSheets([sheet], MachineFormat.Find("gcode-ncstudio")!,
-            new ExportSettings { Router = Router with { TabsPerPart = tabs } }, Path.Combine(checker.Folder, $"{tabs}-{Guid.NewGuid()}")).Notices
-            .Select(notice => notice.Text).ToList();
+        List<string> NoticesWith(int tabs)
+        {
+            var folder = Path.Combine(checker.Folder, $"{tabs}-{Guid.NewGuid()}");
+            var settings = new ExportSettings { Router = Router with { TabsPerPart = tabs } };
+            var result = CutExporter.ExportSheets([sheet], MachineFormat.Find("gcode-ncstudio")!, settings, folder);
+            return result.Notices.Select(notice => notice.Text).ToList();
+        }
     }
 
     [Fact]

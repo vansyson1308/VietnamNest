@@ -457,6 +457,7 @@ def het_han(stage):
         raise DriveError("a new order was saved after the trial")
 
     app.click("Đơn hàng")
+    time.sleep(1.5)  # The buttons move down while the order fills in above them.
     app.click("Nhân bản")
     refuse_key(app, "3-chan-nhan-ban")
     shutil.rmtree(app.data / "ban-in")

@@ -117,7 +117,7 @@ public class SignBuilderTests(ITestOutputHelper output)
         var notices = Build("mica-sang-formex", 300, ("H", letter)).Notices;
         var stroke = Assert.Single(notices, notice => notice.Text.Contains("nét chỉ rộng 2.4 mm"));
         Assert.Contains("Chữ phải cao từ 1880 mm", stroke.Text);
-        Assert.DoesNotContain(notices, notice => notice.Text.Contains("họn LED") || notice.Text.Contains("dùng module"));
+        Assert.DoesNotContain(notices, notice => notice.Text.Contains("họn LED") || notice.Text.Contains("ùng module"));
     }
 
     [Theory]
