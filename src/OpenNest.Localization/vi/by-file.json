@@ -463,6 +463,11 @@
    "{0}/h": "{0}/giờ",
    "No": "Không"
   },
+  "ThermalMaterial.cs": {
+   "Mild steel": "Thép",
+   "Stainless steel": "Inox",
+   "Aluminum": "Nhôm"
+  },
   "PartLabelsForm.Designer.cs": {
    "Printer offset (inches)": "Bù lệch máy in (mm)"
   }

@@ -988,7 +988,7 @@
   "cooled by air only (no support bed)": "chỉ làm mát bằng không khí (không có giàn đỡ)",
   "cooled by air and slats": "làm mát bằng không khí và nan đỡ",
   "cooled by air and the support grid": "làm mát bằng không khí và giàn đỡ",
-  "{0}, {1}; red is {2} or more above ambient": "{0}, {1}; màu đỏ là nóng hơn môi trường từ {2} trở lên",
+  "{0}, {1}; red is {2} or more above ambient": "{0}, {1}; đỏ: nóng thêm từ {2}",
   "{0:0.####} {1} cells": "Ô tính {0:0.####} {1}",
   "The nest has no thickness, so heat cannot be estimated.": "Bản xếp chưa có độ dày nên không tính được nhiệt.",
   "Set thickness…": "Đặt độ dày…",
