@@ -18,11 +18,11 @@ App đoán vật liệu, độ dày, số lượng từ tên file. Ví dụ `m�
 ## 2. Xem lại từng dòng {#xem-lai}
 
 !! laser-file.png | Mỗi hình trong file thành một dòng
-1 226 242
-2 389 149
-3 228 607
-4 1009 593
-5 1009 250
+1 218 242
+2 535 149
+3 220 607
+4 1001 593
+5 1001 250
 
 1. Mỗi dòng có hình, cỡ, mét cắt, số lỗ đột, cân nặng. Ô tô vàng là app đoán theo tên file. Chữ cam dưới tên là chỗ cần xem trong file.
 2. Chọn một hay nhiều dòng rồi đổi vật liệu, độ dày, số lượng ở hàng này. Giữ ((Ctrl)) hoặc ((Shift)) để chọn nhiều dòng.
@@ -49,10 +49,10 @@ Chấn, sơn, vận chuyển: bấm [[Thêm việc khác]].
 ## 4. Xếp tấm {#xep-tam}
 
 !! laser-tam.png | Thẻ Tấm cắt sau khi xếp
-1 228 138
-2 774 138
-3 219 655
-4 1009 593
+1 220 138
+2 945 138
+3 211 655
+4 1001 593
 
 1. Xem từng tấm. App ghi khổ tấm, số chi tiết, mét cắt, số lỗ đột.
 2. [[Khổ nào lợi thì lấy]], hoặc chọn đúng khổ tấm xưởng đang có.

@@ -3,12 +3,12 @@ Ngắn: Kho tấm thừa
 Tóm: Tấm thừa có mã, có kệ, đơn sau tự dùng trước.
 
 !! kho.png | Trang Kho tấm thừa
-1 240 102
-2 240 202
+1 232 102
+2 232 202
 3 1138 314
 4 1138 426
-5 1177 34
-6 923 639
+5 1169 34
+6 915 639
 
 1. [[Trong kho]] và [[Đã dùng]].
 2. Mỗi dòng một tấm: mã, vật liệu, cỡ, giá trị.
@@ -28,10 +28,10 @@ Ghi mã lên tấm ngay lúc đó bằng bút dầu, hoặc in tem dán.
 ## Nhập các tấm đang có {#nhap}
 
 !! kho-them.png | Thêm tấm thừa bằng tay
-1 32 100
-2 32 152
-3 32 231
-4 32 517
+1 22 100
+2 22 152
+3 22 231
+4 22 517
 5 372 608
 
 1. Vật liệu.

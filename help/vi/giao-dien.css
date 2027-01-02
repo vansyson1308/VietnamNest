@@ -35,11 +35,11 @@ header {
 #thay small { color: var(--mo); font-size: 14px; }
 #thay mark { background: #ffe8a3; color: inherit; }
 #thay p { margin: 0; padding: 10px; color: var(--mo); }
-#in {
+#nut-in {
   padding: 8px 14px; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer;
   border: 1px solid #b4bdc9; border-radius: 6px; background: #fff; color: var(--chu);
 }
-#in:hover { background: var(--nen); }
+#nut-in:hover { background: var(--nen); }
 
 .khung-trang { display: flex; align-items: flex-start; max-width: 1240px; margin: 0 auto; }
 .muc-luc {
@@ -114,7 +114,7 @@ th { color: var(--mo); font-weight: 600; border-bottom-width: 2px; }
 @media (max-width: 860px) {
   header { flex-wrap: wrap; gap: 10px; padding: 10px 14px; }
   .tim { order: 3; flex-basis: 100%; max-width: none; }
-  #in { margin-left: auto; }
+  #nut-in { margin-left: auto; }
   .khung-trang { display: block; }
   .muc-luc { position: static; max-height: none; padding: 8px; }
   .muc-luc ul { display: flex; flex-wrap: wrap; }

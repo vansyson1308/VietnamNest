@@ -15,10 +15,10 @@ App chạy trên Windows 10 và 11, bản 64-bit. Không cần CorelDRAW, không
 ## Hai việc nên làm trước {#trang-chu}
 
 !! trang-chu-moi.png | Trang chủ lúc mới cài
-1 1180 96
-2 1185 140
-3 249 200
-4 811 200
+1 1172 96
+2 1177 140
+3 241 200
+4 803 200
 
 1. [[Điền thông tin]]: tên, địa chỉ, số điện thoại xưởng. Báo giá in ra có đủ tên xưởng.
 2. [[Xem bảng giá]]: app có sẵn giá mẫu lấy từ thị trường. Sửa theo giá xưởng rồi mới báo khách. Chưa kịp sửa vẫn làm thử được.
@@ -28,12 +28,12 @@ App chạy trên Windows 10 và 11, bản 64-bit. Không cần CorelDRAW, không
 ## Điền thông tin xưởng {#thong-tin}
 
 !! thong-tin-xuong.png | Trang Thông tin xưởng
-1 240 168
-2 240 408
-3 400 569
-4 550 612
-5 900 184
-6 1180 34
+1 232 168
+2 232 408
+3 392 569
+4 542 612
+5 892 184
+6 1172 34
 
 1. Tên, địa chỉ, điện thoại, mã số thuế: in ở đầu báo giá và mọi phiếu.
 2. Thông tin chuyển khoản và điều kiện: in ở cuối báo giá. [[Dùng câu mẫu]] điền sẵn vài dòng để sửa lại.
@@ -56,9 +56,9 @@ Chi tiết từng bước ở [Làm biển chữ nổi](lam-bien.html). Xưởng
 ## Trang chủ mỗi sáng {#moi-sang}
 
 !! trang-chu.png | Trang chủ khi đã có đơn
-1 250 326
-2 952 276
-3 952 492
+1 242 326
+2 944 276
+3 944 492
 
 1. [[Đơn gần đây]], lọc theo trạng thái. Bấm đúp để mở.
 2. [[Sắp đến hạn giao]]: đơn trễ và đơn phải giao trong 7 ngày tới.

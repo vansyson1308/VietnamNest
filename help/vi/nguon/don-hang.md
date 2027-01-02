@@ -3,15 +3,15 @@ Ngắn: Đơn hàng và bản in
 Tóm: Tìm đơn cũ, đổi trạng thái, in lại phiếu, nhân bản đơn.
 
 !! don-hang.png | Trang Đơn hàng
-1 249 102
-2 606 102
-3 249 200
+1 241 102
+2 598 102
+3 230 200
 4 1262 311
-5 981 440
-6 995 570
-7 1122 570
-8 995 614
-9 1210 34
+5 973 440
+6 987 570
+7 1218 570
+8 987 614
+9 1202 34
 
 1. Tìm theo số đơn, tên khách, số điện thoại hoặc tên biển. Không cần gõ dấu.
 2. Lọc theo trạng thái.

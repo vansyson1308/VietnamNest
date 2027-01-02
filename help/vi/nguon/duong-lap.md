@@ -5,8 +5,8 @@ Tóm: In nét chữ cỡ thật, dán lên tường, khoan đúng tâm lỗ, g�
 Dấu sắc, dấu hỏi là mảnh rời nên dễ gắn lệch. Dưỡng in đúng chỗ từng mảnh, mỗi mảnh có mã.
 
 !! duong-chon.png | Mở từ nút In, chọn giấy
-1 32 156
-2 32 235
+1 22 156
+2 22 235
 3 300 352
 
 1. Biển cần in, khi đơn có nhiều biển.

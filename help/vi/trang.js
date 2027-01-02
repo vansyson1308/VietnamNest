@@ -109,5 +109,5 @@
       document.querySelector(`a[rel=${event.key === 'ArrowLeft' ? 'prev' : 'next'}]`)?.click();
     }
   });
-  document.getElementById('in').addEventListener('click', () => window.print());
+  document.getElementById('nut-in').addEventListener('click', () => window.print());
 })();

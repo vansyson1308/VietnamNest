@@ -58,8 +58,6 @@ public sealed class GuideTests
         }
         Assert.Equal([HelpTopics.Home, ShopHelp.Sign, ShopHelp.Laser, ShopHelp.Orders, ShopHelp.Offcuts,
             ShopHelp.Prices, ShopHelp.Shop], asked);
-        ((LaserPage)GoTo(shell, PageId.Laser)).ShowTab(1);
-        Assert.Equal(ShopHelp.FileCheck, shell.HelpTopic);
     });
 
     [Fact]

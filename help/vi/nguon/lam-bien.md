@@ -7,13 +7,13 @@ Nút xanh lớn ở góc dưới bên phải luôn là việc tiếp theo: [[X�
 ## 1. Gõ chữ, chọn kiểu {#go-chu}
 
 !! bien.png | Trang Làm biển
-1 234 171
-2 234 215
-3 397 215
-4 234 440
-5 560 118
-6 1060 290
-7 1060 571
+1 226 171
+2 226 215
+3 389 215
+4 226 440
+5 552 118
+6 1052 290
+7 1052 571
 
 1. Chữ trên biển. Thêm dòng thứ hai bằng [[Thêm dòng]].
 2. Font. Danh sách chỉ hiện font đủ dấu tiếng Việt. Muốn dùng font khác thì bỏ dấu ở ô [[Chỉ hiện font đủ dấu tiếng Việt]].

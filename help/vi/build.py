@@ -371,7 +371,7 @@ def render(pages, page):
  aria-label="Tìm trong hướng dẫn" autocomplete="off" spellcheck="false">
 <ul id="thay" hidden></ul>
 </div>
-<button id="in" type="button">In trang này</button>
+<button id="nut-in" type="button">In trang này</button>
 </header>
 <div class="khung-trang">
 <nav class="muc-luc" aria-label="Mục lục">
