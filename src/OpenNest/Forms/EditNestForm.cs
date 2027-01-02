@@ -330,7 +330,7 @@ namespace OpenNest.Forms
             sidePanelHeader.Controls.Add(closeButton);
             SidePanelHeader = sidePanelHeader;
 
-            viewSplitContainer = new SplitContainer
+            viewSplitContainer = new SteadySplitContainer
             {
                 Dock = DockStyle.Fill,
                 Orientation = Orientation.Vertical,

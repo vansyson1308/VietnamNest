@@ -272,7 +272,7 @@ public sealed class SavedNestsForm : Form
         plateBar.Controls.Add(plateLabel, 1, 0);
         plateBar.Controls.Add(nextPlateButton, 2, 0);
 
-        detailsSplit = new SplitContainer
+        detailsSplit = new SteadySplitContainer
         {
             Dock = DockStyle.Fill,
             Orientation = Orientation.Vertical,
@@ -293,7 +293,7 @@ public sealed class SavedNestsForm : Form
         detailsHeader.Controls.Add(detailsStatus);
         detailsHeader.Controls.Add(SectionLabel("Details", DockStyle.Left));
 
-        split = new SplitContainer
+        split = new SteadySplitContainer
         {
             Dock = DockStyle.Fill,
             Orientation = Orientation.Horizontal,
