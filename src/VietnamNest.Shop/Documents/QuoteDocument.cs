@@ -1,13 +1,21 @@
+using PdfSharp.Drawing;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Signs;
 
 namespace VietnamNest.Shop.Documents;
 
+/// <summary>A sign shown on a photo of the customer's house, as a JPEG file, and what it shows.</summary>
+public sealed record QuotePhoto(byte[] Jpeg, string Caption);
+
 /// <summary>The quote a customer gets. Nothing here may show cost, profit or the shop's own notes.</summary>
-internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList<SignBuild> signs)
+internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList<SignBuild> signs,
+    IReadOnlyList<QuotePhoto> photos)
 {
     private const double TotalsWidth = 92;
+
+    // The heading and the two lines under a photo.
+    private const double PhotoTextRoom = 26;
 
     public void Draw(PrintJob job)
     {
@@ -20,6 +28,7 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
         DrawTerms(flow);
         flow.Gap(5);
         flow.Signatures("KHÁCH HÀNG", "ĐẠI DIỆN XƯỞNG");
+        DrawPhotos(flow);
         flow.Finish("Báo giá không thay hóa đơn GTGT.");
     }
 
@@ -128,6 +137,27 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
         flow.Page.TextAt(VietnameseMoney.Format(order.Quote.TotalVnd), flow.Right - 1.6, flow.Y + height / 2, style,
             TextAnchor.Right);
         flow.Gap(height + 3);
+    }
+
+    /// <summary>After the signatures, on pages of their own: a picture shows, the lines before it count.</summary>
+    private void DrawPhotos(PaperFlow flow)
+    {
+        for (var i = 0; i < photos.Count; i++)
+        {
+            using var image = XImage.FromStream(new MemoryStream(photos[i].Jpeg, 0, photos[i].Jpeg.Length, false, true));
+            var tallest = PaperFlow.FullRoom - PhotoTextRoom;
+            var scale = Math.Min(flow.Width / image.PixelWidth, tallest / image.PixelHeight);
+            var (width, height) = (image.PixelWidth * scale, image.PixelHeight * scale);
+            if (i == 0)
+                flow.NewPage();
+            flow.Need(height + PhotoTextRoom);
+            flow.Heading("Phối cảnh trên ảnh mặt tiền", height);
+            flow.Page.Image(image, new Box(flow.Left + (flow.Width - width) / 2, flow.Y, width, height));
+            flow.Gap(height + 1.5);
+            flow.Paragraph(photos[i].Caption, TextStyle.Strong);
+            flow.Paragraph("Hình minh hoạ, màu sắc và ánh sáng thật có thể khác đôi chút.", TextStyle.Small);
+            flow.Gap(6);
+        }
     }
 
     private void DrawTerms(PaperFlow flow)

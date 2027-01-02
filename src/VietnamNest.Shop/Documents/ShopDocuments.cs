@@ -13,8 +13,10 @@ namespace VietnamNest.Shop.Documents;
 public static class ShopDocuments
 {
     /// <summary>The quote for the customer. Never shows cost, profit or the order's own notes.</summary>
-    public static void WriteQuote(Order order, ShopProfile shop, IReadOnlyList<SignBuild> signs, string path) =>
-        PrintJob.Write(path, $"Báo giá {order.Number}", new QuoteDocument(order, shop, signs).Draw);
+    /// <param name="photos">The signs on photos of the customer's house, one after another at the end.</param>
+    public static void WriteQuote(Order order, ShopProfile shop, IReadOnlyList<SignBuild> signs, string path,
+        IReadOnlyList<QuotePhoto>? photos = null) =>
+        PrintJob.Write(path, $"Báo giá {order.Number}", new QuoteDocument(order, shop, signs, photos ?? []).Draw);
 
     /// <summary>What to make and from what, for the workshop. Never shows money.</summary>
     public static void WriteProductionTicket(Order order, ShopProfile shop, IReadOnlyList<SignBuild> signs,

@@ -27,6 +27,7 @@ public sealed class ShopSession
         ArgumentNullException.ThrowIfNull(fonts);
         (Folder, Fonts) = (folder, fonts);
         Orders = new OrderStore(folder);
+        Photos = new PhotoStore(folder);
         Offcuts = new OffcutStore(folder);
         PriceBooks = new PriceBookStore(folder);
         Profiles = new ShopProfileStore(folder);
@@ -40,6 +41,7 @@ public sealed class ShopSession
     public ShopFolder Folder { get; }
     public InstalledFonts Fonts { get; }
     public OrderStore Orders { get; }
+    public PhotoStore Photos { get; }
     public OffcutStore Offcuts { get; }
     public PriceBookStore PriceBooks { get; }
     public ShopProfileStore Profiles { get; }

@@ -1,4 +1,5 @@
 using VietnamNest.Shop.Cutting;
+using VietnamNest.Shop.Mockups;
 using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs;
@@ -122,6 +123,10 @@ public sealed record Order
     public string Notes { get; init; } = "";
     public DateOnly? DueOn { get; init; }
     public IReadOnlyList<SignSpec> Signs { get; init; } = [];
+
+    /// <summary>The signs shown on photos of the customer's house; the photos are files of their own.</summary>
+    public IReadOnlyList<OrderMockup> Mockups { get; init; } = [];
+
     public LaserJob? Laser { get; init; }
     public Quote Quote { get; init; } = new();
 
