@@ -213,7 +213,18 @@ internal sealed class MaterialNest
             size.Width + growth <= sheet.LengthMm - margin && size.Height + growth <= sheet.WidthMm - margin);
     }
 
-    private PartTurning TurningOf(CutPart part) => part.MayTurn ? settings.Turning : PartTurning.None;
+    private PartTurning TurningOf(CutPart part)
+    {
+        if (!part.MayTurn)
+            return PartTurning.None;
+        var liesSquare = settings.Turning == PartTurning.Any && IsBox(part.Shape)
+            && stock.Any(sheet => Fits(new Waiting("", part, 0, PartTurning.QuarterTurns), sheet));
+        return liesSquare ? PartTurning.QuarterTurns : settings.Turning;
+    }
+
+    /// <summary>A strip or a panel. At an odd angle it only wastes sheet, and trying them all takes long.</summary>
+    private static bool IsBox(Region shape) =>
+        !shape.IsEmpty && shape.Paths.Max(Clipper.Area) > 0.995 * shape.Width * shape.Height;
 
     private static double SolidArea(CutPart part) => part.Shape.Paths.Select(Clipper.Area).Max();
 
