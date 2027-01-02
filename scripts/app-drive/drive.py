@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import customer_files  # noqa: E402
-from screen import AppUnderTest, DriveError, close_readers, set_screen  # noqa: E402
+from screen import AppUnderTest, DriveError, close_readers, set_scale, set_screen  # noqa: E402
 
 SCENARIOS = {}
 MAIN = r"^VietnamNest$"
@@ -355,6 +355,25 @@ def dong_mo(stage):
     again.keys("{ESC}")
     if again.close() != 0:
         raise DriveError(f"ended with {again.process.returncode}")
+
+
+@scenario
+def chu_to(stage):
+    """Windows text at 150 % on a full HD screen: is the app readable, and does everything fit?"""
+    stage.note(f"màn {set_screen(1920, 1080)}, cỡ chữ {set_scale(150)}")
+    try:
+        for name, mode in (("thuong", ""), ("gdi", "gdi")):
+            app = stage.start(home=name, env={"VIETNAMNEST_DPI": mode})
+            app.shot(f"{name}-1-trang-chu", settle=1)
+            app.click("Làm biển")
+            type_sign(app, "CÀ PHÊ")
+            wait_price(app)
+            app.shot(f"{name}-2-bien", settle=1)
+            app.click("Xếp tấm nâng cao")
+            app.shot(f"{name}-3-nang-cao", settle=4)
+            app.kill()
+    finally:
+        stage.note(f"trả lại {set_scale(100)}, {set_screen(1366, 768)}")
 
 
 NEXT_LASER = re.compile("^(Tới dòng còn thiếu|Đúng hết|Xếp tấm)$")

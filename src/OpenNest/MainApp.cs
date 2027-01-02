@@ -20,6 +20,8 @@ namespace OpenNest
             if (SelfCheck.FolderIn(args) is { } folder)
                 return SelfCheck.Run(folder);
 
+            if (Environment.GetEnvironmentVariable("VIETNAMNEST_DPI") == "gdi")
+                Application.SetHighDpiMode(HighDpiMode.DpiUnawareGdiScaled);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             if (AppStart.CreateWindow(args) is { } window)

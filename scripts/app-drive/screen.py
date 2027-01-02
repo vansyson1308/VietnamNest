@@ -59,6 +59,43 @@ def set_screen(width, height):
     return user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
 
 
+class ScaleRange(ctypes.Structure):
+    _pack_ = 4
+    _fields_ = [("type", ctypes.c_int32), ("size", wintypes.UINT), ("adapterLow", wintypes.DWORD),
+                ("adapterHigh", wintypes.LONG), ("id", wintypes.UINT), ("lowest", ctypes.c_int32),
+                ("current", ctypes.c_int32), ("highest", ctypes.c_int32)]
+
+
+class ScaleChoice(ctypes.Structure):
+    _pack_ = 4
+    _fields_ = [("type", ctypes.c_int32), ("size", wintypes.UINT), ("adapterLow", wintypes.DWORD),
+                ("adapterHigh", wintypes.LONG), ("id", wintypes.UINT), ("relative", ctypes.c_int32)]
+
+
+SCALES = [100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500]
+
+
+def set_scale(percent):
+    """Sets the text and window size of the first screen as the Settings page does. Returns what it became."""
+    paths, modes = wintypes.UINT(), wintypes.UINT()
+    active = 2
+    user32.GetDisplayConfigBufferSizes(active, ctypes.byref(paths), ctypes.byref(modes))
+    path_bytes = (ctypes.c_byte * (72 * paths.value))()
+    mode_bytes = (ctypes.c_byte * (64 * modes.value))()
+    user32.QueryDisplayConfig(active, ctypes.byref(paths), path_bytes, ctypes.byref(modes), mode_bytes, None)
+    low, high, source = (int.from_bytes(bytes(path_bytes)[at:at + 4], "little") for at in (0, 4, 8))
+    known = ScaleRange(-3, ctypes.sizeof(ScaleRange), low, high, source)
+    answer = user32.DisplayConfigGetDeviceInfo(ctypes.byref(known))
+    if answer:
+        return f"unknown (error {answer})"
+    usual = -known.lowest
+    wanted = SCALES.index(percent) - usual
+    choice = ScaleChoice(-4, ctypes.sizeof(ScaleChoice), low, high, source, wanted)
+    answer = user32.DisplayConfigSetDeviceInfo(ctypes.byref(choice))
+    time.sleep(2)
+    return f"{percent}% (answer {answer}, range {known.lowest}..{known.highest})"
+
+
 def plain(name):
     return (name or "").replace("&", "").strip()
 
