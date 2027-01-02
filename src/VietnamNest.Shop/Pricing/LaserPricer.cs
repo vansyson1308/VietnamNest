@@ -278,7 +278,7 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
         }
     }
 
-    /// <summary>The customer has paid for the whole sheet, so what is left of it is worth a word, not a profit.</summary>
+    /// <summary>The customer has paid for the whole sheet, so what is left is worth a word, not a profit.</summary>
     private void ReportLeftovers()
     {
         var worth = kept.Sum(piece => piece.ValueVnd);

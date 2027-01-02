@@ -104,7 +104,7 @@ public class FileDoctorTests
             issue => issue.Kind == IssueKind.ShapesCross);
     }
 
-    /// <summary>A ring centered on an edge has a corner exactly where it crosses; equal strips share their sides.</summary>
+    /// <summary>A ring centered on an edge has a corner exactly where it crosses; strips share sides.</summary>
     [Fact]
     public void Examine_FindsShapesThatCrossAtTheirCorners()
     {

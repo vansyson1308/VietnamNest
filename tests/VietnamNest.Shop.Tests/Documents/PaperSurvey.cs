@@ -17,8 +17,8 @@ namespace VietnamNest.Shop.Tests.Documents;
 [Collection(TimedTests.Name)]
 public sealed class PaperSurvey
 {
-    private const string LongName = "Công ty trách nhiệm hữu hạn một thành viên thương mại dịch vụ quảng cáo và xây lắp "
-        + "Nguyễn Trường Thịnh chi nhánh phía Bắc";
+    private const string LongName = "Công ty trách nhiệm hữu hạn một thành viên thương mại dịch vụ quảng cáo và "
+        + "xây lắp Nguyễn Trường Thịnh chi nhánh phía Bắc";
 
     private static readonly string? Folder = Environment.GetEnvironmentVariable("SHOP_PAPERS");
 
@@ -32,7 +32,7 @@ public sealed class PaperSurvey
         await PrintSigns(floor.Session);
         PrintLongLists();
         var labels = Enumerable.Range(1, 9).Select(i => Offcut(i, i % 4 == 0 ? LShape : null)).ToList();
-        ShopDocuments.WriteOffcutLabels([.. labels, labels[0] with { Shelf = "Kệ trong cùng, tầng trên, sau máy chấn" }],
+        ShopDocuments.WriteOffcutLabels([.. labels, labels[0] with { Shelf = "Kệ trong cùng, tầng trên, sau máy" }],
             Prices, PathOf("tem-tam-thua"));
     }
 
@@ -89,7 +89,8 @@ public sealed class PaperSurvey
             CutPlans = layout.Plans,
         };
         ShopDocuments.WriteQuote(order, Workshop, builds, PathOf("bien-bao-gia"));
-        ShopDocuments.WriteProductionTicket(order, Workshop, builds, layout.Plans, Prices, PathOf("bien-phieu-san-xuat"));
+        ShopDocuments.WriteProductionTicket(order, Workshop, builds, layout.Plans, Prices,
+            PathOf("bien-phieu-san-xuat"));
         ShopDocuments.WriteCuttingSheets(order, layout.Plans, Prices, PathOf("bien-so-do-cat"));
         ShopDocuments.WriteDeliveryNote(order, Workshop, PathOf("bien-phieu-giao"));
         ShopDocuments.WriteInstallTemplate(builds[0], Workshop, new TemplateSettings(), PathOf("bien-giay-can"));

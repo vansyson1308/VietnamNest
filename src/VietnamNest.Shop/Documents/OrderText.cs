@@ -27,7 +27,7 @@ internal static class OrderText
 
     public static string MaterialName(string id, PriceBook prices) => prices.Material(id)?.Name ?? id;
 
-    /// <summary>Lines typed by hand: bending, painting, installing. They are work to do and goods to hand over.</summary>
+    /// <summary>Lines typed by hand: bending, painting, installing. Work to do, and goods to hand over.</summary>
     public static IReadOnlyList<QuoteLine> TypedLines(Order order) => order.Laser is { } laser
         ? laser.Extras
         : order.Quote.Lines.Where(line => line.Unit != QuoteBuilder.SignUnit && !QuoteBuilder.IsMinimumTopUp(line))

@@ -26,8 +26,8 @@ internal sealed class CostDialog : ShopDialog
         }
         if (cost.OverheadVnd > 0)
         {
-            grid.Rows.Add("Chi phí chung (mặt bằng, điện, hao mòn)", $"{PriceText.Number(cost.OverheadPercent)}% tiền công",
-                VietnameseMoney.Format(cost.OverheadVnd));
+            grid.Rows.Add("Chi phí chung (mặt bằng, điện, hao mòn)",
+                $"{PriceText.Number(cost.OverheadPercent)}% tiền công", VietnameseMoney.Format(cost.OverheadVnd));
         }
         grid.Height = 36 + System.Math.Min(MostRows, grid.Rows.Count) * RowHeight;
         grid.ClearSelection();

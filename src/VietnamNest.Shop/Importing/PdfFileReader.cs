@@ -292,7 +292,10 @@ internal sealed class PdfFileReader
         if (Reals(placed, "/BBox") is [var left, var bottom, var right, var top])
         {
             // Nothing of a form shows outside its box.
-            PathD box = [map.Apply(left, bottom), map.Apply(right, bottom), map.Apply(right, top), map.Apply(left, top)];
+            PathD box =
+            [
+                map.Apply(left, bottom), map.Apply(right, bottom), map.Apply(right, top), map.Apply(left, top),
+            ];
             inside = inside with { Clip = Geo.Overlap(state.Clip, Geo.Bounds([box])) };
         }
         Run(Unpack(placed), Child(placed, "/Resources") ?? resources, inside, layer.Name, depth + 1);
