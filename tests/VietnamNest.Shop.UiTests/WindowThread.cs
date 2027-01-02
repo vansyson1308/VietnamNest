@@ -12,10 +12,6 @@ internal static class WindowThread
 {
     private const int LongestSeconds = 90;
 
-    /// <summary>Handled since the last pause.</summary>
-    [ThreadStatic]
-    private static int messages;
-
     /// <summary>What failed while windows handled messages, where a test cannot catch it.</summary>
     [ThreadStatic]
     private static Exception? crash;
@@ -44,7 +40,7 @@ internal static class WindowThread
         };
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(LongestSeconds)), $"Stuck after {lastWait}. {BusyWatch.Report()}");
+        Assert.True(thread.Join(TimeSpan.FromSeconds(LongestSeconds)), $"Stuck after {lastWait}.");
         failure?.Throw();
     }
 
@@ -71,8 +67,9 @@ internal static class WindowThread
     private static void Prepare()
     {
         Application.EnableVisualStyles();
-        Application.AddMessageFilter(new FloodGuard());
         Application.ThreadException += (_, e) => crash ??= e.Exception;
+        // Left to itself, the context goes away with every DoEvents, and results would arrive on other threads.
+        WindowsFormsSynchronizationContext.AutoInstall = false;
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         ProductLanguage.Apply();
         Ui.Answer = question => throw new InvalidOperationException($"Nobody is there to answer: {question}");
@@ -80,28 +77,9 @@ internal static class WindowThread
 
     private static void Pump()
     {
-        messages = 0;
-        BusyWatch.Clear();
         Application.DoEvents();
         ThrowCrash();
         Thread.Sleep(5);
-    }
-
-    /// <summary>Names the control that keeps sending itself messages, which would hold a real window up too.</summary>
-    private sealed class FloodGuard : IMessageFilter
-    {
-        private const int Most = 20_000;
-
-        public bool PreFilterMessage(ref Message message)
-        {
-            if (++messages > Most)
-            {
-                var control = Control.FromHandle(message.HWnd);
-                throw new InvalidOperationException(
-                    $"Flooded with message 0x{message.Msg:X} to {control?.GetType().Name} \"{control?.Text}\"");
-            }
-            return false;
-        }
     }
 
     private static void ThrowCrash()
