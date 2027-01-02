@@ -69,6 +69,8 @@ class AppUnderTest:
     def __init__(self, exe, home, shots, prefix, arguments=(), env=None):
         self.exe, self.home, self.shots, self.prefix = Path(exe), Path(home), Path(shots), prefix
         self.actions, self.times, self.texts = [], [], {}
+        # What the accessibility tree answered instead of elements.
+        self.trouble = {}
         self.home.mkdir(parents=True, exist_ok=True)
         self.data = self.home / "xuong"
         self.settings = self.home / "cai-dat"
@@ -133,8 +135,8 @@ class AppUnderTest:
         for root in roots:
             try:
                 found += root.descendants(control_type=kind) if kind else root.descendants()
-            except Exception:
-                continue
+            except Exception as error:
+                self.trouble[f"{type(error).__name__}: {error}"] = self.trouble.get(str(error), 0) + 1
         return found
 
     def find(self, name, kind="Button", inside=None, timeout=15, enabled=True, index=0):

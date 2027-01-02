@@ -148,23 +148,228 @@ def laser(stage):
     files = customer_files.write(stage.home / "khach gui")
     app = stage.start()
     app.click("Báo giá cắt laser")
-    app.shot("1-trong")
     app.click("Chọn file")
     app.choose_files("Chọn file khách gửi", sorted(files.iterdir()))
-
-    app.wait("đọc file", lambda: app.has(re.compile("^(Tới dòng còn thiếu|Đúng hết|Xếp tấm)$"), enabled=True))
-    app.shot("2-da-doc", settle=1)
+    app.wait("đọc file", lambda: app.has(NEXT_LASER, enabled=True))
+    app.shot("1-da-doc", settle=1)
+    app.click("Tới dòng còn thiếu")
+    app.pick("Vật liệu", "Thép SS400")
+    app.pick("Độ dày", re.compile("^3 mm$"))
+    app.shot("2-chon-vat-lieu")
+    app.click("Soi file")
+    app.shot("3-soi", settle=1)
+    if app.has("File cần xem tiếp", enabled=True):
+        app.click("File cần xem tiếp")
+    if join := app.has(re.compile("^Nối các chỗ hở")):
+        app.click(join)
+    app.shot("4-sau-noi", settle=1)
+    for _ in range(3):
+        if not app.has("Đúng hết", enabled=True):
+            break
+        app.click("Đúng hết")
+    app.write("Khách", "Cơ khí Hoàng Long")
+    app.shot("5-san-sang")
+    app.click("Xếp tấm", timeout=5)
+    app.wait("xếp tấm", lambda: app.has("Lưu và in báo giá", enabled=True), timeout=120)
+    app.shot("6-tam", settle=1)
+    app.click("Lưu và in báo giá")
+    pdf = app.wait("ra PDF", lambda: list((app.data / "ban-in").rglob("*Báo giá*.pdf")))[0]
+    stage.note(pdf.name)
+    time.sleep(3)
+    close_readers()
+    app.click("Xuất file cắt")
+    app.window("Xuất file cắt")
+    out = stage.home / "usb"
+    app.write(re.compile("^Lưu vào thư mục"), str(out)) if app.has(re.compile("^Lưu vào thư mục"), "Edit") else None
+    app.shot("7-xuat")
+    app.click("Xuất file")
+    app.window("Đã xuất file cắt")
+    app.shot("8-da-xuat")
+    app.click("Đóng", inside=app.window("Đã xuất file cắt"))
+    app.click("Đã cắt xong")
+    app.click("Đã cắt xong", inside=app.window(MESSAGE))
+    app.shot("9-da-cat", settle=1)
+    stage.note(f"{len(app.actions)} thao tác, file: {sorted(path.name for path in out.glob('*'))}")
+    stage.note(f"handle {app.handles()}, {app.memory_mb()} MB")
 
 
 @scenario
-def xem_cay(stage):
-    """Prints the names on the laser page and the nesting window, to write scenarios from."""
+def sao_luu(stage):
+    """A backup, a change after it, and the backup brought back."""
+    app = stage.start()
+    make_order(app, "TIỆM VÀNG AN")
+    number = app.orders()[0]["Number"]
+    zip_path = stage.home / "usb" / "sao luu.zip"
+    zip_path.parent.mkdir()
+    app.click("Thông tin xưởng")
+    app.shot("1-trang")
+    app.click("Sao lưu ra file")
+    app.choose_file("Sao lưu dữ liệu xưởng", zip_path)
+    app.wait("sao lưu", zip_path.exists)
+    app.click("Đơn hàng")
+    app.click("Xoá", timeout=10)
+    time.sleep(1)
+    app.shot("2-da-xoa")
+    if app.orders():
+        raise DriveError("the order is still in the list after removing it")
+    app.click("Thông tin xưởng")
+    app.click("Khôi phục")
+    app.choose_file("Chọn file sao lưu", zip_path)
+    app.shot("3-hoi")
+    app.click("Khôi phục", inside=app.window(MESSAGE))
+    app.wait("khôi phục", lambda: [order["Number"] for order in app.orders()] == [number])
+    app.shot("4-khoi-phuc")
+    broken = stage.home / "usb" / "hong.zip"
+    broken.write_bytes(b"khong phai zip")
+    app.click("Khôi phục")
+    app.choose_file("Chọn file sao lưu", broken)
+    app.shot("5-file-hong", settle=1)
+    app.click("Đã hiểu", inside=app.window(MESSAGE))
+    app.click("Đơn hàng")
+    app.shot("6-con-don", settle=1)
+
+
+@scenario
+def tat_ngang(stage):
+    """The app is killed in the middle of a sign and of a laser quote; both are there next time."""
     files = customer_files.write(stage.home / "khach gui")
     app = stage.start()
-    app.click("Báo giá cắt laser")
+    app.click("Làm biển chữ nổi")
+    type_sign(app, "PHỞ THÌN BỜ HỒ")
+    wait_price(app)
+    app.click("Báo giá laser")
     app.click("Chọn file")
-    app.window("Chọn file khách gửi")
+    app.choose_files("Chọn file khách gửi", [files / "ban ma thep 5mm x12.dxf"])
+    app.wait("đọc file", lambda: app.has(NEXT_LASER, enabled=True))
+    app.write("Khách", "Anh Long")
+    time.sleep(6)
+    app.kill()
+    again = stage.start()
+    again.click("Làm biển")
+    again.find("Làm tiếp")
+    again.shot("1-con-bien")
+    again.click("Làm tiếp")
+    if again.find("Chữ dòng 1", "Edit").window_text() != "PHỞ THÌN BỜ HỒ":
+        raise DriveError("the sign did not come back as typed")
+    again.shot("2-bien-da-ve", settle=1)
+    again.click("Báo giá laser")
+    again.wait("mở lại báo giá", lambda: again.has(NEXT_LASER, enabled=True))
+    again.shot("3-con-laser", settle=1)
+    if again.find("Khách", "Edit").window_text() != "Anh Long":
+        raise DriveError("the customer of the laser quote did not come back")
+
+
+@scenario
+def hai_cua_so(stage):
+    """Double-clicking the icon again brings the open window forward."""
+    app = stage.start()
+    app.click("Làm biển chữ nổi")
+    type_sign(app, "MỘT")
+    app.keys("{VK_LWIN down}d{VK_LWIN up}", wait=1)
+    second = AppUnderTest(stage.exe, stage.home / "a", stage.shots, stage.name)
+    second.process.wait(20)
+    time.sleep(1)
+    app.shot("1-hien-lai")
+    if second.process.returncode != 0:
+        raise DriveError(f"the second start ended with {second.process.returncode}")
+    type_sign(app, "MỘT HAI")
+    stage.note("lần mở thứ hai tự nhường và gọi cửa sổ cũ lên")
+
+
+@scenario
+def nang_cao(stage):
+    """The original nesting window: opened from the shop, a part nested, written for a shop's machine."""
+    files = customer_files.write(stage.home / "khach gui")
+    app = stage.start()
+    app.click("Xếp tấm nâng cao")
+    app.window(r"^VietnamNest - \[", timeout=40)
+    app.shot("1-mo", settle=2)
     dump(app)
+    for menu in ("Tệp", "Sửa", "Xem", "Công cụ", "Bản xếp", "Tấm", "Cửa sổ", "Trợ giúp"):
+        if item := app.has(menu, "MenuItem"):
+            app.click(item)
+            app.shot(f"2-menu-{len(app.texts)}", settle=0.3)
+            app.keys("{ESC}{ESC}")
+    app.close()
+    stage.note(f"thư mục cài đặt: {sorted(path.name for path in app.settings.iterdir())}, file khách {files.name}")
+
+
+@scenario
+def go_bay(stage):
+    """Wrong numbers, pasted text and a lost focus must give a sentence, never a crash."""
+    app = stage.start()
+    app.click("Làm biển chữ nổi")
+    type_sign(app, "AN")
+    height = re.compile("^Cao chữ dòng 1$")
+    for text in ("abc", "-5", "1e9", "99999999999", "", "12,5", "300"):
+        app.write(height, text)
+        app.shot(f"1-cao-{len(app.texts)}", settle=0.4)
+    type_sign(app, "😀 ㊙ \u0301 " + "W" * 120)
+    time.sleep(2)
+    app.shot("2-chu-la")
+    type_sign(app, "AN")
+    wait_price(app)
+    app.click("Bảng giá")
+    app.shot("3-bang-gia", settle=1)
+    app.click("Trang chủ")
+    app.shot("4-trang-chu", settle=1)
+
+
+@scenario
+def man_nho(stage):
+    """Every page on the screens Windows gives the app on laptops with enlarged text."""
+    app = stage.start()
+    make_order(app, "CÀ PHÊ MINH ANH")
+    for width, height in ((1280, 720), (1024, 768)):
+        size = set_screen(width, height)
+        time.sleep(1)
+        for page in PAGES:
+            app.click(page)
+            app.shot(f"{size[0]}-{PAGES.index(page) + 1}", settle=1)
+    set_screen(1366, 768)
+
+
+@scenario
+def dong_mo(stage):
+    """D3: closed the usual way with unsaved work, opened again, everything is as it was."""
+    app = stage.start()
+    make_order(app, "NHÀ THUỐC ĐỨC TÍN")
+    app.click("Làm biển mới") if app.has("Làm biển mới") else app.click("Đơn mới")
+    type_sign(app, "CHƯA LƯU")
+    wait_price(app)
+    app.keys("%{F4}")
+    app.shot("1-hoi-luu")
+    app.click("Không lưu", inside=app.window(MESSAGE))
+    app.process.wait(15)
+    again = stage.start()
+    again.shot("2-mo-lai", settle=1.5)
+    again.click("Làm biển")
+    again.find("Làm tiếp")
+    again.click("Đơn hàng")
+    again.shot("3-don-hang", settle=1.5)
+    again.click("Giới thiệu")
+    again.shot("4-gioi-thieu")
+    again.keys("{ESC}")
+    again.click("Hướng dẫn")
+    again.shot("5-huong-dan", settle=2)
+    again.keys("{ESC}")
+    if again.close() != 0:
+        raise DriveError(f"ended with {again.process.returncode}")
+
+
+MESSAGE = r"^VietnamNest$"
+NEXT_LASER = re.compile("^(Tới dòng còn thiếu|Đúng hết|Xếp tấm)$")
+PAGES = ["Trang chủ", "Làm biển", "Báo giá laser", "Đơn hàng", "Kho tấm thừa", "Bảng giá", "Thông tin xưởng"]
+
+
+def make_order(app, text):
+    app.click("Làm biển")
+    type_sign(app, text)
+    wait_price(app)
+    lay_out(app)
+    save_and_print(app)
+    time.sleep(3)
+    close_readers()
 
 
 def dump(app):
@@ -172,7 +377,7 @@ def dump(app):
         try:
             info = element.element_info
             box = info.rectangle
-            if box.width() > 0:
+            if box.width() > 0 and info.name:
                 print(f"  {info.control_type:<12} {info.name!r} {info.automation_id!r} {box}", flush=True)
         except Exception:
             continue
@@ -191,6 +396,7 @@ def run(name, exe, shots):
         for app in stage.apps:
             try:
                 app.shot("HONG")
+                print("  trouble:", app.trouble, flush=True)
             except Exception as second:
                 print(f"  {second}", flush=True)
     for app in stage.apps:
