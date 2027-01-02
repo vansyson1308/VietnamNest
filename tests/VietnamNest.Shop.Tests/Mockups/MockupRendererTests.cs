@@ -106,6 +106,31 @@ public class MockupRendererTests
         Assert.True(Shine(drawn, new PixelPoint(drawn.Width - 20, 12)) < 70);
     }
 
+    /// <summary>A slanting roof, a pale wall nearly as bright as the sky, and a cable right across.</summary>
+    [Fact]
+    public void Render_Tells_The_Night_Sky_From_A_Pale_House()
+    {
+        var photo = MockupSamples.Plain(800, 600, new Rgb(175, 196, 198));
+        var sky = MockupSamples.Plain(1, 1, new Rgb(188, 214, 242)).Pixels;
+        var cable = MockupSamples.Plain(1, 1, new Rgb(40, 40, 40)).Pixels;
+        for (var x = 0; x < 800; x++)
+        {
+            for (var y = 0; y < 200 + x * 0.3; y++)
+                (y is >= 100 and < 103 ? cable : sky).CopyTo(photo.Pixels, (y * 800 + x) * 4);
+        }
+        var mockup = MockupSamples.On(new StreetPhoto(800, 600, new Vector3(2250, 1600, 9000), 0, 0)) with
+        {
+            IsNight = true,
+            CenterY = -1,
+        };
+        var drawn = Draw(photo, mockup, MockupSamples.Build("ton-khong-den", 100, ("I", SignSamplesI(100))));
+        // One row, close to the roof line and far from it.
+        Assert.InRange(Shine(drawn, new PixelPoint(440, 340)) - Shine(drawn, new PixelPoint(20, 340)), -2, 2);
+        Assert.InRange(Shine(drawn, new PixelPoint(20, 340)) - Shine(drawn, new PixelPoint(700, 340)), 8, 60);
+        Assert.InRange(Shine(drawn, new PixelPoint(490, 340)) - Shine(drawn, new PixelPoint(700, 340)), -3, 3);
+        Assert.InRange(Shine(drawn, new PixelPoint(300, 120)) - Shine(drawn, new PixelPoint(300, 85)), -4, 4);
+    }
+
     [Fact]
     public void Render_Throws_A_Halo_That_Fades_Along_The_Wall()
     {
