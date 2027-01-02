@@ -231,6 +231,41 @@ public class PrintedPapersTests
             Assert.Contains(part.Name, text);
     }
 
+    // "K1-1" on the picture was read as a piece of sheet K1, which backs other letters.
+    [Fact]
+    public void WriteProductionTicket_OfACutOutPanel_ShowsNoCodeThatIsNotInTheList()
+    {
+        var sign = Sign("ĐÁ Ồ", construction: "alu-khoet");
+        var codes = Ticket(Order(sign), sign).SelectMany(page => page.Texts).Select(text => text.Text.Trim())
+            .Where(text => Regex.IsMatch(text, @"^[A-Z]*-?\d+-\d+$|^[NK]\d*(-\w+)?$")).Distinct().ToList();
+        Assert.NotEmpty(codes);
+        Assert.All(codes, code => Assert.Contains(sign.Parts, part => part.Id == code));
+    }
+
+    [Fact]
+    public void WriteProductionTicket_TellsWhatIsAddedWhereALongSideIsSplit()
+    {
+        var sign = Sign("IO", 1900, "inox-mat-mica");
+        Assert.Contains(sign.Returns, strip => strip.JoinMm == 0);
+        var text = InOneLine(Ticket(Order(sign), sign));
+        Assert.Contains("đã cộng 15 mm để chồng lên đoạn sau", text);
+    }
+
+    [Fact]
+    public void WriteProductionTicket_ManyLetters_WritesNoCodeAcrossAnother()
+    {
+        const string text = "CHUYÊN SỬA CHỮA ĐIỆN NƯỚC ĐIỀU HÒA TỦ LẠNH MÁY GIẶT TẬN NHÀ UY TÍN GIÁ RẺ";
+        var sign = Sign(text, 100, "mica-formex");
+        var pages = Ticket(Order(sign), sign);
+        Assert.Contains("không đủ chỗ ghi hết mã", InOneLine(pages));
+        foreach (var page in pages)
+        {
+            var codes = page.Texts.Where(text => Regex.IsMatch(text.Text.Trim(), @"^\d+-\d+$")).ToList();
+            Assert.All(codes, code => Assert.DoesNotContain(codes, other => other != code
+                && Math.Abs(other.Y - code.Y) < 1 && Math.Abs(other.X - code.X) < 3));
+        }
+    }
+
     [Fact]
     public void WriteDeliveryNote_ListsGoodsWithoutPrices()
     {
@@ -321,7 +356,12 @@ public class PrintedPapersTests
         });
         var stock = new SheetStock
         {
-            Id = "T-001", Name = "T-001", MaterialId = "mica-sua-3", LengthMm = 1600, WidthMm = 700, OffcutId = "1",
+            Id = "T-001",
+            Name = "T-001",
+            MaterialId = "mica-sua-3",
+            LengthMm = 1600,
+            WidthMm = 700,
+            OffcutId = "1",
         };
         var placed = parts.Select((part, i) => new PlacedPart(part, 10 + i % 25 * 60, 10 + i / 25 * 50, 0)).ToList();
         var left = new UnplacedPart(placed[0].Part, 3, "Hết tấm.");

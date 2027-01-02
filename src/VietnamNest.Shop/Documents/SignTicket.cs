@@ -22,8 +22,14 @@ internal sealed class SignTicket(SignBuild sign, PriceBook prices, string number
             return;
         var height = picture.HeightFor(flow.Width, TallestPicture);
         flow.Need(height);
-        picture.DrawCodes(flow.Page, new Box(flow.Left, flow.Y, flow.Width, height), pieces);
+        var hasEveryCode = picture.DrawCodes(flow.Page, new Box(flow.Left, flow.Y, flow.Width, height), pieces);
         flow.Gap(height + 2);
+        if (!hasEveryCode)
+        {
+            flow.Paragraph("Hình nhỏ, không đủ chỗ ghi hết mã. Xem đủ mã ở bảng dưới và dưỡng lắp 1:1.",
+                TextStyle.Small);
+            flow.Gap(2);
+        }
         DrawPieces(flow);
         DrawLeds(flow);
         DrawStrips(flow);
@@ -107,15 +113,21 @@ internal sealed class SignTicket(SignBuild sign, PriceBook prices, string number
         flow.Gap(height + 4);
     }
 
+    private string JoinNote(string join) => sign.Returns.All(strip => strip.JoinMm > 0)
+        ? $"Chiều dài đã cộng {join} mm chồng mí ở cuối dải."
+        : $"Thành dài hơn khổ tấm chia thành nhiều đoạn. Mỗi đoạn, trừ đoạn cuối, đã cộng {join} mm để chồng lên "
+            + "đoạn sau. Hàn đối đầu thì cắt bỏ phần cộng này.";
+
     private void DrawStrips(PaperFlow flow)
     {
         if (sign.Returns.Count == 0)
             return;
         flow.Heading("Thành chữ");
-        flow.Paragraph("Điểm gấp đo từ đầu dải, góc + gập sang trái, góc − gập sang phải, nhìn thẳng vào mặt chữ.",
-            TextStyle.Small);
+        flow.Paragraph("Dải bắt đầu ở góc thấp nhất của vòng, chữ không có góc thì ở điểm thấp nhất. Điểm gấp đo từ "
+            + "đầu dải. Góc là độ phải bẻ, không phải góc trong: góc + gập sang trái, góc − gập sang phải, nhìn thẳng "
+            + "vào mặt chữ.", TextStyle.Small);
         if (sign.Returns.Max(strip => strip.JoinMm) is > 0 and var join)
-            flow.Paragraph($"Chiều dài đã cộng {PriceText.Number(join)} mm chồng mí ở cuối dải.", TextStyle.Small);
+            flow.Paragraph(JoinNote(PriceText.Number(join)), TextStyle.Small);
         flow.Gap(1);
         var table = new PrintTable(flow,
         [

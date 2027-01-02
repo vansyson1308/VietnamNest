@@ -133,6 +133,8 @@ internal sealed class InstallTemplate
     /// <summary>Inside the piece, as large as fits clear of its holes, else just to its right.</summary>
     private static void DrawCode(PrintPage page, Placement at, SignPiece piece, IReadOnlyList<PointD> holes)
     {
+        if (piece.Code.Length == 0)
+            return;
         var text = piece.IsWhole ? piece.Code : $"{piece.Code} {piece.Name}";
         foreach (var points in CodeSizes)
         {

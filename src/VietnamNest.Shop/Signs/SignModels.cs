@@ -200,7 +200,8 @@ public sealed record ReturnStrip
     public required double HeightMm { get; init; }
 
     /// <summary>
-    /// How much of the length, at its end, laps over the start of the wall. Zero where the ends meet.
+    /// How much of the length, at its end, laps over the start of the wall or of the wall's next length. Zero
+    /// where the ends meet.
     /// </summary>
     public double JoinMm { get; init; }
 

@@ -148,8 +148,8 @@ internal static class StripUnroller
         var start = 0.0;
         while (length - start > longest)
         {
-            var end = MoveClearOfBends(start + longest, bends, start);
-            strips.Add(Section(start, end));
+            var end = MoveClearOfBends(start + EvenShare(length - start, longest), bends, start);
+            strips.Add(Section(start, end) with { JoinMm = OverlapMm });
             start = end - OverlapMm;
         }
         strips.Add(Section(start, length));
@@ -158,6 +158,13 @@ internal static class StripUnroller
         FlatStrip Section(double from, double to) => new(to - from, bends
             .Where(bend => bend.AtMm > from && bend.AtMm < to)
             .Select(bend => bend with { AtMm = bend.AtMm - from }).ToList());
+    }
+
+    // As few lengths as will do, all about as long: a scrap of 30 mm at the end is hard to bend and to glue.
+    private static double EvenShare(double rest, double longest)
+    {
+        var count = Math.Ceiling((rest - OverlapMm) / (longest - OverlapMm) - 1e-9);
+        return (rest + (count - 1) * OverlapMm) / count;
     }
 
     private static double MoveClearOfBends(double end, List<StripBend> bends, double start)

@@ -104,6 +104,31 @@ public class SignBuilderTests(ITestOutputHelper output)
         Assert.Equal(2 * (1900 + 380) - 4 * 0.6 + 15, strips.Sum(strip => strip.Shape.Width), 2);
         Assert.Equal(build.ReturnLengthMm, strips.Sum(strip => strip.Shape.Width), 2);
         Assert.Equal(3, build.Returns.Sum(strip => strip.Bends.Count));
+        // The first length laps over the second; cut off, the two are as long as the wall.
+        Assert.Equal(new[] { 15.0, 0 }, build.Returns.Select(strip => strip.JoinMm));
+    }
+
+    [Theory]
+    [InlineData(1900)]
+    [InlineData(2040)]
+    [InlineData(2900)]
+    public void Build_SplitsALongSideIntoLengthsAWorkerCanHandle(double height)
+    {
+        var strips = Build("inox-mat-mica", height, ("I", SignSamples.I(height))).Returns;
+        var wall = 2 * (height + 0.2 * height) - 4 * 0.6;
+        Assert.Equal(Math.Ceiling((wall - 15) / (2400 - 15)), strips.Count);
+        Assert.Equal(wall, strips.Sum(strip => strip.LengthMm - strip.JoinMm), 2);
+        Assert.All(strips, strip => Assert.InRange(strip.LengthMm, 800, 2400));
+    }
+
+    [Fact]
+    public void Build_SharesNoDrawingBetweenPiecesThatDifferMoreThanTheCutMay()
+    {
+        var square = Region.Rectangle(0, 0, 40, 40);
+        var clipped = Region.From([[new(0, 0), new(40, 0), new(40, 39.94), new(39.94, 40), new(0, 40)]]);
+        Assert.Equal(square.Area, clipped.Area, 2);
+        Assert.False(PieceGroup.AreSame(square, clipped));
+        Assert.True(PieceGroup.AreSame(square, Region.Rectangle(0.005, 0, 40, 40.005)));
     }
 
     [Fact]

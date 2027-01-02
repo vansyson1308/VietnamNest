@@ -5,6 +5,7 @@ using VietnamNest.Shop.Signs;
 namespace VietnamNest.Shop.Documents;
 
 /// <summary>One loose piece where it stands on the sign, with the code engraved on its back.</summary>
+/// <param name="Code">Empty for a letter cut out of a panel, which leaves no piece.</param>
 /// <param name="Name">"thân chữ", "dấu sắc".</param>
 internal sealed record SignPiece(string Code, string Name, int Glyph, bool IsWhole, bool IsBody,
     Region Shape);
@@ -34,6 +35,9 @@ internal sealed class SignPieces
             .Any(use => !use.IsBody && use.Name == PieceGroup.BodyName);
         if (misnamed)
             groups = PieceGroup.Find(sign.Artwork, null);
+        // Letters cut out of a panel are holes: no piece carries a code of theirs.
+        if (sign.Spec.Construction.IsPanel)
+            return new SignPieces(groups.Select(group => group with { Code = "" }).ToList());
         var prefix = PrefixOf(sign.Parts);
         return new SignPieces(groups.Select(group => group with { Code = prefix + group.Code }).ToList());
     }

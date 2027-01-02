@@ -56,18 +56,25 @@ internal sealed class SignPicture
         DrawDimensions(page, at, depth);
     }
 
-    /// <summary>Plain outlines with the code of every loose piece written on it.</summary>
-    public void DrawCodes(PrintPage page, Box box, SignPieces pieces)
+    /// <summary>
+    /// Plain outlines with the code of every loose piece written on it. False when some had no room: a code
+    /// across another can be read as neither.
+    /// </summary>
+    public bool DrawCodes(PrintPage page, Box box, SignPieces pieces)
     {
         var at = Placement.Fit(bounds, box.Shrink(DimensionRoom));
         DrawOutlines(page, at, Ink.Tint);
-        foreach (var piece in pieces.Placed)
-            DrawCode(page, at, piece);
+        var taken = new List<Box>();
+        var coded = pieces.Placed.Where(piece => piece.Code.Length > 0).ToList();
+        // Letters first: a mark is found by the code of its letter.
+        foreach (var piece in coded.OrderByDescending(piece => piece.IsBody))
+            DrawCode(page, at, piece, taken);
         DrawDimensions(page, at, 0);
+        return taken.Count == coded.Count;
     }
 
     /// <summary>On a letter, but beside a loose mark: a tone mark is too small to write on.</summary>
-    private void DrawCode(PrintPage page, Placement at, SignPiece piece)
+    private void DrawCode(PrintPage page, Placement at, SignPiece piece, List<Box> taken)
     {
         var glyph = sign.Artwork.Glyphs[piece.Glyph];
         var style = new TextStyle(Math.Clamp(glyph.HeightMm * at.Scale * 0.6, 4.5, 8), true, Ink.Accent);
@@ -83,10 +90,17 @@ internal sealed class SignPicture
         }
         var width = PrintText.Width(piece.Code, style);
         var height = style.CapitalMm + 0.8;
+        var box = new Box(x - width / 2 - 0.4, y - height / 2, width + 0.8, height);
+        if (taken.Exists(other => Overlap(box, other)))
+            return;
+        taken.Add(box);
         if (piece.IsBody)
-            page.Rectangle(new Box(x - width / 2 - 0.4, y - height / 2, width + 0.8, height), Ink.White);
+            page.Rectangle(box, Ink.White);
         page.TextAt(piece.Code, x, y, style, TextAnchor.Center);
     }
+
+    private static bool Overlap(Box a, Box b) => a.X < b.X + b.Width && b.X < a.X + a.Width
+        && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
 
     /// <summary>Every module at its true size, joined in the order they are wired.</summary>
     public void DrawLeds(PrintPage page, Box box, LedLayout leds, LedModule? module)

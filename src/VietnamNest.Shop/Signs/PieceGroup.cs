@@ -79,8 +79,13 @@ internal sealed record PieceGroup(string Code, Region Shape, double HeightMm, Li
         return Math.Abs(a.Width - b.Width) <= within
             && Math.Abs(a.Height - b.Height) <= within
             && Math.Abs(a.Area - b.Area) <= limit
-            && a.Area + b.Area - 2 * a.Intersect(b).Area <= limit;
+            && a.Area + b.Area - 2 * a.Intersect(b).Area <= limit
+            && IsInside(a, b, within) && IsInside(b, a, within);
     }
+
+    // Small areas add up to nothing on a short edge, so how far the edges part is looked at too.
+    private static bool IsInside(Region inner, Region outer, double within) =>
+        inner.Subtract(outer.Offset(within, CornerStyle.Sharp)).IsEmpty;
 
     private static void Add(List<PieceGroup> groups, PieceGroup added)
     {
