@@ -155,10 +155,19 @@ internal sealed class ChoiceBox : Control
         {
             Size = ListSize(),
         };
-        var popup = new ToolStripDropDown { Padding = new Padding(1), BackColor = Theme.FieldBorder,
-            DropShadowEnabled = true };
-        popup.Items.Add(new ToolStripControlHost(list) { Margin = Padding.Empty, Padding = Padding.Empty,
-            AutoSize = false, Size = list.Size });
+        var popup = new ToolStripDropDown
+        {
+            Padding = new Padding(1),
+            BackColor = Theme.FieldBorder,
+            DropShadowEnabled = true
+        };
+        popup.Items.Add(new ToolStripControlHost(list)
+        {
+            Margin = Padding.Empty,
+            Padding = Padding.Empty,
+            AutoSize = false,
+            Size = list.Size
+        });
         list.Chosen += index =>
         {
             popup.Close();

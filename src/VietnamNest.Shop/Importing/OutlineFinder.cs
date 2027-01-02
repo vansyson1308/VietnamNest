@@ -229,7 +229,8 @@ internal sealed class OutlineFinder(ImportSettings settings, List<FileIssue> iss
         var (first, second) = (At(a).First(), At(b).First());
         var middle = Geo.Middle(nodes[a], nodes[b]);
         issues.Add(new FileIssue(IssueKind.Gap, NoticeLevel.Info, $"Nét hở {gap:0.00} mm đã được nối lại.", middle.x,
-            middle.y) { Fixed = true, SizeMm = gap });
+            middle.y)
+        { Fixed = true, SizeMm = gap });
 
         // Two straight lines that stop short of, or run past, their corner are brought to it.
         var corner = first.IsCurve || second.IsCurve || first == second

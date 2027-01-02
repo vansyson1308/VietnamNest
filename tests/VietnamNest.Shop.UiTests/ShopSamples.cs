@@ -33,26 +33,26 @@ internal static class ShopSamples
 
     public static Order Sign(string customer, string text, OrderStatus status, long price, int? dueInDays = null) =>
         new()
-    {
-        Id = "",
-        Number = "",
-        Status = status,
-        DueOn = dueInDays is { } days ? Today.AddDays(days) : null,
-        Customer = new Customer { Name = customer, Phone = "0900 111 222" },
-        Signs = [SpecOf(text)],
-        UsesSamplePrices = true,
-        Quote = new Quote
         {
-            Lines =
+            Id = "",
+            Number = "",
+            Status = status,
+            DueOn = dueInDays is { } days ? Today.AddDays(days) : null,
+            Customer = new Customer { Name = customer, Phone = "0900 111 222" },
+            Signs = [SpecOf(text)],
+            UsesSamplePrices = true,
+            Quote = new Quote
+            {
+                Lines =
             [
                 new QuoteLine { Description = $"Biển “{text}”, mica sáng mặt", Unit = "bộ", UnitPriceVnd = price,
                     CostVnd = price * 62 / 100 },
                 new QuoteLine { Description = "Lắp đặt tại chỗ, có giàn giáo", Unit = "lần", UnitPriceVnd = 800_000,
                     CostVnd = 500_000 },
             ],
-            VatPercent = 10,
-        },
-    };
+                VatPercent = 10,
+            },
+        };
 
     public static SignSpec SpecOf(string text) => new()
     {
@@ -73,10 +73,22 @@ internal static class ShopSamples
     /// <summary>One sheet with one square part, leaving most of it free.</summary>
     public static CutPlan PlanOnOneSheet(string materialId = Acrylic)
     {
-        var part = new CutPart { Id = "A-mat-1", Name = "Mặt chữ A", Shape = Region.Rectangle(0, 0, 400, 400),
-            MaterialId = materialId };
-        var stock = new SheetStock { Id = "tam", Name = "Tấm", MaterialId = materialId, LengthMm = 2440,
-            WidthMm = 1220, PriceVnd = 892_000 };
+        var part = new CutPart
+        {
+            Id = "A-mat-1",
+            Name = "Mặt chữ A",
+            Shape = Region.Rectangle(0, 0, 400, 400),
+            MaterialId = materialId
+        };
+        var stock = new SheetStock
+        {
+            Id = "tam",
+            Name = "Tấm",
+            MaterialId = materialId,
+            LengthMm = 2440,
+            WidthMm = 1220,
+            PriceVnd = 892_000
+        };
         return new CutPlan(materialId, [new CutSheet(1, stock, [new PlacedPart(part, 10, 10, 0)])], []);
     }
 

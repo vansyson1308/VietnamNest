@@ -117,7 +117,8 @@ internal sealed class LineCleaner(ImportSettings settings, List<FileIssue> issue
             return points;
         issues.Add(new FileIssue(IssueKind.DenseCurve, NoticeLevel.Info,
             $"Đường cong {points.Count} điểm đã rút còn {thin.Count} điểm, lệch không quá 0.01 mm.",
-            points[0].x, points[0].y) { Fixed = true });
+            points[0].x, points[0].y)
+        { Fixed = true });
         return thin;
     }
 

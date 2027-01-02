@@ -77,7 +77,12 @@ internal static class SelfCheck
         Require(quote.TotalVnd > 0, "Báo giá bằng 0.");
         var order = session.Orders.Create(new Order
         {
-            Id = "", Number = "", Customer = customer, Signs = [sign], Quote = quote, CutPlans = layout.Plans,
+            Id = "",
+            Number = "",
+            Customer = customer,
+            Signs = [sign],
+            Quote = quote,
+            CutPlans = layout.Plans,
         });
         Require(session.Orders.Load(order.Number).Quote.TotalVnd == quote.TotalVnd, "Đơn đọc lại khác lúc lưu.");
         Done($"Lưu đơn {order.Number}: {quote.TotalVnd:0} đ");

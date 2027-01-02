@@ -14,7 +14,7 @@ internal sealed class LineEditor : UserControl
 
     private readonly TextField text = new("Gõ tên biển, ví dụ CÀ PHÊ AN");
     private readonly FontField font;
-    private readonly NumberBox height = new("mm", 30, 5000, 1) 
+    private readonly NumberBox height = new("mm", 30, 5000, 1)
     {
         Width = HeightWidth,
         Step = 10,

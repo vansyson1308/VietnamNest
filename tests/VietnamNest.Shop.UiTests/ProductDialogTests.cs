@@ -42,7 +42,9 @@ public sealed class ProductDialogTests
 
         input.Text = new LicenseKey
         {
-            ShopName = "Quảng cáo Ánh Dương", IssuedOn = new DateOnly(2027, 1, 2), Computers = [Computer],
+            ShopName = "Quảng cáo Ánh Dương",
+            IssuedOn = new DateOnly(2027, 1, 2),
+            Computers = [Computer],
         }.Sign(seller);
         dialog.AcceptButton.PerformClick();
         Assert.Equal(DialogResult.OK, dialog.DialogResult);

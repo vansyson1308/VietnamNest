@@ -35,8 +35,11 @@ internal sealed class ShopInfoPage : ShopPage
 
     private readonly BackgroundRead read;
     private readonly BackgroundRead work;
-    private readonly PrimaryButton save = new("Lưu thông tin", IconKind.Save) { Margin = new Padding(0),
-        Enabled = false };
+    private readonly PrimaryButton save = new("Lưu thông tin", IconKind.Save)
+    {
+        Margin = new Padding(0),
+        Enabled = false
+    };
     private readonly TextField name = new("Ví dụ: Quảng cáo Minh Anh");
     private readonly TextField address = new("Số nhà, đường, phường, tỉnh");
     private readonly TextField phone = new();

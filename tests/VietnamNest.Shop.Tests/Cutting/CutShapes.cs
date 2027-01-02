@@ -58,14 +58,14 @@ internal static class CutShapes
 
     public static SheetStock Sheet(double length = 2440, double width = 1220, string material = Mica,
         int? quantity = null) => new()
-    {
-        Id = $"{material}-{length}x{width}",
-        Name = "Mica 3 mm",
-        MaterialId = material,
-        LengthMm = length,
-        WidthMm = width,
-        Quantity = quantity,
-    };
+        {
+            Id = $"{material}-{length}x{width}",
+            Name = "Mica 3 mm",
+            MaterialId = material,
+            LengthMm = length,
+            WidthMm = width,
+            Quantity = quantity,
+        };
 
     public static SheetStock Offcut(string code, Region outline, string material = Mica) => new()
     {

@@ -34,12 +34,12 @@ public static class QuoteBuilder
     /// <summary>A line the shop types in: installing, a steel frame, a timer.</summary>
     public static QuoteLine Extra(string description, long amountVnd, long costVnd = 0,
         string unit = ExtraUnit) => new()
-    {
-        Description = description,
-        Unit = unit,
-        UnitPriceVnd = amountVnd,
-        CostVnd = costVnd,
-    };
+        {
+            Description = description,
+            Unit = unit,
+            UnitPriceVnd = amountVnd,
+            CostVnd = costVnd,
+        };
 
     /// <summary>How many typed lines nobody gave a cost: the profit shown is too high by that.</summary>
     public static int LinesWithoutCost(Quote quote) => quote.Lines.Count(line =>

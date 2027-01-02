@@ -18,11 +18,26 @@ internal sealed class SvgStyles
 
     private static readonly Dictionary<string, string> Names = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["black"] = "#000000", ["white"] = "#FFFFFF", ["red"] = "#FF0000", ["green"] = "#008000",
-        ["lime"] = "#00FF00", ["blue"] = "#0000FF", ["yellow"] = "#FFFF00", ["cyan"] = "#00FFFF",
-        ["aqua"] = "#00FFFF", ["magenta"] = "#FF00FF", ["fuchsia"] = "#FF00FF", ["orange"] = "#FFA500",
-        ["gray"] = "#808080", ["grey"] = "#808080", ["silver"] = "#C0C0C0", ["navy"] = "#000080",
-        ["maroon"] = "#800000", ["purple"] = "#800080", ["teal"] = "#008080", ["olive"] = "#808000",
+        ["black"] = "#000000",
+        ["white"] = "#FFFFFF",
+        ["red"] = "#FF0000",
+        ["green"] = "#008000",
+        ["lime"] = "#00FF00",
+        ["blue"] = "#0000FF",
+        ["yellow"] = "#FFFF00",
+        ["cyan"] = "#00FFFF",
+        ["aqua"] = "#00FFFF",
+        ["magenta"] = "#FF00FF",
+        ["fuchsia"] = "#FF00FF",
+        ["orange"] = "#FFA500",
+        ["gray"] = "#808080",
+        ["grey"] = "#808080",
+        ["silver"] = "#C0C0C0",
+        ["navy"] = "#000080",
+        ["maroon"] = "#800000",
+        ["purple"] = "#800080",
+        ["teal"] = "#008080",
+        ["olive"] = "#808000",
         ["currentColor"] = "#000000",
     };
 

@@ -157,7 +157,10 @@ public sealed class EnduranceTests(ITestOutputHelper output)
         var draft = session.DraftSign(spec, new Customer());
         var layout = session.LayoutOf(new Order
         {
-            Id = "", Number = "", Signs = [spec], CutPlans = [ShopSamples.PlanOnOneSheet()],
+            Id = "",
+            Number = "",
+            Signs = [spec],
+            CutPlans = [ShopSamples.PlanOnOneSheet()],
         });
         var router = session.StartingRouter(ShopSamples.Acrylic, Cutting.Export.RouterZero.SheetTop);
         return

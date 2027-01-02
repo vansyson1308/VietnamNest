@@ -21,7 +21,9 @@ public class ReportFontTests
         {
             var order = new Order
             {
-                Id = "", Number = "1", Customer = new Customer { Name = VietnameseLetters.All },
+                Id = "",
+                Number = "1",
+                Customer = new Customer { Name = VietnameseLetters.All },
             };
             ShopDocuments.WriteQuote(order, new ShopProfile { Name = VietnameseLetters.All }, [], file);
             var fonts = PdfProbe.EmbeddedFonts(file);

@@ -25,8 +25,11 @@ internal sealed class PricesPage : ShopPage
     private readonly BackgroundRead work;
     private readonly Timer typing = new() { Interval = WaitWhileTyping };
 
-    private readonly PrimaryButton save = new("Lưu bảng giá", IconKind.Save) { Margin = new Padding(0),
-        Enabled = false };
+    private readonly PrimaryButton save = new("Lưu bảng giá", IconKind.Save)
+    {
+        Margin = new Padding(0),
+        Enabled = false
+    };
     private readonly Card sample = new() { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
     private readonly TabStrip tabs = new();
     private readonly TabStrip customers = new();

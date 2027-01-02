@@ -183,8 +183,11 @@ internal static class QuoteRows
             yield return new AmountRow(QuoteBuilder.DiscountName(quote), VietnameseMoney.Format(-quote.DiscountVnd));
         if (quote.VatPercent is { } vat)
             yield return new AmountRow($"Thuế GTGT {vat}%", VietnameseMoney.Format(quote.VatVnd));
-        yield return new AmountRow("Tổng cộng", VietnameseMoney.Format(quote.TotalVnd)) { IsTotal = true,
-            StartsGroup = true };
+        yield return new AmountRow("Tổng cộng", VietnameseMoney.Format(quote.TotalVnd))
+        {
+            IsTotal = true,
+            StartsGroup = true
+        };
         if (!hidesCosts && quote.CostVnd > 0)
         {
             yield return new AmountRow("Giá vốn", VietnameseMoney.Format(quote.CostVnd)) { Color = Theme.Muted };

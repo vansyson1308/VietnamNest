@@ -228,8 +228,15 @@ internal static class PriceSheets
     private static (PriceBook Book, string LineId) AddLed(PriceBook book)
     {
         var id = FreeId("led", book.LedModules.Select(led => led.Id));
-        var led = new LedModule { Id = id, Name = "Module LED mới", LengthMm = 75, WidthMm = 12, Watts = 0.72,
-            MaxPerRun = 20 };
+        var led = new LedModule
+        {
+            Id = id,
+            Name = "Module LED mới",
+            LengthMm = 75,
+            WidthMm = 12,
+            Watts = 0.72,
+            MaxPerRun = 20
+        };
         return (book with { LedModules = [.. book.LedModules, led] }, id);
     }
 
@@ -286,7 +293,8 @@ internal static class PriceSheets
             new MoneyCell(item.PerDevelopedSquareMeterVnd,
                 (book, value) => Change(book, old => old with { PerDevelopedSquareMeterVnd = value })),
             PriceCell.Blank, PriceCell.Blank, PriceCell.Blank,
-        ]) { IsHeading = true };
+        ])
+        { IsHeading = true };
         for (var i = 0; i < item.PerLetter.Count; i++)
         {
             var (tier, tierAt) = (item.PerLetter[i], i);

@@ -117,7 +117,8 @@ internal sealed class JobPlanner(PriceBook prices, OffcutStore offcuts, MachineM
         signs.Concat(laser).GroupBy(plan => (plan.MaterialId, plan.Color)).Select(group => new CutPlan(
             group.Key.MaterialId,
             group.SelectMany(plan => plan.Sheets).Select((sheet, i) => sheet with { Number = i + 1 }).ToList(),
-            group.SelectMany(plan => plan.Unplaced).ToList()) { Color = group.Key.Color }).ToList();
+            group.SelectMany(plan => plan.Unplaced).ToList())
+        { Color = group.Key.Color }).ToList();
 
     /// <summary>Says which material is being worked on.</summary>
     private sealed class NamedProgress(IProgress<NestProgressNote> outer, string material) : IProgress<NestProgressNote>

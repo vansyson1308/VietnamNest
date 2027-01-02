@@ -120,7 +120,11 @@ public class OffcutPlannerTests
     {
         var settings = new OffcutSettings
         {
-            AllowLShapes = false, ClearanceMm = 0, MinimumSideMm = 10, MinimumAreaM2 = 0, MaximumPieces = 1,
+            AllowLShapes = false,
+            ClearanceMm = 0,
+            MinimumSideMm = 10,
+            MinimumAreaM2 = 0,
+            MaximumPieces = 1,
         };
         for (var seed = 0; seed < 40; seed++)
         {

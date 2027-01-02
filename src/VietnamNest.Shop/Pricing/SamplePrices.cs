@@ -138,14 +138,14 @@ public static class SamplePrices
 
         static SheetMaterial Sheet(string id, string name, double thickness, double density,
             SheetSize[] sizes) => new()
-        {
-            Id = id,
-            Name = name,
-            Family = MaterialFamily.AluComposite,
-            ThicknessMm = thickness,
-            Density = density,
-            Sizes = sizes,
-        };
+            {
+                Id = id,
+                Name = name,
+                Family = MaterialFamily.AluComposite,
+                ThicknessMm = thickness,
+                Density = density,
+                Sizes = sizes,
+            };
     }
 
     // Research 1, 3.1 gives 0.5 and 0.8 mm by the sheet; the others go by weight at the 304 price of
@@ -264,15 +264,15 @@ public static class SamplePrices
 
     private static SheetMaterial Metal(string id, string name, MaterialFamily family, double thickness,
         double density, long perKg, (double Width, double Length)[] sizes) => new()
-    {
-        Id = $"{id}-{Plain(thickness)}",
-        Name = $"{name} {Plain(thickness)} mm",
-        Family = family,
-        ThicknessMm = thickness,
-        Density = density,
-        PricePerKgVnd = perKg,
-        Sizes = [.. sizes.Select(size => new SheetSize(size.Width, size.Length, 0))],
-    };
+        {
+            Id = $"{id}-{Plain(thickness)}",
+            Name = $"{name} {Plain(thickness)} mm",
+            Family = family,
+            ThicknessMm = thickness,
+            Density = density,
+            PricePerKgVnd = perKg,
+            Sizes = [.. sizes.Select(size => new SheetSize(size.Width, size.Length, 0))],
+        };
 
     // Research 1, 3.2: the 50 mm coil costs 18,000 per meter; other heights are assumed in proportion.
     private static IReadOnlyList<ReturnMaterial> Returns() =>

@@ -108,7 +108,11 @@ internal static class DocumentSamples
         const double length = 2440, width = 1220, gap = 5;
         var stock = new SheetStock
         {
-            Id = material, Name = "Tấm nguyên", MaterialId = material, LengthMm = length, WidthMm = width,
+            Id = material,
+            Name = "Tấm nguyên",
+            MaterialId = material,
+            LengthMm = length,
+            WidthMm = width,
         };
         var sheets = new List<List<PlacedPart>> { new() };
         var (x, y, rowHeight) = (gap, gap, 0.0);
