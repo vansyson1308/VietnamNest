@@ -73,7 +73,7 @@ internal sealed class SignSelling(SignBuild build, SignCost cost, PriceBook pric
         var height = panel?.HeightMm ?? build.Artwork.HeightMm;
         var area = SheetPricing.ToSquareMeters(width * height);
         Offer(PriceMethod.SquareMeter, isPanel ? "Theo m² tấm biển" : "Theo m² khung bao", area * perSquareMeter,
-            $"{PriceText.Number(width / 1000)} x {PriceText.Number(height / 1000)} m = "
+            $"{PriceText.Number(width, 1)} x {PriceText.Number(height, 1)} mm = "
             + $"{PriceText.Number(area)} m² x {VietnameseMoney.Format(perSquareMeter)}");
     }
 

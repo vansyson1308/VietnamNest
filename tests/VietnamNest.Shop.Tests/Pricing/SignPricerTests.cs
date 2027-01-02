@@ -195,6 +195,20 @@ public class SignPricerTests
         Assert.Equal(300 * 2_200 + 2 * 600_000, price.AmountVnd);
     }
 
+    // The notice made a shop add the frame a second time.
+    [Fact]
+    public void Cost_SaysTheFrameIsMissingOnlyWhenItIs()
+    {
+        var build = SignSamples.Build(SignSamples.LitAcrylic, SignSamples.Letters(("A", 1000, 300)));
+        build = build with { Spec = build.Spec with { Panel = new PanelSpec(2000, 1000, "alu-3") } };
+        var counted = SignPricer.Cost(build, [], Sample, SheetCharge.UsedArea);
+        Assert.Contains(counted.Lines, line => line.Name.Contains("Khung sắt") && line.AmountVnd == 2 * 120_000);
+        Assert.DoesNotContain(counted.Notices, notice => notice.Text.Contains("khung sắt"));
+        var without = Sample with { Work = Sample.Work.Where(rate => rate.Id != "khung-nen").ToList() };
+        Assert.Contains(SignPricer.Cost(build, [], without, SheetCharge.UsedArea).Notices,
+            notice => notice.Text.Contains("chưa có khung sắt"));
+    }
+
     [Fact]
     public void Cost_ChargesWholeSheetsWhenAsked()
     {

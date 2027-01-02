@@ -24,9 +24,12 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
         return new SignCost { Lines = lines, Notices = notices, OverheadPercent = prices.OverheadPercent };
     }
 
-    /// <summary>The price of a panel includes its steel frame, which nothing here counts.</summary>
+    /// <summary>The price of a panel includes its steel frame; the cost does only with a rate for it.</summary>
     private void NoteFrame()
     {
+        if (prices.Work.Any(rate => rate.Unit == RateUnit.PerPanelSquareMeter && rate.CostVnd > 0
+            && rate.IsFor(build.Spec.Construction.Id)))
+            return;
         var panel = build.Artwork.Glyphs.Count == 0 ? null
             : build.Spec.Construction.IsPanel ? BackgroundPanel.SizeOf(build.Spec, build.Artwork) : build.Spec.Panel;
         if (panel is not null && SheetPricing.ToSquareMeters(panel.WidthMm * panel.HeightMm) >= SmallestFramedM2)
