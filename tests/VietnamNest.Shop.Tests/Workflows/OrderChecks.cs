@@ -54,7 +54,8 @@ internal static class OrderChecks
         var result = session.ExportCutting(layout, machines, checker.Folder, false);
         Assert.True(result.Succeeded, string.Join("\n", result.Notices.Select(notice => notice.Text)));
         var sheets = layout.Plans.SelectMany(plan => plan.Sheets
-            .Select(sheet => (Sheet: sheet, Machine: machines.Single(m => m.MaterialId == plan.MaterialId)))).ToList();
+            .Select(sheet => (Sheet: sheet, Machine: machines.Single(machine =>
+                machine.MaterialId == plan.MaterialId && machine.Color == plan.Color)))).ToList();
         Assert.Equal(sheets.Count, result.Files.Count);
         Assert.Equal(result.Files.Count, result.Files.Select(file => file.Path).Distinct().Count());
         foreach (var (file, (sheet, machine)) in result.Files.Zip(sheets))

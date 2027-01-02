@@ -343,7 +343,7 @@ public class SignBuilderTests(ITestOutputHelper output)
             return;
         var faces = build.Parts.Where(part => part.Name.StartsWith("Mặt")).ToList();
         Assert.Equal(artwork.Outline.Area, faces.Sum(part => part.Shape.Area), 0);
-        Assert.Contains(faces, part => part.Name.StartsWith("Mặt chữ E, phần 1/2"));
+        Assert.Contains(faces, part => part.Name.StartsWith("Mặt chữ O, phần 1/2"));
         var crosses = build.Parts.Where(part => part.Name.StartsWith("Đáy")).SelectMany(part => part.Marks)
             .Where(mark => mark.Points.Count == 2).Sum(mark => Region.PathLength([.. mark.Points]) / 2);
         Assert.InRange(crosses, 20 * build.Leds!.Positions.Count, 22 * build.Leds.Positions.Count + 400);
