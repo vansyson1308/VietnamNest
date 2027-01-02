@@ -46,7 +46,8 @@
     <ReadLinesFromFile File="$(LocalizedSourceDir)written.txt" Condition="Exists('$(LocalizedSourceDir)written.txt')">
       <Output TaskParameter="Lines" ItemName="LocalizedPair" />
     </ReadLinesFromFile>
-    <ItemGroup>
+    <!-- Nothing was written: compile the English sources as they are. -->
+    <ItemGroup Condition="'@(LocalizedPair)' != ''">
       <LocalizedOriginal Include="$([System.String]::Copy('%(LocalizedPair.Identity)').Split('|')[0])" />
       <LocalizedCopy Include="$([System.String]::Copy('%(LocalizedPair.Identity)').Split('|')[1])" />
       <LocalizedCompile Include="@(Compile->'%(FullPath)')" />
