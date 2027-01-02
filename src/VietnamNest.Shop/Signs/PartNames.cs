@@ -93,8 +93,23 @@ internal static class PartNames
             return text.Length == 0 ? "hình" : char.ToLower(text[0], CultureInfo.InvariantCulture) + text[1..];
         if (char.IsDigit(text[0]))
             return $"số {text}";
-        return char.IsLetter(text[0]) ? $"chữ {text}" : $"ký hiệu {text}";
+        return char.IsLetter(text[0]) ? $"chữ {text}" : NameOfMark(text);
     }
+
+    /// <summary>A bare comma is overlooked in a sentence, so marks that have a name go by it.</summary>
+    private static string NameOfMark(string text) => text switch
+    {
+        "," => "dấu phẩy",
+        "." => "dấu chấm câu",
+        ":" => "dấu hai chấm",
+        ";" => "dấu chấm phẩy",
+        "!" => "dấu chấm than",
+        "?" => "dấu chấm hỏi",
+        "-" or "–" or "—" => "dấu gạch ngang",
+        "'" or "’" or "‘" => "dấu nháy",
+        "\"" or "“" or "”" => "dấu ngoặc kép",
+        _ => $"ký hiệu {text}",
+    };
 
     private static string List(List<string> names, string separator) => names.Count <= MostListed
         ? string.Join(separator, names)

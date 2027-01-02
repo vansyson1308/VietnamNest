@@ -8,6 +8,8 @@ namespace VietnamNest.Shop.UiTests;
 /// <summary>Runs a test on a thread that may own windows, and waits for background work there.</summary>
 internal static class WindowThread
 {
+    private static readonly TimeSpan MostTime = TimeSpan.FromMinutes(3);
+
     public static void Run(Action test)
     {
         ExceptionDispatchInfo? failure = null;
@@ -17,6 +19,9 @@ internal static class WindowThread
             // A window that asks or reports something would wait for a click that never comes.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException, threadScope: true);
             OpenNest.Product.Ui.Answer = text => throw new InvalidOperationException($"Nobody answers: {text}");
+            // Without this every DoEvents takes the context away again, and awaited work would go on beside
+            // the window's thread instead of on it.
+            WindowsFormsSynchronizationContext.AutoInstall = false;
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             OpenNest.Product.ProductLanguage.Apply();
             try
@@ -29,8 +34,10 @@ internal static class WindowThread
             }
         });
         thread.SetApartmentState(ApartmentState.STA);
+        thread.IsBackground = true;
         thread.Start();
-        thread.Join();
+        if (!thread.Join(MostTime))
+            throw new TimeoutException($"The window's thread is stuck after {MostTime}.");
         failure?.Throw();
     }
 

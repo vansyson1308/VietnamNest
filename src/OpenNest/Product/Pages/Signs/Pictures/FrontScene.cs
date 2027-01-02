@@ -19,6 +19,7 @@ internal sealed class FrontScene : Scene
 
     // Sides are drawn no deeper than this on screen, so thick letters stay readable.
     private const float MostDepth = 14;
+    private const float CrowdedStep = 22;
 
     private readonly SignBuild build;
     private readonly bool isNight;
@@ -165,12 +166,20 @@ internal sealed class FrontScene : Scene
 
     private void PaintLetterHeights(Graphics graphics, ViewMap map, float x, Color color)
     {
-        foreach (var line in build.Artwork.Glyphs.GroupBy(glyph => glyph.Line))
+        var heights = build.Artwork.Glyphs.GroupBy(glyph => glyph.Line).Select(line =>
         {
             var height = line.First().HeightMm;
             var baseline = BaselineOf(line, height);
-            Dimensions.Vertical(graphics, x, map.ToScreen(0, baseline + height).Y, map.ToScreen(0, baseline).Y, height,
-                color, Background);
+            return (Mm: height, Top: map.ToScreen(0, baseline + height).Y, Bottom: map.ToScreen(0, baseline).Y);
+        }).ToList();
+        // Numbers of low lines would run into each other, so every other one stands further out.
+        var isCrowded = heights.Count > 1
+            && heights.Exists(line => !Dimensions.HasRoom(line.Top, line.Bottom, line.Mm));
+        for (var i = 0; i < heights.Count; i++)
+        {
+            var (height, top, bottom) = heights[i];
+            Dimensions.Vertical(graphics, isCrowded && i % 2 == 1 ? x + CrowdedStep : x, top, bottom, height, color,
+                Background);
         }
     }
 

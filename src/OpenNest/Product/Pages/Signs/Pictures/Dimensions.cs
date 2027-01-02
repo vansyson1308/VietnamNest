@@ -24,6 +24,11 @@ internal static class Dimensions
         Label(graphics, mm, new PointF((left + right - size.Width) / 2, y - size.Height / 2f), size, color, behind);
     }
 
+    /// <summary>True when the length is long enough on screen to have its number in the middle of its line.</summary>
+    public static bool HasRoom(float top, float bottom, double mm) =>
+        bottom - top > Measure(mm).Width + 2 * TextGap + 2 * Tick;
+
+    /// <summary>A number longer than its line stands beside the line, to the right of it.</summary>
     public static void Vertical(Graphics graphics, float x, float top, float bottom, double mm, Color color,
         Color behind)
     {
@@ -33,12 +38,16 @@ internal static class Dimensions
         graphics.DrawLine(pen, x - Tick, bottom, x + Tick, bottom);
         var size = Measure(mm);
         var state = graphics.Save();
-        graphics.TranslateTransform(x, (top + bottom) / 2);
+        var hasRoom = HasRoom(top, bottom, mm);
+        graphics.TranslateTransform(hasRoom ? x : x + Tick + size.Height / 2f, (top + bottom) / 2);
         graphics.RotateTransform(-90);
         using var back = new SolidBrush(behind);
         using var ink = new SolidBrush(color);
-        graphics.FillRectangle(back, -size.Width / 2f - TextGap, -size.Height / 2f, size.Width + 2 * TextGap,
-            size.Height);
+        if (hasRoom)
+        {
+            graphics.FillRectangle(back, -size.Width / 2f - TextGap, -size.Height / 2f, size.Width + 2 * TextGap,
+                size.Height);
+        }
         graphics.DrawString(Text(mm), Theme.Small, ink, -size.Width / 2f, -size.Height / 2f);
         graphics.Restore(state);
     }

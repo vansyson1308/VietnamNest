@@ -93,7 +93,8 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
         {
             // An empty sign, or one whose font is still being looked up, is no trouble yet.
             var spec = Input.Item.Spec;
-            if (!HasArtwork(spec) || spec.Artwork is null && spec.Lines.Any(line => line.Font is null))
+            if (!HasArtwork(spec) || spec.Artwork is null && spec.Lines.Any(line => line.Font is null)
+                || IsWorking && Draft is { Build.Artwork.Glyphs.Count: 0 })
                 return [];
             var notices = (Draft?.Notices ?? []).Concat(Layout?.Notices ?? []);
             if (Failure is { } failure)
@@ -418,7 +419,9 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
     {
         var layout = Layout;
         var signs = layout?.Signs ?? Input.Items.Select(DraftOf).OfType<SignDraft>().ToList();
-        if (signs.Count < Input.Items.Count)
+        // A sum without the sign that was just typed would be a wrong one.
+        if (signs.Count < Input.Items.Count || IsWorking && Input.Items.Zip(signs).Any(pair =>
+            HasArtwork(pair.First.Spec) && pair.Second.Build.Artwork.Glyphs.Count == 0))
             return new Quote();
         var chosen = Input.Items.Zip(signs, (item, sign) => ChosenOf(item, sign)).ToList();
         var extras = Input.Extras.Select(extra => QuoteBuilder.Extra(extra.Name, extra.PriceVnd, extra.CostVnd))

@@ -51,6 +51,19 @@ public sealed class SignDeskTests : IDisposable
     }
 
     [Fact]
+    public async Task First_Typed_Letter_Shows_Neither_A_Wrong_Sum_Nor_The_Trouble_Of_An_Empty_Sign()
+    {
+        desk.Edit(input => input with { Extras = [new ExtraItem("Lắp đặt", 800_000, 500_000)] });
+        await desk.Settled;
+        desk.Edit(input => input.WithLine(0, line => line with { Text = "AN" }));
+        Assert.True(desk.IsWorking);
+        Assert.Empty(desk.Notices);
+        Assert.Empty(desk.Quote.Lines);
+        await desk.Settled;
+        Assert.True(desk.Quote.TotalVnd > 800_000);
+    }
+
+    [Fact]
     public async Task Editing_A_Sign_Asks_For_New_Sheets_And_Undo_Brings_Them_Back()
     {
         await Type("AN");

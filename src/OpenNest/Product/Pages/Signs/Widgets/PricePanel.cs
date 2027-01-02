@@ -31,7 +31,7 @@ internal sealed class PricePanel : Panel
         BackColor = Theme.Surface;
         var title = Ui.Columns(Theme.Gap, [1, 0], Ui.Section("Giá bán"), hide);
         var ownRow = Ui.Columns(Theme.Gap, [1, 0], Ui.Text("Tự đặt giá"), own);
-        var addExtra = new LinkButton("Lắp đặt, khung sắt, khoản khác", IconKind.Add);
+        var addExtra = new LinkButton("Lắp đặt, khung sắt...", IconKind.Add);
         var terms = new LinkButton("Giảm giá, VAT, hẹn giao", IconKind.Edit);
         var top = Ui.Stack(Theme.Gap, title, sample, kept, options, ownRow,
             costLink, Ui.Section("Cả đơn"), extras, addExtra, terms);
