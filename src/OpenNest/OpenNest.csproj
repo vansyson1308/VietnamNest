@@ -75,38 +75,14 @@
     </None>
   </ItemGroup>
 
-  <!-- Dev builds build the user guides in ../../help (python help/tools/build.py) when their
-       sources change and copy the site to the output's Help folder. Packaging scripts build
-       help themselves; CI and offline builds skip it (/p:InstallHelp=false), and a failed
-       help build only warns. -->
-  <PropertyGroup>
-    <InstallHelp Condition="'$(InstallHelp)' == '' and '$(CI)' == 'true'">false</InstallHelp>
-    <HelpRoot>$(MSBuildProjectDirectory)\..\..\help\</HelpRoot>
-    <HelpSiteDir>$(HelpRoot)site\</HelpSiteDir>
-    <HelpBuildStamp>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)help.stamp</HelpBuildStamp>
-  </PropertyGroup>
-
-  <Target Name="BuildHelp" Condition="'$(InstallHelp)' != 'false' and '$(OS)' == 'Windows_NT' and Exists('$(HelpRoot)mkdocs.yml')"
-          Inputs="@(HelpSource)" Outputs="$(HelpBuildStamp)" DependsOnTargets="CollectHelpSources">
-    <Exec Command="python &quot;$(HelpRoot)tools\build.py&quot;" WorkingDirectory="$(HelpRoot)" ContinueOnError="true">
-      <Output TaskParameter="ExitCode" PropertyName="HelpBuildExitCode" />
-    </Exec>
-    <Warning Condition="'$(HelpBuildExitCode)' != '0'"
-             Text="Help was not built; run pip install -r help/requirements.txt, or build with -p:InstallHelp=false." />
-    <Touch Files="$(HelpBuildStamp)" AlwaysCreate="true" Condition="'$(HelpBuildExitCode)' == '0'" />
-  </Target>
-
-  <Target Name="CollectHelpSources">
+  <!-- A build on Windows gets the Vietnamese guide (help/vi, already built) beside the app, as the installer
+       does in scripts/Publish-Windows.ps1. -p:InstallHelp=false leaves it out. -->
+  <Target Name="CopyHelp" AfterTargets="Build" Condition="'$(InstallHelp)' != 'false' and '$(OS)' == 'Windows_NT'">
+    <PropertyGroup>
+      <HelpRoot>$(MSBuildProjectDirectory)\..\..\help\vi\</HelpRoot>
+    </PropertyGroup>
     <ItemGroup>
-      <HelpSource Include="$(HelpRoot)mkdocs.yml;$(HelpRoot)docs\**\*;$(HelpRoot)shots\**\*;$(HelpRoot)tools\build.py;$(HelpRoot)tools\render_shots.py"
-                  Exclude="$(HelpRoot)docs\images\**\*" />
-    </ItemGroup>
-  </Target>
-
-  <Target Name="CopyHelp" AfterTargets="Build" DependsOnTargets="BuildHelp"
-          Condition="'$(InstallHelp)' != 'false' and '$(OS)' == 'Windows_NT'">
-    <ItemGroup>
-      <HelpFile Include="$(HelpSiteDir)**\*" />
+      <HelpFile Include="$(HelpRoot)**\*" Exclude="$(HelpRoot)nguon\**\*;$(HelpRoot)**\*.py;$(HelpRoot)**\*.pyc" />
     </ItemGroup>
     <Copy SourceFiles="@(HelpFile)" DestinationFolder="$(OutDir)Help\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>

@@ -31,6 +31,8 @@ internal sealed class ExportDialog : ShopDialog
     private readonly ShopButton write;
     private bool isWritten;
 
+    protected internal override string HelpTopic => ShopHelp.Machines;
+
     public ExportDialog(SignDesk desk, ShopSession session, string startFolder) : base("Xuất file cắt", 680)
     {
         (this.desk, this.session) = (desk, session);

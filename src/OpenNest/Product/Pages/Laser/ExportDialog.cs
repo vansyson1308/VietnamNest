@@ -22,6 +22,8 @@ internal sealed class ExportDialog : ShopDialog
 
     private readonly List<MachineFields> machines;
 
+    protected internal override string HelpTopic => ShopHelp.Machines;
+
     public ExportDialog(ShopSession session, JobLayout layout, string orderNumber, string folderPath)
         : base("Xuất file cắt", 600)
     {
@@ -140,6 +142,8 @@ internal sealed class ExportDialog : ShopDialog
 internal sealed class ExportedDialog : ShopDialog
 {
     private const int MostFiles = 8;
+
+    protected internal override string HelpTopic => ShopHelp.Machines;
 
     public ExportedDialog(ExportResult result, string folder) : base("Đã xuất file cắt", 600)
     {

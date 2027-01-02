@@ -19,6 +19,8 @@ internal sealed class AddMaterialDialog : ShopDialog
     private readonly MoneyBox perKg = new("đ một kg") { MayBeEmpty = true };
     private readonly Label problem = Ui.Text("", Theme.Small, Theme.Problem);
 
+    protected internal override string HelpTopic => ShopHelp.Prices;
+
     public AddMaterialDialog() : base("Loại tấm mới", 520)
     {
         family.SetItems(Enum.GetValues<MaterialFamily>(), PriceText.Name);

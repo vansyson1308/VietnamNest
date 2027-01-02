@@ -13,6 +13,8 @@ internal sealed class CutDoneDialog : ShopDialog
 {
     private readonly List<(CheckBox Box, OffcutProposal Offcut)> offers;
 
+    protected internal override string HelpTopic => ShopHelp.Offcuts;
+
     public CutDoneDialog(IReadOnlyList<OffcutProposal> proposals, PriceBook prices) : base("Đã cắt xong", 560)
     {
         offers = proposals.OrderByDescending(offcut => offcut.ValueVnd).Select(offcut => (new CheckBox

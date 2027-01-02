@@ -11,6 +11,8 @@ internal sealed class AboutDialog : ShopDialog
 {
     private readonly Label license = Ui.Text("");
 
+    protected internal override string HelpTopic => ShopHelp.License;
+
     public AboutDialog(string dataFolder) : base("Giới thiệu", 560)
     {
         var rows = new List<Control>
