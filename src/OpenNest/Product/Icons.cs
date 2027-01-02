@@ -36,6 +36,7 @@ internal enum IconKind
     Undo,
     Calendar,
     Fit,
+    Photo,
 }
 
 /// <summary>Line icons on a 20 by 20 grid, all with the same round 1.7 stroke.</summary>
@@ -113,6 +114,8 @@ internal static class Icons
             [7, 3, 7, 6.5f, 12, 6.5f, 12, 3]),
         IconKind.Import => Lines([10, 3, 10, 12], [6, 8.5f, 10, 12.5f, 14, 8.5f], [3, 13, 3, 17, 17, 17, 17, 13]),
         IconKind.Export => Lines([10, 12.5f, 10, 3.5f], [6, 7, 10, 3, 14, 7], [3, 13, 3, 17, 17, 17, 17, 13]),
+        IconKind.Photo => With(Lines([2.5f, 4, 17.5f, 4, 17.5f, 16, 2.5f, 16, 2.5f, 4],
+            [2.5f, 14, 7.5f, 9.5f, 11.5f, 13, 13.5f, 11.2f, 17.5f, 14.5f]), Circle(13.3f, 7.6f, 1.2f)),
         IconKind.Undo => Undo(),
         IconKind.Calendar => Lines([3, 4.5f, 17, 4.5f, 17, 17, 3, 17, 3, 4.5f], [3, 8.5f, 17, 8.5f], [7, 2.5f, 7, 6],
             [13, 2.5f, 13, 6]),

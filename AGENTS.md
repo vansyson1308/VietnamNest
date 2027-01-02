@@ -71,6 +71,7 @@ Production projects live in `src/` (posts in `src/Posts/`), test projects in `te
 
 Read the relevant contract before changing its behavior:
 
+- [Signs on photos](docs/mockups.md): the sign page's mockup on a customer's photo, how its true size is found and where photos are kept
 - [Nest file format](docs/nest-file-format.md)
 - [SVG import and export](docs/svg-import-export.md): SVG numbers are not drawing units; import never guesses a scale. It also covers the CAD Converter's DXF/DWG/SVG export, whose bends import reads back, and `CadExporter.ExportDrawing`, which writes a drawing's program with its bends in the same frame (never pair program geometry with `Drawing.Bends`)
 - [Display-only parts](docs/display-only-parts.md): the part menu's Display Only keeps a part on the plate as material the others clear, but Plan Cutting, posts, quantities and estimates skip it (`Plate.CutParts`, `Part.IsProduced`) and no command moves it; toggle only through `Plate.SetDisplayOnly`

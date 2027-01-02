@@ -107,3 +107,6 @@ Bảng từ cho giao diện, bản in và hướng dẫn. Thợ và chủ xưở
 | channel letter | chữ nổi | |
 | face / return / back (of a letter) | mặt chữ / thành chữ / đáy chữ | |
 | power supply | nguồn | |
+| mockup (sign on a photo) | ướm lên ảnh; phối cảnh | nút và cửa sổ: ướm; bản in, tên file: phối cảnh |
+| facade photo | ảnh mặt tiền | |
+| halo lit / face lit | hắt chân / sáng mặt | |

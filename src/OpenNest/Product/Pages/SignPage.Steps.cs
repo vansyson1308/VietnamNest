@@ -7,12 +7,14 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
+using OpenNest.Product.Pages.Mockups;
 using OpenNest.Product.Pages.Signs.Dialogs;
 using OpenNest.Product.Pages.Signs.Model;
 using OpenNest.Product.Pages.Signs.Widgets;
 using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Importing;
 using VietnamNest.Shop.Licensing;
+using VietnamNest.Shop.Mockups;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Storage;
@@ -201,6 +203,36 @@ internal sealed partial class SignPage
             Ui.Tell(this, "Chưa chép được vì chương trình khác đang giữ bộ nhớ chép. Bấm lại lần nữa.");
         }
     });
+
+    private void TryOnPhoto()
+    {
+        if (desk.Draft is not { Build: { Artwork.Glyphs.Count: > 0 } build })
+            return;
+        var customer = desk.Input.Customer;
+        using var dialog = new MockupDialog(Session, build, desk.Input.Item.Mockup,
+            spec => Session.DraftSign(spec, customer).Build);
+        FitToWindow(dialog);
+        dialog.ShowDialog(FindForm());
+        Keep(dialog.Mockup, dialog.Spec);
+    }
+
+    /// <summary>A photo is worth all the room there is.</summary>
+    private void FitToWindow(Form dialog)
+    {
+        if (FindForm() is { } window)
+            dialog.Size = new System.Drawing.Size(window.Width - 2 * Theme.Wide, window.Height - 2 * Theme.Wide);
+    }
+
+    internal void Keep(SignMockup? mockup, SignSpec spec)
+    {
+        var item = desk.Input.Item;
+        if (mockup == item.Mockup && spec == item.Spec)
+            return;
+        var isDropped = mockup is null && item.Mockup is not null;
+        desk.Edit(input => input.WithItem(input.Item with { Mockup = mockup, Spec = spec }));
+        if (isDropped)
+            Host.Toast("Đã bỏ ảnh ướm của biển này.", "Hoàn tác", desk.Undo);
+    }
 
     private void AddSign()
     {

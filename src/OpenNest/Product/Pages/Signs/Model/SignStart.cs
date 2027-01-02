@@ -44,7 +44,10 @@ public static class SignStart
         {
             Items = order.Signs.Select((spec, i) => isPriced
                 ? new SignItem { Spec = spec, Method = PriceMethod.Own, OwnPriceVnd = agreed[i].UnitPriceVnd }
-                : new SignItem { Spec = spec }).ToList(),
+                : new SignItem { Spec = spec }).Select((item, i) => item with
+                {
+                    Mockup = order.Mockups.FirstOrDefault(shown => shown.Sign == i)?.Mockup,
+                }).ToList(),
             Extras = order.Quote.Lines.Skip(agreed.Count).Where(line => !QuoteBuilder.IsMinimumTopUp(line))
                 .Select(line => new ExtraItem(line.Description, line.AmountVnd, line.CostVnd)).ToList(),
             Customer = order.Customer,

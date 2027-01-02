@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using OpenNest.Product.Pages.Mockups;
 using VietnamNest.Shop.Documents;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Signs;
@@ -49,7 +50,9 @@ internal sealed class OrderPrints(ShopSession session)
             switch (kind)
             {
                 case PrintKind.Quote:
-                    ShopDocuments.WriteQuote(order, shop, BuildsOf(order), path);
+                    var builds = BuildsOf(order);
+                    ShopDocuments.WriteQuote(order, shop, builds, path,
+                        MockupPictures.ForQuote(session, order, builds));
                     break;
                 case PrintKind.ProductionTicket:
                     ShopDocuments.WriteProductionTicket(order, shop, BuildsOf(order), order.CutPlans, prices, path);

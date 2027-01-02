@@ -72,7 +72,10 @@ public sealed class BackupService(ShopFolder folder)
     private PackedFile Add(ZipArchive archive, string name)
     {
         var bytes = File.ReadAllBytes(Path.Combine(folder.Root, name));
-        using var entry = archive.CreateEntry(name).Open();
+        // Photos are packed already; trying again would only take time.
+        var packing = PhotoStore.IsPhoto(Path.GetFileName(name))
+            ? CompressionLevel.NoCompression : CompressionLevel.Optimal;
+        using var entry = archive.CreateEntry(name, packing).Open();
         entry.Write(bytes);
         return new PackedFile(name, bytes.Length, HashOf(bytes));
     }
@@ -91,6 +94,7 @@ public sealed class BackupService(ShopFolder folder)
             || Path.GetFileNameWithoutExtension(file) == ShopProfileStore.LogoName,
         [var place, var file] => place == ShopFolder.OrdersName && IsOrderData(file),
         [var place, OrderStore.RemovedName, var file] => place == ShopFolder.OrdersName && IsOrderData(file),
+        [var place, PhotoStore.PlaceName, var file] => place == ShopFolder.OrdersName && PhotoStore.IsPhoto(file),
         _ => false,
     };
 
