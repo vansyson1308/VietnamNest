@@ -12,7 +12,7 @@ namespace OpenNest.Product.Pages.Laser;
 /// <summary>Asks which machine cuts each material and where the files go. The last choices come back.</summary>
 internal sealed class ExportDialog : ShopDialog
 {
-    private readonly TextField folder = new();
+    private readonly TextField folder = new() { AccessibleName = "Lưu vào thư mục hoặc USB" };
     private readonly CheckBox withTicket = new()
     {
         Text = "Kèm phiếu cắt cho thợ đứng máy (PDF)",

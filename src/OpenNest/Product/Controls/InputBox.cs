@@ -109,7 +109,8 @@ internal class InputBox : UserControl
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        Input.AccessibleName = AccessibleName;
+        // Most callers name the box inside directly; then the field's own name must not replace it.
+        Input.AccessibleName ??= AccessibleName ?? (Hint.Length > 0 ? Hint : null);
     }
 
     protected override void OnLayout(LayoutEventArgs e)
