@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using OpenNest.Reporting;
 using VietnamNest.Shop.Fonts;
@@ -112,8 +113,10 @@ internal static class PrintText
         }
     }
 
-    // PDFsharp writes wrong codes for what lies beyond the first plane, such as emoji.
-    private static bool IsPrintable(Rune rune) => !Rune.IsControl(rune) && rune.IsBmp
+    // PDFsharp writes wrong codes for what lies beyond the first plane, such as emoji. Invisible marks that
+    // chat apps add would only split words.
+    private static bool IsPrintable(Rune rune) => rune.IsBmp && !Rune.IsControl(rune)
+        && Rune.GetUnicodeCategory(rune) != UnicodeCategory.Format
         && Regular.Value.GlyphIndex(rune.Value) > 0 && Heavy.Value.GlyphIndex(rune.Value) > 0;
 
     private static FontFile Load(string name)
