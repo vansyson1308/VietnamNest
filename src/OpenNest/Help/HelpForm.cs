@@ -40,6 +40,7 @@ namespace OpenNest.Help
 
         private string pendingPage;
         private bool ready;
+        private bool isClosed;
 
         private HelpForm(string page)
         {
@@ -100,6 +101,13 @@ namespace OpenNest.Help
             Navigate(page);
         }
 
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            // WebView2 gives up in the middle of the window's disposal, before IsDisposed says so.
+            isClosed = true;
+            base.OnFormClosed(e);
+        }
+
         protected override async void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -108,7 +116,7 @@ namespace OpenNest.Help
                 var environment = await LocalWebView.CreateEnvironmentAsync();
                 await browser.EnsureCoreWebView2Async(environment);
             }
-            catch (Exception) when (IsDisposed)
+            catch (Exception) when (isClosed)
             {
                 // Closed while WebView2 was starting: nobody waits for the page any more.
                 return;
@@ -129,7 +137,7 @@ namespace OpenNest.Help
                 return;
             }
 
-            if (IsDisposed)
+            if (isClosed)
                 return;
             loading.Visible = false;
             var core = browser.CoreWebView2;
