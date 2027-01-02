@@ -34,6 +34,18 @@ internal static class SheetJoints
         return done.Count < 2 ? done : done.OrderBy(piece => piece.MinX).ThenBy(piece => piece.MinY).ToList();
     }
 
+    /// <summary>
+    /// True when brushed sheet has to run up the letters instead of across them: tall letters then fit, and
+    /// every letter of the sign shows the same grain.
+    /// </summary>
+    public static bool RunsUpright(IReadOnlyList<Region> parts, string materialId, PriceBook prices)
+    {
+        if (prices.Material(materialId) is not { PartsMayTurn: false, Sizes.Count: > 0 } material)
+            return false;
+        var across = parts.Count(part => !Fits(part, material));
+        return across > 0 && parts.Count(part => !Fits(part.Rotate(Math.PI / 2), material)) < across;
+    }
+
     /// <summary>The bits of a mark that lie on a piece: one that crosses a seam goes on each side of it.</summary>
     public static IEnumerable<MarkPath> OnPiece(MarkPath mark, Region piece)
     {

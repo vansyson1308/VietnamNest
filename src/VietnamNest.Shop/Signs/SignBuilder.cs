@@ -72,7 +72,7 @@ public static class SignBuilder
     private static void CutLetters(SignContext context, SignBuildOptions options, PieceReading[] readings,
         List<CutPart> parts, List<ReturnStrip> strips, List<Notice> notices)
     {
-        var cutter = new LayerCutter(context, options);
+        var cutter = new LayerCutter(context, options, readings);
         foreach (var reading in readings)
         {
             parts.AddRange(cutter.Cut(reading));

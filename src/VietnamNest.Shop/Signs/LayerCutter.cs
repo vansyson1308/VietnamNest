@@ -5,8 +5,15 @@ using VietnamNest.Shop.Shapes;
 namespace VietnamNest.Shop.Signs;
 
 /// <summary>Cuts the flat layers of raised and flat letters: face, rim, back and core.</summary>
-internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
+internal sealed class LayerCutter(SignContext context, SignBuildOptions options, IReadOnlyList<PieceReading> readings)
 {
+    private const double QuarterTurn = Math.PI / 2;
+
+    /// <summary>Brushed sheets that run up the letters; the parts lie on their side.</summary>
+    private readonly HashSet<string> upright = context.Construction.Layers.Select(layer => layer.MaterialId).Distinct()
+        .Where(id => SheetJoints.RunsUpright(readings.Select(reading => reading.Group.Shape).ToList(), id,
+            context.Prices)).ToHashSet();
+
     private readonly HashSet<string> codes = [];
     private readonly List<Loss> losses = [];
     private readonly List<(PieceReading Reading, SignLayer Layer)> jointed = [];
@@ -25,17 +32,23 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
         var notices = losses
             .GroupBy(loss => (loss.Layer, IsGone: loss.PieceCount == 0, loss.Reading.Group.First.IsBody))
             .Select(same => Report([.. same]));
-        return jointed.Count == 0 ? notices : notices.Append(ReportJoints());
+        return [.. notices, .. ReportJoints(), .. ReportGrain()];
     }
 
-    private Notice ReportJoints()
+    private IEnumerable<Notice> ReportGrain() => upright.Select(id => new Notice(NoticeLevel.Info,
+        $"{context.Prices.Material(id)!.Name}: chữ cao hơn bề ngang tấm nên vân chạy dọc theo chiều cao chữ, "
+        + "giống nhau ở mọi chữ."));
+
+    private IEnumerable<Notice> ReportJoints()
     {
+        if (jointed.Count == 0)
+            return [];
         var layers = jointed.Select(item => PartNames.OfLayer(item.Layer.Role)).Distinct().ToList();
         var layer = string.Join(", ", layers.Skip(1).Select(LowerFirst).Prepend(layers[0]));
-        var readings = jointed.Select(item => item.Reading).Distinct().ToList();
-        return SignNotices.About(context, readings, NoticeLevel.Warning,
-            $"{layer} của {LowerFirst(PartNames.OfPieces(readings.Select(reading => reading.Group)))} lớn hơn khổ tấm "
-            + "đang có, phải chắp mảnh khi ráp. Muốn liền một tấm thì thêm khổ lớn hơn vào Bảng giá.");
+        var large = jointed.Select(item => item.Reading).Distinct().ToList();
+        return [SignNotices.About(context, large, NoticeLevel.Warning,
+            $"{layer} của {LowerFirst(PartNames.OfPieces(large.Select(reading => reading.Group)))} lớn hơn khổ tấm "
+            + "đang có, phải chắp mảnh khi ráp. Muốn liền một tấm thì thêm khổ lớn hơn vào Bảng giá.")];
     }
 
     private Notice Report(List<Loss> same)
@@ -58,7 +71,9 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
     private List<CutPart> Cut(PieceReading reading, SignLayer layer)
     {
         var group = reading.Group;
-        var whole = Outline(reading, layer).Pieces();
+        var liesTurned = upright.Contains(layer.MaterialId);
+        var outline = Outline(reading, layer);
+        var whole = (liesTurned ? outline.Rotate(QuarterTurn) : outline).Pieces();
         if (layer.OffsetMm < 0 && whole.Count != 1 && layer.Role != LayerRole.Rim)
             losses.Add(new Loss(reading, layer, whole.Count));
         var pieces = whole.SelectMany(piece => SheetJoints.Split(piece, layer.MaterialId, context.Prices)).ToList();
@@ -67,6 +82,8 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
             jointed.Add((reading, layer));
         var code = UniqueCode($"{group.Code}-{PartNames.CodeOf(layer.Role)}");
         var marks = MarksFor(reading, layer, code);
+        if (liesTurned)
+            marks = marks.ConvertAll(TurnQuarter);
         return pieces.Select((piece, i) =>
         {
             var suffix = pieces.Count == 1 ? "" : $"{i + 1}";
@@ -138,6 +155,9 @@ internal sealed class LayerCutter(SignContext context, SignBuildOptions options)
         LayerRole.Face => layer.Mirrored && context.Construction.Lighting != Lighting.Front,
         _ => false,
     };
+
+    private static MarkPath TurnQuarter(MarkPath mark) =>
+        mark with { Points = new PathD(mark.Points.Select(point => new PointD(-point.y, point.x))) };
 
     private static MarkPath Mirror(MarkPath mark) =>
         mark with { Points = new PathD(mark.Points.Select(point => new PointD(-point.x, point.y))) };

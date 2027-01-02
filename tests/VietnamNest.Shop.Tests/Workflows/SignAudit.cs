@@ -119,6 +119,7 @@ public sealed partial class SignAudit
             isPanel = spec.Construction.IsPanel,
             least = spec.Construction.MinimumStrokeMm,
             panel = spec.Panel is { } panel ? new[] { panel.WidthMm, panel.HeightMm } : null,
+            frame = Frame(spec, build.Artwork),
             layers = spec.Construction.Layers.Select(layer => new
             {
                 role = layer.Role.ToString(), material = layer.MaterialId, offset = layer.OffsetMm,
@@ -171,6 +172,14 @@ public sealed partial class SignAudit
             }),
             advice = FollowAdvice(session, draft),
         };
+    }
+
+    private static double[]? Frame(SignSpec spec, SignArtwork artwork)
+    {
+        if (!spec.Construction.IsPanel || artwork.Glyphs.Count == 0)
+            return null;
+        var panel = BackgroundPanel.SizeOf(spec, artwork);
+        return [panel.WidthMm, panel.HeightMm];
     }
 
     /// <summary>Does what the notices say about height, as a shop would, and notes what is left to say.</summary>

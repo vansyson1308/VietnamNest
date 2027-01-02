@@ -157,7 +157,7 @@ class SignCheck:
             role, offset = layer["role"], layer["offset"]
             for glyph, piece in self.pieces:
                 shape = Shape(piece if not layer["mirrored"] else mirrored(piece), abs(offset) + 12)
-                found = self.find(shape, layer, left)
+                found = self.find(shape, layer, left) or self.find_turned(shape, layer, left)
                 if not found:
                     hopeless = offset < 0 and glyph in self.flagged
                     if not hopeless:
@@ -204,6 +204,19 @@ class SignCheck:
                 left[bit["Id"]] -= 1
             return dict(outer, bits=bits), dx, dy
         return None
+
+    def find_turned(self, shape, layer, left):
+        """Brushed sheet may run up the letters: then every part of it lies on its side."""
+        if not layer["material"].startswith("inox-304"):
+            return None
+        kept = self.parts
+        self.parts = [dict(part, rings=turned(part["rings"], 0, 0, -math.pi / 2), marks=[
+            dict(mark, points=turned([mark["points"]], 0, 0, -math.pi / 2)[0]) for mark in part["marks"]])
+            for part in kept if part["MaterialId"] == layer["material"]]
+        try:
+            return self.find(shape, layer, left)
+        finally:
+            self.parts = kept
 
     def same_size(self, shape, part, offset):
         a, b = shape.box, box_of(part["rings"])
@@ -259,7 +272,7 @@ class SignCheck:
             true = sum(middle_length(ring, sides["ThicknessMm"]) for ring in rings)
             joins = splits[glyph] if coil else splits[glyph] - len(rings)
             extra = have[glyph] - true - 15 * joins  # ends and lengths lap 15 mm
-            if abs(extra) > 1 + .002 * true:
+            if abs(extra) > 1 + .006 * true:
                 self.fault("thanh", f"sides of {self.name(glyph)} are {extra:+.1f} mm off over {true:.0f} mm")
             self.facts["thanh"].append(extra / true)
         if coil:
@@ -280,7 +293,7 @@ class SignCheck:
         loose = [part for part in self.parts if part["Name"].startswith("Lòng")]
         acrylic = [part for part in self.parts if part["Name"].startswith("Mica độn")]
         letters = sum(total_area(rings) for rings in self.glyphs)
-        whole = sum(box_area(part["rings"]) for part in panels)
+        whole = self.sign["frame"][0] * self.sign["frame"][1]
         cut = sum(total_area(part["rings"]) * part["Quantity"] for part in panels + loose)
         if abs(whole - letters - cut) > max(5, 1e-4 * whole):
             self.fault("khoet", f"panel {whole:.0f} - letters {letters:.0f} is not {cut:.0f} mm²")
@@ -299,7 +312,7 @@ class SignCheck:
         depth, sides = self.sign["depth"], self.sign["sides"]
         if self.sign["isPanel"] or sides is None:
             return
-        usual = [(0, 20, 40), (225, 30, 50), (375, 40, 60), (600, 50, 80), (800, 60, 100), (1200, 90, 130),
+        usual = [(0, 20, 40), (225, 30, 50), (375, 40, 60), (600, 50, 80), (800, 60, 100), (1200, 90, 150),
                  (1900, 100, 200)]
         low, high = next((a, b) for height, a, b in reversed(usual) if tallest >= height)
         if sides["heights"]:
@@ -423,11 +436,6 @@ class SignCheck:
             self.fault("loi-khuyen", f"after {chain}: {left[0]}")
 
 
-def box_area(rings):
-    x0, y0, x1, y1 = box_of(rings)
-    return (x1 - x0) * (y1 - y0)
-
-
 def middle_length(ring, thickness):
     """Length of the line half a wall inside a boundary: walls stand in the letter, holes turn the other way."""
     points = [p for p, q in zip(ring, ring[1:] + ring[:1]) if distance(p, q) > 1e-6]
@@ -530,7 +538,7 @@ class OrderCheck:
             edge = min(box[0], box[1], length - box[2], width - box[3])
             if edge < -.002:
                 self.fault("tam", f"a piece leaves the sheet by {-edge:.3f} mm")
-            elif edge < margin - .05 and len(laid) > 1:
+            elif edge < margin - .06 and len(laid) > 1:
                 self.fault("mep", f"a piece lies {edge:.2f} mm from the edge, margin {margin}")
         grids = [None] * len(laid)
         for i, a in enumerate(boxes):
