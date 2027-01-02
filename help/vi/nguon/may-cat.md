@@ -27,6 +27,7 @@ Chọn một lần ở [Thông tin xưởng](bat-dau.html#thong-tin), lúc xuấ
 - Lớp `CAT` màu đỏ là cắt đứt. Lớp `KHAC` màu xanh dương là khắc, ví dụ dấu vị trí LED trên đáy chữ.
 - Kích thước là cỡ thật, chưa bù mạch cắt. Bù trong phần mềm máy, và chỉ bù một lần.
 - File G-code thì ngược lại: đường dao đã bù nửa đường kính dao. Tắt bù dao trên máy.
+- Cạnh các file máy có tờ `DOC TRUOC KHI CAT.txt`. Tờ này nhắc cắt thử và ghi cách mở từng dạng file. Chép cả thư mục ra USB thì người đứng máy cũng đọc được.
 
 ## Kiểm trước lần cắt đầu {#cat-thu}
 

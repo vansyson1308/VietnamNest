@@ -145,6 +145,8 @@ cat 224 113 326 572
 | [[Khe giữa chi tiết]], [[Chừa mép tấm]] | Khoảng cách khi xếp tấm. Để trống thì laser chừa khe bằng độ dày tấm, ít nhất 2 mm, mép 10 mm. CNC chừa khe bằng đường kính dao cộng 2 mm, mép 15 mm |
 | [[Dùng tấm thừa trong kho trước]] | Bỏ dấu khi muốn cắt tấm mới |
 
+App báo hai chữ sát hoặc chồng lên nhau thì gõ số app gợi ý vào [[Giãn giữa các chữ]] hoặc [[Cách dòng dưới]]. Hay gặp ở font đậm có dấu rộng, như chữ HỮU.
+
 ## Nhiều biển trong một đơn {#nhieu-bien}
 
 [[Thêm biển]] mở biển mới cùng đơn. [[Nhân đôi]] chép biển đang xem để sửa. Nhiều bộ giống hệt nhau thì chỉ cần gõ số ở ô [[Số bộ giống nhau]].
