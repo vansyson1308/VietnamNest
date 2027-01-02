@@ -28,6 +28,7 @@ internal sealed class ModulePlacer
     private readonly Func<double, double, double> depthAt;
     private readonly double lattice;
     private readonly List<OrientedBox> modules = [];
+    private readonly NearbyGrid moduleGrid;
     private readonly Dictionary<(int, int), List<OrientedBox>> spots = [];
     private double clearance;
 
@@ -38,13 +39,18 @@ internal sealed class ModulePlacer
         depthAt = map.Field.At;
         clearance = fit.Clearance;
         targets = new LightTargets(map, fit.Pitch);
+        moduleGrid = new NearbyGrid(2 * fit.Pitch);
         lattice = Math.Max(fit.Pitch / 12, map.Field.Step);
     }
 
     // Modules are spread by their middles, but a face only looks dark far from every LED of a module.
-    private List<(double X, double Y)> DarkPoints() => targets.DarkOnes().Where(point => !modules.Exists(module =>
-        module.DistanceToAxis(point.X, point.Y, fit.Length * ModuleFit.LedSpanShare / 2) <= point.Reach))
-        .Select(point => (point.X, point.Y)).ToList();
+    private List<(double X, double Y)> DarkPoints()
+    {
+        var half = fit.Length * ModuleFit.LedSpanShare / 2;
+        return targets.DarkOnes().Where(point => !moduleGrid.Around(point.X, point.Y, point.Reach + half)
+            .Any(near => modules[near].DistanceToAxis(point.X, point.Y, half) <= point.Reach))
+            .Select(point => (point.X, point.Y)).ToList();
+    }
 
     private double ClosestCenters => ModuleFit.ClosestShare * 1.001 * fit.Pitch;
 
@@ -230,13 +236,14 @@ internal sealed class ModulePlacer
 
     private bool IsFree(in OrientedBox box)
     {
-        foreach (var module in modules)
+        var bodies = 2 * box.Reach + 2 * fit.Gap;
+        foreach (var near in moduleGrid.Around(box.X, box.Y, Math.Max(bodies, ClosestCenters)))
         {
+            var module = modules[near];
             var (dx, dy) = (module.X - box.X, module.Y - box.Y);
             var squared = dx * dx + dy * dy;
             if (squared < ClosestCenters * ClosestCenters)
                 return false;
-            var bodies = 2 * box.Reach + 2 * fit.Gap;
             if (squared < bodies * bodies && box.IsWithin(module, fit.Gap))
                 return false;
         }
@@ -245,6 +252,7 @@ internal sealed class ModulePlacer
 
     private void Add(OrientedBox box)
     {
+        moduleGrid.Add(modules.Count, box.X, box.Y);
         modules.Add(box);
         targets.Light(box.X, box.Y);
     }
@@ -260,13 +268,15 @@ internal sealed class ModulePlacer
 
     private void FillDark()
     {
-        var hopeless = new HashSet<int>();
-        while (targets.FirstDark(hopeless) is { } dark)
+        // A module only lights, and only blocks: a target passed once needs no second look.
+        var from = 0;
+        while (targets.NextDark(from) is { } dark)
         {
+            from = dark;
             if (BestSpotFor(dark) is { } spot)
                 Add(spot);
-            else
-                hopeless.Add(dark);
+            if (targets.IsDark(dark))
+                from++;
         }
     }
 
@@ -297,6 +307,7 @@ internal sealed class ModulePlacer
     {
         var kept = boxes.ToList();
         modules.Clear();
+        moduleGrid.Clear();
         targets.Reset();
         kept.ForEach(Add);
     }

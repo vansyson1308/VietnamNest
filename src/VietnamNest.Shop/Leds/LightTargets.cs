@@ -12,6 +12,7 @@ internal sealed class LightTargets
     private readonly int[] modulesNear;
     private readonly int middleCount;
     private readonly double edgeReach;
+    private readonly NearbyGrid grid;
 
     public LightTargets(StrokeMap map, double pitch)
     {
@@ -28,6 +29,9 @@ internal sealed class LightTargets
         var between = Math.Min(0.71 * stride * field.Step, 0.1 * pitch);
         Reach = (ModuleFit.FurthestShare - 0.01) * pitch - between;
         edgeReach = pitch - 2 * between;
+        grid = new NearbyGrid(pitch);
+        for (var i = 0; i < points.Count; i++)
+            grid.Add(i, points[i].X, points[i].Y);
     }
 
     /// <summary>How far one module lights a target in the middle of a stroke.</summary>
@@ -46,7 +50,7 @@ internal sealed class LightTargets
 
     public void Light(double x, double y)
     {
-        for (var i = 0; i < points.Count; i++)
+        foreach (var i in grid.Around(x, y, LongestReach))
         {
             if (IsWithin(points[i], x, y, ReachOf(i)) && modulesNear[i]++ == 0)
                 DarkCount--;
@@ -59,21 +63,17 @@ internal sealed class LightTargets
         DarkCount = points.Count;
     }
 
-    public bool HasDarkNear(double x, double y)
-    {
-        for (var i = 0; i < points.Count; i++)
-        {
-            if (modulesNear[i] == 0 && IsWithin(points[i], x, y, ReachOf(i)))
-                return true;
-        }
-        return false;
-    }
+    public bool HasDarkNear(double x, double y) => grid.Around(x, y, LongestReach)
+        .Any(i => modulesNear[i] == 0 && IsWithin(points[i], x, y, ReachOf(i)));
 
-    public int? FirstDark(HashSet<int> skipped)
+    public bool IsDark(int target) => modulesNear[target] == 0;
+
+    /// <summary>The first dark target from a number on.</summary>
+    public int? NextDark(int from)
     {
-        for (var i = 0; i < points.Count; i++)
+        for (var i = from; i < points.Count; i++)
         {
-            if (modulesNear[i] == 0 && !skipped.Contains(i))
+            if (modulesNear[i] == 0)
                 return i;
         }
         return null;
@@ -93,7 +93,8 @@ internal sealed class LightTargets
 
     /// <summary>The dark targets within a distance, each with how far a module lights it.</summary>
     public List<(double X, double Y, double Reach)> DarkWithin(double x, double y, double distance) =>
-        DarkOnes().Where(point => IsWithin((point.X, point.Y), x, y, distance)).ToList();
+        grid.Around(x, y, distance).Where(i => modulesNear[i] == 0 && IsWithin(points[i], x, y, distance))
+            .Select(i => (points[i].X, points[i].Y, ReachOf(i))).ToList();
 
     public IEnumerable<(double X, double Y, double Reach)> DarkOnes()
     {

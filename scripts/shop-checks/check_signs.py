@@ -606,7 +606,9 @@ class OrderCheck:
                         grids[k] = Shape(laid[k], gap)
                 least = min(min((grids[j].off(p) for ring in laid[i] for p in ring), default=math.inf),
                             min((grids[i].off(p) for ring in laid[j] for p in ring), default=math.inf))
-                if grids[i].holds(laid[j][0][0]) or grids[j].holds(laid[i][0][0]):
+                x0, y0, x1, y1 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+                if any(grid.holds(p) for grid, other in ((grids[i], laid[j]), (grids[j], laid[i]))
+                       for ring in other for p in resample(ring, 6) if x0 < p[0] < x1 and y0 < p[1] < y1):
                     self.fault("chong", "two pieces lie over each other")
                 elif least < gap - .05:
                     self.fault("khe", f"two pieces {least:.2f} mm apart, gap {gap}")
@@ -664,7 +666,8 @@ class OrderCheck:
             if word in papers["quote"]:
                 self.fault("giay", f"the customer's quote says {word}")
         for sign in self.order["signs"]:
-            if sign["leds"] and sign["leds"]["positions"] and f"{len(sign['leds']['positions'])} cái" not in papers["ticket"]:
+            count = len(sign["leds"]["positions"]) if sign["leds"] else 0
+            if count and f"{count} cái" not in papers["ticket"]:
                 self.fault("giay", "the ticket has another number of LEDs")
         for plan in self.order["plans"]:
             if f"tấm 1/{len(plan['sheets'])}" not in papers["sheets"]:
