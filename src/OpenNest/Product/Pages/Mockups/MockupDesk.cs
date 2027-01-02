@@ -136,12 +136,12 @@ internal sealed class MockupDesk
             Drag(Mockup with { Ruler = ruler, FrameAspect = null });
     }
 
-    public void MoveRuler(KnownLength from, double dx, double dy)
+    public void MoveRuler(KnownLength before, double dx, double dy)
     {
-        var moved = from with
+        var moved = before with
         {
-            From = new PixelPoint(from.From.X + dx, from.From.Y + dy),
-            To = new PixelPoint(from.To.X + dx, from.To.Y + dy),
+            From = new PixelPoint(before.From.X + dx, before.From.Y + dy),
+            To = new PixelPoint(before.To.X + dx, before.To.Y + dy),
         };
         if (Inside(moved.From) == moved.From && Inside(moved.To) == moved.To)
             Drag(Mockup with { Ruler = moved, FrameAspect = null });
