@@ -255,7 +255,7 @@ public sealed class TextShaper(InstalledFonts? installedFonts = null)
         /// <summary>The text as letters, each with any marks typed after it, in composed form.</summary>
         private static List<string> Clusters(string text)
         {
-            var clean = string.Concat(text.EnumerateRunes().Where(rune => !IsInvisible(rune)));
+            var clean = string.Concat(text.EnumerateRunes().Where(rune => !IsInvisible(rune)).Select(ToPlain));
             var result = new List<string>();
             foreach (var rune in clean.Normalize(NormalizationForm.FormC).EnumerateRunes())
             {
@@ -269,8 +269,17 @@ public sealed class TextShaper(InstalledFonts? installedFonts = null)
             return result;
         }
 
-        private static bool IsInvisible(Rune rune) =>
-            Rune.GetUnicodeCategory(rune) is UnicodeCategory.Format
+        /// <summary>
+        /// Letters people copy from a chat in "bold" or wide characters, which are symbols to a font, as the
+        /// letters they stand for.
+        /// </summary>
+        private static string ToPlain(Rune rune) => rune.Value is (>= 0x1D400 and <= 0x1D7FF) or (>= 0xFF01 and <= 0xFF5E)
+            ? rune.ToString().Normalize(NormalizationForm.FormKC)
+            : rune.ToString();
+
+        // Variation selectors come behind a heart or a star pasted from a phone.
+        private static bool IsInvisible(Rune rune) => rune.Value is >= 0xFE00 and <= 0xFE0F
+            || Rune.GetUnicodeCategory(rune) is UnicodeCategory.Format
             || (Rune.GetUnicodeCategory(rune) is UnicodeCategory.Control && !Rune.IsWhiteSpace(rune));
     }
 }
