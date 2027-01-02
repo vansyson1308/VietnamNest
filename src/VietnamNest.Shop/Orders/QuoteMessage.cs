@@ -19,7 +19,7 @@ public static class QuoteMessage
         foreach (var line in Work(order))
             text.AppendLine($"- {line}");
         if (order.Quote.DiscountVnd > 0)
-            text.AppendLine($"Đã trừ chiết khấu {PriceText.Number(order.Quote.DiscountPercent)}%.");
+            text.AppendLine($"Đã trừ {LowerFirst(QuoteBuilder.DiscountName(order.Quote))}.");
         text.AppendLine($"Tổng: {VietnameseMoney.Format(order.Quote.TotalVnd)}{TaxNote(order.Quote)}");
         if (order.UsesSamplePrices)
             text.AppendLine("Giá tạm tính, xưởng sẽ báo lại giá chính thức.");
@@ -31,6 +31,8 @@ public static class QuoteMessage
             text.AppendLine($"Liên hệ: {shop.Phone.Trim()}");
         return text.ToString().TrimEnd().ReplaceLineEndings("\n");
     }
+
+    private static string LowerFirst(string text) => char.ToLowerInvariant(text[0]) + text[1..];
 
     private static string Heading(Order order, ShopProfile shop)
     {

@@ -161,7 +161,7 @@ internal sealed class PricesPage : ShopPage
     {
         sample.Fill = Theme.WarningSoft;
         sample.Border = Color.FromArgb(0xF0, 0xCF, 0xAE);
-        var confirm = new QuietButton("Đây là giá của xưởng em", IconKind.Check);
+        var confirm = new QuietButton("Đây là giá của xưởng", IconKind.Check);
         confirm.Click += (_, _) => ConfirmOwnPrices();
         var row = Ui.Columns(Theme.Space, [1, 0],
             Ui.Text("Đang dùng giá mẫu lấy từ thị trường. Sửa cho đúng giá xưởng rồi bấm nút bên phải, "
@@ -268,6 +268,10 @@ internal sealed class PricesPage : ShopPage
             : Theme.Muted;
         if (line.IsHeading)
             shown.Style.BackColor = Theme.Page;
+        else if (cell.IsGuess)
+            shown.Style.BackColor = Theme.WarningSoft;
+        else
+            shown.Style.BackColor = Color.Empty;
         if (line.IsHeading && column == 0)
             shown.Style.Font = Theme.BodyBold;
     }
@@ -466,7 +470,8 @@ internal sealed class PricesPage : ShopPage
             Ui.Tell(this, ProblemsOf(read.Problems));
             return;
         }
-        editor.Change(read.Book);
+        // Read back from Excel, sample prices are still samples until the shop says otherwise.
+        editor.Change(read.Book with { IsSample = editor.Draft.IsSample });
         ShowTable();
         ShowState();
         Host.Toast("Đã đọc bảng giá từ Excel. Xem lại rồi bấm Lưu bảng giá.");

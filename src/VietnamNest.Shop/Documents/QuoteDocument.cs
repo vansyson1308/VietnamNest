@@ -88,7 +88,7 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
         if (quote.DiscountVnd != 0)
         {
             rows.Add(("Cộng", quote.SubtotalVnd));
-            rows.Add(($"Chiết khấu {PriceText.Number(quote.DiscountPercent)}%", -quote.DiscountVnd));
+            rows.Add((QuoteBuilder.DiscountName(quote), -quote.DiscountVnd));
         }
         if (quote.VatPercent is { } percent)
         {

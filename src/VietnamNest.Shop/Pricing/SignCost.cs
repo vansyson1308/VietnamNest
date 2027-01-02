@@ -24,13 +24,16 @@ public sealed record CostLine(CostGroup Group, string Name, string Unit, double 
 public sealed record SignCost
 {
     public IReadOnlyList<CostLine> Lines { get; init; } = [];
+
+    /// <summary>Taken from labor and machine time only, see <see cref="PriceBook.OverheadPercent"/>.</summary>
     public double OverheadPercent { get; init; }
 
     /// <summary>What could not be priced. The total is too low while there are any.</summary>
     public IReadOnlyList<Notice> Notices { get; init; } = [];
 
     public long DirectVnd => Lines.Sum(line => line.AmountVnd);
-    public long OverheadVnd => SheetPricing.Round(DirectVnd * OverheadPercent / 100);
+    public long WorkVnd => Lines.Where(line => line.Group == CostGroup.Work).Sum(line => line.AmountVnd);
+    public long OverheadVnd => SheetPricing.Round(WorkVnd * OverheadPercent / 100);
     public long TotalVnd => DirectVnd + OverheadVnd;
     public bool IsComplete => Notices.All(notice => notice.Level == NoticeLevel.Info);
 }

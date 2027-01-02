@@ -5,7 +5,7 @@ namespace VietnamNest.Shop.Pricing;
 /// <summary>
 /// Prices that fill the screens before the shop enters its own. "Research 1" and "3" below are the
 /// market studies of sign shops and laser shops (January 2027); figures marked "assumed" have no
-/// published source. Every price is before tax unless its group says otherwise.
+/// published source and are listed in <see cref="SampleGuesses"/>. Every price is before tax.
 /// </summary>
 public static class SamplePrices
 {
@@ -52,10 +52,11 @@ public static class SamplePrices
         MinimumJobVnd = 200_000,
         // Research 3, 1.2: 10 to 30 percent.
         RushPercent = 20,
-        // Assumed; no shop publishes its waste, markup, overhead or margin.
+        // Assumed; no shop publishes its waste, markup, overhead or margin. Overhead is on labor and machine
+        // time: rent, power, tools and phone of 20 to 25 million a month over wages of 60 to 70 million.
         WastePercent = 15,
         MaterialMarkupPercent = 10,
-        OverheadPercent = 15,
+        OverheadPercent = 30,
         TargetMarginPercent = 30,
         // Research 3, 6.1: back to 10 percent from January 1, 2027.
         VatPercent = 10,
@@ -124,16 +125,16 @@ public static class SamplePrices
         });
     }
 
-    // Research 1, 3.1: Alcorest list of April 2026, tax included. Outdoor is PVDF with 0.21 mm skins,
-    // indoor is PET with 0.10 mm skins. The indoor 4 mm price is assumed.
+    // Research 1, 3.1: Alcorest list of April 2026, whose 10 percent tax is taken off here. Outdoor is PVDF
+    // with 0.21 mm skins, indoor is PET with 0.10 mm skins. The indoor 4 mm price is assumed.
     private static IEnumerable<SheetMaterial> AluComposite()
     {
         yield return Sheet("alu-3", "Alu ngoài trời 3 mm", 3, 1.2,
-            [new(1220, 2440, 950_000), new(1500, 3000, 1_436_000)]);
+            [new(1220, 2440, 864_000), new(1500, 3000, 1_305_000)]);
         yield return Sheet("alu-4", "Alu ngoài trời 4 mm", 4, 1.2,
-            [new(1220, 2440, 1_050_000), new(1500, 3000, 1_587_000)]);
-        yield return Sheet("alu-trong-nha-3", "Alu trong nhà 3 mm", 3, 1.1, [new(1220, 2440, 470_000)]);
-        yield return Sheet("alu-trong-nha-4", "Alu trong nhà 4 mm", 4, 1.1, [new(1220, 2440, 570_000)]);
+            [new(1220, 2440, 955_000), new(1500, 3000, 1_443_000)]);
+        yield return Sheet("alu-trong-nha-3", "Alu trong nhà 3 mm", 3, 1.1, [new(1220, 2440, 427_000)]);
+        yield return Sheet("alu-trong-nha-4", "Alu trong nhà 4 mm", 4, 1.1, [new(1220, 2440, 518_000)]);
 
         static SheetMaterial Sheet(string id, string name, double thickness, double density,
             SheetSize[] sizes) => new()
@@ -349,20 +350,44 @@ public static class SamplePrices
         PriceVnd = price,
     };
 
-    // Assumed from wages of 9 to 15 million a month (research 1, 1) and 111,000 to 122,000 per hour to
-    // run a 2 to 3 kW laser without its operator (research 3, 3). Shops must replace these first.
+    private static readonly string[] FormexOrAluminumSides = ["mica-sang-formex", "mica-sang-nhom"];
+    private static readonly string[] StainlessLetters = ["inox-mat-mica", "inox-hat-chan"];
+    private static readonly string[] SteelLetters = ["ton-khong-den"];
+
+    private static readonly MaterialFamily[] CutByFiber =
+    [
+        MaterialFamily.Steel, MaterialFamily.Stainless, MaterialFamily.StainlessMirror, MaterialFamily.Galvanized,
+        MaterialFamily.Aluminium,
+    ];
+
+    // All assumed. An hour of work costs about 70,000: 12 million a month with insurance and bonus (wages of
+    // 9 to 15 million, research 1, 1). A fiber laser costs 111,000 to 122,000 an hour to run (research 3, 3),
+    // plus about 65,000 of wear on a 650 million machine and its operator. Shops must replace these first.
     private static IReadOnlyList<WorkRate> Work() =>
     [
-        new("gio-may", "Giờ máy cắt, gồm thợ đứng máy", RateUnit.PerHour, 180_000),
-        new("uon-thanh", "Uốn và dán thành", RateUnit.PerMeterOfReturn, 12_000),
+        new("gio-may-kim-loai", "Giờ máy fiber cắt kim loại, gồm thợ", RateUnit.PerHour, 250_000)
+            { Families = CutByFiber },
+        new("gio-may", "Giờ máy CO2, CNC cắt mica, formex, alu, gỗ, gồm thợ", RateUnit.PerHour, 130_000)
+        {
+            Families = [.. Enum.GetValues<MaterialFamily>().Except(CutByFiber)],
+        },
+        new("nhan-file-cat", "Nhận file, lên tấm, nhặt và soạn hàng cắt", RateUnit.PerCuttingJob, 50_000),
+        new("ra-file", "Ra file, chỉnh mẫu theo ý khách", RateUnit.PerSign, 100_000),
+        new("uon-thanh", "Uốn và dán thành formex, nhôm", RateUnit.PerMeterOfReturn, 15_000)
+            { Constructions = FormexOrAluminumSides },
+        new("han-inox", "Bẻ, hàn, mài thành inox", RateUnit.PerMeterOfReturn, 30_000)
+            { Constructions = StainlessLetters },
+        new("han-ton", "Bẻ, hàn, mài thành tôn", RateUnit.PerMeterOfReturn, 20_000) { Constructions = SteelLetters },
+        new("son-ton", "Sơn chữ tôn, gồm sơn", RateUnit.PerMeterOfReturn, 8_000) { Constructions = SteelLetters },
         new("keo", "Keo và vật tư phụ", RateUnit.PerMeterOfReturn, 1_500),
         new("rap-chu", "Ráp và làm sạch chữ", RateUnit.PerLetter, 15_000),
         new("gan-led", "Gắn LED, đi dây", RateUnit.PerLedModule, 700),
-        new("hoan-thien", "Thử sáng, đóng gói", RateUnit.PerSign, 60_000),
+        new("hoan-thien", "Kiểm, thử sáng, đóng gói", RateUnit.PerSign, 60_000),
     ];
 
     // Research 1, 2.2. Letter prices are the middle of each published band, and a band reaches halfway
-    // to the next one. Prices per centimeter are spread wide between shops.
+    // to the next one. Shops' prices per square meter and per centimeter differ up to threefold; where the
+    // band is that wide, the value taken is the one nearest to what the same letters cost by the letter.
     private static IReadOnlyList<SignPrices> RetailSigns() =>
     [
         new()
@@ -387,21 +412,21 @@ public static class SamplePrices
         new()
         {
             ConstructionId = "inox-mat-mica",
-            PerSquareMeterVnd = 4_500_000,
+            PerSquareMeterVnd = 3_800_000,
             PerCentimeterVnd = 18_000,
             PerLetter =
                 [new(150, 225, 185_000), new(225, 375, 320_000), new(375, 550, 580_000), new(550, 850, 1_200_000)],
         },
-        new() { ConstructionId = "inox-hat-chan", PerSquareMeterVnd = 4_000_000, PerCentimeterVnd = 18_000 },
+        new() { ConstructionId = "inox-hat-chan", PerSquareMeterVnd = 3_500_000, PerCentimeterVnd = 18_000 },
         new()
         {
             ConstructionId = "ton-khong-den",
             PerSquareMeterVnd = 1_500_000,
-            PerCentimeterVnd = 15_000,
+            PerCentimeterVnd = 10_000,
             PerLetter =
                 [new(200, 325, 120_000), new(325, 475, 230_000), new(475, 650, 520_000), new(650, 950, 950_000)],
         },
-        new() { ConstructionId = "mica-formex", PerSquareMeterVnd = 950_000, PerCentimeterVnd = 8_500 },
+        new() { ConstructionId = "mica-formex", PerSquareMeterVnd = 950_000, PerCentimeterVnd = 6_000 },
         new() { ConstructionId = "alu-khoet", PerSquareMeterVnd = 1_300_000 },
         // The centimeter price is assumed.
         new() { ConstructionId = "cat-phang", PerSquareMeterVnd = 800_000, PerCentimeterVnd = 5_000 },

@@ -243,6 +243,7 @@ internal sealed class LaserSidePanel : Panel
         ? $", {(quote.ProfitVnd < 0 ? "lỗ" : "lãi")} chừng "
             + $"{VietnameseMoney.Format(System.Math.Abs(quote.ProfitVnd))} "
             + $"({PriceText.Number(System.Math.Abs(quote.Margin) * 100, 0)}%)"
+            + QuoteBuilder.MissingCostNote(quote)
         : ". Chưa tính được lãi, thiếu tốc độ cắt hoặc giá vốn.";
 
     private void ShowButtons()

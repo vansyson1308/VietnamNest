@@ -1,4 +1,5 @@
 using ClosedXML.Excel;
+using VietnamNest.Shop.Signs;
 
 namespace VietnamNest.Shop.Pricing;
 
@@ -13,6 +14,7 @@ public static class PriceBookExcel
 
     private static readonly MaterialFamily[] Families = Enum.GetValues<MaterialFamily>();
     private static readonly RateUnit[] Units = Enum.GetValues<RateUnit>();
+    private static readonly string[] Constructions = [.. SignConstructions.Defaults().Select(kind => kind.Id)];
 
     private static readonly ExcelSheet General = new("Chung", "Mục", "Giá trị");
 
@@ -28,7 +30,8 @@ public static class PriceBookExcel
     private static readonly ExcelSheet Supplies = new("Nguồn", "Mã", "Tên", "Công suất ghi trên vỏ (W)",
         "Tải cho phép (W)", "Giá (đ)");
 
-    private static readonly ExcelSheet Work = new("Công", "Mã", "Tên", "Tính theo", "Chi phí (đ)");
+    private static readonly ExcelSheet Work = new("Công", "Mã", "Tên", "Tính theo", "Chi phí (đ)",
+        "Chỉ cho kiểu chữ (mã)", "Chỉ cho vật liệu");
     private static readonly ExcelSheet RetailSigns = SignSheet("Giá khách");
     private static readonly ExcelSheet TradeSigns = SignSheet("Giá thợ");
 
@@ -48,7 +51,7 @@ public static class PriceBookExcel
             (book, value) => book with { WastePercent = value }),
         GeneralItem.Measure("Cộng thêm vào giá tấm khi bán (%)", 0, 1000, book => book.MaterialMarkupPercent,
             (book, value) => book with { MaterialMarkupPercent = value }),
-        GeneralItem.Measure("Chi phí chung (%)", 0, 1000, book => book.OverheadPercent,
+        GeneralItem.Measure("Chi phí chung trên công và giờ máy (%)", 0, 1000, book => book.OverheadPercent,
             (book, value) => book with { OverheadPercent = value }),
         GeneralItem.Measure("Lãi mong muốn trên giá bán (%)", 0, 95, book => book.TargetMarginPercent,
             (book, value) => book with { TargetMarginPercent = value }),
@@ -105,7 +108,10 @@ public static class PriceBookExcel
         Supplies.Write(workbook, book.PowerSupplies.Select(supply => new object?[]
             { supply.Id, supply.Name, supply.RatedWatts, supply.UsableWatts, supply.PriceVnd }));
         Work.Write(workbook, book.Work.Select(rate => new object?[]
-            { rate.Id, rate.Name, PriceText.Name(rate.Unit), rate.CostVnd }));
+        {
+            rate.Id, rate.Name, PriceText.Name(rate.Unit), rate.CostVnd, string.Join(", ", rate.Constructions),
+            string.Join(", ", rate.Families.Select(PriceText.Name)),
+        }));
         RetailSigns.Write(workbook, book.RetailSigns.SelectMany(ToRows));
         TradeSigns.Write(workbook, book.TradeSigns.SelectMany(ToRows));
         CutRates.Write(workbook, book.CutRates.Select(rate => new object?[]
@@ -292,7 +298,11 @@ public static class PriceBookExcel
     }
 
     private static WorkRate ReadWork(ExcelRow row) => new(row.Text("Mã"), row.Text("Tên"),
-        row.Choice("Tính theo", Units, PriceText.Name), row.Money("Chi phí (đ)"));
+        row.Choice("Tính theo", Units, PriceText.Name), row.Money("Chi phí (đ)"))
+    {
+        Constructions = row.Choices("Chỉ cho kiểu chữ (mã)", Constructions, id => id),
+        Families = row.Choices("Chỉ cho vật liệu", Families, PriceText.Name),
+    };
 
     private static List<CutRate> ReadCutRates(IReadOnlyList<ExcelRow> rows)
     {

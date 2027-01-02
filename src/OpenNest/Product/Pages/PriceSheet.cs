@@ -17,6 +17,9 @@ internal abstract record PriceCell
     public abstract string Text { get; }
     public virtual bool IsEditable => true;
 
+    /// <summary>A sample number nobody has published: the shop has to put it right first.</summary>
+    public bool IsGuess { get; init; }
+
     /// <summary>The book with the typed value in it, or why the text cannot be used.</summary>
     public abstract (PriceBook? Book, string? Problem) Apply(PriceBook book, string typed);
 }

@@ -29,6 +29,9 @@ public sealed record LaserEstimate
     public IReadOnlyList<LaserItemPrice> Items { get; init; } = [];
     public IReadOnlyList<QuoteLine> Lines { get; init; } = [];
 
+    /// <summary>Cutting, piercing and the rush charge, without sheets: what a discount tier applies to.</summary>
+    public long CuttingVnd { get; init; }
+
     /// <summary>Estimated time on the machine; null when a speed is missing.</summary>
     public double? MachineHours { get; init; }
 
@@ -44,12 +47,17 @@ public sealed record LaserEstimate
 /// <summary>Prices cutting by the meter and the pierce, and sheets the way the customer pays for them.</summary>
 public static class LaserPricer
 {
-    public static LaserEstimate Estimate(LaserJob job, IReadOnlyList<CutPlan> plans, PriceBook prices) =>
-        new LaserPricing(job, plans, prices).Run();
+    /// <param name="kept">The leftovers of these plans that go back on the shelf.</param>
+    public static LaserEstimate Estimate(LaserJob job, IReadOnlyList<CutPlan> plans, PriceBook prices,
+        IReadOnlyList<OffcutProposal>? kept = null) => new LaserPricing(job, plans, prices, kept ?? []).Run();
 }
 
-internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, PriceBook prices)
+internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, PriceBook prices,
+    IReadOnlyList<OffcutProposal> kept)
 {
+    /// <summary>Sheets may cost this much more than the customer pays for them before it is worth a word.</summary>
+    private const double WorthSaying = 1.1;
+
     private readonly List<LaserItemPrice> items = [];
     private readonly List<QuoteLine> cutting = [];
     private readonly List<QuoteLine> sheets = [];
@@ -69,10 +77,14 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
                 Report(NoticeLevel.Problem, $"Bảng giá chưa có vật liệu {group.Key}. Thêm vật liệu này rồi tính lại.");
         }
         ReportEngraving();
+        ReportLeftovers();
+        AddJobCost();
+        QuoteLine[] work = [.. cutting, .. Rush()];
         return new LaserEstimate
         {
             Items = items,
-            Lines = [.. cutting, .. Rush(), .. sheets],
+            Lines = [.. work, .. sheets],
+            CuttingVnd = work.Sum(line => line.AmountVnd),
             MachineHours = knowsTime ? hours : null,
             Notices = notices,
             CostIsComplete = knowsCost,
@@ -143,12 +155,12 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
 
     private long CuttingCost(SheetMaterial material, CutRate rate, double meters, int pierces)
     {
-        var cost = meters * WorkCost(RateUnit.PerMeterOfCut);
+        var cost = meters * WorkCost(RateUnit.PerMeterOfCut, material.Family);
         if (CutRateTable.Seconds(rate, meters, pierces) is { } seconds)
         {
             var time = seconds / 3600 * prices.MachineTimeFactor;
             hours += time;
-            cost += time * WorkCost(RateUnit.PerHour);
+            cost += time * WorkCost(RateUnit.PerHour, material.Family);
         }
         else
         {
@@ -159,8 +171,16 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
         return WithOverhead(cost);
     }
 
-    private double WorkCost(RateUnit unit) =>
-        prices.Work.Where(rate => rate.Unit == unit).Sum(rate => (double)rate.CostVnd);
+    private double WorkCost(RateUnit unit, MaterialFamily family) =>
+        prices.Work.Where(rate => rate.Unit == unit && rate.IsFor(family)).Sum(rate => (double)rate.CostVnd);
+
+    /// <summary>Taking in the files and sorting the parts costs the same for one piece as for a hundred.</summary>
+    private void AddJobCost()
+    {
+        var cost = prices.Work.Where(rate => rate.Unit == RateUnit.PerCuttingJob).Sum(rate => rate.CostVnd);
+        if (cutting.Count > 0 && cost > 0)
+            cutting[0] = cutting[0] with { CostVnd = cutting[0].CostVnd + WithOverhead(cost) };
+    }
 
     private void AddSheets(SheetMaterial material, double areaMm2)
     {
@@ -177,7 +197,10 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
         if (job.SheetCharge == SheetCharge.WholeSheets && plan is { Sheets.Count: > 0 })
         {
             foreach (var opened in SheetPricing.Opened(material, plan))
-                AddSheetLine(opened.Name, "tấm", opened.Count, opened.PriceVnd);
+            {
+                AddSheetLine(opened.Name, "tấm", opened.Count, opened.PriceVnd,
+                    (double)opened.Count * opened.PriceVnd);
+            }
             return;
         }
         if (job.SheetCharge == SheetCharge.WholeSheets)
@@ -192,23 +215,33 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
         var name = prices.WastePercent > 0
             ? $"{material.Name}, phần dùng cộng {PriceText.Number(prices.WastePercent)}% hao hụt"
             : $"{material.Name}, phần dùng";
-        if (material.PricePerKgVnd > 0 && material.Density > 0)
-            AddSheetLine(name, "kg", material.WeightKg(withWaste), material.PricePerKgVnd);
-        else
+        var (unit, quantity, unitCost) = material.PricePerKgVnd > 0 && material.Density > 0
+            ? ("kg", material.WeightKg(withWaste), (double)material.PricePerKgVnd)
+            : ("m²", SheetPricing.ToSquareMeters(withWaste), SheetPricing.PerSquareMeter(material, plan));
+        var opened = plan is { Sheets.Count: > 0 } ? OpenedCost(material, plan) : (long?)null;
+        AddSheetLine(name, unit, quantity, unitCost, opened ?? quantity * unitCost);
+        if (opened is { } cost && cost > WorthSaying * sheets[^1].AmountVnd)
         {
-            AddSheetLine(name, "m²", SheetPricing.ToSquareMeters(withWaste),
-                SheetPricing.PerSquareMeter(material, plan));
+            Report(NoticeLevel.Warning, $"{material.Name}: tấm phải mở, trừ phần cất lại kho, tốn "
+                + $"{VietnameseMoney.Format(cost)}, khách chỉ trả {VietnameseMoney.Format(sheets[^1].AmountVnd)}. "
+                + "Tính nguyên tấm hoặc tăng hao hụt.");
         }
     }
 
-    private void AddSheetLine(string name, string unit, double quantity, double unitCost) => sheets.Add(new QuoteLine
-    {
-        Description = name,
-        Unit = unit,
-        Quantity = ToCents(quantity),
-        UnitPriceVnd = SheetPricing.Round(unitCost * (1 + prices.MaterialMarkupPercent / 100)),
-        CostVnd = WithOverhead(quantity * unitCost),
-    });
+    /// <summary>What the sheets really cost: those opened, less the leftovers worth keeping.</summary>
+    private long OpenedCost(SheetMaterial material, CutPlan plan) => Math.Max(0,
+        SheetPricing.Opened(material, plan).Sum(opened => opened.Count * opened.PriceVnd)
+        - kept.Where(piece => piece.MaterialId == material.Id).Sum(piece => piece.ValueVnd));
+
+    private void AddSheetLine(string name, string unit, double quantity, double unitCost, double cost) =>
+        sheets.Add(new QuoteLine
+        {
+            Description = name,
+            Unit = unit,
+            Quantity = ToCents(quantity),
+            UnitPriceVnd = SheetPricing.Round(unitCost * (1 + prices.MaterialMarkupPercent / 100)),
+            CostVnd = SheetPricing.Round(cost),
+        });
 
     private IEnumerable<QuoteLine> Rush()
     {
@@ -242,6 +275,17 @@ internal sealed class LaserPricing(LaserJob job, IReadOnlyList<CutPlan> plans, P
         {
             Report(NoticeLevel.Warning,
                 $"Có {PriceText.Number(meters)} m đường khắc chưa tính tiền. Thêm một dòng giá khắc nếu cần.");
+        }
+    }
+
+    /// <summary>The customer has paid for the whole sheet, so what is left of it is worth a word, not a profit.</summary>
+    private void ReportLeftovers()
+    {
+        var worth = kept.Sum(piece => piece.ValueVnd);
+        if (job.SheetCharge == SheetCharge.WholeSheets && worth > 0)
+        {
+            Report(NoticeLevel.Info, $"Khách đã trả nguyên tấm, nên tấm thừa cất kho, trị giá "
+                + $"{VietnameseMoney.Format(worth)}, là phần xưởng được thêm, chưa cộng vào lãi.");
         }
     }
 

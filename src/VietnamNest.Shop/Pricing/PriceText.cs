@@ -33,6 +33,7 @@ public static class PriceText
         RateUnit.PerSquareMeter => "m²",
         RateUnit.PerLedModule => "module LED",
         RateUnit.PerSign => "bộ",
+        RateUnit.PerCuttingJob => "đơn cắt",
         _ => "giờ máy",
     };
 }

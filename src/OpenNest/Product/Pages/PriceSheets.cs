@@ -31,7 +31,10 @@ internal static class PriceSheets
         (PriceTab.General, "Chung"),
     ];
 
-    public static PriceSheet Of(PriceTab tab, PriceBook book, CustomerKind customer = CustomerKind.Retail) => tab switch
+    public static PriceSheet Of(PriceTab tab, PriceBook book, CustomerKind customer = CustomerKind.Retail) =>
+        book.IsSample ? SampleMarks.On(tab, Make(tab, book, customer), customer) : Make(tab, book, customer);
+
+    internal static PriceSheet Make(PriceTab tab, PriceBook book, CustomerKind customer) => tab switch
     {
         PriceTab.Sheets => Sheets(book),
         PriceTab.Returns => Returns(book),
@@ -248,7 +251,7 @@ internal static class PriceSheets
             }),
         ])).ToList())
     {
-        Hint = "Tiền công xưởng trả cho mỗi việc, để tính giá vốn. Khách không nhìn thấy các số này.",
+        Hint = "Mỗi việc tốn bao nhiêu, để tính giá vốn. Chi phí chung cộng thêm trên các số này. Khách không thấy.",
     };
 
     private static PriceSheet Signs(PriceBook book, CustomerKind customer)
@@ -378,7 +381,7 @@ internal static class PriceSheets
                 (current, value) => current with { WastePercent = value }),
             Percent("Cộng vào giá tấm khi bán kèm cắt", book.MaterialMarkupPercent, "% giá tấm", 0, 500,
                 (current, value) => current with { MaterialMarkupPercent = value }),
-            Percent("Chi phí chung: thuê xưởng, điện, hao máy", book.OverheadPercent, "% giá vốn trực tiếp", 0, 500,
+            Percent("Chi phí chung: thuê xưởng, điện, hao máy", book.OverheadPercent, "% tiền công và giờ máy", 0, 500,
                 (current, value) => current with { OverheadPercent = value }),
             Percent("Lãi mong muốn", book.TargetMarginPercent, "% giá bán", 0, 95,
                 (current, value) => current with { TargetMarginPercent = value }),
@@ -415,7 +418,7 @@ internal static class PriceSheets
     /// <summary>Two values in one row: the amount under "Giá trị", the percentage in the last column.</summary>
     private static PriceLine DiscountLine(DiscountTier tier, int at) => new($"giam/{at}",
     [
-        new FixedCell($"Giảm {NumberText.Format(tier.Percent, 2)}% cho đơn cắt laser từ"),
+        new FixedCell($"Giảm {NumberText.Format(tier.Percent, 2)}% tiền cắt khi tiền cắt từ"),
         new MoneyCell(tier.FromVnd, (book, value) => ChangeDiscount(book, at, old => old with { FromVnd = value })),
         new NumberCell(tier.Percent, 0, 90,
             (book, value) => ChangeDiscount(book, at, old => old with { Percent = value!.Value })),

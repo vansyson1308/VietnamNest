@@ -50,7 +50,8 @@ public static class PriceCards
             return "";
         return quote.ProfitVnd < 0
             ? $"Cả đơn lỗ {VietnameseMoney.Format(-quote.ProfitVnd)}"
-            : $"Cả đơn lãi {VietnameseMoney.Format(quote.ProfitVnd)} ({PriceText.Number(quote.Margin * 100, 0)}%)";
+            : $"Cả đơn lãi {VietnameseMoney.Format(quote.ProfitVnd)} ({PriceText.Number(quote.Margin * 100, 0)}%)"
+                + QuoteBuilder.MissingCostNote(quote);
     }
 
     public static IReadOnlyList<TotalLine> TotalsOf(Quote quote)
@@ -60,8 +61,7 @@ public static class PriceCards
             lines.Add(new TotalLine("Cộng", VietnameseMoney.Format(quote.SubtotalVnd)));
         if (quote.DiscountVnd > 0)
         {
-            lines.Add(new TotalLine($"Giảm giá {PriceText.Number(quote.DiscountPercent)}%",
-                VietnameseMoney.Format(-quote.DiscountVnd)));
+            lines.Add(new TotalLine(QuoteBuilder.DiscountName(quote), VietnameseMoney.Format(-quote.DiscountVnd)));
         }
         if (quote.VatVnd > 0 && quote.VatPercent is { } percent)
             lines.Add(new TotalLine($"VAT {percent}%", VietnameseMoney.Format(quote.VatVnd)));

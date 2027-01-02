@@ -12,22 +12,28 @@ public static class QuoteBuilder
     /// <summary>The unit on every sign's line, and on no other.</summary>
     public const string SignUnit = "bộ";
 
+    private const string ExtraUnit = "trọn gói";
     private const string MinimumTopUp = "Bù cho đủ giá tối thiểu";
 
     public static Quote ForSigns(IReadOnlyList<SignOffer> signs, IReadOnlyList<QuoteLine> extras,
         PriceBook prices) =>
         Finish([.. signs.Select(LineOf), .. extras], 0, prices);
 
-    /// <summary>Applies the discount tier the amount reaches, as long as it stays above the minimum job.</summary>
+    /// <summary>
+    /// Applies the discount tier the cutting reaches. Sheets are sold at little over their cost, so they and the
+    /// lines typed by hand are left out of it.
+    /// </summary>
     public static Quote ForLaser(LaserEstimate estimate, IReadOnlyList<QuoteLine> extras, PriceBook prices)
     {
         QuoteLine[] lines = [.. estimate.Lines, .. extras];
-        return Finish(lines, DiscountFor(lines.Sum(line => line.AmountVnd), prices), prices);
+        var percent = DiscountFor(estimate.CuttingVnd, lines.Sum(line => line.AmountVnd), prices);
+        var quote = Finish(lines, percent, prices);
+        return percent > 0 ? quote with { DiscountedVnd = estimate.CuttingVnd } : quote;
     }
 
     /// <summary>A line the shop types in: installing, a steel frame, a timer.</summary>
     public static QuoteLine Extra(string description, long amountVnd, long costVnd = 0,
-        string unit = "trọn gói") => new()
+        string unit = ExtraUnit) => new()
     {
         Description = description,
         Unit = unit,
@@ -35,15 +41,32 @@ public static class QuoteBuilder
         CostVnd = costVnd,
     };
 
+    /// <summary>How many typed lines nobody gave a cost: the profit shown is too high by that.</summary>
+    public static int LinesWithoutCost(Quote quote) => quote.Lines.Count(line =>
+        line is { Unit: ExtraUnit, CostVnd: 0, AmountVnd: > 0 });
+
+    /// <summary>", chưa trừ vốn 2 khoản thêm", or empty when every typed line has its cost.</summary>
+    public static string MissingCostNote(Quote quote) => LinesWithoutCost(quote) is > 0 and var count
+        ? $", chưa trừ vốn {count} khoản thêm"
+        : "";
+
     /// <summary>True for the line that lifts a small order to the minimum: an amount, not goods.</summary>
     public static bool IsMinimumTopUp(QuoteLine line) =>
         line.Description.StartsWith(MinimumTopUp, StringComparison.Ordinal);
 
-    public static double DiscountFor(long subtotalVnd, PriceBook prices)
+    /// <summary>The tier the cutting reaches, or none when it would take the job below the minimum.</summary>
+    public static double DiscountFor(long cuttingVnd, long subtotalVnd, PriceBook prices)
     {
-        var percent = prices.Discounts.Where(tier => subtotalVnd >= tier.FromVnd)
+        var percent = prices.Discounts.Where(tier => cuttingVnd >= tier.FromVnd)
             .OrderBy(tier => tier.FromVnd).LastOrDefault()?.Percent ?? 0;
-        return subtotalVnd * (1 - percent / 100) >= prices.MinimumJobVnd ? percent : 0;
+        return subtotalVnd - cuttingVnd * percent / 100 >= prices.MinimumJobVnd ? percent : 0;
+    }
+
+    /// <summary>"Chiết khấu 10% tiền cắt": what the discount is taken from, so it can be checked.</summary>
+    public static string DiscountName(Quote quote)
+    {
+        var percent = $"{PriceText.Number(quote.DiscountPercent)}%";
+        return quote.DiscountedVnd is null ? $"Chiết khấu {percent}" : $"Chiết khấu {percent} tiền cắt";
     }
 
     private static Quote Finish(QuoteLine[] lines, double discountPercent, PriceBook prices)
