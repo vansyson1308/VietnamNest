@@ -126,7 +126,7 @@ internal sealed class LaserSidePanel : Panel
     {
         var reductions = Ui.Columns(Theme.Space, [2, 3], Ui.Field("Chiết khấu", discount), rush);
         // On the line of the field beside it, not of that field and its label together.
-        rush.Margin = new Padding(0, 22, 0, 0);
+        rush.Margin = new Padding(0, 28, 0, 0);
         return Ui.Stack(Theme.Gap, Ui.Field("Khách", customer),
             Ui.Columns(Theme.Gap, [3, 2], Ui.Field("Điện thoại", phone), Ui.Field("Hẹn giao", due)),
             Ui.Field("Tiền vật tư", charge), reductions, extras, addExtra);
@@ -137,9 +137,11 @@ internal sealed class LaserSidePanel : Panel
     private Card TotalCard()
     {
         var links = Ui.Row(0, copy, save, undoCut);
-        var sum = Ui.Columns(0, [1], Ui.Text("Tổng", Theme.BodyBold, Theme.Muted), total);
+        total.AutoSize = false;
+        total.Height = total.PreferredHeight;
+        total.TextAlign = ContentAlignment.MiddleRight;
+        var sum = Ui.Columns(Theme.Gap, [0, 1], Ui.Text("Tổng", Theme.BodyBold, Theme.Muted), total);
         var content = Ui.Stack(6, sum, totalNote, hint, main, links);
-        total.Anchor = AnchorStyles.Right;
         main.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         var card = Boxed(content);
         card.Dock = DockStyle.Bottom;
@@ -228,17 +230,16 @@ internal sealed class LaserSidePanel : Panel
     private void ShowTotal()
     {
         var quote = desk.View.Quote;
-        // One word, so the amount never breaks before its "đ".
-        total.Text = VietnameseMoney.Format(quote.TotalVnd).Replace(' ', '\u00A0');
+        total.Text = VietnameseMoney.Format(quote.TotalVnd);
         var showsProfit = !Privacy.HidesCosts && quote.CostVnd > 0;
-        totalNote.Text = (quote.VatPercent is > 0 and var percent ? $"Đã gồm VAT {percent}%" : "Chưa tách VAT")
+        totalNote.Text = (quote.VatPercent is > 0 and var percent ? $"Gồm VAT {percent}%" : "Chưa tách VAT")
             + (showsProfit ? ProfitOf(quote) : "");
         totalNote.ForeColor = showsProfit && quote.ProfitVnd < 0 ? Theme.Problem : Theme.Muted;
         todaysPrices.Visible = desk.View is { ShowsSavedPrices: true, IsLocked: false };
     }
 
     private string ProfitOf(Quote quote) => desk.View.Estimate.CostIsComplete || desk.View.ShowsSavedPrices
-        ? $", {(quote.ProfitVnd < 0 ? "lỗ" : "lãi")} dự tính "
+        ? $", {(quote.ProfitVnd < 0 ? "lỗ" : "lãi")} chừng "
             + $"{VietnameseMoney.Format(System.Math.Abs(quote.ProfitVnd))} "
             + $"({PriceText.Number(System.Math.Abs(quote.Margin) * 100, 0)}%)"
         : ". Chưa tính được lãi, thiếu tốc độ cắt hoặc giá vốn.";
