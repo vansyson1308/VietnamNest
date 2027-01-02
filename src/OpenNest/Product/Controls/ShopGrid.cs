@@ -18,7 +18,7 @@ internal class ShopGrid : DataGridView
     private const double LeastOfName = 0.68;
 
     // The padding of the style, the margins the header cell adds on both sides, and its dividing line.
-    private const int HeaderPadding = 20;
+    private const int HeaderPadding = 17;
     private const int CellPadding = 14;
     private const int ChipPadding = 30;
     private const int RowsMeasured = 60;
