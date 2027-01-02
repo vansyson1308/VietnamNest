@@ -9,7 +9,7 @@ namespace OpenNest.Forms
         private readonly NumericUpDown numTabs;
         private readonly NumericUpDown numTabWidth;
 
-        public TabbedCutoutDialog()
+        public TabbedCutoutDialog(Units units = Units.Inches)
         {
             Text = "Tabbed Cutout";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -22,7 +22,9 @@ namespace OpenNest.Forms
             var font = new Font("Segoe UI", 9f);
 
             numTabs = AddRow("Tabs:", 12, TabbedCutout.MinTabCount, 50, 0, 1, TabbedCutout.DefaultTabCount);
-            numTabWidth = AddRow("Tab width:", 44, 0.001m, 10, 4, 0.0625m, (decimal)TabbedCutout.DefaultTabWidth);
+            numTabWidth = units == Units.Millimeters
+                ? AddRow("Tab width:", 44, 0.01m, 250, 2, 0.5m, 1.5m)
+                : AddRow("Tab width:", 44, 0.001m, 10, 4, 0.0625m, (decimal)TabbedCutout.DefaultTabWidth);
 
             Controls.Add(new Label
             {

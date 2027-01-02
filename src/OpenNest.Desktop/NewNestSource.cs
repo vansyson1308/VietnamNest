@@ -96,6 +96,9 @@ public sealed class NewNestSource
         return CreateDefaultNest(defaults, machines.LoadMachines(), release, machines.LoadSupportGridSettings);
     }
 
+    // Nest.DefaultMinimumRemnantDimension, which is in inches, as shops round it.
+    private const double MinimumRemnantMillimeters = 300;
+
     /// <summary>
     /// The unnamed, unnumbered nest File &gt; New makes from <paramref name="defaults"/> and
     /// <paramref name="machines"/>: the defaults (converted to the release group's units), the
@@ -114,6 +117,8 @@ public sealed class NewNestSource
         ArgumentNullException.ThrowIfNull(machines);
         var nest = new Nest();
         (release != null ? defaults.ConvertedTo(release.Units) : defaults).ApplyTo(nest);
+        if (nest.Units == Units.Millimeters)
+            nest.MinimumRemnantDimension = MinimumRemnantMillimeters;
         // After the defaults so the rail and grid are converted to the new nest's units.
         var machine = MachineSettingsSource.DefaultMachine(defaults, machines);
         MachineSettingsSource.LoadClampSettings(machine).ApplyToNewNest(nest);

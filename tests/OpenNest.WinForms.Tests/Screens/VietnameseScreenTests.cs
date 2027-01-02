@@ -73,6 +73,28 @@ public class VietnameseScreenTests
         return names;
     }
 
+    [Fact]
+    public void PartLabels_TakesThePrinterOffsetInMillimeters() => InVietnamese(() =>
+    {
+        using var form = new PartLabelsForm(Job(), new PartLabelSettings { OffsetX = -0.1, OffsetY = 0.5 });
+
+        Assert.Equal(-2.54m, form.OffsetXBox.Value);
+        Assert.Equal(12.7m, form.OffsetYBox.Value);
+        form.OffsetXBox.Value = 1.5m;
+        Assert.Equal(1.5 / 25.4, form.Settings.OffsetX, 9);
+        Assert.Equal(0.5, form.Settings.OffsetY, 9);
+    });
+
+    [Fact]
+    public void TabDialogs_StartWithATabThatHoldsInTheDrawingsUnits() => StaTestThread.Run(() =>
+    {
+        using var breakoff = new BreakoffDialog(Units.Millimeters);
+        using var cutout = new TabbedCutoutDialog(Units.Millimeters);
+        using var inches = new BreakoffDialog();
+
+        Assert.Equal((1.5, 1.5, 0.0625), (breakoff.TabWidth, cutout.TabWidth, inches.TabWidth));
+    }, TimeSpan.FromMinutes(1), "The dialogs did not open.");
+
     [Theory]
     [MemberData(nameof(Names))]
     public void Window_Shows_Whole_Vietnamese_Texts(string name) => InVietnamese(() =>

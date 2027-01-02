@@ -53,10 +53,10 @@ namespace OpenNest.Forms
         public static string Describe(string engineName, NestJobProgress value) => value.Stage switch
         {
             NestJobStage.PlateCommitted =>
-                $"{engineName}: committed plate {value.CommittedPlates} ({value.CommittedParts} parts placed)",
+                $"{Tr.Value(engineName)}: committed plate {value.CommittedPlates} ({value.CommittedParts} parts placed)",
             NestJobStage.PlanImproved =>
-                $"{engineName}: found a better plan ({value.Plan?.Plates.Count ?? 0} sheets)",
-            _ => $"{engineName}: evaluating plate {WorkingPlate(value)} on stock {value.StockId}",
+                $"{Tr.Value(engineName)}: found a better plan ({value.Plan?.Plates.Count ?? 0} sheets)",
+            _ => $"{Tr.Value(engineName)}: evaluating plate {WorkingPlate(value)} on stock {value.StockId}",
         };
 
         /// <summary>One-based plate under evaluation; nesters that do not know it report -1.</summary>

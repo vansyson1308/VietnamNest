@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using OpenNest.Localization;
 
@@ -127,9 +128,14 @@ namespace OpenNest.Translated
             {
                 // A window that names its items itself has done so by now.
                 if (e.ListItem is string or Enum && Equals(e.Value?.ToString(), e.ListItem.ToString()))
-                    e.Value = Tr.Value(e.ListItem);
+                    e.Value = CutProfileName(Tr.Value(e.ListItem));
             };
         }
+
+        // Cut profiles are stored by names such as "O2, 7.5 lens, 2.0 nozzle".
+        private static string CutProfileName(string name) =>
+            Regex.Replace(name, @"(?<=^|, )([^,]+?) (lens|nozzle)(?=,| \(|$)",
+                match => (match.Groups[2].Value == "lens" ? "thấu kính " : "béc ") + match.Groups[1].Value);
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern IntPtr SetWindowsHookEx(int kind, HookProcedure procedure, IntPtr module, uint thread);

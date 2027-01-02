@@ -21,7 +21,7 @@ namespace OpenNest.Tests.CuttingPlanning;
 public class TutorialNestPlanningTests
 {
     // The tutorial's cutting settings: line leads, and new settings' support tabs.
-    private const string Settings = """
+    internal const string Settings = """
         {"kerf":0.01,
          "externalLeadIn":{"type":"Line","length":0.15,"approachAngle":60},
          "externalLeadOut":{"type":"Line","length":0.1,"approachAngle":60},

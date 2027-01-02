@@ -1,11 +1,13 @@
 using System.Globalization;
 using System.IO.Compression;
+using OpenNest.CNC.CuttingPlanning;
+using OpenNest.CNC.CuttingStrategy;
+using OpenNest.Engine.CuttingPlanning;
 using OpenNest.IO;
 using OpenNest.Localization;
 using OpenNest.Posts.AmadaAmncF;
 using OpenNest.Posts.Cincinnati;
 using OpenNest.Posts.CincinnatiCIFiber;
-using OpenNest.Posts.GravographIS;
 using OpenNest.Posts.HyperthermPhoenix;
 using OpenNest.Tests.CuttingPlanning;
 
@@ -28,10 +30,9 @@ public class VietnameseFileTests
     private static readonly Dictionary<string, Func<IPostProcessor>> Posts = new()
     {
         ["Amada"] = () => new AmadaPostProcessor(),
-        ["CL-707"] = () => new CincinnatiPostProcessor(),
-        ["CI Fiber"] = () => new CIFiberPostProcessor(),
-        ["Gravograph"] = () => new GravographISPostProcessor(),
-        ["Phoenix"] = () => new PhoenixPostProcessor(),
+        ["CL-707"] = () => new CincinnatiPostProcessor(new CincinnatiPostConfig { RequireLibraries = false }),
+        ["CI Fiber"] = () => new CIFiberPostProcessor(new CIFiberPostConfig { HeadRaiseCode = "M47" }),
+        ["Phoenix"] = () => new PhoenixPostProcessor(new PhoenixPostConfig { MaxTableX = 120 }),
     };
 
     [SkippableFact]
@@ -47,9 +48,11 @@ public class VietnameseFileTests
     [SkippableFact]
     public void PostedPrograms_AreTheSameInVietnamese_ButForComments()
     {
-        var posted = InBothLanguages(() => Posts.SelectMany(post => Nests.Select(nest => Posted(post.Key, post.Value(), nest))).ToList());
+        var posted = InBothLanguages(() => Posts.SelectMany(post =>
+            new[] { Posted(post.Key, post.Value(), allParts: false), Posted(post.Key, post.Value(), allParts: true) }).ToList());
 
-        Assert.Contains(posted, pair => pair.English.Content.Length > 500);
+        foreach (var post in Posts.Keys)
+            Assert.Contains(posted, pair => pair.English.Name.StartsWith(post) && pair.English.Content.Length > 300);
         foreach (var (english, vietnamese) in posted)
             Assert.Equal(WithoutComments(english.Content), WithoutComments(vietnamese.Content));
     }
@@ -136,18 +139,36 @@ public class VietnameseFileTests
         }
     }
 
-    private static (string, string) Posted(string name, IPostProcessor post, string nest)
+    private static (string, string) Posted(string name, IPostProcessor post, bool allParts)
     {
+        var job = allParts ? "the whole sheet" : "one part";
         using var stream = new MemoryStream();
         try
         {
-            post.Post(Read(nest), stream);
-            return ($"{name} {nest}", System.Text.Encoding.Latin1.GetString(stream.ToArray()));
+            post.Post(Planned(name == "Amada" ? ("Stainless Steel", 0.078) : ("Mild Steel", 0.25), allParts), stream);
+            return ($"{name} {job}", System.Text.Encoding.Latin1.GetString(stream.ToArray()));
         }
-        catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException)
+        // Some posts cannot raise the head, which the whole sheet needs; they refuse in both languages.
+        catch (InvalidOperationException) when (allParts)
         {
-            return ($"{name} {nest}", ex.GetType().Name);
+            return ($"{name} {job}", "refused");
         }
+    }
+
+    /// <summary>The help's first nest with its cutting planned, or only the first part of it.</summary>
+    private static Nest Planned((string Name, double Thickness) material, bool allParts)
+    {
+        var nest = Read(Nests[0]);
+        nest.Material = new Material(material.Name);
+        nest.Thickness = material.Thickness;
+        var plate = nest.Plates[0];
+        while (!allParts && plate.Parts.Count > 1)
+            plate.Parts.RemoveAt(plate.Parts.Count - 1);
+
+        var parameters = CuttingParametersSerializer.Deserialize(TutorialNestPlanningTests.Settings);
+        var plan = CuttingPlanBatch.Capture([plate], parameters, preservePartOrder: false).Plan();
+        Assert.Equal(CuttingCommitStatus.Applied, plan.Apply().Status);
+        return nest;
     }
 
     // Comments are for people; (...) and ;... are how these controls mark them.

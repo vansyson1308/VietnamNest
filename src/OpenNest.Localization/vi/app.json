@@ -2296,7 +2296,7 @@
   "No split lines defined.": "Chưa có đường chia nào.",
   "Part: {0:F2} x {1:F2} | {2} split lines | {3} pieces": "Chi tiết: {0:F2} x {1:F2} | {2} đường chia | {3} mảnh",
   "Storage Mode": "Chế độ lưu",
-  "Database mode shares saved nests with every shop PC through a central server.": "Chế độ máy chủ cho mọi máy tính trong xưởng dùng chung bản xếp đã lưu, qua một máy chủ.",
+  "Database mode shares saved nests with every shop PC through a central server.": "Lưu trên máy chủ thì mọi máy tính trong xưởng dùng chung bản xếp.",
   "File — save/open local .nest files (default)": "File — lưu/mở file .nest trên máy tính này (mặc định)",
   "Database — save/open through a shared nest server": "Máy chủ — lưu/mở qua máy chủ bản xếp dùng chung",
   "Enter a valid server URL, e.g. http://nestserver.lan:8090": "Nhập địa chỉ máy chủ hợp lệ, ví dụ http://nestserver.lan:8090",
