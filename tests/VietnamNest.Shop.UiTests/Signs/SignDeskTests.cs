@@ -207,6 +207,23 @@ public sealed class SignDeskTests : IDisposable
         Assert.Contains("LED", text);
     }
 
+    [Fact]
+    public async Task Save_Holds_The_Offcut_So_The_Next_Order_Leaves_It()
+    {
+        var piece = shop.Session.Offcuts.Add(ShopSamples.Acrylic, Shapes.Region.Rectangle(0, 0, 1200, 800));
+        await Type("AN");
+        await LayOut();
+        Assert.Contains(desk.Layout!.Plans.SelectMany(plan => plan.Sheets), sheet => sheet.Stock.OffcutId == piece.Id);
+        var order = desk.Save();
+        Assert.Equal(order.Number, shop.Session.Offcuts.Load().Value.Items.Single().ReservedBy);
+
+        desk.Start(SignStart.Empty(new SignPreferences(), shop.BoldFont, shop.Session.Prices));
+        await Type("AN");
+        await LayOut();
+        Assert.DoesNotContain(desk.Layout!.Plans.SelectMany(plan => plan.Sheets),
+            sheet => sheet.Stock.OffcutId == piece.Id);
+    }
+
     private async Task Type(string text)
     {
         desk.Edit(input => input.WithLine(0, line => line with { Text = text }));

@@ -239,6 +239,7 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
             order = session.Orders.Save(FillIn(order, input));
         saved = new SavedJob(order, input);
         isPrinted = false;
+        session.Offcuts.Hold(order);
         Changed?.Invoke();
         return order;
     }
