@@ -9,10 +9,10 @@ namespace OpenNest.Product.Pages.Signs.Model;
 /// <param name="OrderNumber">The order it changes, or null for a new one.</param>
 public sealed record UnsavedSigns(SignInput Input, string? OrderNumber, DateTime SavedAt);
 
-/// <summary>Keeps a copy of unsaved work, so a power cut costs at most half a minute.</summary>
+/// <summary>Keeps a copy of unsaved work, so a power cut costs a few seconds.</summary>
 public sealed class SignAutosave(ShopFolder folder)
 {
-    public static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);
+    public static readonly TimeSpan Interval = TimeSpan.FromSeconds(5);
 
     private readonly string path = Path.Combine(folder.Root, "nhap-lam-bien.json");
     private SignInput? kept;
@@ -31,6 +31,9 @@ public sealed class SignAutosave(ShopFolder folder)
         kept = input;
         return true;
     }
+
+    /// <summary>Puts back work from an earlier day that nobody has answered for yet.</summary>
+    public void PutBack(UnsavedSigns left) => SmallFile.Write(path, left);
 
     public void Forget()
     {

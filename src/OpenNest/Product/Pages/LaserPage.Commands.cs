@@ -158,10 +158,17 @@ internal sealed partial class LaserPage
     /// <summary>Files copied in Explorer or Zalo are added; anything else is read as names and quantities.</summary>
     private void PasteFromClipboard()
     {
-        if (Clipboard.ContainsFileDropList())
-            AddFiles([.. Clipboard.GetFileDropList().Cast<string>()]);
-        else
-            PasteQuantities(Clipboard.ContainsText() ? Clipboard.GetText() : "");
+        try
+        {
+            if (Clipboard.ContainsFileDropList())
+                AddFiles([.. Clipboard.GetFileDropList().Cast<string>()]);
+            else
+                PasteQuantities(Clipboard.ContainsText() ? Clipboard.GetText() : "");
+        }
+        catch (ExternalException)
+        {
+            Ui.Tell(this, "Chưa dán được vì chương trình khác đang giữ bộ nhớ tạm. Thử lại sau vài giây.");
+        }
     }
 
     internal void PasteQuantities(string text)
@@ -219,8 +226,15 @@ internal sealed partial class LaserPage
 
     internal void FinishCut()
     {
-        if (Ui.Try(this, () => desk.Saved(Session.MarkCut(desk.ToOrder(), desk.Layout!, desk.KeptOffcuts))))
-            Host.Toast($"Đơn {desk.Order!.Number} đã cắt xong.", "Hoàn tác", UndoCut);
+        if (!Ui.Try(this, () => desk.Saved(Session.MarkCut(desk.ToOrder(), desk.Layout!, desk.KeptOffcuts))))
+            return;
+        var number = desk.Order!.Number;
+        Host.Toast($"Đơn {number} đã cắt xong.", "Hoàn tác", () =>
+        {
+            // Another order may be on screen by then.
+            if (desk.Order?.Number == number)
+                UndoCut();
+        });
     }
 
     private void UndoCut()

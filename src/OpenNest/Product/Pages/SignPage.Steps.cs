@@ -113,7 +113,9 @@ internal sealed partial class SignPage
         RememberChoices();
         var order = desk.Save();
         autosave.Forget();
-        draftBar.Visible = false;
+        // Work left from before is another sign, and saving this one settles nothing about it.
+        if (draftBar.Offered is { } left)
+            autosave.PutBack(left);
         _ = customer.RefreshAsync();
         return order;
     }
@@ -237,6 +239,11 @@ internal sealed partial class SignPage
 
     private void Resume(UnsavedSigns left)
     {
+        if (!OfferToSave())
+        {
+            draftBar.Offer(left);
+            return;
+        }
         Order? order = null;
         if (left.OrderNumber is { } number)
             Ui.Try(this, () => order = Session.Orders.Load(number));
@@ -247,10 +254,8 @@ internal sealed partial class SignPage
 
     private void KeepDraft()
     {
-        if (!desk.HasUnsavedWork)
-            return;
-        if (autosave.Keep(desk.Input, desk.Order?.Number, DateTime.Now))
-            draftBar.Visible = false;
+        if (desk.HasUnsavedWork)
+            autosave.Keep(desk.Input, desk.Order?.Number, DateTime.Now);
     }
 
     private void RememberChoices()

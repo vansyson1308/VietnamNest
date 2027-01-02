@@ -102,7 +102,15 @@ internal static class Ui
         return new Padding(left, 0, gap * (count - 1) / count - left, 0);
     }
 
-    public static void Tip(Control control, string text) => Tips.SetToolTip(control, text);
+    public static void Tip(Control control, string text)
+    {
+        Tips.SetToolTip(control, text);
+        // The tip would hold on to the control, and through it to its whole window, until the app ends.
+        control.Disposed -= ForgetTip;
+        control.Disposed += ForgetTip;
+    }
+
+    private static void ForgetTip(object? sender, EventArgs e) => Tips.SetToolTip((Control)sender!, null);
 
     public static string TipOf(Control control) => Tips.GetToolTip(control) ?? "";
 
