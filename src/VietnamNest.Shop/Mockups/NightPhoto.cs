@@ -63,7 +63,10 @@ internal sealed class NightPhoto
         if (open <= 0)
             return dark;
         open *= 1 - Tones.Smooth(SameSky, OtherThanSky, Vector3.Distance(Vector3.SquareRoot(color), SkyColorAt(x, y)));
-        var night = Vector3.Lerp(SkyTop, SkyLow, Math.Min(1, height * 2)) * (0.5f + 0.5f * brightness / skyBrightness);
+        // A photo taken darker to hold a bright street holds the sky darker too, or the house would sink into it.
+        var exposure = Math.Min(1, factor / WallAtNight);
+        var night = Vector3.Lerp(SkyTop, SkyLow, Math.Min(1, height * 2))
+            * (exposure * (0.5f + 0.5f * brightness / skyBrightness));
         return Vector3.Lerp(dark, night, open);
     }
 
