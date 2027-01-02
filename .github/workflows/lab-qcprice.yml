@@ -1,0 +1,37 @@
+name: Lab qcprice
+on:
+  push:
+    branches: ['lab/ui-qcprice']
+permissions:
+  contents: write
+concurrency:
+  group: lab-qcprice
+  cancel-in-progress: true
+jobs:
+  papers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - env:
+          SHOP_PAPERS: ${{ runner.temp }}/papers
+          SHOP_SURVEY: ${{ runner.temp }}/papers/survey
+        run: |
+          mkdir -p "$SHOP_PAPERS"
+          dotnet test tests/VietnamNest.Shop.Tests/VietnamNest.Shop.Tests.csproj -c Release --filter "FullyQualifiedName~QuotesByHand|FullyQualifiedName~PaperSurvey|FullyQualifiedName~ShopSurvey" --logger "console;verbosity=normal" | tee "$SHOP_PAPERS/log.txt"
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/papers"; cd "$RUNNER_TEMP/papers"
+          git init -q -b lab-qcprice-out
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q --allow-empty -m "Papers of $GITHUB_SHA"
+          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" lab-qcprice-out
