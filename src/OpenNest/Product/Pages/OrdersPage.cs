@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
+using VietnamNest.Shop.Licensing;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Signs;
@@ -272,7 +273,7 @@ internal sealed class OrdersPage : ShopPage
 
     private void Duplicate()
     {
-        if (detail.Order is not { } order)
+        if (detail.Order is not { } order || !ProductLicense.Allows(this, LicensedAction.CreateOrder))
             return;
         work.Start(() => desk.Duplicate(order.Number), copy =>
         {

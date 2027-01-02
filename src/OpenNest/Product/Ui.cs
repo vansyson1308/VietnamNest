@@ -140,6 +140,10 @@ internal static class Ui
             action();
             return true;
         }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
         catch (ShopDataException error)
         {
             Tell(owner, error.Message);

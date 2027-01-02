@@ -4,7 +4,7 @@ name: Installer
 # installer stays a workflow artifact: nothing here publishes a release.
 on:
   push:
-    branches: ['lab/release', 'lab/net10']
+    branches: ['lab/next']
   workflow_dispatch:
     inputs:
       version:

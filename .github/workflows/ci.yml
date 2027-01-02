@@ -4,7 +4,7 @@ on:
   pull_request:
     paths-ignore: ['docs/**', '**/*.md']
   push:
-    branches: [master, 'lab/release', 'lab/net10']
+    branches: [master, 'lab/next']
     paths-ignore: ['docs/**', '**/*.md']
 
 permissions:

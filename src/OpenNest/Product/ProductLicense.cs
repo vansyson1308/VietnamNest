@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Windows.Forms;
 using VietnamNest.Shop.Licensing;
 
@@ -20,5 +21,12 @@ internal static class ProductLicense
         using var dialog = new LicenseKeyDialog(reason);
         dialog.ShowDialog(owner);
         return Service.WhyBlocked(action) is null;
+    }
+
+    /// <summary><see cref="Allows"/> for work inside <see cref="Ui.Try"/>, which ends quietly when refused.</summary>
+    public static void Demand(IWin32Window? owner, LicensedAction action)
+    {
+        if (!Allows(owner, action))
+            throw new OperationCanceledException();
     }
 }

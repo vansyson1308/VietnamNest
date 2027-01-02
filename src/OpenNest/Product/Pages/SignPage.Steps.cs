@@ -12,6 +12,7 @@ using OpenNest.Product.Pages.Signs.Model;
 using OpenNest.Product.Pages.Signs.Widgets;
 using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Importing;
+using VietnamNest.Shop.Licensing;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Storage;
@@ -107,6 +108,8 @@ internal sealed partial class SignPage
 
     private Order Save()
     {
+        if (desk.Order is null)
+            ProductLicense.Demand(this, LicensedAction.CreateOrder);
         RememberChoices();
         var order = desk.Save();
         autosave.Forget();
@@ -119,6 +122,8 @@ internal sealed partial class SignPage
 
     private void ExportFiles()
     {
+        if (!ProductLicense.Allows(this, LicensedAction.ExportMachineFiles))
+            return;
         if (desk.Layout!.Plans.Any(plan => !plan.IsComplete)
             && !Ui.Ask(this, "Còn chi tiết chưa xếp được lên tấm, file cắt sẽ thiếu. Vẫn xuất?", "Vẫn xuất"))
             return;

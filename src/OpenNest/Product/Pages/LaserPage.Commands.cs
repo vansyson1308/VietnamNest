@@ -13,6 +13,7 @@ using VietnamNest.Shop.Cutting.Export;
 using VietnamNest.Shop.Documents;
 using VietnamNest.Shop.Importing;
 using VietnamNest.Shop.LaserQuotes;
+using VietnamNest.Shop.Licensing;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Storage;
 using VietnamNest.Shop.Workflows;
@@ -181,11 +182,14 @@ internal sealed partial class LaserPage
         }
         if (!desk.View.IsChanged)
             return true;
-        return Ui.Try(this, () => LaserOrders.Save(Session, desk));
+        return (desk.Order is not null || ProductLicense.Allows(this, LicensedAction.CreateOrder))
+            && Ui.Try(this, () => LaserOrders.Save(Session, desk));
     }
 
     private void Export()
     {
+        if (!ProductLicense.Allows(this, LicensedAction.ExportMachineFiles))
+            return;
         var order = desk.Order!;
         using var dialog = new ExportDialog(Session, desk.Layout!, order.Number, FolderOf(order));
         if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
