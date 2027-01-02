@@ -53,6 +53,21 @@ jobs:
         run: |
           $names = @("$env:SCENARIOS" -split '\s+' | Where-Object { $_ })
           python scripts/app-drive/drive.py --exe src/OpenNest/bin/Release/net10.0-windows/VietnamNest.exe --out drive-shots @names
+      - name: Use the app past its trial
+        if: ${{ !cancelled() }}
+        run: |
+          $word = "$([guid]::NewGuid())"
+          $keys = Join-Path $env:RUNNER_TEMP khoa-thu
+          dotnet publish tools/VietnamNest.KeyMaker/VietnamNest.KeyMaker.csproj -c Release -o "$keys-tool" -clp:ErrorsOnly
+          [Console]::OutputEncoding = $OutputEncoding = [Text.UTF8Encoding]::new($false)
+          # A pair for this run only; the key names no computer, so it fits this one.
+          $word, $word -join "`n" | & "$keys-tool/CapKhoa.exe" $keys | Out-Null
+          $said = '1', 'Xưởng Chạy Thử', '1', '', $word -join "`n" | & "$keys-tool/CapKhoa.exe" $keys | Out-String
+          $env:DRIVE_LICENSE_KEY = [regex]::Match($said, 'VN1-[0-9A-Z-]+').Value
+          $public = (Get-Content "$keys/khoa-cong-khai.txt" -Raw).Trim()
+          dotnet build src/OpenNest/OpenNest.csproj -c Release -p:InstallHelp=false "-p:LicensePublicKey=$public" -clp:ErrorsOnly
+          python scripts/app-drive/drive.py --exe src/OpenNest/bin/Release/net10.0-windows/VietnamNest.exe --out drive-khoa het-han
+          Copy-Item drive-khoa/*.png drive-shots
       - name: Connections the app made
         if: always()
         run: |

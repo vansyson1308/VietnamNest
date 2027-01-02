@@ -4,15 +4,19 @@
 
 Each scenario starts the app with an empty data folder of its own. The pictures, every text that was on
 screen, the actions and the times go to the output folder; the exit code is 1 when a scenario failed.
+The scenario het-han needs an app built with a public key, and a key that fits it in DRIVE_LICENSE_KEY.
 """
 
 import argparse
 import json
+import os
 import re
+import shutil
 import sys
 import tempfile
 import time
 import traceback
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -430,6 +434,77 @@ def chu_to(stage):
         stage.note(f"trả lại {set_scale(100)}, {set_screen(1366, 768)}")
 
 
+@scenario
+def het_han(stage):
+    """Past the 30 days: no new order and no cut file, but old orders open and print; a key lifts it all."""
+    app = stage.start()
+    make_order(app, "TIỆM BÁNH AN")
+    known = [order["Number"] for order in app.orders()]
+    app.kill()
+    use_up_trial(app.settings / "ban-quyen.json")
+    app = stage.start()
+    app.click("Giới thiệu")
+    app.shot("1-het-han")
+    app.keys("{ESC}")
+
+    app.click("Làm biển")
+    type_sign(app, "ĐƠN MỚI")
+    wait_price(app)
+    lay_out(app)
+    app.click("Lưu và in báo giá")
+    refuse_key(app, "2-chan-don-moi")
+    if [order["Number"] for order in app.orders()] != known:
+        raise DriveError("a new order was saved after the trial")
+
+    app.click("Đơn hàng")
+    app.click("Nhân bản")
+    refuse_key(app, "3-chan-nhan-ban")
+    shutil.rmtree(app.data / "ban-in")
+    app.click("Mở đơn")
+    app.click("Không lưu", inside=app.message()) if app.has("Không lưu", timeout=2) else None
+    app.shot("4-don-cu", settle=1)
+    lay_out_again(app)
+    save_and_print(app)
+    time.sleep(3)
+    close_readers()
+    app.click("Xuất file cắt")
+    refuse_key(app, "5-chan-xuat-file")
+    if (app.data / "file-cat").exists():
+        raise DriveError("a cut file was written after the trial")
+
+    app.click("Xuất file cắt")
+    app.write("Dán khoá vào đây", "VN1-SAI")
+    app.click("Dùng khoá này")
+    app.shot("6-khoa-sai")
+    app.write("Dán khoá vào đây", os.environ["DRIVE_LICENSE_KEY"])
+    app.click("Dùng khoá này")
+    app.window("Xuất file cắt")
+    app.click("Xuất file")
+    app.find("Xong", timeout=30)
+    app.shot("7-da-mo-khoa")
+    app.click("Xong")
+
+
+def use_up_trial(path):
+    """Moves the first day back, as if the app had been used for 31 days."""
+    kept = json.loads(path.read_text("utf-8-sig"))
+    kept["FirstDay"] = (date.today() - timedelta(days=31)).isoformat()
+    path.write_text(json.dumps(kept), encoding="utf-8")
+
+
+def refuse_key(app, shot):
+    """The license window came up; the person has no key yet."""
+    dialog = app.window("^Khoá bản quyền$")
+    app.shot(shot)
+    app.click("Để sau", inside=dialog)
+
+
+def lay_out_again(app):
+    """An old order may open with its sheets, or ask for them to be laid out anew."""
+    if not app.has("Lưu và in báo giá", enabled=True, timeout=5):
+        lay_out(app)
+
+
 NEXT_LASER = re.compile("^(Tới dòng còn thiếu|Đúng hết|Xếp tấm)$")
 PAGES = ["Trang chủ", "Làm biển", "Báo giá laser", "Đơn hàng", "Kho tấm thừa", "Bảng giá", "Thông tin xưởng"]
 
@@ -453,6 +528,11 @@ def dump(app):
                 print(f"  {info.control_type:<12} {info.name!r} {info.automation_id!r} {box}", flush=True)
         except Exception:
             continue
+
+
+def usual_scenarios():
+    """All of them, less the one that needs a key when none was given."""
+    return [name for name in SCENARIOS if name != "het-han" or os.environ.get("DRIVE_LICENSE_KEY")]
 
 
 def run(name, exe, shots):
@@ -510,7 +590,7 @@ def main():
     chosen = parser.parse_args()
     chosen.out.mkdir(parents=True, exist_ok=True)
     print("Screen:", set_screen(*map(int, chosen.screen.split("x"))), flush=True)
-    results = [run(name, chosen.exe.resolve(), chosen.out.resolve()) for name in chosen.names or SCENARIOS]
+    results = [run(name, chosen.exe.resolve(), chosen.out.resolve()) for name in chosen.names or usual_scenarios()]
     (chosen.out / "ket-qua.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
     failed = [result["name"] for result in results if result["failure"]]
     print(f"{len(results) - len(failed)} passed, failed: {', '.join(failed) or 'none'}", flush=True)
