@@ -24,6 +24,8 @@ namespace OpenNest.Controls
             DrawMode = DrawMode.OwnerDrawFixed;
             ItemHeight = 85;
             HorizontalScrollbar = true;
+            // The rows are drawn here; this is what screen readers say.
+            DisplayMember = nameof(Drawing.Name);
 
             imageSize = new Size(ItemHeight, ItemHeight - 10);
             nameFont = new Font(Font.FontFamily, 10, FontStyle.Bold);

@@ -18,7 +18,7 @@ namespace OpenNest.Forms
         private void InitializeComponent()
         {
             layoutTable = new System.Windows.Forms.TableLayoutPanel();
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             releasePanel = new OpenNest.Controls.ReleasePanel();
             tabs = new System.Windows.Forms.TabControl();
             libraryTab = new System.Windows.Forms.TabPage();

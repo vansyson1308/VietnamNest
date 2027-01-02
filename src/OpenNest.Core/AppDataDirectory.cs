@@ -4,7 +4,7 @@ using System.IO;
 namespace OpenNest
 {
     /// <summary>
-    /// The folder holding this PC's OpenNest settings: %APPDATA%\OpenNest, or the folder named by
+    /// The folder holding this PC's settings: %APPDATA%\VietnamNest, or the folder named by
     /// the <c>OPENNEST_APPDATA</c> environment variable. Windows resolves the roaming AppData folder
     /// from the user's profile, not from the APPDATA variable, so the variable is the only way to
     /// give one process (help screenshot captures, for example) its own settings.
@@ -19,7 +19,7 @@ namespace OpenNest
             {
                 var overridePath = Environment.GetEnvironmentVariable(Variable);
                 return string.IsNullOrWhiteSpace(overridePath)
-                    ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenNest")
+                    ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Brand.Name)
                     : System.IO.Path.GetFullPath(overridePath);
             }
         }

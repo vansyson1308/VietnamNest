@@ -55,7 +55,7 @@ public class ClampSettingsTests : IDisposable
     {
         Assert.Equal(
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "OpenNest", "clamps.json"),
+                Brand.Name, "clamps.json"),
             ClampSettings.DefaultPath);
     }
 

@@ -1,0 +1,475 @@
+{
+ "in": {
+  "PlacedLeadReview.cs": {
+   "Lead-in": "Đường vào dao",
+   "Lead-out": "Đường ra dao"
+  },
+  "PostedProgramComparisonReport.cs": {
+   "Line": "Dòng",
+   "Status": null,
+   "open": null,
+   "Sheet": null,
+   "Shape": "Hình"
+  },
+  "CutoutBoxProposal.cs": {
+   "cutout": null
+  },
+  "CutoutPackerProposal.cs": {
+   "cutout": null
+  },
+  "PlateLeftoverFill.cs": {
+   "existing": null
+  },
+  "PostVerificationAnalyzer.cs": {
+   "unknown": "không rõ"
+  },
+  "RemnantViewerForm.cs": {
+   "P": "ƯT"
+  },
+  "NestStatus.cs": {
+   "Quote": "Báo giá"
+  },
+  "NestProcessPicker.cs": {
+   "Default": "Mặc định"
+  },
+  "DrawingLibraryFilter.cs": {
+   "thickness": "độ dày",
+   "width": "chiều rộng",
+   "holes": "số lỗ",
+   "customer": "khách hàng"
+  },
+  "DrawingLibraryQuery.cs": {
+   "customer": "khách hàng",
+   "materialName": "vật liệu",
+   "materialGrade": "mác"
+  },
+  "DrawingLibraryRules.cs": {
+   "name": "tên",
+   "customer": "khách hàng",
+   "materialName": "vật liệu",
+   "materialGrade": "mác"
+  },
+  "DrawingSetQuery.cs": {
+   "customer": "khách hàng"
+  },
+  "DrawingSetRules.cs": {
+   "name": "tên",
+   "customer": "khách hàng"
+  },
+  "ExportedPackage.cs": {
+   "name": "tên",
+   "customer": "khách hàng",
+   "thickness": "độ dày"
+  },
+  "MaterialList.cs": {
+   "name": "tên",
+   "grade": "mác"
+  },
+  "NestQuery.cs": {
+   "materialGrade": "mác"
+  },
+  "NestPackage.cs": {
+   "name": "tên",
+   "customer": "khách hàng",
+   "grade": "mác",
+   "thickness": "độ dày",
+   "Parts": null,
+   "Material": null,
+   "Thickness": null,
+   "Qty": null,
+   "Package": null
+  },
+  "CuttingPlanText.cs": {
+   "line": "thẳng",
+   "arc": "cung",
+   "none": "không có",
+   "{0}m {1:00}s": "{0} ph {1:00} gi",
+   "{0}s": "{0} gi"
+  },
+  "SheetCostEdit.cs": {
+   "none": "không có"
+  },
+  "AutomaticCutOffSession.cs": {
+   "none": "không có"
+  },
+  "CopiedParts.cs": {
+   "up": "lên",
+   "down": "xuống"
+  },
+  "PartLabelWriter.cs": {
+   "up": "lên",
+   "down": "xuống"
+  },
+  "AutoNestForm.cs": {
+   "Nest": "Xếp",
+   "Size": "Khổ tấm",
+   "Cost": "Giá tấm",
+   "Source": "Nguồn",
+   "Quantity": "Số lượng"
+  },
+  "BomImportForm.cs": {
+   "Material": null,
+   "Thickness": null,
+   "Parts": null,
+   "Total Qty": null,
+   "Part Spacing": null,
+   "Edge Left": null,
+   "Edge Bottom": null,
+   "Edge Right": null,
+   "Edge Top": null,
+   "Plate Sizes": null
+  },
+  "BomReader.cs": {
+   "Parts": null
+  },
+  "DrawingFileIndex.cs": {
+   "Parts": null
+  },
+  "PartQuantityReader.cs": {
+   "Parts": null
+  },
+  "LedgerHolds.cs": {
+   "Released": null
+  },
+  "PlacementStrategies.cs": {
+   "Fill": null
+  },
+  "Dxf.cs": {
+   "Cut": null,
+   "Plate": null,
+   "Rapid": null
+  },
+  "WindowPlacement.cs": {
+   "State": null,
+   "Size": null
+  },
+  "PlateExport.cs": {
+   "Nest": null
+  },
+  "LibraryDrawingExport.cs": {
+   "Drawing": null
+  },
+  "GrainIndicator.cs": {
+   "GRAIN": "THỚ"
+  },
+  "FilterPanel.cs": {
+   "None": "Bỏ hết",
+   "Tabbed Cutouts (0)": "Khoét cầu nối (0)",
+   "Tabbed Cutouts": "Khoét cầu nối"
+  },
+  "MachineConfigForm.cs": {
+   "None": "Không",
+   "Saved": "Đã lưu",
+   "s": "gi",
+   "/s²": "/gi²"
+  },
+  "ShapeLibraryForm.cs": {
+   "None": "Không có",
+   "Name": null,
+   "No": "Không"
+  },
+  "PastPackagesForm.cs": {
+   "None": "Không có"
+  },
+  "DrawingSetBrowser.cs": {
+   "archive": "cất vào kho lưu",
+   "restore": "khôi phục"
+  },
+  "ContourInfo.cs": {
+   "Open": "Nét hở"
+  },
+  "ProgramEditorControl.cs": {
+   "Open": "Nét hở"
+  },
+  "CutSimulationStatus.cs": {
+   "Cutting": "Đang cắt"
+  },
+  "DrawingLibraryFilterForm.Designer.cs": {
+   "Saved:": "Ngày lưu:"
+  },
+  "DrawingLibraryView.cs": {
+   "sheet": "tờ"
+  },
+  "PartLabelExport.cs": {
+   "sheet": "tờ"
+  },
+  "SetReleasesView.Designer.cs": {
+   "Released": "Ngày phát lệnh"
+  },
+  "SetReleasesView.cs": {
+   "{0} {1}{2}": "{0} {2}"
+  },
+  "Resources.Designer.cs": {
+   "save": null
+  },
+  "ExternalFileLauncher.cs": {
+   "open": null
+  },
+  "PathFigure.cs": {
+   "open": null
+  },
+  "CutPinFormat.cs": {
+   "Machine": null
+  },
+  "CuttingParametersSerializer.cs": {
+   "Machine": null
+  },
+  "LeadChoices.cs": {
+   "Radius": null,
+   "Length": null
+  },
+  "ShopRatesForm.Designer.cs": {
+   "Machines": "Máy",
+   "/h": "/giờ"
+  },
+  "MachineSettingsSource.cs": {
+   "machine": "máy",
+   "process": "chế độ cắt"
+  },
+  "PhoenixProcessCheck.cs": {
+   "Processes": "Chế độ cắt",
+   "Hole feeds": "Tốc độ cắt lỗ",
+   "Marking": "Khắc dấu"
+  },
+  "ServerJobsForm.Designer.cs": {
+   "Finished": "Đã xong",
+   "Active": "Chưa xong"
+  },
+  "NestReader.cs": {
+   "horizontal": null
+  },
+  "NestWriter.cs": {
+   "horizontal": null,
+   "vertical": null
+  },
+  "SvgReader.cs": {
+   "label": null
+  },
+  "NestProgress.cs": {
+   "Linear": "Hàng thẳng",
+   "Pairs": "Ghép cặp",
+   "Extents": "Theo cột"
+  },
+  "values": {
+   "None": "Không",
+   "Line": "Thẳng",
+   "Arc": "Cung",
+   "Line + Arc": "Thẳng + cung",
+   "Clean Hole": "Lỗ sạch",
+   "Line + Line": "Thẳng + thẳng",
+   "Units.Inches": "inch",
+   "Units.Millimeters": "mm",
+   "UnitSystem.Inches": "inch",
+   "UnitSystem.Millimeters": "mm",
+   "Inches": "inch",
+   "Millimeters": "mm",
+   "Laser": "Laser",
+   "Waterjet": "Tia nước",
+   "Plasma": "Plasma",
+   "TowardOrigin": "Về phía gốc tọa độ",
+   "AwayFromOrigin": "Ra xa gốc tọa độ",
+   "Default": "Mặc định",
+   "Rectangles": "Hình chữ nhật",
+   "Irregular": "Hình bất kỳ",
+   "Circles": "Hình tròn",
+   "Raster": "Lưới điểm",
+   "FlatBar": "Thanh dẹt",
+   "Lattice": "Lưới đều",
+   "Strip": "Theo dải",
+   "Vertical Remnant": "Chừa dải dọc",
+   "Horizontal Remnant": "Chừa dải ngang",
+   "Column": "Theo cột",
+   "Circle": "Hình tròn",
+   "Linear": "Hàng thẳng",
+   "Pairs": "Ghép cặp",
+   "Extents": "Theo cột ghép",
+   "RectBestFit": "Chữ nhật khít nhất",
+   "TiltedRemnant": "Chừa dải, xoay nghiêng",
+   "Row": "Theo hàng",
+   "NestPhase.Custom": "Riêng",
+   "archive": "cất vào kho lưu",
+   "restore": "khôi phục",
+   "keep": "giữ",
+   "discard": "bỏ",
+   "machine": "máy",
+   "post": "bộ xuất máy",
+   "clamps": "kẹp",
+   "nest-defaults": "mặc định bản xếp",
+   "shop-rates": "đơn giá xưởng",
+   "Queued": "Đang chờ",
+   "Running": "Đang xếp",
+   "Succeeded": "Đã xong",
+   "NestJobState.Failed": "Bị lỗi",
+   "Cancelled": "Đã hủy",
+   "Kept": "Đã giữ",
+   "Discarded": "Đã bỏ",
+   "Applied": "Đã áp dụng",
+   "Stale": "Kế hoạch đã cũ",
+   "InvalidInput": "Dữ liệu vào không hợp lệ",
+   "Canceled": "Đã hủy",
+   "CuttingCommitStatus.Failed": "Không áp dụng được",
+   "NestDirection.Horizontal": "ngang",
+   "NestDirection.Vertical": "dọc",
+   "NestStorageMode.File": "lưu thành file trên máy này",
+   "NestStorageMode.Database": "lưu trên máy chủ",
+   "BendDirection.Up": "Lên",
+   "BendDirection.Down": "Xuống",
+   "BendDirection.Unknown": "Chưa rõ hướng",
+   "ShrinkAxis.Width": "chiều rộng",
+   "ShrinkAxis.Length": "chiều dài",
+   "Proposed": "Đề xuất",
+   "Approved": "Đã duyệt",
+   "Released": "Đã nhả",
+   "Awaiting Closeout": "Chờ quyết toán",
+   "Closed Consumed": "Đã dùng",
+   "Closed Returned": "Đã trả kho",
+   "Exception": "Có sự cố",
+   "Classic": "Cổ điển",
+   "Workshop": "Xưởng",
+   "Halloween": "Halloween",
+   "Christmas": "Giáng sinh",
+   "4th of July": "Quốc khánh Mỹ",
+   "Pastel": "Màu nhạt",
+   "Dark": "Tối",
+   "PostVerificationKind.Overlap": "Chồng nhau",
+   "PostVerificationKind.MissingLeadIn": "Thiếu đường vào dao",
+   "PostVerificationKind.RapidCrossing": "Chạy không qua chi tiết",
+   "PostVerificationKind.Incomplete": "Chưa kiểm xong",
+   "PostVerificationKind.FixedLead": "Đường vào/ra dao cố định",
+   "PostVerificationKind.NestedCutOrder": "Thứ tự chi tiết lồng nhau",
+   "PostVerificationKind.NestedLead": "Đường dao chi tiết lồng nhau",
+   "NestStatus.Draft": "Nháp",
+   "NestStatus.Quote": "Báo giá",
+   "NestStatus.ToBeCut": "Chờ cắt",
+   "NestStatus.HasBeenCut": "Đã cắt",
+   "NestStatus.Superseded": "Đã thay thế",
+   "PostVerificationKind.PierceZone": "Vùng mồi cắt",
+   "PostVerificationKind.PartSpacing": "Khe giữa chi tiết",
+   "PostVerificationKind.PartSupport": "Đỡ chi tiết",
+   "PostVerificationKind.OffPlate": "Ra ngoài tấm",
+   "PostVerificationKind.EdgeSpacing": "Ngoài vùng cắt",
+   "PostVerificationKind.CommonLine": "Cắt chung cạnh",
+   "PostVerificationKind.TabLeadOut": "Đường ra dao ở cầu nối",
+   "PostVerificationKind.HeadLockSkipped": "Bỏ cắt quá mép",
+   "PostVerificationKind.OtherProcessLeads": "Đường vào dao của chế độ khác",
+   "PostVerificationKind.LongRapid": "Chạy không dài",
+   "PostVerificationKind.CutOffCrossing": "Đường xả qua chi tiết",
+   "PostVerificationKind.LeadContact": "Đường dao chạm chi tiết",
+   "PostVerificationKind.TreadSide": "Mặt gân",
+   "Angle": "Thép góc",
+   "Channel": "Thép U",
+   "Isosceles Triangle": "Tam giác cân",
+   "L": "Chữ L",
+   "Ngon": "Đa giác đều",
+   "Pipe Flange": "Mặt bích ống",
+   "Rectangle": "Chữ nhật",
+   "Right Triangle": "Tam giác vuông",
+   "Ring": "Vòng",
+   "Rolled Plate": "Tấm lốc",
+   "Rounded Rectangle": "Chữ nhật bo góc",
+   "T": "Chữ T",
+   "Trapezoid": "Hình thang",
+   "K-Factor": "Hệ số K",
+   "KFactor": "Hệ số K",
+   "Blind": "Bích đặc",
+   "Bar Height": "Dày ngang chữ T",
+   "Base": "Cạnh đáy",
+   "Bottom Width": "Đáy lớn",
+   "Diameter": "Đường kính",
+   "Height": "Chiều cao",
+   "Hole Diameter": "Đường kính lỗ",
+   "Hole Pattern Diameter": "Đường kính vòng lỗ",
+   "Inner Diameter": "Đường kính trong",
+   "Inside Diameter": "Đường kính trong",
+   "Inside Radius": "Bán kính trong",
+   "Leg Height": "Cao chân",
+   "Leg Width": "Rộng chân",
+   "Length": "Chiều dài",
+   "O D": "Đường kính ngoài",
+   "OD": "Đường kính ngoài",
+   "Outer Diameter": "Đường kính ngoài",
+   "Outside Height": "Cao phủ bì",
+   "Outside Width": "Rộng phủ bì",
+   "Pipe Clearance": "Khe quanh ống",
+   "Radius": "Bán kính",
+   "Stem Width": "Rộng thân chữ T",
+   "Thickness": "Độ dày",
+   "Top Width": "Đáy nhỏ",
+   "Width": "Chiều rộng",
+   "Hole Count": "Số lỗ",
+   "Sides": "Số cạnh",
+   "Pipe Size": "Cỡ ống"
+  },
+  "LeadPathValidator.cs": {
+   "Lead-in": "Đường vào dao",
+   "Lead-out": "Đường ra dao"
+  },
+  "PostSettingsLayout.cs": {
+   "No": "Không"
+  },
+  "NestHistoryForm.cs": {
+   "Notes": "Ghi chú"
+  },
+  "CuttingInspectionPanel.cs": {
+   "Issue": "Vấn đề"
+  },
+  "ImportFilesToLibraryForm.cs": {
+   "New drawing": "Bản vẽ mới",
+   "New revision": "Bản sửa mới",
+   "Skip": "Bỏ qua"
+  },
+  "PostVerificationForm.cs": {
+   "{0} {1}s": "{0} {1}",
+   "on {0}": "ở {0}"
+  },
+  "LedgerStockMapper.cs": {
+   "{0} {1}s": "{0} {1}"
+  },
+  "ServerJobsForm.cs": {
+   "on {0}": "lúc {0}"
+  },
+  "SavedNestsForm.cs": {
+   "Created": "Ngày tạo"
+  },
+  "NestLayoutChoices.cs": {
+   "{0}, {1} {2} {3}": "{0}, {2} {1} {3}"
+  },
+  "NestPdfWriter.cs": {
+   "{0}m {1:00}s": "{0} ph {1:00} gi",
+   "{0}s": "{0} gi",
+   "{0}h {1:00}m {2:00}s": "{0} giờ {1:00} ph {2:00} gi"
+  },
+  "PlateView.cs": {
+   "{0:0.0} s": "{0:0.0} gi",
+   "{0}m {1:00}s": "{0} ph {1:00} gi"
+  },
+  "CutTimeReport.cs": {
+   "{0:00}m {1:00.0}s": "{0:00} ph {1:00.0} gi",
+   "{0:0.0}s": "{0:0.0} gi",
+   "h": " giờ",
+   "m": " ph",
+   "s": " gi"
+  },
+  "MachineConfigForm.CutProfiles.cs": {
+   "s": "gi"
+  },
+  "TimingForm.cs": {
+   "s": "gi"
+  },
+  "CutSimulatorForm.cs": {
+   "s": "gi"
+  },
+  "CostEstimateReport.cs": {
+   "{0}/h": "{0}/giờ",
+   "No": "Không"
+  },
+  "ThermalMaterial.cs": {
+   "Mild steel": "Thép",
+   "Stainless steel": "Inox",
+   "Aluminum": "Nhôm"
+  },
+  "PartLabelsForm.Designer.cs": {
+   "Printer offset (inches)": "Bù lệch máy in (mm)"
+  }
+ }
+}

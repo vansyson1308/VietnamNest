@@ -1,0 +1,103 @@
+name: App drive
+
+# Builds the app on Windows and uses it with mouse and keyboard as a shop would: a sign order, a laser
+# quote, a backup, a kill in the middle, two copies at once. The pictures are an artifact of the run.
+on:
+  push:
+    branches: [master]
+    paths: ['src/**', 'tests/**', 'scripts/**', 'help/vi/**', '.github/workflows/app-drive.yml', Directory.Build.props, global.json]
+  pull_request:
+    paths: ['src/**', 'tests/**', 'scripts/**', 'help/vi/**', '.github/workflows/app-drive.yml', Directory.Build.props, global.json]
+  workflow_dispatch:
+    inputs:
+      scenarios:
+        description: 'Scenario names separated by spaces; empty for all'
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-drive-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drive:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Build the app with its help
+        run: |
+          python -m pip install -q -r help/requirements.txt
+          dotnet build src/OpenNest/OpenNest.csproj -c Release -p:InstallHelp=true -p:RequireLocalizedTexts=true -clp:ErrorsOnly
+      - name: Install drive tools
+        run: python -m pip install pywinauto pillow
+      - name: Note every connection a program makes
+        run: |
+          auditpol /set /subcategory:"Filtering Platform Connection" /success:enable
+          wevtutil sl Security /ms:209715200
+      - name: Use the app
+        env:
+          SCENARIOS: ${{ inputs.scenarios }}
+        run: |
+          $names = @("$env:SCENARIOS" -split '\s+' | Where-Object { $_ })
+          python scripts/app-drive/drive.py --exe src/OpenNest/bin/Release/net10.0-windows/VietnamNest.exe --out drive-shots @names
+      - name: Use the app past its trial
+        if: ${{ !cancelled() }}
+        run: |
+          $word = "$([guid]::NewGuid())"
+          $keys = Join-Path $env:RUNNER_TEMP khoa-thu
+          dotnet publish tools/VietnamNest.KeyMaker/VietnamNest.KeyMaker.csproj -c Release -o "$keys-tool" -clp:ErrorsOnly
+          [Console]::OutputEncoding = $OutputEncoding = [Text.UTF8Encoding]::new($false)
+          # A pair for this run only; the key names no computer, so it fits this one.
+          $word, $word -join "`n" | & "$keys-tool/CapKhoa.exe" $keys | Out-Null
+          $said = '1', 'Xưởng Chạy Thử', '1', '', $word -join "`n" | & "$keys-tool/CapKhoa.exe" $keys | Out-String
+          $env:DRIVE_LICENSE_KEY = [regex]::Match($said, 'VN1-[0-9A-Z-]+').Value
+          $public = (Get-Content "$keys/khoa-cong-khai.txt" -Raw).Trim()
+          dotnet build src/OpenNest/OpenNest.csproj -c Release -p:InstallHelp=false "-p:LicensePublicKey=$public" -clp:ErrorsOnly
+          python scripts/app-drive/drive.py --exe src/OpenNest/bin/Release/net10.0-windows/VietnamNest.exe --out drive-khoa het-han
+          Copy-Item drive-khoa/*.png drive-shots
+      - name: Connections the app made
+        if: always()
+        run: |
+          $all = @(Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 5156 } -ErrorAction SilentlyContinue)
+          # A log that noted other programs all along shows that silence about the app means something.
+          "All programs: $($all.Count) connections, $($all[-1].TimeCreated) to $($all[0].TimeCreated)"
+          $made = $all | ForEach-Object {
+              $data = @{}
+              ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $data[$_.Name] = $_.'#text' }
+              if ($data.Application -match 'vietnamnest|webview2') {
+                '{0} -> {1}:{2}' -f (Split-Path $data.Application -Leaf), $data.DestAddress, $data.DestPort
+              }
+            } | Group-Object | ForEach-Object { '{0}  x{1}' -f $_.Name, $_.Count }
+          "Connections: $(@($made).Count)"
+          $made
+          New-Item -ItemType Directory -Force drive-shots | Out-Null
+          $made | Out-File drive-shots/ket-noi.txt -Encoding utf8
+      - name: Tests of the nesting window's own screens
+        if: always()
+        run: >
+          dotnet test tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release
+          -p:RequireLocalizedTexts=true --blame-hang-timeout 3m --filter
+          "FullyQualifiedName~MainWindowSettings|FullyQualifiedName~FirstStart|FullyQualifiedName~VietnameseScreen"
+      - name: Keep pictures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: app-drive
+          path: drive-shots/*
+          retention-days: 14

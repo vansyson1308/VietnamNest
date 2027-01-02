@@ -13,6 +13,10 @@ your machine, its power, nozzle and material. Check every value you'll use, then
 | [cincinnati-cl-960-6kw.json](cincinnati-cl-960-6kw.json) | Cincinnati CL-960, 6 kW fiber laser | inches | Mild steel (A36, HR), stainless 304, aluminum 5052 | Cincinnati CL-707 (covers the CL-900 series) | From Cincinnati's published [CL-960 parameter tables](https://wwwassets.e-ci.com/PDF/Preinstallation/Laser/cl-960-cutting-parameters.pdf) (2016); not confirmed by test cuts |
 | [hypertherm-hpr260xd-edge-pro.json](hypertherm-hpr260xd-edge-pro.json) | Hypertherm HPR260XD plasma, EDGE Pro (Phoenix) control | inches | Mild steel (A36, HR), stainless 304 | Hypertherm Phoenix | Values from the Hypertherm Phoenix post's cut table and Hypertherm's cut chart; the post hasn't been run on a machine yet |
 
+The desktop app installs only [vietnam/laser-fiber-1530.json](vietnam/laser-fiber-1530.json), the machine a new
+install starts with: a 1500 x 3000 mm, 1.5 kW fiber laser in millimeters. Its feeds are the middle of
+Raycus's published 1.5 kW ranges and its kerfs the usual ones for the thickness; no shop has cut with them.
+
 Kerf, gas, feeds and pierce times come from the source in the table. The lasers' pierce
 times include cooling and the dwell before the cut.
 

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Desktop;
 using OpenNest.Reporting;
+using OpenNest.Translated;
 
 namespace OpenNest.Forms
 {
@@ -52,9 +53,9 @@ namespace OpenNest.Forms
             sheetPicker.SetStart(saved.StartRow, saved.StartColumn);
             barcodeBox.Checked = saved.Barcode;
             boxesPerPlateBox.Checked = saved.BoxLabelsPerPlate;
-            boxWeightBox.Value = (decimal)System.Math.Clamp(saved.MaxBoxWeight, 0, PartLabelSettings.MaximumBoxWeight);
-            offsetXBox.Value = (decimal)System.Math.Clamp(saved.OffsetX, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
-            offsetYBox.Value = (decimal)System.Math.Clamp(saved.OffsetY, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
+            ShowBoxWeight(saved.MaxBoxWeight);
+            ShowOffset(offsetXBox, saved.OffsetX);
+            ShowOffset(offsetYBox, saved.OffsetY);
             FillDrawings();
             for (var number = 1; number <= nest.Plates.Count; number++)
             {
@@ -94,9 +95,9 @@ namespace OpenNest.Forms
             sheetPicker.SheetLayout = SelectedLayout;
             sheetPicker.SetStart(saved.StartRow, saved.StartColumn);
             barcodeBox.Checked = saved.Barcode;
-            boxWeightBox.Value = (decimal)System.Math.Clamp(saved.MaxBoxWeight, 0, PartLabelSettings.MaximumBoxWeight);
-            offsetXBox.Value = (decimal)System.Math.Clamp(saved.OffsetX, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
-            offsetYBox.Value = (decimal)System.Math.Clamp(saved.OffsetY, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
+            ShowBoxWeight(saved.MaxBoxWeight);
+            ShowOffset(offsetXBox, saved.OffsetX);
+            ShowOffset(offsetYBox, saved.OffsetY);
             FillDrawings();
             tabs.SelectedTab = partsTab;
             updating = false;
@@ -166,9 +167,9 @@ namespace OpenNest.Forms
             StartRow = sheetPicker.StartRow,
             StartColumn = sheetPicker.StartColumn,
             BoxLabelsPerPlate = boxesPerPlateBox.Checked,
-            MaxBoxWeight = (double)boxWeightBox.Value,
-            OffsetX = (double)offsetXBox.Value,
-            OffsetY = (double)offsetYBox.Value,
+            MaxBoxWeight = MaxBoxPounds,
+            OffsetX = PcLength.Inches(offsetXBox.Value),
+            OffsetY = PcLength.Inches(offsetYBox.Value),
         }).Remember(GridChoices());
 
         /// <summary>The choices for this print, drawings skipped once included.</summary>
@@ -264,7 +265,7 @@ namespace OpenNest.Forms
                 Layout = SelectedLayout,
                 Choices = GridChoices(),
                 Fit = fit,
-                MaxBoxWeight = (double)boxWeightBox.Value,
+                MaxBoxWeight = MaxBoxPounds,
                 CatalogDensity = catalogDensity,
             };
             if (IsLibrary)
@@ -379,6 +380,31 @@ namespace OpenNest.Forms
 
         private void Option_Changed(object sender, EventArgs e) => UpdateSummary();
 
+        private static WeightUnit BoxWeightUnit => Tr.Language == "vi" ? WeightUnit.Kilograms : WeightUnit.Pounds;
+
+        private double MaxBoxPounds => WeightUnitHelper.ToPounds((double)boxWeightBox.Value, BoxWeightUnit);
+
+        private void ShowBoxWeight(double pounds)
+        {
+            labelBoxWeightUnits.Text = $"{WeightUnitHelper.GetShortString(BoxWeightUnit)} (0: no split)";
+            var shown = WeightUnitHelper.FromPounds(
+                System.Math.Clamp(pounds, 0, PartLabelSettings.MaximumBoxWeight), BoxWeightUnit);
+            boxWeightBox.Value = (decimal)shown;
+        }
+
+        private static void ShowOffset(NumericUpDown box, double inches)
+        {
+            box.Maximum = PcLength.Shown(PartLabelOptions.MaximumOffset);
+            box.Minimum = -box.Maximum;
+            if (PcLength.InMillimeters)
+            {
+                box.DecimalPlaces = 1;
+                box.Increment = 0.1m;
+            }
+            box.Value = PcLength.Shown(
+                System.Math.Clamp(inches, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset));
+        }
+
         private void boxWeightBox_ValueChanged(object sender, EventArgs e)
         {
             if (updating)
@@ -398,7 +424,7 @@ namespace OpenNest.Forms
         }
 
         private void alignmentButton_Click(object sender, EventArgs e) => ShowAlignmentPage?.Invoke(SelectedLayout,
-            (double)offsetXBox.Value, (double)offsetYBox.Value);
+            PcLength.Inches(offsetXBox.Value), PcLength.Inches(offsetYBox.Value));
 
         private sealed record PlateItem(int Number, string Text)
         {

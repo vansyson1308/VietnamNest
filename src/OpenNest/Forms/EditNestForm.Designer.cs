@@ -38,7 +38,7 @@
         {
             components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(EditNestForm));
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             tabControl1 = new System.Windows.Forms.TabControl();
             tabPage1 = new System.Windows.Forms.TabPage();
             platesListView = new OpenNest.Controls.PlateListBox();

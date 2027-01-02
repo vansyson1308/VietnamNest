@@ -11,6 +11,8 @@ using OpenNest.Data;
 using OpenNest.Desktop;
 using OpenNest.Engine.Fill;
 using OpenNest.Forms.Commands;
+using OpenNest.Product;
+using VietnamNest.Shop.Licensing;
 
 namespace OpenNest.Forms
 {
@@ -25,7 +27,8 @@ namespace OpenNest.Forms
             if (activeForm == null)
                 return;
 
-            using var form = new ShapeLibraryForm(activeForm.Nest.Drawings.Select(d => d.Name), ShapeLibraryInputs.Load());
+            using var form = new ShapeLibraryForm(activeForm.Nest.Drawings.Select(d => d.Name), ShapeLibraryInputs.Load(),
+                activeForm.Nest.Units);
             form.ShowDialog(this);
             form.LastInputs.Save();
 
@@ -353,7 +356,7 @@ namespace OpenNest.Forms
 
         internal virtual async Task PostNestAsync(EditNestForm editForm, IPostProcessor postProcessor)
         {
-            if (checkingPostLedgerCodes)
+            if (checkingPostLedgerCodes || !ProductLicense.Allows(this, LicensedAction.ExportMachineFiles))
                 return;
 
             // Item codes another nest took since Auto Nest are asked about on every post.
@@ -408,7 +411,7 @@ namespace OpenNest.Forms
         // Finds the lead-ins first and changes nothing until the user has seen the list.
         private void NestRemoveImportedLeadIns_Click(object sender, EventArgs e)
         {
-            const string title = NestCommands.RemoveImportedLeadInsTitle;
+            var title = NestCommands.RemoveImportedLeadInsTitle;
             var editForm = activeForm;
             if (editForm == null || editForm.RefuseIfReadOnly(title))
                 return;

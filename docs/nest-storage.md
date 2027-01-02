@@ -1359,8 +1359,9 @@ asked for it in the last 7 days (a restart counts as asking for channels already
 a server whose workstations never take development builds never downloads one.
 
 Files live in `updates/` beside the database (`/app/data/updates` in the image): about 90 MB
-per mirrored channel. They are a cache; a restore or backup may leave them out. Set
-`OPENNEST_UPDATES=off` to stop mirroring; the routes then return 404 and clients use GitHub.
+per mirrored channel. They are a cache; a restore or backup may leave them out. The mirror is
+off until `OPENNEST_UPDATES` names a GitHub repository (`owner/name`); until then the routes
+return 404 and clients use the app's own update address, if it has one.
 The server needs outbound HTTPS to `api.github.com`, `github.com` and GitHub's release
 download host for the mirror; without it `/api/updates` shows the error and clients fall back.
 
@@ -1442,7 +1443,7 @@ files of `OpenNest.Server`, `OpenNest.Server.Worker`, `OpenNest.Api`, `OpenNest.
 `OpenNest.IO`, `OpenNest.Data` and `OpenNest.Core` before restore and their source/resources before publish, including
 Data's embedded `Defaults/Generic-Laser.json`. The allowlist `.dockerignore` excludes
 other projects, host `bin`/`obj`, local databases, environment files, and launch
-settings. The server image uses the .NET 8 SDK to build and the .NET 8 ASP.NET
+settings. The server image uses the .NET 10 SDK to build and the .NET 10 ASP.NET
 runtime to run. The HTTP server references neither IO nor Engine; the image also
 carries the server nesting worker (`OpenNest.Server.Worker`, under `/app/worker`), which
 references Api, Engine and IO, so the Dockerfile and `.dockerignore` include those
@@ -1704,8 +1705,8 @@ backup is not a substitute for retaining the migrated volume during rollback.
 ## Isolated container smoke
 
 Prerequisites: a local Linux Docker daemon on the default Unix-socket context,
-Bash, Python 3, curl, GNU `timeout`, `mktemp`, `tar`, `cmp`, and a .NET SDK able to build `net8.0` projects
-(.NET 8 or newer). Restore needs NuGet access or cached packages. Run from the
+Bash, Python 3, curl, GNU `timeout`, `mktemp`, `tar`, `cmp`, and a .NET SDK able to build `net10.0` projects
+(.NET 10 or newer). Restore needs NuGet access or cached packages. Run from the
 repository root after building the image:
 
 ```sh

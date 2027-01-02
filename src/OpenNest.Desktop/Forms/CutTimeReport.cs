@@ -134,14 +134,11 @@ namespace OpenNest.Forms
         /// Whether a table column holds a kind of motion this nest spends no time on, so the window
         /// leaves it out. Cut, pierce and travel always show.
         /// </summary>
-        public bool IsUnused(string column) => column switch
-        {
-            "Leads" => Analysis.Total.Leads <= TimeSpan.Zero,
-            "Etch" => Analysis.Total.Etch <= TimeSpan.Zero,
-            "Head raised" => Analysis.Total.HeadRaisedTravel <= TimeSpan.Zero,
-            "Clamps" => Analysis.Total.Clamps <= TimeSpan.Zero,
-            _ => false,
-        };
+        public bool IsUnused(string column) =>
+            column == Tr.S("Leads") ? Analysis.Total.Leads <= TimeSpan.Zero
+            : column == Tr.S("Etch") ? Analysis.Total.Etch <= TimeSpan.Zero
+            : column == Tr.S("Head raised") ? Analysis.Total.HeadRaisedTravel <= TimeSpan.Zero
+            : column == Tr.S("Clamps") && Analysis.Total.Clamps <= TimeSpan.Zero;
 
         /// <summary>The columns of <see cref="DrawingRows"/>.</summary>
         public static IReadOnlyList<string> DrawingColumns { get; } = new[]

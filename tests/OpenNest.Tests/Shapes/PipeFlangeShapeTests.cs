@@ -7,6 +7,14 @@ namespace OpenNest.Tests.Shapes;
 public class PipeFlangeShapeTests
 {
     [Fact]
+    public void GetDrawing_InMillimeters_BoresTheListedPipeInMillimeters()
+    {
+        var flange = new PipeFlangeShape { OD = 280, HoleCount = 0, PipeSize = "4", LengthUnits = Units.Millimeters };
+        var bores = flange.GetDrawing().Program.Codes.OfType<OpenNest.CNC.ArcMove>().Select(a => a.Radius).ToList();
+        Assert.Contains(bores, r => System.Math.Abs(r - 114.3 / 2) < 1e-6);
+    }
+
+    [Fact]
     public void GetDrawing_BoundingBoxMatchesOD()
     {
         var shape = new PipeFlangeShape

@@ -28,7 +28,7 @@ namespace OpenNest.Forms
         /// </summary>
         private void InitializeComponent()
         {
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             _tree = new System.Windows.Forms.TreeView();
             _detailPanel = new System.Windows.Forms.Panel();
             bottomPanel = new System.Windows.Forms.FlowLayoutPanel();

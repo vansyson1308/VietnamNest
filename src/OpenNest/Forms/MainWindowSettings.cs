@@ -24,9 +24,20 @@ namespace OpenNest.Forms
             if (screen.Contains(Settings.Default.MainWindowLocation))
                 form.Location = Settings.Default.MainWindowLocation;
             form.Size = Settings.Default.MainWindowSize;
+            form.Location = Inside(form.Bounds, Screen.PrimaryScreen.WorkingArea).Location;
             form.WindowState = Settings.Default.MainWindowState == FormWindowState.Maximized
                 ? FormWindowState.Maximized : FormWindowState.Normal;
         }
+
+        /// <summary>
+        /// The window moved back where its title bar can be reached: a smaller screen than last time
+        /// may leave only a sliver of it.
+        /// </summary>
+        internal static Rectangle Inside(Rectangle window, Rectangle area) => window with
+        {
+            X = System.Math.Max(area.Left, System.Math.Min(window.X, area.Right - window.Width)),
+            Y = System.Math.Max(area.Top, System.Math.Min(window.Y, area.Bottom - window.Height)),
+        };
 
         public static void Save(Form form)
         {

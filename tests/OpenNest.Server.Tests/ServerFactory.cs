@@ -17,9 +17,15 @@ namespace OpenNest.Server.Tests;
 /// </summary>
 public sealed class ServerFactory : WebApplicationFactory<global::Program>
 {
+    public const string UpdateRepository = "acme/nests";
+
     private bool _cleanedUp;
     private NestDatabase? _database;
     private readonly HttpMessageHandler? _updateHandler;
+
+    // The host reads it while it builds its routes, before a factory can reach its services.
+    static ServerFactory() =>
+        Environment.SetEnvironmentVariable(ServerOptions.UpdatesVariable, UpdateRepository);
 
     public ServerFactory(string? databasePath = null, HttpMessageHandler? updateHandler = null)
     {
@@ -47,7 +53,7 @@ public sealed class ServerFactory : WebApplicationFactory<global::Program>
             foreach (var descriptor in hosted)
                 services.Remove(descriptor);
             services.AddSingleton(_ => new UpdateMirror(
-                Path.Combine(DirectoryPath, "updates"), new HttpClient(_updateHandler ?? new OfflineHandler())));
+                Path.Combine(DirectoryPath, "updates"), new HttpClient(_updateHandler ?? new OfflineHandler()), UpdateRepository));
         });
     }
 

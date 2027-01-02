@@ -261,6 +261,7 @@ namespace OpenNest.Forms
         {
             var sw = Stopwatch.StartNew();
 
+            using var search = BestFitCache.SearchIn(drawingListBox.Units);
             var all = BestFitCache.GetOrCompute(drawing, length, width, spacing);
 
             var computeMs = sw.ElapsedMilliseconds;

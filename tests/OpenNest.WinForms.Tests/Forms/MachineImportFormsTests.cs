@@ -42,6 +42,6 @@ public class MachineImportFormsTests
         while (directory != null && !File.Exists(Path.Combine(directory.FullName, "OpenNest.sln")))
             directory = directory.Parent;
         Assert.NotNull(directory);
-        return Path.Combine(directory.FullName, "machines");
+        return Path.Combine(directory.FullName, "machines", "vietnam");
     }
 }

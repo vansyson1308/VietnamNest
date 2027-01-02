@@ -3,7 +3,7 @@
        No UI toolkit: OpenNest.Desktop.Tests guards against WinForms, WindowsDesktop,
        System.Drawing.Common and Avalonia references. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>$(NetVersion)</TargetFramework>
     <RootNamespace>OpenNest.Desktop</RootNamespace>
     <AssemblyName>OpenNest.Desktop</AssemblyName>
   </PropertyGroup>

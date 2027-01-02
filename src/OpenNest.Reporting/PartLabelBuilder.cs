@@ -195,6 +195,10 @@ public sealed record BoxLabelSplit(double? PartWeight, double Limit)
         return result;
     }
 
+    private string LimitText => Tr.Language == "vi"
+        ? $"{WeightUnitHelper.FromPounds(Limit, WeightUnit.Kilograms).ToString("0.#", Invariant)} kg"
+        : $"{Limit.ToString("0.##", Invariant)} lb";
+
     /// <summary>
     /// What the dialogs show for <paramref name="quantity"/> parts: "3 (40 each)", "1",
     /// "1 (no weight: not split)" or "15 (1 each: a part weighs over 40 lb)".
@@ -205,7 +209,7 @@ public sealed record BoxLabelSplit(double? PartWeight, double Limit)
         if (NoWeight)
             return $"{count} (no weight: not split)";
         if (OverLimit)
-            return $"{count} (1 each: a part weighs over {Limit.ToString("0.##", Invariant)} lb)";
+            return $"{count} (1 each: a part weighs over {LimitText})";
         return Split(quantity).Count > 1 ? $"{count} ({PerLabel.ToString(Invariant)} each)" : count;
     }
 }

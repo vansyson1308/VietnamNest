@@ -1,14 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>$(NetVersion)</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\OpenNest.Core\OpenNest.Core.csproj" />
-    <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.4" />
+    <!-- Exactly this version: 6.5 and later are AGPL or paid, so a sold app must not pick them up. -->
+    <PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
+    <!-- PDFsharp asks for 8.0.1, which has known security faults. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     <EmbeddedResource Include="Fonts\*.ttf" />
     <None Update="Fonts\LICENSE.txt;THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="ReportingNotices\%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="OpenNest.Tests" />
+    <InternalsVisibleTo Include="VietnamNest.Shop" />
+    <InternalsVisibleTo Include="VietnamNest.Shop.Tests" />
   </ItemGroup>
 </Project>

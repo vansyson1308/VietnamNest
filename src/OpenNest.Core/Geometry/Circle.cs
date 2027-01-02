@@ -127,7 +127,7 @@ namespace OpenNest.Geometry
                 return 3;
 
             var maxAngle = 2.0 * PortableMath.Acos(1.0 - tolerance / Radius);
-            return System.Math.Max(3, (int)System.Math.Ceiling(Angle.TwoPI / maxAngle));
+            return Arc.ToSegmentCount(Angle.TwoPI / maxAngle, least: 3);
         }
 
         public List<Vector> ToPoints(int segments = 1000, bool circumscribe = false)

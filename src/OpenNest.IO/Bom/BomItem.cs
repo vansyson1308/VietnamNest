@@ -5,14 +5,14 @@ namespace OpenNest.IO.Bom
         /// <summary>The worksheet row the item was read from; the header is row 1.</summary>
         public int SheetRow { get; set; }
 
-        [Column("Item #", "Item Number", "Item Num")]
+        [Column("Item #", "Item Number", "Item Num", "STT")]
         public int? ItemNum { get; set; }
 
-        [Column("File Name")]
+        [Column("File Name", "Tên file", "Tên bản vẽ")]
         public string FileName { get; set; }
 
         /// <summary>The whole number in the quantity column; null when it is blank or holds anything else.</summary>
-        [Column("Qty", "Quantity")]
+        [Column("Qty", "Quantity", "SL", "Số lượng")]
         public int? Qty { get; set; }
 
         /// <summary>
@@ -21,19 +21,19 @@ namespace OpenNest.IO.Bom
         /// </summary>
         public string UnreadQty { get; set; }
 
-        [Column("Description")]
+        [Column("Description", "Mô tả")]
         public string Description { get; set; }
 
-        [Column("Part", "Part Name")]
+        [Column("Part", "Part Name", "Tên chi tiết", "Mã chi tiết")]
         public string PartName { get; set; }
 
         [Column("Config", "Configuration")]
         public string ConfigurationName { get; set; }
 
-        [Column("Thickness")]
+        [Column("Thickness", "Độ dày", "Chiều dày")]
         public double? Thickness { get; set; }
 
-        [Column("Material")]
+        [Column("Material", "Vật liệu")]
         public string Material { get; set; }
 
         [Column("K-Factor")]

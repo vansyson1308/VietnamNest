@@ -10,8 +10,7 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same branch or pull request supersedes a run in progress;
-# dev-build publishes only master's newest commit anyway.
+# A newer push to the same branch or pull request supersedes a run in progress.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -30,13 +29,24 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Test fail-closed final CI check
         run: python3 scripts/test_ci_results.py -v
+      - name: Check the Vietnamese texts
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/localization/test_localize.py
+          python3 scripts/localization/localize.py check
       # Each suite runs even when an earlier one fails, so one run reports them all.
       - name: Run OpenNest.Tests
         if: ${{ !cancelled() }}
         run: dotnet test tests/OpenNest.Tests/OpenNest.Tests.csproj -c Release
+      # A process of its own: the language holds for a whole run.
+      - name: Compare the files written in Vietnamese with the English ones
+        if: ${{ !cancelled() }}
+        env:
+          OPENNEST_LANGUAGE: vi
+        run: dotnet test tests/OpenNest.Tests/OpenNest.Tests.csproj -c Release --filter VietnameseFileTests
       - name: Run OpenNest.Desktop.Tests
         if: ${{ !cancelled() }}
         run: dotnet test tests/OpenNest.Desktop.Tests/OpenNest.Desktop.Tests.csproj -c Release
@@ -66,7 +76,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Run OpenNest.Engine.Tests
         run: dotnet test tests/OpenNest.Engine.Tests/OpenNest.Engine.Tests.csproj -c Release
 
@@ -104,7 +114,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Run Windows desktop and front-end tests
         # A test silent for 5 minutes is killed and named in the log, with a
         # mini dump in TestResults, instead of holding the runner until the
@@ -116,6 +126,11 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failed += $project }
           }
           if ($failed.Count -gt 0) { throw "Failed: $($failed -join ', ')" }
+      - name: Open the windows in Vietnamese
+        if: always()
+        env:
+          OPENNEST_LANGUAGE: vi
+        run: dotnet test tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release --filter VietnameseScreenTests --blame-hang-timeout 3m
       - name: Test acceptance evidence checker
         run: python scripts/test_windows_acceptance.py -v
       - name: Verify named Windows acceptance coverage

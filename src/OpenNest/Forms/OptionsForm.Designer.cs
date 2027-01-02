@@ -160,6 +160,8 @@ namespace OpenNest.Forms
                 BuildLedgerPage(),
                 BuildUpdatesPage(),
             };
+            if (!UpdaterService.IsOffered)
+                pages = pages[..^1];
             foreach (var page in pages)
             {
                 page.Visible = false;

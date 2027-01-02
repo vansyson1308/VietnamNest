@@ -525,7 +525,7 @@ public sealed class CuttingPlanProposal
     /// <summary>Operator-facing summary: one overall line, then each plate and its findings.</summary>
     /// <param name="changeSettings">How this front end changes the settings, completed by
     /// "a lead-in type other than None..." in the missing lead-in advice.</param>
-    public IReadOnlyList<string> Describe(string unit, string changeSettings = "Open Leads & Tabs... and select")
+    public IReadOnlyList<string> Describe(string unit, string changeSettings = null)
     {
         var lines = new List<string>();
         var blocked = Plates.Count(p => !p.CanApplyWithWarnings);
@@ -550,7 +550,8 @@ public sealed class CuttingPlanProposal
         foreach (var plate in Plates)
         {
             lines.Add(string.Empty);
-            lines.AddRange(DescribePlate(plate, unit, changeSettings));
+            lines.AddRange(DescribePlate(plate, unit,
+                changeSettings ?? "Open Leads & Tabs... and select"));
             if (ownedParameters?.EtchGrainMarks == true && plate.Plate != null)
                 lines.Add(DescribeGrainMarks(plate.Plate));
             if (plate.Plate != null && GrainMarks.PlacedSpots(plate.Plate).Count is var placed and > 0)

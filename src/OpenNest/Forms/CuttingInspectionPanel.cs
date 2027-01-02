@@ -256,14 +256,14 @@ internal sealed class CuttingInspectionPanel : UserControl
             warningGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 HeaderText = name,
-                Width = name is "Issue" or "Status" ? 260 : 48,
+                Width = warningGrid.Columns.Count == 3 ? 260 : 48,
                 SortMode = DataGridViewColumnSortMode.NotSortable,
             });
         foreach (var name in new[] { "Plate", "Part", "Status" })
             partsGrid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 HeaderText = name,
-                Width = name is "Issue" or "Status" ? 260 : 48,
+                Width = partsGrid.Columns.Count == 2 ? 260 : 48,
                 SortMode = DataGridViewColumnSortMode.NotSortable,
             });
         Padding = new Padding(10);
@@ -1338,7 +1338,7 @@ internal sealed class CuttingInspectionPanel : UserControl
             return;
         }
         ClearResult();
-        SetStatus(Tone.Bad, "Nothing applied. Replan to continue.", CommitResult.Message ?? CommitResult.Status.ToString());
+        SetStatus(Tone.Bad, "Nothing applied. Replan to continue.", CommitResult.Message ?? Tr.Value(CommitResult.Status));
     }
 
     private void EditSettings()

@@ -308,7 +308,9 @@ namespace OpenNest.Forms.Commands
                     NestPipelineResult result = null;
                     try
                     {
-                        result = await Task.Run(() => NestPipeline.Run(request, jobProgress, search.Token));
+                        result = await Task.Run(() => NestPipeline.Run(
+                            MillimeterNesting.Engine(request.EngineName, target.Nest.Units), request.EngineName,
+                            request, jobProgress, search.Token));
                     }
                     catch (OperationCanceledException)
                         when (progressForm.ChosenLayout != null && !cts.IsCancellationRequested)

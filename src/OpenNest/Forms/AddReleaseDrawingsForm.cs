@@ -146,7 +146,7 @@ namespace OpenNest.Forms
                     record.MaterialName,
                     record.MaterialGrade,
                     record.Thickness.ToString("0.####", CultureInfo.CurrentCulture),
-                    record.CutType.ToString(),
+                    Tr.Value(record.CutType),
                     record.Customer);
                 libraryGrid.Rows[index].Tag = record;
             }

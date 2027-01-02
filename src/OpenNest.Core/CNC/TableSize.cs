@@ -25,7 +25,7 @@ namespace OpenNest.CNC
 
         /// <summary>Refuses a plate larger than the table, saying so when turning it would fit.</summary>
         public static void EnsureFits(
-            double lengthX, double widthY, double maxX, double maxY, string plateName = "Plate")
+            double lengthX, double widthY, double maxX, double maxY, string plateName = null)
         {
             if (Fits(lengthX, maxX) && Fits(widthY, maxY))
                 return;
@@ -36,7 +36,7 @@ namespace OpenNest.CNC
             var remedy = Fits(widthY, maxX) && Fits(lengthX, maxY)
                 ? " It fits turned 90°: use Plate > Rotate."
                 : "";
-            throw new InvalidOperationException($"{plateName} {excess}.{remedy}");
+            throw new InvalidOperationException($"{plateName ?? "Plate"} {excess}.{remedy}");
         }
 
         private static bool Fits(double size, double limit) => limit <= 0 || size <= limit + Tolerance;

@@ -85,7 +85,7 @@ namespace OpenNest.Forms
             var description = Description(name);
             return IsFillStrategy(name)
                 ? description
-                : $"{description}\nFill Area uses {PlateFillService.DefaultStrategy} with this engine.".TrimStart();
+                : $"{description}\nFill Area uses {Tr.Value(PlateFillService.DefaultStrategy)} with this engine.".TrimStart();
         }
     }
 }

@@ -768,7 +768,7 @@ namespace OpenNest.Forms
                 return;
             }
 
-            using var dialog = new BreakoffDialog();
+            using var dialog = new BreakoffDialog(DrawingUnits);
             if (!AskBreakoffSettings(dialog))
                 return;
             if (!TryConfigure(item, breakoff, dialog, keepTabs: false))
@@ -877,7 +877,7 @@ namespace OpenNest.Forms
         }
 
         private void OnBreakoffEdited(object sender, int index) =>
-            EditFeature(index, i => i.Breakoffs, () => new BreakoffDialog(),
+            EditFeature(index, i => i.Breakoffs, () => new BreakoffDialog(DrawingUnits),
                 (dialog, current) => dialog.LoadBreakoff(current), AskBreakoffSettings, EditedBreakoff,
                 BreakoffsChanged);
 
@@ -1022,7 +1022,7 @@ namespace OpenNest.Forms
                 return;
             }
 
-            using var dialog = new TabbedCutoutDialog();
+            using var dialog = new TabbedCutoutDialog(DrawingUnits);
             if (!AskTabbedCutoutSettings(dialog))
                 return;
             if (!TryConfigure(item, cutout, dialog, keepTabs: false))
@@ -1034,7 +1034,7 @@ namespace OpenNest.Forms
         }
 
         private void OnTabbedCutoutEdited(object sender, int index) =>
-            EditFeature(index, i => i.TabbedCutouts, () => new TabbedCutoutDialog(),
+            EditFeature(index, i => i.TabbedCutouts, () => new TabbedCutoutDialog(DrawingUnits),
                 (dialog, current) => dialog.LoadCutout(current), AskTabbedCutoutSettings, EditedCutout,
                 TabbedCutoutsChanged);
 

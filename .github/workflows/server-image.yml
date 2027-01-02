@@ -80,7 +80,7 @@ jobs:
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet8
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Test fail-closed release and cleanup helpers
         run: |
           python3 -m unittest discover -s scripts -p test_server_image_release.py -v
@@ -177,7 +177,7 @@ jobs:
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet8
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Test fail-closed release and cleanup helpers
         run: |
           python3 -m unittest discover -s scripts -p test_server_image_release.py -v
@@ -270,7 +270,7 @@ jobs:
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet8
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Pull returned digest anonymously on a clean runner
         run: |
           python3 -c 'import os,sys; sys.path.insert(0,"scripts"); from server_image_release import sha256,commit,version; sha256(os.environ["MANIFEST_DIGEST"]); sha256(os.environ["CONFIG_DIGEST"]); commit(os.environ["SOURCE_SHA"]); version("v"+os.environ["VERSION"])'
@@ -338,7 +338,7 @@ jobs:
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet8
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Test fail-closed release and cleanup helpers
         run: |
           python3 -m unittest discover -s scripts -p test_server_image_release.py -v

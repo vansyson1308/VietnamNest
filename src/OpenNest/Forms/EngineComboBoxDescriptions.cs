@@ -28,7 +28,7 @@ namespace OpenNest.Forms
                 var name = comboBox.Items[e.Index] as string ?? string.Empty;
                 var flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter
                     | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
-                TextRenderer.DrawText(e.Graphics, name, e.Font, e.Bounds, e.ForeColor, flags);
+                TextRenderer.DrawText(e.Graphics, Tr.Value(name), e.Font, e.Bounds, e.ForeColor, flags);
 
                 var inList = (e.State & DrawItemState.ComboBoxEdit) == 0;
                 if (inList)

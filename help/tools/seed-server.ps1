@@ -14,7 +14,7 @@ tools\seed\copy_nests.py for the example saved nests, then the nest-server flow
 (README.md, Database-mode screens). The Seeder also measures each drawing's size and
 holes, as the server's worker would; the seed server runs no worker.
 
-Needs the .NET 8 SDK and Python with ezdxf (pip install ezdxf).
+Needs the .NET 10 SDK and Python with ezdxf (pip install ezdxf).
 
 .EXAMPLE
 ./tools/seed-server.ps1

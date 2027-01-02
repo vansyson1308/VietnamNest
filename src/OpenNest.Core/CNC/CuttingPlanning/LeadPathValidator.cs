@@ -353,7 +353,9 @@ public static class LeadPathValidator
 
     /// <summary>Whether <paramref name="reason"/> is an <see cref="OffSheet"/> refusal.</summary>
     internal static bool IsOffSheet(string reason) =>
-        reason?.StartsWith("Lead-", StringComparison.Ordinal) == true
+        reason != null
+        && (reason.StartsWith(Tr.S("Lead-in", "LeadPathValidator.cs"), StringComparison.Ordinal)
+            || reason.StartsWith(Tr.S("Lead-out", "LeadPathValidator.cs"), StringComparison.Ordinal))
         && reason.Contains(OffSheetPhrase, StringComparison.Ordinal);
 
     /// <summary>

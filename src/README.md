@@ -1,6 +1,6 @@
 # OpenNest Projects
 
-The production projects. Everything targets .NET 8; projects marked *Windows* run on Windows only.
+The production projects. Everything targets .NET 10; projects marked *Windows* run on Windows only.
 
 ## Apps
 

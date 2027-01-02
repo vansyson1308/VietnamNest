@@ -123,6 +123,7 @@ namespace OpenNest.Forms
             storage.StateChanged += Storage_StateChanged;
             InitializeComponent();
             Icon = Resources.app_icon;
+            Text = Brand.Name;
             statusStrip1.Items.Insert(statusStrip1.Items.IndexOf(materialStatusLabel) + 1, ledgerStatusLabel);
             ledgerStatusLabel.Click += LedgerStatusLabel_Click;
             statusStrip1.Items.Insert(statusStrip1.Items.IndexOf(materialStatusLabel) + 1, processStatusLabel);
@@ -152,6 +153,7 @@ namespace OpenNest.Forms
             var exitIndex = mnuFile.DropDownItems.IndexOf(mnuFileExit);
             mnuFile.DropDownItems.Insert(exitIndex, new ToolStripSeparator());
             mnuFile.DropDownItems.Insert(exitIndex, storageModeMenu);
+            Product.Advanced.MachineExportMenu.AddTo(mnuFile, mnuFileExportAll, () => activeForm, IsNestJobBusy);
             InitializeRecentNestsMenu();
             InitializeAlignMenu();
             InitializeHelpMenu();
@@ -209,6 +211,7 @@ namespace OpenNest.Forms
             firstNest.Click += (_, _) => HelpTopics.Show(this, HelpTopics.FirstNest);
             var checkForUpdates = new ToolStripMenuItem("Check for &Updates...");
             checkForUpdates.Click += (_, _) => updaterStatus?.CheckForUpdates();
+            checkForUpdates.Visible = UpdaterService.IsOffered;
             var about = new ToolStripMenuItem("&About OpenNest");
             about.Click += (_, _) => updaterStatus?.ShowAbout();
             var help = new ToolStripMenuItem("&Help");

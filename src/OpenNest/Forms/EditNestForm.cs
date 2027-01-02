@@ -330,7 +330,7 @@ namespace OpenNest.Forms
             sidePanelHeader.Controls.Add(closeButton);
             SidePanelHeader = sidePanelHeader;
 
-            viewSplitContainer = new SplitContainer
+            viewSplitContainer = new SteadySplitContainer
             {
                 Dock = DockStyle.Fill,
                 Orientation = Orientation.Vertical,
@@ -1621,7 +1621,7 @@ namespace OpenNest.Forms
             if (RefuseIfReadOnly("Shape Library"))
                 return;
 
-            using var form = new ShapeLibraryForm(Nest.Drawings.Select(d => d.Name), ShapeLibraryInputs.Load());
+            using var form = new ShapeLibraryForm(Nest.Drawings.Select(d => d.Name), ShapeLibraryInputs.Load(), Nest.Units);
             form.ShowDialog();
             form.LastInputs.Save();
 
@@ -1966,7 +1966,7 @@ namespace OpenNest.Forms
         /// </summary>
         private void FixDrawing(Drawing drawing)
         {
-            const string title = OutlineGapText.FixCommand;
+            var title = OutlineGapText.FixCommand;
             if (RefuseIfReadOnly(title))
                 return;
             if (IsInspecting)

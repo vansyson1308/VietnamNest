@@ -10,7 +10,7 @@ see, so nothing appears on screen or takes focus. Everything here works there:
   desktop): clicks go to the control under the point, in its client coordinates.
   Elements are found by name or automation id through UI Automation.
 - launch() starts OpenNest with its own copy of the settings folder (OPENNEST_APPDATA),
-  so parallel captures never share or change %APPDATA%\\OpenNest.
+  so parallel captures never share or change %APPDATA%\\VietnamNest.
 
 Positions are window-relative pixels from the window's visible frame (the same origin
 as the raw captures), at 96 DPI.
@@ -37,11 +37,13 @@ from pathlib import Path
 
 from PIL import Image, ImageFilter
 
+from app_language import Language
+
 HELP = Path(__file__).resolve().parent.parent
 REPO = HELP.parent
 RAW = HELP / "shots" / "raw"
-DEFAULT_EXE = REPO / "src" / "OpenNest" / "bin" / "Release" / "net8.0-windows" / "OpenNest.exe"
-MAIN_TITLE = r"^OpenNest - \["
+DEFAULT_EXE = REPO / "src" / "OpenNest" / "bin" / "Release" / "net10.0-windows" / "VietnamNest.exe"
+MAIN_TITLE = r"^VietnamNest - \["
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
@@ -120,6 +122,10 @@ def desktop_name():
     return buffer.value
 
 
+# The folder in the app's settings folder where it writes its errors.
+LOGS = "nhat-ky"
+
+
 def require_hidden():
     """Stops unless running on a hidden desktop, so a flow never drives the visible one."""
     if desktop_name().lower() == "default" and not os.environ.get("OPENNEST_CAPTURE_VISIBLE"):
@@ -141,19 +147,19 @@ class App:
 
 
 def seed_appdata(target, server_url=None, settings=None, files=None):
-    """Copies your %APPDATA%\\OpenNest into target and sets its storage mode.
+    """Copies your %APPDATA%\\VietnamNest into target and sets its storage mode.
 
     File mode by default; Database mode only for a server on this PC. Your own folder is
     only read. settings overrides user-settings.json values (text, as the app stores them).
     files maps names in the folder to files copied over them (made-up shop rates, say).
     """
     target = Path(target)
-    source = Path(os.environ["APPDATA"]) / "OpenNest"
+    source = Path(os.environ["APPDATA"]) / "VietnamNest"
     if target.exists():
         shutil.rmtree(target)
     if source.is_dir():
         # SharedSettings caches the shared server's settings; a capture must not see them.
-        shutil.copytree(source, target, ignore=shutil.ignore_patterns("SharedSettings", "*.bak*", "*.tmp"))
+        shutil.copytree(source, target, ignore=shutil.ignore_patterns("SharedSettings", LOGS, "*.bak*", "*.tmp"))
     else:
         target.mkdir(parents=True)
     storage = '{ "mode": 0 }'
@@ -205,14 +211,16 @@ def launch(exe=None, server_url=None, appdata=None, settings=None, width=1280, h
     if nest:
         settings = dict(settings or {}, CreateNewNestOnOpen="False")
     appdata = seed_appdata(appdata or tempfile.mkdtemp(prefix="opennest-capture-"), server_url, settings, files)
-    env = dict(os.environ, OPENNEST_APPDATA=str(appdata), OPENNEST_HELP_DIR=str(HELP / "site"))
+    # The app opens its shop window by default; the flows drive the nesting window.
+    env = dict(os.environ, OPENNEST_APPDATA=str(appdata), OPENNEST_HELP_DIR=str(HELP / "site"),
+               OPENNEST_START="nest")
     process = subprocess.Popen([str(exe)], env=env, cwd=str(exe.parent))
     app = App(process, None, appdata)
     # atexit runs last-registered first: close the app before removing its settings.
     if temporary:
         atexit.register(shutil.rmtree, appdata, True)
     atexit.register(app.close)
-    app.main = window(r"^OpenNest" if nest else MAIN_TITLE, process.pid, timeout=timeout)
+    app.main = window(r"^VietnamNest" if nest else MAIN_TITLE, process.pid, timeout=timeout)
     time.sleep(2)
     move(app.main, 40, 40, width, height)
     if nest:
@@ -222,7 +230,7 @@ def launch(exe=None, server_url=None, appdata=None, settings=None, width=1280, h
 
 def open_nest(app, path):
     """Opens a .nest file through File > Open and waits for its tab."""
-    menu(app.main, ["File", "Open"])
+    menu(app.main, [Language().label(item) for item in ("File", "Open")])
     dialog = window(r"^Open$", app.pid)
     set_text(control(dialog, cls=r"^Edit$"), str(Path(path).resolve()))
     press(dialog, "Open")
@@ -333,10 +341,15 @@ def text_of(hwnd):
     return buffer.value
 
 
+def _names(name):
+    """A label, or the labels one control may have (app_language.py)."""
+    return [name] if isinstance(name, str) else name
+
+
 def control(hwnd, text=None, cls=None, index=0, visible=True):
     """A descendant control by exact text (mnemonic & ignored) and/or class regex."""
     matches = [c for c, t, k in children(hwnd)
-               if (text is None or t.replace("&", "") == text.replace("&", ""))
+               if (text is None or t.replace("&", "") in [name.replace("&", "") for name in _names(text)])
                and (cls is None or re.search(cls, k))
                and (not visible or user32.IsWindowVisible(c))]
     if len(matches) <= index:
@@ -620,7 +633,7 @@ def _uia(hwnd):
 
 def _matches(element, name, control_type, automation_id):
     info = element.element_info
-    return ((name is None or _norm(info.name) == _norm(name))
+    return ((name is None or _norm(info.name) in [_norm(one) for one in _names(name)])
             and (control_type is None or info.control_type == control_type)
             and (automation_id is None or info.automation_id == automation_id))
 

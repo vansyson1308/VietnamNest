@@ -37,10 +37,10 @@ namespace OpenNest.Engine
         private static readonly ConcurrentDictionary<NestPhase, string> ShortNames = new();
 
         public static string DisplayName(this NestPhase phase) =>
-            DisplayNames.GetOrAdd(phase, p => AttributeName<DescriptionAttribute>(p, attr => attr.Description));
+            DisplayNames.GetOrAdd(phase, p => AttributeName<DescriptionAttribute>(p, attr => Tr.S(attr.Description)));
 
         public static string ShortName(this NestPhase phase) =>
-            ShortNames.GetOrAdd(phase, p => AttributeName<ShortNameAttribute>(p, attr => attr.Name));
+            ShortNames.GetOrAdd(phase, p => AttributeName<ShortNameAttribute>(p, attr => Tr.S(attr.Name, "NestProgress.cs")));
 
         // The name the phase's TAttribute gives, or the enum name without one.
         private static string AttributeName<TAttribute>(NestPhase phase, Func<TAttribute, string> name)

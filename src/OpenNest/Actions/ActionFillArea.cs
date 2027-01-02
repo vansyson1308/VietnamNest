@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using OpenNest.CommonLines;
 using OpenNest.Controls;
 using OpenNest.Engine;
+using OpenNest.Engine.BestFit;
 using OpenNest.Engine.Jobs.Placement;
 using OpenNest.Forms;
 
@@ -62,6 +63,7 @@ namespace OpenNest.Actions
             var nest = (plateView.FindForm() as EditNestForm)?.Nest;
             var usage = nest?.CommonLineUsage ?? CommonLineUsage.Off;
             var kerf = nest == null ? 0 : MachineSettings.CuttingParametersFor(plateView.Plate, nest)?.Kerf ?? 0;
+            using var search = BestFitCache.SearchIn(nest?.Units ?? Units.Inches);
             if (progress != null && cts != null)
             {
                 try

@@ -3,7 +3,7 @@
 Each shots/flows/<flow>.yaml starts OpenNest, drives it and saves captures to
 shots/raw/<name>.png; afterwards the manifests using those captures are rendered. The run
 happens on a hidden desktop (scripts/Run-Hidden.ps1) with a private copy of your OpenNest
-settings, so nothing shows on screen and %APPDATA%\\OpenNest is never changed. Step
+settings, so nothing shows on screen and %APPDATA%\\VietnamNest is never changed. Step
 reference: help/README.md, "Flow files".
 
 Usage:
@@ -32,6 +32,7 @@ DEFAULT_SERVER = "http://127.0.0.1:8095"
 
 sys.path.insert(0, str(TOOLS))
 import hidden  # noqa: E402
+from app_language import Language  # noqa: E402
 
 # Fields each step accepts; "window" is a title regex, an alias from wait_window's "as",
 # or "main" (the default).
@@ -140,6 +141,12 @@ def manifests_by_source():
     return found
 
 
+def app_errors(app):
+    """What the app wrote to its error log, which goes away with its private settings folder."""
+    logs = sorted(Path(app.appdata).glob(f"{hidden.LOGS}/*.txt")) if app else []
+    return "\n".join(log.read_text(encoding="utf-8-sig", errors="replace") for log in logs)
+
+
 # ---------------------------------------------------------------- running
 
 class Runner:
@@ -148,6 +155,25 @@ class Runner:
         self.app = None
         self.aliases = {}
         self.captured = []
+        self.language = Language()
+
+    def shown(self, f):
+        """The step's fields with the English labels in them as the app shows them."""
+        f = dict(f)
+        for name in ("button", "control", "tab", "element"):
+            if name in f:
+                f[name] = self.language.label(f[name])
+        for name in ("menu", "path"):
+            if name in f:
+                f[name] = [self.language.label(item) for item in f[name]]
+        for name in ("title", "gone"):
+            if name in f:
+                f[name] = self.language.title(f[name])
+        if "window" in f and f["window"] not in self.aliases and f["window"] != "main":
+            f["window"] = self.language.title(f["window"])
+        if "cases" in f:
+            f["cases"] = [dict(case, window=self.language.title(case["window"])) for case in f["cases"]]
+        return f
 
     def win(self, ref, timeout=30):
         if ref in (None, "main"):
@@ -218,6 +244,7 @@ class Runner:
             hidden.set_text(target or hidden.focused(hwnd), f["text"], wait=f.get("wait", 0.3))
 
     def step(self, kind, f):
+        f = self.shown(f)
         if kind == "launch":
             mode = f.get("mode", "file")
             if mode not in ("file", "database"):
@@ -298,6 +325,9 @@ class Runner:
             for i, (kind, fields) in enumerate(steps, 1):
                 print(f"  {i}. {kind} {fields if fields else ''}")
                 self.step(kind, fields)
+        except (FlowError, SystemExit):
+            print(app_errors(self.app), file=sys.stderr)
+            raise
         finally:
             if self.app:
                 self.app.close()
@@ -324,7 +354,7 @@ def main():
     parser.add_argument("--list", action="store_true", help="list flows and their captures")
     parser.add_argument("--check", action="store_true",
                         help="report captures without a manifest and manifests no flow produces")
-    parser.add_argument("--exe", help="OpenNest.exe (default: $OPENNEST_EXE or this checkout's Release build)")
+    parser.add_argument("--exe", help="VietnamNest.exe (default: $OPENNEST_EXE or this checkout's Release build)")
     parser.add_argument("--no-render", action="store_true", help="don't render the manifests afterwards")
     parser.add_argument("--timeout", type=int, default=30, help="minutes before the hidden run is stopped")
     args = parser.parse_args()

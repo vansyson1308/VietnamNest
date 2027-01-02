@@ -440,7 +440,7 @@ namespace OpenNest.Forms
                 var index = memberGrid.Rows.Add(
                     drawing?.Name ?? member.DrawingId.ToString(),
                     MaterialText(drawing),
-                    drawing?.CutType.ToString() ?? "",
+                    Tr.Value(drawing?.CutType),
                     member.Quantity,
                     Warning(drawing));
                 var row = memberGrid.Rows[index];

@@ -1,0 +1,2 @@
+# Offsets inside a PDF break when line endings change.
+*.pdf binary

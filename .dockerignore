@@ -1,4 +1,8 @@
 **
+!Directory.Build.props
+!Directory.Build.targets
+!src/OpenNest.Localization/
+!src/OpenNest.Localization/**
 !src/OpenNest.Server/
 !src/OpenNest.Server/**
 !src/OpenNest.Data/

@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using OpenNest.Desktop;
 using OpenNest.Forms;
+using OpenNest.Product;
 using OpenNest.Properties;
 using Velopack;
 using Velopack.Locators;
@@ -19,14 +20,11 @@ namespace OpenNest
     /// <see cref="ApplyAndRestart"/> once the user agrees to restart.
     /// </summary>
     /// <remarks>
-    /// A blank <see cref="Settings.UpdateFeedUrl"/> (the default) checks the
-    /// public GitHub Releases for full versions, plus the rolling development
-    /// pre-release when <see cref="Settings.UpdateIncludeDevBuilds"/> is set. A URL set in
-    /// the Options dialog points this Windows user's copies at a self-hosted feed instead;
-    /// that URL is operator infrastructure and never lives in source control.
-    /// In Database mode without such a URL, the nest server's mirror of the same feed
+    /// Updates are off, and nothing is asked of any address, until <see cref="ProductInfo.UpdateFeedUrl"/>
+    /// names this edition's feed. Then a URL in <see cref="Settings.UpdateFeedUrl"/> points this
+    /// Windows user's copies at another feed, and in Database mode the nest server's mirror
     /// (<c>{server}/updates/stable</c> or <c>/dev</c>) is read first, so a shop's workstations
-    /// share one GitHub check and one download; GitHub is the fallback when the server has none.
+    /// share one check and one download; the edition's own feed answers when the server has none.
     /// On the once-a-day and once-a-week development channels the background check waits until
     /// <see cref="DevBuildSchedule.BackgroundCheckDue"/>; <see cref="CheckNowAsync"/> never waits.
     /// </remarks>
@@ -36,7 +34,6 @@ namespace OpenNest
         // would otherwise never check; the delay keeps the check off startup.
         private static readonly TimeSpan FirstCheckDelay = TimeSpan.FromMinutes(1);
         private static readonly TimeSpan CheckInterval = TimeSpan.FromMinutes(30);
-        private const string GitHubRepositoryUrl = "https://github.com/ajisaacs/OpenNest";
 
         private readonly UpdateManager _manager;
         private readonly SemaphoreSlim _checkLock = new(1, 1);
@@ -80,24 +77,34 @@ namespace OpenNest
             if (!VelopackLocator.IsCurrentSet)
                 return;
 
-            _manager = new UpdateManager(CreateSource(feedUrl, includeDevBuilds, serverUrl));
+            var source = CreateSource(ProductInfo.UpdateFeedUrl, feedUrl, includeDevBuilds, serverUrl);
+            if (source != null)
+                _manager = new UpdateManager(source);
         }
 
+        /// <summary>True when this edition publishes updates; otherwise the app shows no update command.</summary>
+        public static bool IsOffered => !string.IsNullOrWhiteSpace(ProductInfo.UpdateFeedUrl);
+
         /// <summary>
-        /// A hand-set feed URL wins; otherwise a nest server (Database mode) is read first with
-        /// GitHub as its fallback; otherwise GitHub alone.
+        /// Null, and so no check at all, while the edition publishes no feed. Otherwise a hand-set
+        /// feed URL wins; then a nest server (Database mode) with the edition's feed as its fallback;
+        /// then the edition's feed alone.
         /// </summary>
-        internal static IUpdateSource CreateSource(string feedUrl, bool includeDevBuilds, string serverUrl)
+        internal static IUpdateSource CreateSource(string productFeedUrl, string feedUrl, bool includeDevBuilds,
+            string serverUrl)
         {
+            if (string.IsNullOrWhiteSpace(productFeedUrl))
+                return null;
             if (!string.IsNullOrWhiteSpace(feedUrl))
                 return new SimpleWebSource(feedUrl);
 
-            var github = new GithubSource(GitHubRepositoryUrl, null, includeDevBuilds);
+            var published = new SimpleWebSource(productFeedUrl);
             if (string.IsNullOrWhiteSpace(serverUrl))
-                return github;
+                return published;
 
             var channel = includeDevBuilds ? "dev" : "stable";
-            return new ServerFirstUpdateSource(new SimpleWebSource($"{serverUrl.TrimEnd('/')}/updates/{channel}"), github);
+            return new ServerFirstUpdateSource(new SimpleWebSource($"{serverUrl.TrimEnd('/')}/updates/{channel}"),
+                published);
         }
 
         /// <summary>True once a downloaded update is waiting for <see cref="ApplyAndRestart"/>.</summary>

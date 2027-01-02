@@ -5,7 +5,7 @@ Starts OpenNest on your desktop with a private copy of your settings, sized for 
 .DESCRIPTION
 For looking around before writing a flow file; captures come from tools/run_flows.py,
 which does the same on a hidden desktop. The app gets its own settings folder through
-OPENNEST_APPDATA: a copy of %APPDATA%\OpenNest (machines, cutting settings, defaults)
+OPENNEST_APPDATA: a copy of %APPDATA%\VietnamNest (machines, cutting settings, defaults)
 set to File storage mode, so it never takes nest numbers from the shared nest server and
 nothing it saves reaches your own settings.
 
@@ -13,9 +13,9 @@ For the Database-mode screens, pass -ServerUrl with the throwaway server from
 tools/seed-server.ps1. Only a server on this PC is accepted.
 
 .EXAMPLE
-./tools/launch-app.ps1 -Exe ..\src\OpenNest\bin\Release\net8.0-windows\OpenNest.exe
+./tools/launch-app.ps1 -Exe ..\src\OpenNest\bin\Release\net10.0-windows\VietnamNest.exe
 .EXAMPLE
-./tools/launch-app.ps1 -Exe <OpenNest.exe> -ServerUrl http://127.0.0.1:8095
+./tools/launch-app.ps1 -Exe <VietnamNest.exe> -ServerUrl http://127.0.0.1:8095
 #>
 param(
     [Parameter(Mandatory)] [string] $Exe,
@@ -37,7 +37,7 @@ if ($ServerUrl) {
 }
 
 # Same seeding as hidden.py's seed_appdata.
-$source = Join-Path $env:APPDATA 'OpenNest'
+$source = Join-Path $env:APPDATA 'VietnamNest'
 if (Test-Path $AppData) { Remove-Item $AppData -Recurse -Force }
 if (Test-Path $source) {
     Copy-Item $source $AppData -Recurse

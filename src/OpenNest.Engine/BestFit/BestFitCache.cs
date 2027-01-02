@@ -25,7 +25,10 @@ namespace OpenNest.Engine.BestFit
     /// </summary>
     public static class BestFitCache
     {
+        // Chosen for parts in inches; see SearchIn.
         private const double StepSize = 0.25;
+
+        private static readonly AsyncLocal<double?> _step = new();
 
         private static readonly ConditionalWeakTable<Drawing, Entry> _entries = new();
         private static readonly object _entriesLock = new();
@@ -46,6 +49,23 @@ namespace OpenNest.Engine.BestFit
         > _derived = new();
 
         public static Func<Drawing, double, IPairEvaluator> CreateEvaluator { get; set; }
+
+        /// <summary>
+        /// Searches pairs of parts drawn in <paramref name="units"/> until disposed, in this call
+        /// and the work it starts: in millimeters the quarter-inch step is 6.35, not 0.25, which
+        /// would try 25 times as many offsets for the same pairs.
+        /// </summary>
+        public static IDisposable SearchIn(Units units)
+        {
+            var before = _step.Value;
+            _step.Value = units == Units.Millimeters ? StepSize * 25.4 : StepSize;
+            return new SearchScope(before);
+        }
+
+        private sealed class SearchScope(double? before) : IDisposable
+        {
+            public void Dispose() => _step.Value = before;
+        }
 
         /// <summary>
         /// Candidate sets (one per geometry and spacing) the process-wide pool keeps; the least
@@ -345,7 +365,7 @@ namespace OpenNest.Engine.BestFit
 
                 // The plate size only feeds the filter, which FindCandidates skips.
                 var finder = new BestFitFinder(0, 0, evaluator);
-                return finder.FindCandidates(canonical, spacing, StepSize);
+                return finder.FindCandidates(canonical, spacing, _step.Value ?? StepSize);
             }
             finally
             {

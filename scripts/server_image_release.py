@@ -32,6 +32,8 @@ SOURCE = "https://github.com/" + REPO
 PACKAGE = "opennest-server"
 REGISTRY_NAME = "ajisaacs/" + PACKAGE
 IMAGE = "ghcr.io/" + REGISTRY_NAME
+# The .NET version of the base images; the Dockerfile's own defaults name the same.
+DOTNET_TAG = "10.0"
 REPO_API = "https://api.github.com/repos/" + REPO
 PACKAGE_API = "https://api.github.com/users/ajisaacs/packages/container/" + PACKAGE
 MANIFEST_TYPES = ("application/vnd.oci.image.manifest.v1+json",
@@ -526,8 +528,9 @@ def main():
         bases = {}
         for key, kind in (("sdk_image", "sdk"), ("runtime_image", "aspnet")):
             name = "mcr.microsoft.com/dotnet/" + kind
-            command("docker", "pull", "--platform", "linux/amd64", name + ":8.0")
-            data = inspect(name + ":8.0")
+            tagged = name + ":" + DOTNET_TAG
+            command("docker", "pull", "--platform", "linux/amd64", tagged)
+            data = inspect(tagged)
             candidates = [value for value in data.get("RepoDigests", []) if value.startswith(name + "@")]
             require(len(candidates) == 1, "base digest not uniquely resolved")
             sha256(candidates[0].split("@", 1)[1])

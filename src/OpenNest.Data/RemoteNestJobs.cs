@@ -103,7 +103,7 @@ public sealed class RemoteNestJobs : NestServerClient
             return await GetAsync(job.Id, cancellationToken) is null ? null : throw new ServerTooOldException("keeping server nests once");
         if (response.StatusCode == HttpStatusCode.Conflict)
             throw new NestJobConflictException(await ReadRecordAsync(response, cancellationToken));
-        await NestServerHttp.EnsureSuccessAsync(response, $"{action} the nest result", cancellationToken);
+        await NestServerHttp.EnsureSuccessAsync(response, $"{Tr.Value(action)} the nest result", cancellationToken);
         return await ReadRecordAsync(response, cancellationToken);
     }
 

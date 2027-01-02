@@ -390,7 +390,7 @@ namespace OpenNest.Controls
             customerValue.Text = record == null ? "" : OrDash(record.Customer);
             materialValue.Text = record == null ? "" : OrDash($"{record.MaterialName} {record.MaterialGrade}".Trim());
             thicknessValue.Text = record == null ? "" : $"{FormatThickness(record.Thickness)} {UnitSuffix(record.Units)}";
-            cuttingValue.Text = record == null ? "" : record.Settings?.CutFirst == true ? $"{record.CutType}, cut first" : record.CutType.ToString();
+            cuttingValue.Text = record == null ? "" : record.Settings?.CutFirst == true ? $"{record.CutType}, cut first" : Tr.Value(record.CutType);
             revisionValue.Text = record == null ? "" : FormatRevision(record);
             notesBox.Text = record?.Notes ?? "";
 
@@ -1206,7 +1206,7 @@ namespace OpenNest.Controls
                     FormatThickness(record.Thickness),
                     FormatSize(record.Geometry),
                     record.Geometry is { IsMeasured: true } geometry ? geometry.Holes : null,
-                    record.CutType.ToString(),
+                    Tr.Value(record.CutType),
                     record.Settings?.CutFirst == true ? "Yes" : "",
                     record.Revision,
                     record.SavedAt == default ? "" : record.SavedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));

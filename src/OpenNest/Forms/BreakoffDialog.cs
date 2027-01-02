@@ -10,7 +10,7 @@ namespace OpenNest.Forms
         private readonly NumericUpDown numTabWidth;
         private readonly CheckBox chkFlip;
 
-        public BreakoffDialog()
+        public BreakoffDialog(Units units = Units.Inches)
         {
             Text = "Breakoff Tabs";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -23,7 +23,9 @@ namespace OpenNest.Forms
             var font = new Font("Segoe UI", 9f);
 
             numTabs = AddRow("Tabs:", 12, Breakoff.MinTabCount, 50, 0, 1, Breakoff.DefaultTabCount);
-            numTabWidth = AddRow("Tab width:", 44, 0.001m, 10, 4, 0.0625m, (decimal)Breakoff.DefaultTabWidth);
+            numTabWidth = units == Units.Millimeters
+                ? AddRow("Tab width:", 44, 0.01m, 250, 2, 0.5m, 1.5m)
+                : AddRow("Tab width:", 44, 0.001m, 10, 4, 0.0625m, (decimal)Breakoff.DefaultTabWidth);
             chkFlip = new CheckBox
             {
                 Text = "Larger side is scrap",

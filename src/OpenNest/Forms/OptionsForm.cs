@@ -78,6 +78,11 @@ namespace OpenNest.Forms
         private void BuildStrategyGrid()
         {
             strategyGrid.AutoGenerateColumns = false;
+            strategyGrid.CellFormatting += (_, e) =>
+            {
+                if (e.ColumnIndex is 1 or 2 && e.Value != null)
+                    e.Value = Tr.Value(e.Value);
+            };
 
             strategyGrid.Columns.Add(
                 new DataGridViewCheckBoxColumn

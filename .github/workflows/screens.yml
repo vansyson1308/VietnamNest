@@ -1,0 +1,128 @@
+name: App screens
+
+# Builds the desktop app on Windows, drives it on a hidden desktop with the flow files
+# and keeps the captures as an artifact, so a change can be looked at without a PC.
+# Run it by hand to choose the flows to capture.
+on:
+  push:
+    branches: [master]
+    paths: ['src/**', 'tests/**', 'scripts/**', 'help/vi/**', '.github/workflows/screens.yml', Directory.Build.props, global.json]
+  pull_request:
+    paths: ['src/**', 'tests/**', 'scripts/**', 'help/vi/**', '.github/workflows/screens.yml', Directory.Build.props, global.json]
+  workflow_dispatch:
+    inputs:
+      flows:
+        description: 'Flow names or .yaml paths, separated by spaces'
+        default: 'first-nest'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  localization:
+    name: Texts and a build with every text marked
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - run: python3 scripts/localization/test_localize.py
+      - name: Build with every text marked
+        run: |
+          python3 scripts/localization/localize.py pseudo > pseudo.json
+          rm -f src/OpenNest.Localization/vi/*.json
+          cp pseudo.json src/OpenNest.Localization/vi/
+          dotnet build src/OpenNest/OpenNest.csproj -c Release -p:EnableWindowsTargeting=true -p:InstallHelp=false -p:RequireLocalizedTexts=true -clp:ErrorsOnly
+
+  screens:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Build the app
+        run: |
+          dotnet build src/OpenNest/OpenNest.csproj -c Release -p:InstallHelp=false -p:RequireLocalizedTexts=true 2>&1 | Tee-Object build.log
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+      - name: Install capture tools
+        run: python -m pip install pywinauto pyyaml pillow
+      - name: Use a full HD screen
+        # The flows click at places measured on one.
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Warning "$_" }
+          Add-Type -AssemblyName System.Windows.Forms
+          [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+      - name: Capture
+        env:
+          FLOWS: ${{ inputs.flows }}
+          OPENNEST_LANGUAGE: vi
+        run: |
+          $flows = if ($env:FLOWS) { $env:FLOWS } elseif (Test-Path .github/screen-flows.txt) { Get-Content .github/screen-flows.txt -Raw } else { 'first-nest' }
+          $names = @($flows -split '\s+' | Where-Object { $_ })
+          python help/tools/run_flows.py --no-render @names
+      - name: Keep captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: screens
+          path: |
+            help/shots/raw/*.png
+            build.log
+          retention-days: 14
+
+  # Run by hand: every window the desktop tests open, in Vietnamese, with what is cut off or still English.
+  windows:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      OPENNEST_LANGUAGE: vi
+      OPENNEST_SCREENS: ${{ github.workspace }}\screens
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release -p:RequireLocalizedTexts=true -clp:ErrorsOnly
+      - name: Windows opened in Vietnamese
+        run: dotnet test tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release --no-build --filter VietnameseScreenTests --blame-hang-timeout 3m
+      - name: Windows the other tests open
+        # Their English assertions fail here; only the pictures count.
+        if: always()
+        continue-on-error: true
+        run: dotnet test tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~Tests.Forms" --blame-hang-timeout 3m --logger "console;verbosity=quiet"
+      - name: Keep the windows
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows
+          path: screens
+          retention-days: 14

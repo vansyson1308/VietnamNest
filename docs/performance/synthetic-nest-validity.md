@@ -1,6 +1,6 @@
 # Small synthetic-nest validity gate
 
-From the repository root, with .NET 8 and Python 3.9 or later:
+From the repository root, with .NET 10 and Python 3.9 or later:
 
 ```sh
 python3 scripts/check-synthetic-nests.py

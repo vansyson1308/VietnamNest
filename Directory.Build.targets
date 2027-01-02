@@ -1,0 +1,60 @@
+<Project>
+  <!-- Vietnamese: the projects below show text to shop users. Their sources stay in English;
+       the build compiles a copy whose translated texts look themselves up in
+       OpenNest.Localization (docs/localization.md). Needs Python 3; without it the build
+       warns and the app is English only. Release builds pass RequireLocalizedTexts=true. -->
+  <PropertyGroup>
+    <LocalizedProjects>;OpenNest;OpenNest.Core;OpenNest.Data;OpenNest.Desktop;OpenNest.Engine;OpenNest.IO;OpenNest.Reporting;OpenNest.Posts.AmadaAmncF;OpenNest.Posts.Cincinnati;OpenNest.Posts.CincinnatiCIFiber;OpenNest.Posts.GravographIS;OpenNest.Posts.HyperthermPhoenix;</LocalizedProjects>
+    <LocalizeTexts Condition="'$(LocalizeTexts)' == '' and $(LocalizedProjects.Contains(';$(MSBuildProjectName);'))">true</LocalizeTexts>
+    <LocalizationScripts>$(MSBuildThisFileDirectory)scripts\localization\</LocalizationScripts>
+    <LocalizationCatalog>$(MSBuildThisFileDirectory)src\OpenNest.Localization\</LocalizationCatalog>
+    <LocalizedSourceDir>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)vi\</LocalizedSourceDir>
+    <LocalizationPython Condition="'$(LocalizationPython)' == '' and '$(OS)' == 'Windows_NT'">python</LocalizationPython>
+    <LocalizationPython Condition="'$(LocalizationPython)' == ''">python3</LocalizationPython>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(LocalizeTexts)' == 'true'">
+    <ProjectReference Include="$(LocalizationCatalog)OpenNest.Localization.csproj" />
+    <Using Include="OpenNest.Localization" />
+  </ItemGroup>
+
+  <Target Name="ListLocalizedSources" Condition="'$(LocalizeTexts)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <LocalizationInput Include="@(Compile->'%(FullPath)')" />
+      <LocalizationTool Include="$(LocalizationScripts)*.py;$(LocalizationCatalog)vi\*.json" />
+    </ItemGroup>
+    <MakeDir Directories="$(LocalizedSourceDir)" />
+    <WriteLinesToFile File="$(LocalizedSourceDir)sources.txt" Lines="@(LocalizationInput)" Overwrite="true" WriteOnlyWhenDifferent="true" Encoding="utf-8" />
+  </Target>
+
+  <Target Name="RewriteLocalizedSources" DependsOnTargets="ListLocalizedSources"
+          Condition="'$(LocalizeTexts)' == 'true' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(LocalizationInput);@(LocalizationTool);$(LocalizedSourceDir)sources.txt" Outputs="$(LocalizedSourceDir)written.txt">
+    <Exec Command="$(LocalizationPython) &quot;$(LocalizationScripts)localize.py&quot; rewrite &quot;$(MSBuildProjectDirectory)&quot; &quot;$(LocalizedSourceDir.TrimEnd('\/'))&quot; &quot;$(LocalizedSourceDir)sources.txt&quot;"
+          ContinueOnError="true" StandardOutputImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="LocalizationExitCode" />
+    </Exec>
+    <Delete Files="$(LocalizedSourceDir)written.txt" Condition="'$(LocalizationExitCode)' != '0'" />
+    <Error Condition="'$(LocalizationExitCode)' != '0' and '$(RequireLocalizedTexts)' == 'true'"
+           Text="Texts were not localized: $(LocalizationPython) is needed and must succeed." />
+    <Warning Condition="'$(LocalizationExitCode)' != '0'"
+             Text="Texts were not localized, so this build is English only. Install Python 3 or set LocalizationPython." />
+  </Target>
+
+  <Target Name="CompileLocalizedSources" DependsOnTargets="RewriteLocalizedSources" BeforeTargets="CoreCompile"
+          Condition="'$(LocalizeTexts)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <ReadLinesFromFile File="$(LocalizedSourceDir)written.txt" Condition="Exists('$(LocalizedSourceDir)written.txt')">
+      <Output TaskParameter="Lines" ItemName="LocalizedPair" />
+    </ReadLinesFromFile>
+    <!-- Nothing was written: compile the English sources as they are. -->
+    <ItemGroup Condition="'@(LocalizedPair)' != ''">
+      <LocalizedOriginal Include="$([System.String]::Copy('%(LocalizedPair.Identity)').Split('|')[0])" />
+      <LocalizedCopy Include="$([System.String]::Copy('%(LocalizedPair.Identity)').Split('|')[1])" />
+      <LocalizedCompile Include="@(Compile->'%(FullPath)')" />
+      <Compile Remove="@(Compile)" />
+      <Compile Include="@(LocalizedCompile)" Exclude="@(LocalizedOriginal)" />
+      <Compile Include="@(LocalizedCopy)" />
+      <FileWrites Include="@(LocalizedCopy)" />
+    </ItemGroup>
+  </Target>
+</Project>

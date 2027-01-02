@@ -235,3 +235,8 @@ TF5200_programming_manual_en.pdf
 
 # Python bytecode
 __pycache__/
+
+# License signing keys: the private one never leaves the seller (docs/ban-hang.md)
+*.pem
+khoa-rieng*
+khoa-da-cap*

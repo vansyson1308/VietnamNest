@@ -1,20 +1,30 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>$(NetVersion)-windows</TargetFramework>
     <RootNamespace>OpenNest</RootNamespace>
-    <AssemblyName>OpenNest</AssemblyName>
+    <AssemblyName>VietnamNest</AssemblyName>
+    <!-- What Windows shows in the file's properties and the task manager. -->
+    <AssemblyTitle>VietnamNest</AssemblyTitle>
+    <Product>VietnamNest</Product>
+    <Copyright>VietnamNest. Based on OpenNest, Copyright (c) 2026 AJ Isaacs (MIT)</Copyright>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>DpiUnaware</ApplicationHighDpiMode>
-    <ApplicationIcon>Resources\OpenNest.ico</ApplicationIcon>
-    <Version>0.4.0</Version>
+    <ApplicationIcon>Resources\VietnamNest.ico</ApplicationIcon>
+    <Version>0.9.0</Version>
+    <!-- The libraries' own messages in English only: none of them speaks Vietnamese. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The seller's public key; the build that makes the installer passes it (docs/ban-hang.md). -->
+    <AssemblyMetadata Include="LicensePublicKey" Value="$(LicensePublicKey)" />
+  </ItemGroup>
   <ItemGroup>
     <Content Include="Configurations\**\*.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <!-- The ready-made machines Machine Configuration's Import opens on. -->
-    <Content Include="..\..\machines\*.json" Link="Machines\%(Filename)%(Extension)">
+    <Content Include="..\..\machines\vietnam\*.json" Link="Machines\%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -26,6 +36,7 @@
     <ProjectReference Include="..\OpenNest.IO\OpenNest.IO.csproj" />
     <ProjectReference Include="..\OpenNest.Reporting\OpenNest.Reporting.csproj" />
     <ProjectReference Include="..\OpenNest.Desktop\OpenNest.Desktop.csproj" />
+    <ProjectReference Include="..\VietnamNest.Shop\VietnamNest.Shop.csproj" />
     <ProjectReference Include="..\Posts\OpenNest.Posts.Cincinnati\OpenNest.Posts.Cincinnati.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Posts\OpenNest.Posts.CincinnatiCIFiber\OpenNest.Posts.CincinnatiCIFiber.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Posts\OpenNest.Posts.HyperthermPhoenix\OpenNest.Posts.HyperthermPhoenix.csproj" ReferenceOutputAssembly="false" />
@@ -64,38 +75,14 @@
     </None>
   </ItemGroup>
 
-  <!-- Dev builds build the user guides in ../../help (python help/tools/build.py) when their
-       sources change and copy the site to the output's Help folder. Packaging scripts build
-       help themselves; CI and offline builds skip it (/p:InstallHelp=false), and a failed
-       help build only warns. -->
-  <PropertyGroup>
-    <InstallHelp Condition="'$(InstallHelp)' == '' and '$(CI)' == 'true'">false</InstallHelp>
-    <HelpRoot>$(MSBuildProjectDirectory)\..\..\help\</HelpRoot>
-    <HelpSiteDir>$(HelpRoot)site\</HelpSiteDir>
-    <HelpBuildStamp>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)help.stamp</HelpBuildStamp>
-  </PropertyGroup>
-
-  <Target Name="BuildHelp" Condition="'$(InstallHelp)' != 'false' and '$(OS)' == 'Windows_NT' and Exists('$(HelpRoot)mkdocs.yml')"
-          Inputs="@(HelpSource)" Outputs="$(HelpBuildStamp)" DependsOnTargets="CollectHelpSources">
-    <Exec Command="python &quot;$(HelpRoot)tools\build.py&quot;" WorkingDirectory="$(HelpRoot)" ContinueOnError="true">
-      <Output TaskParameter="ExitCode" PropertyName="HelpBuildExitCode" />
-    </Exec>
-    <Warning Condition="'$(HelpBuildExitCode)' != '0'"
-             Text="Help was not built; run pip install -r help/requirements.txt, or build with -p:InstallHelp=false." />
-    <Touch Files="$(HelpBuildStamp)" AlwaysCreate="true" Condition="'$(HelpBuildExitCode)' == '0'" />
-  </Target>
-
-  <Target Name="CollectHelpSources">
+  <!-- A build on Windows gets the Vietnamese guide (help/vi, already built) beside the app, as the installer
+       does in scripts/Publish-Windows.ps1. -p:InstallHelp=false leaves it out. -->
+  <Target Name="CopyHelp" AfterTargets="Build" Condition="'$(InstallHelp)' != 'false' and '$(OS)' == 'Windows_NT'">
+    <PropertyGroup>
+      <HelpRoot>$(MSBuildProjectDirectory)\..\..\help\vi\</HelpRoot>
+    </PropertyGroup>
     <ItemGroup>
-      <HelpSource Include="$(HelpRoot)mkdocs.yml;$(HelpRoot)docs\**\*;$(HelpRoot)shots\**\*;$(HelpRoot)tools\build.py;$(HelpRoot)tools\render_shots.py"
-                  Exclude="$(HelpRoot)docs\images\**\*" />
-    </ItemGroup>
-  </Target>
-
-  <Target Name="CopyHelp" AfterTargets="Build" DependsOnTargets="BuildHelp"
-          Condition="'$(InstallHelp)' != 'false' and '$(OS)' == 'Windows_NT'">
-    <ItemGroup>
-      <HelpFile Include="$(HelpSiteDir)**\*" />
+      <HelpFile Include="$(HelpRoot)**\*" Exclude="$(HelpRoot)nguon\**\*;$(HelpRoot)**\*.py;$(HelpRoot)**\*.pyc" />
     </ItemGroup>
     <Copy SourceFiles="@(HelpFile)" DestinationFolder="$(OutDir)Help\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>

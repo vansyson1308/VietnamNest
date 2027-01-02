@@ -15,7 +15,7 @@
     See docs/hidden-desktop-tests.md.
 
 .EXAMPLE
-    .\scripts\Run-Hidden.ps1 python help/tools/flows/first_nest.py --exe src\OpenNest\bin\Release\net8.0-windows\OpenNest.exe
+    .\scripts\Run-Hidden.ps1 python help/tools/flows/first_nest.py --exe src\OpenNest\bin\Release\net10.0-windows\VietnamNest.exe
 #>
 # No param block: the command's own switches must pass through unchanged.
 

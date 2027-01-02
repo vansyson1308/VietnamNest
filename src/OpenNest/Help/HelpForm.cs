@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -7,6 +8,7 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using OpenNest.Product;
 
 namespace OpenNest.Help
 {
@@ -18,7 +20,7 @@ namespace OpenNest.Help
     /// </summary>
     public sealed class HelpForm : Form
     {
-        private const string Host = "help.opennest.local";
+        private const string Host = "help.vietnamnest.local";
         private static readonly string Origin = $"https://{Host}/";
         private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(10);
 
@@ -26,8 +28,19 @@ namespace OpenNest.Help
         private static HelpForm instance;
 
         private readonly WebView2 browser = new() { Dock = DockStyle.Fill };
+
+        // WebView2 takes seconds to start the first time; an empty window would look broken.
+        private readonly Label loading = new()
+        {
+            Text = "Loading...",
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleCenter,
+            BackColor = Color.White,
+        };
+
         private string pendingPage;
         private bool ready;
+        private bool isClosed;
 
         private HelpForm(string page)
         {
@@ -38,6 +51,8 @@ namespace OpenNest.Help
             var area = Screen.FromPoint(Cursor.Position).WorkingArea;
             Size = new Size(System.Math.Min(1100, area.Width), System.Math.Min(900, area.Height));
             Location = new Point(area.Right - Width, area.Top);
+            // The first is in front, and hides the browser until it has a page to show.
+            Controls.Add(loading);
             Controls.Add(browser);
         }
 
@@ -86,20 +101,34 @@ namespace OpenNest.Help
             Navigate(page);
         }
 
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            // WebView2 gives up in the middle of the window's disposal, before IsDisposed says so.
+            isClosed = true;
+            base.OnFormClosed(e);
+        }
+
         protected override async void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
             try
             {
-                var dataFolder = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "OpenNest", "WebView2");
-                var environment = await CoreWebView2Environment.CreateAsync(null, dataFolder);
+                var environment = await LocalWebView.CreateEnvironmentAsync();
                 await browser.EnsureCoreWebView2Async(environment);
+            }
+            catch (Exception) when (isClosed)
+            {
+                // Closed while WebView2 was starting: nobody waits for the page any more.
+                return;
             }
             catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or COMException or IOException
                                            or UnauthorizedAccessException)
             {
+                if (TryOpenInBrowser(pendingPage))
+                {
+                    Close();
+                    return;
+                }
                 MessageBox.Show(this,
                     "OpenNest Help needs the Microsoft Edge WebView2 Runtime, which could not be started.\n\n"
                     + ex.Message,
@@ -108,6 +137,9 @@ namespace OpenNest.Help
                 return;
             }
 
+            if (isClosed)
+                return;
+            loading.Visible = false;
             var core = browser.CoreWebView2;
             core.SetVirtualHostNameToFolderMapping(Host, HelpTopics.Directory,
                 CoreWebView2HostResourceAccessKind.DenyCors);
@@ -121,6 +153,28 @@ namespace OpenNest.Help
             ready = true;
             if (pendingPage != null)
                 Navigate(pendingPage);
+        }
+
+        /// <summary>Opens the page's file in the user's browser, for a PC without the WebView2 Runtime.</summary>
+        private static bool TryOpenInBrowser(string page)
+        {
+            try
+            {
+                var file = Path.Combine(HelpTopics.Directory, PageFile(page));
+                Process.Start(new ProcessStartInfo(new Uri(file).AbsoluteUri) { UseShellExecute = true });
+                return true;
+            }
+            catch (Exception ex) when (ex is Win32Exception or FileNotFoundException or UriFormatException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>The file a site address names: a folder's address stands for its index page.</summary>
+        internal static string PageFile(string page)
+        {
+            var path = (page ?? "").Split('#', '?')[0].TrimStart('/');
+            return path.Length == 0 || path.EndsWith('/') ? path + "index.html" : path;
         }
 
         private void Navigate(string page)

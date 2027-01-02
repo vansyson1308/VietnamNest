@@ -28,7 +28,7 @@ namespace OpenNest.Forms
             customerBox = new System.Windows.Forms.TextBox();
             notesLabel = new System.Windows.Forms.Label();
             notesBox = new System.Windows.Forms.TextBox();
-            splitContainer = new System.Windows.Forms.SplitContainer();
+            splitContainer = new OpenNest.Controls.SteadySplitContainer();
             libraryGroup = new System.Windows.Forms.GroupBox();
             libraryTable = new System.Windows.Forms.TableLayoutPanel();
             searchBox = new System.Windows.Forms.TextBox();

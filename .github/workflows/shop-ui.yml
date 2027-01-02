@@ -1,0 +1,47 @@
+name: Shop pages
+
+# Opens every page of the shop window on Windows with real data, checks that nothing is cut
+# off or overlaps, and keeps pictures so the pages can be looked at without a PC.
+on:
+  push:
+    branches: [master]
+    paths: ['src/**', 'tests/**', 'scripts/**', 'help/vi/**', '.github/workflows/shop-ui.yml', Directory.Build.props, global.json]
+  pull_request:
+    paths: ['src/**', 'tests/**', 'scripts/**', 'help/vi/**', '.github/workflows/shop-ui.yml', Directory.Build.props, global.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shop-ui-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      SHOP_SHOTS: ${{ github.workspace }}\shop-shots
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build tests/VietnamNest.Shop.UiTests/VietnamNest.Shop.UiTests.csproj -c Release -p:InstallHelp=false -clp:ErrorsOnly
+      - name: Open every page
+        run: >
+          dotnet test tests/VietnamNest.Shop.UiTests/VietnamNest.Shop.UiTests.csproj -c Release --no-build
+          --blame-hang-timeout 4m --logger "console;verbosity=normal"
+      - name: Keep pictures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: shop-pages
+          path: shop-shots/*.png
+          retention-days: 14

@@ -31,7 +31,7 @@ public class DesktopDependencyTests
     }
 
     [Fact]
-    public void DesktopProject_TargetsPlainNet8WithoutUiFrameworks()
+    public void DesktopProject_TargetsPlainNetWithoutUiFrameworks()
     {
         var project = XDocument.Load(Path.Combine(DesktopProjectDirectory(), "OpenNest.Desktop.csproj"));
         var elements = project.Descendants().ToList();
@@ -40,7 +40,7 @@ public class DesktopDependencyTests
             .Where(e => e.Name.LocalName is "TargetFramework" or "TargetFrameworks")
             .SelectMany(e => e.Value.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             .ToList();
-        Assert.Equal(["net8.0"], targets);
+        Assert.Equal(["$(NetVersion)"], targets);
 
         Assert.DoesNotContain(elements, e =>
             e.Name.LocalName is "UseWindowsForms" or "UseWPF" or "UseWindowsDesktop"
