@@ -87,7 +87,9 @@ internal static class CutOutPanel
         foreach (var cluster in Clusters(layer, context))
         {
             var letters = Region.UnionAll(cluster.Select(glyph => Filled(glyph.Shape)));
-            var joined = letters.Offset(layer.OffsetMm + JoinGap / 2).Offset(-JoinGap / 2);
+            // Nobody sees this edge, so its corners stay square: quicker to cut and to lay out.
+            var joined = letters.Offset(layer.OffsetMm + JoinGap / 2, CornerStyle.Sharp)
+                .Offset(-JoinGap / 2, CornerStyle.Sharp);
             var shape = Filled(joined).Intersect(inside).Subtract(taken.Offset(PlayMm));
             taken = taken.Union(shape);
             foreach (var piece in shape.Pieces())

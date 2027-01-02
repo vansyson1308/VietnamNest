@@ -169,7 +169,7 @@ internal sealed class MaterialNest
                 : WhyTooLarge(item.Part);
             if (reason == null)
             {
-                item.IsTight = !stock.Any(sheet => Fits(item, sheet, 2 * NestOutline.MaxGrowth));
+                item.IsTight = !stock.Any(sheet => Fits(item, sheet, 2 * NestOutline.CoarseGrowth));
                 continue;
             }
             unplaced.Add(new UnplacedPart(item.Part, item.Count, reason));
