@@ -74,7 +74,8 @@ public sealed class ProductDialogTests
         Tr.NameProduct("VietnamNest");
         try
         {
-            Assert.Equal("VietnamNest version", Tr.S("OpenNest version"));
+            // Texts of no window, so that no translation answers instead.
+            Assert.Equal("OldNest, VietnamNest", Tr.S("OldNest, OpenNest"));
             Assert.Equal("Check Api:Keys:OpenNest in VietnamNest.", Tr.S("Check Api:Keys:OpenNest in OpenNest."));
         }
         finally
