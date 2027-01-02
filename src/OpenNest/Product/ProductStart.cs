@@ -10,6 +10,8 @@ internal static class ProductStart
     public static void Prepare()
     {
         CrashGuard.Start();
+        if (System.Environment.GetEnvironmentVariable("VIETNAMNEST_DPI") == "gdi")
+            System.Windows.Forms.Application.SetHighDpiMode(System.Windows.Forms.HighDpiMode.DpiUnawareGdiScaled);
         Tr.NameProduct(ProductInfo.Name);
     }
 }
