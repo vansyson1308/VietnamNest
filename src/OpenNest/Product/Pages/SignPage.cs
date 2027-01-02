@@ -154,7 +154,7 @@ internal sealed partial class SignPage : ShopPage
         var isWide = Width >= WideFrom;
         customer.IsNarrow = Width < NarrowBelow;
         leftFrame.Width = (isWide ? 372 : Width < NarrowBelow ? 322 : 326) + Theme.Gap;
-        rightFrame.Width = (isWide ? 364 : 302) + Theme.Gap;
+        rightFrame.Width = (isWide ? 364 : Width < NarrowBelow ? 292 : 302) + Theme.Gap;
     }
 
     protected override void OnDragEnter(DragEventArgs e)

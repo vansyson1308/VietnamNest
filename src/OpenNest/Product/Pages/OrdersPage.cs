@@ -17,7 +17,7 @@ namespace OpenNest.Product.Pages;
 internal sealed class OrdersPage : ShopPage
 {
     private const int DetailWidth = 372;
-    private const int NarrowDetailWidth = 332;
+    private const int NarrowDetailWidth = 316;
     private const int WaitWhileTyping = 250;
 
     /// <summary>More rows than anyone scrolls through; filling thousands would hold the window up.</summary>

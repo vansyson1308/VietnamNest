@@ -362,7 +362,12 @@ def go_bay(stage):
 def man_nho(stage):
     """Every page on the screens Windows gives the app on laptops with enlarged text."""
     app = stage.start()
+    files = customer_files.write(stage.home / "khach gui")
     make_order(app, "CÀ PHÊ MINH ANH")
+    app.click("Báo giá laser")
+    app.click("Chọn file")
+    app.choose_files("Chọn file khách gửi", sorted(files.iterdir()))
+    app.wait("đọc file", lambda: app.has(NEXT_LASER, enabled=True))
     for width, height in ((1280, 720), (1024, 768)):
         size = set_screen(width, height)
         time.sleep(1)
