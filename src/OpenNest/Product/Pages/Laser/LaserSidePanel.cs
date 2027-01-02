@@ -40,7 +40,7 @@ internal sealed class LaserSidePanel : Panel
     private readonly PrimaryButton main = new("Xếp tấm");
     private readonly LinkButton copy = new("Chép tin nhắn", IconKind.Copy);
     private readonly LinkButton save = new("Chỉ lưu", IconKind.Save);
-    private readonly LinkButton undoCut = new("Hoàn tác Đã cắt", IconKind.Undo);
+    private readonly LinkButton undoCut = new("Chưa cắt", IconKind.Undo);
     private bool isBusy;
     private bool isFilling;
     private LaserDraft? shownDraft;
@@ -58,6 +58,7 @@ internal sealed class LaserSidePanel : Panel
         Controls.Add(scroll);
         Controls.Add(bottom);
         (scroll.TabIndex, bottom.TabIndex) = (0, 1);
+        Ui.Tip(undoCut, "Lấy lại dấu Đã cắt và đưa tấm thừa của đơn này ra khỏi kho");
         Listen();
     }
 
@@ -97,7 +98,7 @@ internal sealed class LaserSidePanel : Panel
         isFilling = false;
 
         var isOpen = !desk.View.IsLocked;
-        foreach (var field in new Control[] { customer, phone, due, charge, discount, rush, addExtra })
+        foreach (var field in new Control[] { customer, phone, due, charge, discount, rush, extras, addExtra })
             field.Enabled = isOpen;
         amounts.Show(desk.View.Quote);
         ShowTotal();
@@ -223,8 +224,8 @@ internal sealed class LaserSidePanel : Panel
         {
             Extras = draft.Extras.Where(kept => !ReferenceEquals(kept, line)).ToList(),
         });
-        return Ui.Columns(Theme.Gap, [1], Ui.Text(line.Description, Theme.Small),
-            Ui.Text(MoneyText.Format(line.AmountVnd), Theme.SmallBold), remove);
+        var text = Ui.Text($"{line.Description}, {VietnameseMoney.Format(line.AmountVnd)}", Theme.Small);
+        return Ui.Columns(Theme.Gap, [1], text, remove);
     }
 
     private void ShowTotal()

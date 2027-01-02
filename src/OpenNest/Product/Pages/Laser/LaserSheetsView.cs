@@ -81,8 +81,14 @@ internal sealed class LaserSheetsView : Panel
         size.Enabled = Sheet is not null && !desk.View.IsLocked;
     }
 
-    private static string TitleOf(CutSheet sheet, int index, int count) =>
-        $"Tấm {index + 1}/{count}: {sheet.Stock.Name}, dùng {PriceText.Number(sheet.Usage * 100, 0)}%";
+    private string TitleOf(CutSheet sheet, int index, int count)
+    {
+        var id = sheet.Stock.MaterialId;
+        var name = desk.Materials.Of(desk.Materials.KindOf(id)).FirstOrDefault(known => known.Id == id)?.Name
+            ?? sheet.Stock.Name;
+        return $"Tấm {index + 1}/{count}: {name}, dùng {PriceText.Number(sheet.Usage * 100, 0)}%"
+            + (sheet.Stock.OffcutId is null ? "" : ", tấm thừa");
+    }
 
     private void Step(int by)
     {
@@ -135,7 +141,8 @@ internal sealed class LaserSheetsView : Panel
         (null, _) => "",
         (_, { } part) => $"{part.Part.Name}: {PriceText.Number(part.Part.Shape.Width, 1)} × "
             + $"{PriceText.Number(part.Part.Shape.Height, 1)} mm",
-        ({ } sheet, _) => $"{sheet.Parts.Count} chi tiết, cắt {PriceText.Number(sheet.CutLengthMm / 1000, 1)} m, "
+        ({ } sheet, _) => $"{PriceText.Number(sheet.Stock.WidthMm)} × {PriceText.Number(sheet.Stock.LengthMm)} mm, "
+            + $"{sheet.Parts.Count} chi tiết, cắt {PriceText.Number(sheet.CutLengthMm / 1000, 1)} m, "
             + $"{sheet.PierceCount} lỗ đột. Bấm vào chi tiết để xem tên.",
     };
 

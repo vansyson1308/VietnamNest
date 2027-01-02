@@ -230,6 +230,7 @@ internal sealed class LaserRowsGrid : ShopGrid
     private static string WeightOf(double kg) => kg switch
     {
         <= 0 => "",
+        < 0.001 => "dưới 1 g",
         < 0.1 => $"{PriceText.Number(kg * 1000, kg < 0.01 ? 1 : 0)} g",
         < 10 => $"{PriceText.Number(kg)} kg",
         _ => $"{PriceText.Number(kg, 1)} kg",

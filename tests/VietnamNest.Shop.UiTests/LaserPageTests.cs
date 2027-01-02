@@ -65,7 +65,7 @@ public sealed class LaserPageTests
         Assert.Equal(desk.KeptOffcuts.Count, shop.Session.Offcuts.Load().Value.Items.Count);
         bench.Shoot("laser-5-cut");
 
-        bench.Click("Hoàn tác Đã cắt");
+        bench.Click("Chưa cắt");
         Assert.Equal(OrderStatus.InProduction, desk.Order.Status);
         Assert.Empty(shop.Session.Offcuts.Load().Value.Items);
         bench.AssertClean();
