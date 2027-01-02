@@ -2,6 +2,7 @@ using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs;
+using VietnamNest.Shop.Tests.Fonts;
 using VietnamNest.Shop.Tests.Workflows;
 
 namespace VietnamNest.Shop.Tests.Signs;
@@ -34,12 +35,12 @@ public sealed class CutOutPanelLinesTests : IDisposable
     public void Draft_JoinsTheAcrylicBetweenTheLines()
     {
         var checkedGaps = 0;
-        for (var gap = 100; gap <= 200; gap += 4)
+        for (var gap = 100; gap <= 200; gap += 2)
         {
             var build = Draft("H", "Ể", gap);
             var lines = build.Artwork.Glyphs.GroupBy(glyph => glyph.Line)
                 .Select(line => Region.UnionAll(line.Select(glyph => glyph.Shape))).ToList();
-            if (!lines[0].Offset(7).Intersect(lines[1]).IsEmpty)
+            if (!lines[0].Offset(1.2).Intersect(lines[1]).IsEmpty)
                 continue;
             checkedGaps++;
             var acrylic = AcrylicOf(build);
@@ -49,6 +50,51 @@ public sealed class CutOutPanelLinesTests : IDisposable
             Assert.Equal(holes, backed, 1.0);
         }
         Assert.True(checkedGaps >= 3, $"{checkedGaps}");
+    }
+
+    // Shrunk with sharp corners, the acrylic had spikes cut into it from inside corners as of S, K and R.
+    [Fact]
+    public void Draft_BacksEveryOpeningWithALipAllRound()
+    {
+        foreach (var font in TestFonts.Vietnamese())
+        {
+            foreach (var letter in "SKRAXYMWGẢ28&")
+            {
+                var spec = ShopFloor.Sign("alu-khoet", ($"{letter}", 300));
+                spec = spec with { Lines = [spec.Lines[0] with { Font = TestFonts.Choice(font) }] };
+                var build = floor.Session.DraftSign(spec, new Customer()).Build;
+                var opening = Region.UnionAll(build.Artwork.Glyphs.Select(glyph => glyph.Shape));
+                var acrylic = Assert.Single(AcrylicOf(build)).Shape;
+                var bare = BareArea(acrylic, opening.Offset(11.5));
+                Assert.True(bare < 1, $"{letter} {Path.GetFileName(font)}: {bare:0} mm² without acrylic");
+            }
+        }
+    }
+
+    // The acrylic is drawn from its own corner and its sharp corners reach out further than the lip, so it is
+    // slid about for the place where it covers most.
+    private static double BareArea(Region acrylic, Region wanted)
+    {
+        var (x, y) = (wanted.MinX - acrylic.MinX, wanted.MinY - acrylic.MinY);
+        var least = BareAt(x, y);
+        for (var step = 8.0; step > 0.05; step /= 2)
+        {
+            var hasMoved = true;
+            while (hasMoved)
+            {
+                hasMoved = false;
+                foreach (var (across, up) in new (double, double)[] { (step, 0), (-step, 0), (0, step), (0, -step) })
+                {
+                    var bare = BareAt(x + across, y + up);
+                    if (bare >= least)
+                        continue;
+                    (x, y, least, hasMoved) = (x + across, y + up, bare, true);
+                }
+            }
+        }
+        return least;
+
+        double BareAt(double across, double up) => wanted.Subtract(acrylic.Move(across, up)).Area;
     }
 
     // A stem on the left, flat feet and a flat head: the acrylic ends 12 mm beside them, and above or below the line.

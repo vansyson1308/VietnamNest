@@ -1,3 +1,4 @@
+using Clipper2Lib;
 using VietnamNest.Shop.Cutting;
 using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Shapes;
@@ -106,6 +107,31 @@ public class SignBuilderTests(ITestOutputHelper output)
         Assert.Equal(3, build.Returns.Sum(strip => strip.Bends.Count));
         // The first length laps over the second; cut off, the two are as long as the wall.
         Assert.Equal(new[] { 15.0, 0 }, build.Returns.Select(strip => strip.JoinMm));
+    }
+
+    // The cut between stem and diagonal ends in a tip thinner than any grid, which was taken for a stroke of 9 mm.
+    [Fact]
+    public void Build_SeesNoHairlineInABoldN()
+    {
+        var bold = Region.From([new PathD([new(0, 0), new(46, 0), new(46, 147), new(45, 175), new(43, 193),
+            new(152, 0), new(214, 0), new(214, 250), new(167, 250), new(167, 100), new(168, 79), new(170, 56),
+            new(60, 250), new(0, 250)])]);
+        for (var height = 200; height <= 500; height += 10)
+        {
+            var letter = bold.Scale(height / 250.0);
+            var notices = Build("mica-sang-formex", height, ("N", letter)).Notices;
+            Assert.DoesNotContain(notices, notice => notice.Text.Contains("nét chỉ rộng"));
+        }
+    }
+
+    [Fact]
+    public void Build_TellsOfAThinStripBetweenTwoRoundOpenings()
+    {
+        var round = Region.Circle(150, 150, 150);
+        var notices = Build("alu-khoet", 300, ("OO", round.Union(round.Move(301.4, 0)))).Notices;
+        Assert.Contains(notices, notice => notice.Text.Contains("tấm nền giữa hai nét chữ chỉ còn 1.4 mm"));
+        Assert.DoesNotContain(Build("alu-khoet", 300, ("OO", round.Union(round.Move(306, 0)))).Notices,
+            notice => notice.Text.Contains("tấm nền giữa hai nét chữ"));
     }
 
     // A letter of a serif font: modules fit the stems, no wall fits the hairline between them.

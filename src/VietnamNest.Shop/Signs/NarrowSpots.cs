@@ -19,31 +19,42 @@ internal static class NarrowSpots
     public static double? FindGap(Region shape, double toolWidth) => Narrowest(toolWidth, width =>
         shape.Offset(width / 2).Offset(-width / 2).Subtract(shape));
 
+    /// <summary>
+    /// The narrowest strip between two openings, or null when each is at least this wide. Two curves come close
+    /// on too short a length for <see cref="FindGap"/>.
+    /// </summary>
+    public static double? FindStripBetween(Region openings, double least)
+    {
+        var apart = openings.Pieces().Count;
+        return NarrowestWhere(least, width => openings.Offset(width / 2).Pieces().Count < apart);
+    }
+
     /// <summary>The narrowest stroke, or null when every stroke is at least this wide.</summary>
     public static double? FindStroke(Region shape, double least) => Narrowest(least, width =>
         shape.Subtract(shape.Offset(-width / 2).Offset(width / 2)));
 
     // Everything narrower than a width disappears in the change; the first width where that happens is it.
-    private static double? Narrowest(double widest, Func<double, Region> changedAt)
+    private static double? Narrowest(double widest, Func<double, Region> changedAt) =>
+        NarrowestWhere(widest, width => changedAt(width).Pieces()
+            .Any(piece => piece.Area > Math.Max(LeastArea, CornerShare * width * width)));
+
+    private static double? NarrowestWhere(double widest, Func<double, bool> hasSpot)
     {
         var widths = new List<double>();
         for (var width = widest; width > Smallest; width /= WidthStep)
             widths.Add(width);
-        var wider = widths.FindLast(HasSpot);
+        var wider = widths.FindLast(width => hasSpot(width));
         if (wider == 0)
             return null;
         var narrower = Smallest;
         while (wider - narrower > 0.02)
         {
             var middle = (narrower + wider) / 2;
-            if (HasSpot(middle))
+            if (hasSpot(middle))
                 wider = middle;
             else
                 narrower = middle;
         }
         return Math.Round(wider, 1);
-
-        bool HasSpot(double width) =>
-            changedAt(width).Pieces().Any(piece => piece.Area > Math.Max(LeastArea, CornerShare * width * width));
     }
 }

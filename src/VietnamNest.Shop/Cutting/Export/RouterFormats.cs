@@ -113,7 +113,7 @@ internal abstract class RouterFormat : MachineFormat
             return Refused(new Notice(NoticeLevel.Problem, $"{page.Title}: dao chạy từ X{Text(reach.left)} "
                 + $"Y{Text(reach.top)} đến X{Text(reach.right)} Y{Text(reach.bottom)}, ra ngoài khổ {Text(tableX)} × "
                 + $"{Text(tableY)} mm. "
-                + (turned ? "Đổi chiều dài tấm sang trục Y." : "Tăng chừa mép, dùng tấm lớn hơn hoặc đổi máy.")));
+                + (turned ? "Đổi chiều dài tấm sang trục Y." : "Dùng tấm lớn hơn, tăng chừa mép hoặc đổi máy.")));
         }
         return new RenderedFile(suffix, program.Finish(), notices.ToList());
     }

@@ -21,6 +21,7 @@ internal static class CutOutPanel
 
     // Acrylic kept around a letter before the letters next to it may have any.
     private const double SeamRoom = 5;
+    private const double SeamStep = 1;
 
     private sealed record Counter(Region Shape, string Text);
 
@@ -94,12 +95,11 @@ internal static class CutOutPanel
             var cluster = clusters[i];
             var letters = FilledLetters(cluster);
             var others = FilledLetters(clusters.Skip(i + 1).SelectMany(later => later));
-            // Nobody sees this edge, so its corners stay square: quicker to cut and to lay out.
-            var joined = letters.Offset(layer.OffsetMm + JoinGap / 2, CornerStyle.Sharp)
-                .Offset(-JoinGap / 2, CornerStyle.Sharp);
-            // Two sheets meet between the letters, where nobody sees it, as long as there is room.
+            // Nobody sees this edge, so its corners stay square: quicker to cut and to lay out. Shrinking with
+            // sharp corners as well would drive spikes from narrow inside corners into the letters.
+            var joined = letters.Offset(layer.OffsetMm + JoinGap / 2, CornerStyle.Sharp).Offset(-JoinGap / 2);
             var shape = Filled(joined).Intersect(inside).Subtract(taken.Offset(PlayMm))
-                .Subtract(others.Offset(SeamRoom).Subtract(letters.Offset(SeamRoom)));
+                .Subtract(NearerTo(others, letters));
             taken = taken.Union(shape);
             var whole = shape.Pieces();
             var pieces = whole.SelectMany(piece => SheetJoints.Split(piece, layer.MaterialId, context.Prices)).ToList();
@@ -152,6 +152,18 @@ internal static class CutOutPanel
         }
         if (cluster.Count > 0)
             yield return cluster;
+    }
+
+    /// <summary>
+    /// Where the other letters are nearer than these, as far as <see cref="SeamRoom"/>: two sheets meet halfway
+    /// between the letters. The sheet that comes later stays <see cref="PlayMm"/> away, so that room is theirs.
+    /// </summary>
+    private static Region NearerTo(Region others, Region letters)
+    {
+        var near = others.Offset(PlayMm).Subtract(letters);
+        for (var distance = PlayMm; distance <= SeamRoom; distance += SeamStep)
+            near = near.Union(others.Offset(distance).Subtract(letters.Offset(distance)));
+        return near;
     }
 
     private static List<string> LettersBefore(Region piece, List<SignGlyph> cluster)

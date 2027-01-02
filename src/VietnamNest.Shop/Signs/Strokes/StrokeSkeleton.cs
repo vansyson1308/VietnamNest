@@ -44,10 +44,17 @@ internal sealed class StrokeSkeleton
         for (var i = 0; i < 8; i++)
         {
             var isShortcut = i % 2 == 1 && (on[node + around[i - 1]] || on[node + around[(i + 1) % 8]]);
-            if (on[node + around[i]] && !isShortcut)
+            if (on[node + around[i]] && !isShortcut && !CrossesEdge(node, node + around[i]))
                 links.Add(node + around[i]);
         }
         return links;
+    }
+
+    // A cut thinner than the grid can lie between two nodes that are both inside.
+    private bool CrossesEdge(int node, int next)
+    {
+        var (from, to) = (field.PositionOf(node), field.PositionOf(next));
+        return field.NearestEdge(node).Crosses(from, to) || field.NearestEdge(next).Crosses(from, to);
     }
 
     private List<int> FindInside()

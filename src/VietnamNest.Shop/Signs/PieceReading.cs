@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using VietnamNest.Shop.Leds;
 using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs.Strokes;
@@ -11,8 +12,8 @@ internal sealed class PieceReading
     private const double StepsAcrossLeast = 5;
     private const int MostAttempts = 12;
 
-    // A stroke this little under the least one allowed is called wide enough.
-    private const double NarrowerThanSeen = 0.05;
+    // A stroke under the least one allowed by this share of it is called wide enough.
+    private const double NarrowerThanFelt = 0.01;
 
     private Func<double, bool> isLitAt = _ => true;
     private Func<double, double?> litFrom = height => height;
@@ -76,24 +77,32 @@ internal sealed class PieceReading
         var modules = lightsInside ? ModulePlacer.Place(map, context.Fit) : null;
         var narrowest = NarrowestAt(1, map);
         var isTooNarrow = IsUnder(narrowest);
+        var litHeights = new ConcurrentDictionary<double, bool>();
         return new PieceReading(group, map)
         {
             Modules = modules,
-            isLitAt = height => modules is null || LitPiece.IsLitAt(height / group.HeightMm, FitAt, MapFor),
-            litFrom = height => LitPiece.LitFrom(group.HeightMm, height, FitAt, MapFor),
+            isLitAt = height => modules is null || IsLitAt(height),
+            litFrom = height => LitPiece.LitFrom(group.HeightMm, height, IsLitAt),
             NarrowestStrokeMm = narrowest,
             IsTooNarrow = isTooNarrow,
             StrokeHeightMm = HeightForStroke(),
             LitHeightMm = modules is null
                 ? 0
-                : LitPiece.SmallestHeight(map, group.HeightMm, modules.DarkPoints.Count == 0, FitAt, MapFor),
+                : LitPiece.SmallestHeight(map, group.HeightMm, modules.DarkPoints.Count == 0, FitAt, IsLitAt),
         };
 
         ModuleFit FitAt(double scale) => context.FitAt(group.HeightMm, scale);
 
         StrokeMap MapFor(double scale) => MapAt(scale, FitAt(scale).Pitch);
 
-        bool IsUnder(double stroke) => stroke < least - NarrowerThanSeen;
+        // Several notices ask about the same heights, and a large letter takes long to read.
+        bool IsLitAt(double height) => litHeights.GetOrAdd(height, tall =>
+        {
+            var scale = tall / group.HeightMm;
+            return ModulePlacer.Place(MapFor(scale), FitAt(scale)).DarkPoints.Count == 0;
+        });
+
+        bool IsUnder(double stroke) => stroke < least * (1 - NarrowerThanFelt);
 
         double NarrowestAt(double scale, StrokeMap drawn) => Math.Min(drawn.NarrowestStroke,
             NarrowSpots.FindStroke(group.ShapeAt(scale), least) ?? double.MaxValue);

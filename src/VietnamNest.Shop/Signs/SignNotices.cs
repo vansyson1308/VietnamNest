@@ -207,7 +207,9 @@ internal sealed class SignNotices(SignContext context)
     /// <summary>For letters cut out of a panel: thin strips of panel left between strokes break.</summary>
     public IEnumerable<Notice> ForPanelWebs(Region outline)
     {
-        if (NarrowSpots.FindGap(outline, NarrowestWebMm) is { } web)
+        double?[] strips = [NarrowSpots.FindGap(outline, NarrowestWebMm),
+            NarrowSpots.FindStripBetween(outline, NarrowestWebMm)];
+        if (strips.Min() is { } web)
         {
             yield return new Notice(NoticeLevel.Warning,
                 $"Có chỗ tấm nền giữa hai nét chữ chỉ còn {PartNames.Mm(web)} mm, dễ cong gãy. "
@@ -248,14 +250,16 @@ internal sealed class SignNotices(SignContext context)
             $"{LedTrouble(same)} {PartNames.Capitalize(string.Join(", hoặc ", choices))}.");
     }
 
-    // A larger sign gets other rows of modules, so the letters that are fine now are looked at again too.
+    // A larger sign gets other rows of modules, so the letters that are fine now are looked at again too. One
+    // that stays dark at any height is told of by itself.
     private double? HeightThatLights(List<PieceReading> same, IReadOnlyList<PieceReading> all)
     {
         if (!same.TrueForAll(reading => reading.SmallestHeightMm is not null))
             return null;
         var first = same[0].Group;
         var line = all.Where(reading => LineOf(reading) == LineOf(same[0])
-            && (reading.Group.First.IsBody || !first.First.IsBody)).ToList();
+            && (reading.Group.First.IsBody || !first.First.IsBody)
+            && (!IsDark(reading) || reading.SmallestHeightMm is not null)).ToList();
         var least = same.Max(reading => reading.SmallestHeightMm!.Value / reading.Group.HeightMm);
         return PieceReading.CommonLitScale(line, least, scale => context.RoundedScale(first, scale)) * first.HeightMm;
     }
