@@ -44,7 +44,8 @@ public sealed class ControlTests
         var height = box.Height;
         Type(box.Input, "12,5");
         Assert.Equal(12.5, box.Value);
-        Type(box.Input, "000");
+        box.Input.SelectAll();
+        Type(box.Input, "500");
         Assert.Null(box.Value);
         Assert.Equal("Lớn nhất là 100 mm", box.Error);
         Assert.True(box.Height > height);
