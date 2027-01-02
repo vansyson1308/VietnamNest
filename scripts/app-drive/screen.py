@@ -113,6 +113,19 @@ class AppUnderTest:
                 raise DriveError(f"no window {title!r}; open: {[w.window_text() for w in self.windows()]}")
             time.sleep(0.15)
 
+    def message(self, timeout=15):
+        """The app's own question or message, which carries the same title as the window under it."""
+        deadline = time.time() + timeout
+        while True:
+            self.check_alive()
+            found = [each for window in self.windows() for each in self._dialogs_in(window)
+                     if each.window_text() == "VietnamNest"]
+            if found:
+                return found[0]
+            if time.time() > deadline:
+                raise DriveError("no message came up")
+            time.sleep(0.15)
+
     @staticmethod
     def _dialogs_in(window):
         try:

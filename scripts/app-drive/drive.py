@@ -187,7 +187,7 @@ def laser(stage):
     app.shot("8-da-xuat")
     app.click("Đóng", inside=app.window("Đã xuất file cắt"))
     app.click("Đã cắt xong")
-    app.click("Đã cắt xong", inside=app.window(MESSAGE))
+    app.click("Đã cắt xong", inside=app.message())
     app.shot("9-da-cat", settle=1)
     stage.note(f"{len(app.actions)} thao tác, file: {sorted(path.name for path in out.glob('*'))}")
     stage.note(f"handle {app.handles()}, {app.memory_mb()} MB")
@@ -216,7 +216,7 @@ def sao_luu(stage):
     app.click("Khôi phục")
     app.choose_file("Chọn file sao lưu", zip_path)
     app.shot("3-hoi")
-    app.click("Khôi phục", inside=app.window(MESSAGE))
+    app.click("Khôi phục", inside=app.message())
     app.wait("khôi phục", lambda: [order["Number"] for order in app.orders()] == [number])
     app.shot("4-khoi-phuc")
     broken = stage.home / "usb" / "hong.zip"
@@ -224,7 +224,7 @@ def sao_luu(stage):
     app.click("Khôi phục")
     app.choose_file("Chọn file sao lưu", broken)
     app.shot("5-file-hong", settle=1)
-    app.click("Đã hiểu", inside=app.window(MESSAGE))
+    app.click("Đã hiểu", inside=app.message())
     app.click("Đơn hàng")
     app.shot("6-con-don", settle=1)
 
@@ -339,7 +339,7 @@ def dong_mo(stage):
     wait_price(app)
     app.keys("%{F4}")
     app.shot("1-hoi-luu")
-    app.click("Không lưu", inside=app.window(MESSAGE))
+    app.click("Không lưu", inside=app.message())
     app.process.wait(15)
     again = stage.start()
     again.shot("2-mo-lai", settle=1.5)
@@ -357,7 +357,6 @@ def dong_mo(stage):
         raise DriveError(f"ended with {again.process.returncode}")
 
 
-MESSAGE = r"^VietnamNest$"
 NEXT_LASER = re.compile("^(Tới dòng còn thiếu|Đúng hết|Xếp tấm)$")
 PAGES = ["Trang chủ", "Làm biển", "Báo giá laser", "Đơn hàng", "Kho tấm thừa", "Bảng giá", "Thông tin xưởng"]
 
