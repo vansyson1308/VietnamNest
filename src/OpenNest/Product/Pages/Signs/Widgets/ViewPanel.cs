@@ -129,6 +129,7 @@ internal sealed class ViewPanel : Panel
         sheets.Picked += (_, _) => ShowItem();
         layOutAgain.Click += (_, _) => LayOutClicked?.Invoke(this, EventArgs.Empty);
         canvas.ShapeClicked += Pick;
+        caption.SizeChanged += (_, _) => FitCaption();
         canvas.SizeChanged += (_, _) => FitScene(keepView: true);
         canvas.PaintOver += (graphics, map) =>
         {
@@ -183,7 +184,8 @@ internal sealed class ViewPanel : Panel
         if (View == SignView.Sheets)
         {
             return sheets.Selected is { } sheet
-                ? new SheetScene(sheet, desk.Layout?.Offcuts ?? [], session.Prices)
+                ? new SheetScene(sheet, desk.Layout?.Offcuts ?? [], session.Prices,
+                    desk.ColorsOn(sheet.Stock.MaterialId).FirstOrDefault() ?? "")
                 : null;
         }
         if (desk.Draft is not { Build: { Artwork.Glyphs.Count: > 0 } build })
@@ -209,6 +211,15 @@ internal sealed class ViewPanel : Panel
                     ? "Bấm vào một chữ để xem chữ đó làm được không." : "",
         };
         Ui.Tip(caption, caption.Text);
+        FitCaption();
+    }
+
+    /// <summary>A long line about a letter goes on below, in place of part of the picture.</summary>
+    private void FitCaption()
+    {
+        var lines = Painting.Measure(caption.Text, Theme.Small, System.Math.Max(50, caption.Width - 4)).Height
+            > Theme.Small.Height * 1.5 ? 2 : 1;
+        caption.Height = Theme.Small.Height * lines + 10;
     }
 
     private void ShowNotices()

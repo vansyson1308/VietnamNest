@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using OpenNest.Product.Pages.Signs.Model;
+using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Workflows;
 
@@ -17,6 +18,7 @@ internal sealed class InputPanel : Panel
     private readonly ShopSession session;
     private readonly FontShelf shelf;
     private readonly TableLayoutPanel content;
+    private readonly Label title = Ui.Section("Chữ trên biển");
     private readonly TableLayoutPanel lines = Ui.Stack(Theme.Gap);
     private readonly List<LineEditor> editors = [];
     private readonly LinkButton addLine = new("Thêm dòng", IconKind.Add);
@@ -39,8 +41,8 @@ internal sealed class InputPanel : Panel
         materials = new MaterialFields(desk, session);
         panel = new PanelFields(desk, session);
         advanced = new AdvancedFields(desk, session) { Visible = false };
-        var quantityRow = Ui.Columns(Theme.Gap, [1, 0], Ui.Text("Làm mấy bộ giống nhau"), quantity);
-        content = Ui.Stack(Theme.Gap, Ui.Section("Chữ trên biển"), lines, artwork,
+        var quantityRow = Ui.Columns(Theme.Gap, [1, 0], Ui.Text("Số bộ giống nhau"), quantity);
+        content = Ui.Stack(Theme.Gap, title, lines, artwork,
             Ui.Row(0, addLine, importDrawing), Ui.Section("Kiểu chữ"), kinds, Ui.Section("Vật liệu"), materials, panel,
             quantityRow, more, advanced);
         content.Dock = DockStyle.Top;
@@ -78,7 +80,8 @@ internal sealed class InputPanel : Panel
         content.SuspendLayout();
         ShowLines(item);
         lines.Visible = !isDrawing;
-        addLine.Visible = !isDrawing;
+        addLine.Visible = importDrawing.Visible = !isDrawing;
+        title.Text = isDrawing ? "Hình trên biển" : "Chữ trên biển";
         artwork.Visible = isDrawing;
         artwork.Show(spec.Artwork);
         kinds.Show(SignConstructions.Defaults(session.Prices), spec.Construction.Id);
@@ -151,7 +154,10 @@ internal sealed class InputPanel : Panel
         Construction = kind,
         ReturnDepthMm = 0,
         LedPitchMm = 0,
-        FaceColor = "",
+        FaceColor = MaterialChoices.ColorFor(FrontSheetOf(kind), ""),
         Panel = kind.IsPanel == spec.Construction.IsPanel ? spec.Panel : null,
     }));
+
+    private SheetMaterial? FrontSheetOf(SignConstruction kind) =>
+        session.Prices.Material(MaterialChoices.FrontOf(kind)?.MaterialId ?? "");
 }

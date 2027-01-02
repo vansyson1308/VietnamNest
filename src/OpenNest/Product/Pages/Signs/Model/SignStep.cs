@@ -28,7 +28,7 @@ public static class SignSteps
     public static string Hint(SignStep step) => step switch
     {
         SignStep.Type => "Gõ chữ trên biển trước đã.",
-        SignStep.LayOut => "Xếp các chi tiết lên tấm để biết đúng số tấm và giá vốn.",
+        SignStep.LayOut => "Xếp lên tấm để biết đúng giá vốn.",
         SignStep.SaveAndPrint => "Lưu đơn rồi mở báo giá PDF để gửi khách.",
         SignStep.Export => "Ghi file cho máy cắt vào USB hoặc thư mục.",
         SignStep.MarkCut => "Trừ tấm đã dùng, cất tấm thừa vào kho.",

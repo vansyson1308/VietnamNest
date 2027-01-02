@@ -9,12 +9,13 @@ namespace OpenNest.Product.Pages.Signs.Dialogs;
 /// <summary>What the sign costs the shop, line by line.</summary>
 internal sealed class CostDialog : ShopDialog
 {
-    private const int MostRows = 12;
+    private const int RowHeight = 28;
+    private const int MostRows = 15;
 
     public CostDialog(SignCost cost, bool isLaidOut) : base("Giá vốn", 680)
     {
         var grid = new ShopGrid { Margin = new Padding(0), ColumnHeadersHeight = 34 };
-        grid.RowTemplate.Height = 32;
+        grid.RowTemplate.Height = RowHeight;
         grid.AddText("name", "Khoản", 240, fill: 1);
         grid.AddText("quantity", "Số lượng", 130, isRight: true);
         grid.AddText("amount", "Tiền", 140, isRight: true);
@@ -28,10 +29,10 @@ internal sealed class CostDialog : ShopDialog
             grid.Rows.Add("Chi phí chung (mặt bằng, điện, hao mòn)", $"{PriceText.Number(cost.OverheadPercent)}%",
                 VietnameseMoney.Format(cost.OverheadVnd));
         }
-        grid.Height = 36 + System.Math.Min(MostRows, grid.Rows.Count) * 32;
+        grid.Height = 36 + System.Math.Min(MostRows, grid.Rows.Count) * RowHeight;
         grid.ClearSelection();
         var total = Ui.Columns(Theme.Gap, [1, 0], Ui.Text("Cộng", Theme.Section),
-            Ui.Text(VietnameseMoney.Format(cost.TotalVnd), Theme.Section, Theme.Accent));
+            Ui.Text(OnOneLine(VietnameseMoney.Format(cost.TotalVnd)), Theme.Section, Theme.Accent));
         var notices = new NoticeList();
         notices.Show(cost.Notices);
         SetContent(Ui.Stack(Theme.Space, Ui.Muted(isLaidOut
@@ -40,4 +41,6 @@ internal sealed class CostDialog : ShopDialog
         CancelButton = AddConfirm("Đóng");
         Shown += (_, _) => grid.ClearSelection();
     }
+
+    private static string OnOneLine(string amount) => amount.Replace(' ', '\u00A0');
 }

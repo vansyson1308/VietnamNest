@@ -63,7 +63,7 @@ internal sealed class MaterialFields : StackGrid
             return spec with
             {
                 Construction = MaterialChoices.WithMaterial(spec.Construction, role, material.Id),
-                FaceColor = MaterialChoices.TakesColor(material) ? spec.FaceColor : "",
+                FaceColor = MaterialChoices.ColorFor(material, spec.FaceColor),
                 Panel = role == LayerRole.Panel && spec.Panel is { } panel
                     ? panel with { MaterialId = material.Id }
                     : spec.Panel,

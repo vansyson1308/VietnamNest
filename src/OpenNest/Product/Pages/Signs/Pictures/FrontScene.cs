@@ -147,7 +147,13 @@ internal sealed class FrontScene : Scene
         void Outline(int glyph, Color color, float width)
         {
             using var path = ShapePainter.ToPath(build.Artwork.Glyphs[glyph].Shape.Paths, map);
+            // The light line under it keeps the mark visible on a face of nearly the same color.
+            using var halo = new Pen(Color.FromArgb(isNight ? 120 : 220, Color.White), width + 2)
+            {
+                LineJoin = LineJoin.Round,
+            };
             using var pen = new Pen(color, width) { LineJoin = LineJoin.Round };
+            graphics.DrawPath(halo, path);
             graphics.DrawPath(pen, path);
         }
     }

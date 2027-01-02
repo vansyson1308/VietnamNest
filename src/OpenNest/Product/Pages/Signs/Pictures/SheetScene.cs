@@ -24,13 +24,14 @@ internal sealed class SheetScene : Scene
     private readonly IReadOnlyList<ShopRegion> pieces;
     private readonly Color color;
 
-    public SheetScene(CutSheet sheet, IReadOnlyList<OffcutProposal> offcuts, PriceBook prices)
+    /// <param name="chosenColor">The color picked for a sheet that comes in many.</param>
+    public SheetScene(CutSheet sheet, IReadOnlyList<OffcutProposal> offcuts, PriceBook prices, string chosenColor)
     {
         this.sheet = sheet;
         leftovers = offcuts.Where(offcut => offcut.MaterialId == sheet.Stock.MaterialId
             && offcut.SheetNumber == sheet.Number).ToList();
         pieces = sheet.Parts.Select(part => part.OnSheet()).ToList();
-        color = Blend(SignColors.Of(prices.Material(sheet.Stock.MaterialId)), Theme.Accent, 0.12);
+        color = Blend(SignColors.Of(prices.Material(sheet.Stock.MaterialId), chosenColor), Theme.Accent, 0.12);
     }
 
     public override RectD Bounds => new(0, 0, sheet.Stock.LengthMm, sheet.Stock.WidthMm);
@@ -91,14 +92,21 @@ internal sealed class SheetScene : Scene
             return;
         var bounds = leftover.OnSheet.Bounds;
         var box = Rectangle.Round(ToScreen(map, bounds));
-        var text = $"Cất kho {PriceText.Number(bounds.Width, 0)} x {PriceText.Number(bounds.Height, 0)}";
+        var measures = $"{PriceText.Number(bounds.Width, 0)} x {PriceText.Number(bounds.Height, 0)}";
+        var text = $"Cất kho {measures}";
         var size = TextRenderer.MeasureText(text, Theme.Small);
-        if (box.Height < SmallestText || box.Width < size.Width + 8)
+        if (box.Width < size.Width + 8)
+        {
+            text = $"Cất kho\n{measures}";
+            size = TextRenderer.MeasureText(text, Theme.Small);
+        }
+        if (box.Height < System.Math.Max(SmallestText, size.Height) || box.Width < size.Width + 8)
             return;
         var at = new Rectangle(box.X + (box.Width - size.Width) / 2, box.Y + (box.Height - size.Height) / 2,
             size.Width, size.Height);
         using var back = new SolidBrush(Theme.GoodSoft);
         graphics.FillRectangle(back, at);
-        TextRenderer.DrawText(graphics, text, Theme.Small, at, Theme.Good, TextFormatFlags.NoPrefix);
+        TextRenderer.DrawText(graphics, text, Theme.Small, at, Theme.Good,
+            TextFormatFlags.NoPrefix | TextFormatFlags.HorizontalCenter);
     }
 }

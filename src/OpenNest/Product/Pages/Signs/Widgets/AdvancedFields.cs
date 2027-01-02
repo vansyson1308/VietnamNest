@@ -98,7 +98,7 @@ internal sealed class AdvancedFields : StackGrid
     }
 
     private string NameOfPower(string id) =>
-        session.Prices.PowerSupplies.FirstOrDefault(item => item.Id == id)?.Name ?? "Tự chọn bộ rẻ nhất";
+        session.Prices.PowerSupplies.FirstOrDefault(item => item.Id == id)?.Name ?? "Tự chọn";
 
     private void Listen()
     {

@@ -19,12 +19,15 @@ public static class SignStart
     public static SignItem NewItem(SignPreferences preferences, FontChoice? font, PriceBook prices)
     {
         var constructions = SignConstructions.Defaults(prices);
+        var construction = constructions.FirstOrDefault(kind => kind.Id == preferences.ConstructionId)
+            ?? constructions[0];
+        var front = prices.Material(MaterialChoices.FrontOf(construction)?.MaterialId ?? "");
         return new SignItem
         {
             Spec = new SignSpec
             {
-                Construction = constructions.FirstOrDefault(kind => kind.Id == preferences.ConstructionId)
-                    ?? constructions[0],
+                Construction = construction,
+                FaceColor = MaterialChoices.ColorFor(front, ""),
                 Lines = [new SignLine { Font = font, CapHeightMm = preferences.CapHeightMm }],
             },
             Method = preferences.Method,

@@ -18,8 +18,7 @@ internal sealed class PricePanel : Panel
     private readonly MoneyBox own = new() { MayBeEmpty = true, Width = 150, Hint = "giá khác" };
     private readonly LinkButton hide = new("Ẩn giá vốn (F8)");
     private readonly LinkButton costLink = new("Xem giá vốn");
-    private readonly Label sample = Ui.Text("Đang dùng bảng giá mẫu. Sửa lại ở trang Bảng giá cho đúng giá xưởng.",
-        Theme.Small, Theme.Warning);
+    private readonly Label sample = Ui.Text("Giá mẫu, sửa ở trang Bảng giá.", Theme.Small, Theme.Warning);
     private readonly Label kept = Ui.Text("Giữ nguyên giá đã báo khách lúc lưu.", Theme.Small, Theme.Muted);
     private readonly ExtraList extras = new();
     private readonly TotalBox total = new();
@@ -65,7 +64,7 @@ internal sealed class PricePanel : Panel
         var isOld = desk.IsWorking;
         // The button itself must not tell the customer what is hidden.
         hide.Text = Privacy.HidesCosts ? "Xem đủ (F8)" : "Ẩn giá vốn (F8)";
-        sample.Visible = session.Prices.IsSample;
+        sample.Visible = session.Prices.IsSample && !Privacy.HidesCosts;
         kept.Visible = desk.ShowsSavedQuote;
         options.Show(PriceCards.Of(desk.Offers, desk.Chosen, Privacy.HidesCosts), isOld);
         var ownPrice = desk.Chosen?.Method == PriceMethod.Own ? desk.Chosen.UnitVnd : (long?)null;

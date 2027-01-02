@@ -13,7 +13,7 @@ namespace OpenNest.Product.Pages.Signs.Widgets;
 /// <summary>The ways to price the sign, one under another, one of them picked.</summary>
 internal sealed class PriceOptions : Control
 {
-    private const int RowPadding = 9;
+    private const int RowPadding = 7;
     private const int RadioSize = 16;
 
     private IReadOnlyList<PriceCard> cards = [];
@@ -120,8 +120,9 @@ internal sealed class PriceOptions : Control
         var left = box.X + 10 + RadioSize + 6;
         var line = new Rectangle(left, box.Y + RowPadding, box.Right - left - 8, LineHeight);
         var amountWidth = Painting.Measure(card.Amount, Theme.BodyBold).Width;
-        TextRenderer.DrawText(graphics, card.Title, Theme.Small, line with { Width = line.Width - amountWidth - 2 },
-            Theme.Text, Painting.OneLine);
+        var room = line.Width - amountWidth - 2;
+        var title = Painting.Measure(card.Title, Theme.Small).Width <= room ? card.Title : card.ShortTitle;
+        TextRenderer.DrawText(graphics, title, Theme.Small, line with { Width = room }, Theme.Text, Painting.OneLine);
         TextRenderer.DrawText(graphics, card.Amount, Theme.BodyBold, line, isOld ? Theme.Disabled : Theme.Text,
             Painting.OneLine | TextFormatFlags.Right);
         var next = line.Bottom;

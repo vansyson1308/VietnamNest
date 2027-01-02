@@ -96,7 +96,7 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
             if (!HasArtwork(spec) || spec.Artwork is null && spec.Lines.Any(line => line.Font is null)
                 || IsWorking && Draft is { Build.Artwork.Glyphs.Count: 0 })
                 return [];
-            var notices = (Draft?.Notices ?? []).Concat(Layout?.Notices ?? []);
+            var notices = (Draft?.Notices ?? []).Concat(Layout?.Notices ?? []).Concat(MixedColors());
             if (Failure is { } failure)
                 notices = notices.Prepend(new Notice(NoticeLevel.Problem, failure));
             return notices.DistinctBy(notice => notice.Text).OrderByDescending(notice => notice.Level).ToList();
@@ -293,6 +293,20 @@ public sealed class SignDesk(ShopSession session, TimeSpan? typingPause = null, 
                 : item).ToList(),
         });
     }
+
+    /// <summary>The colors picked for a sheet that comes in many, over all signs of the order.</summary>
+    public IReadOnlyList<string> ColorsOn(string materialId) => session.Prices.Material(materialId) is not
+        { Color: MaterialChoices.ManyColors } ? [] : Input.Items
+        .Where(item => item.Spec.FaceColor.Length > 0
+            && MaterialChoices.FrontOf(item.Spec.Construction)?.MaterialId == materialId)
+        .Select(item => item.Spec.FaceColor).Distinct().ToList();
+
+    /// <summary>Sheets are laid out by material, which does not tell a red sheet from a blue one.</summary>
+    private IEnumerable<Notice> MixedColors() => Input.Items
+        .Select(item => MaterialChoices.FrontOf(item.Spec.Construction)?.MaterialId).OfType<string>().Distinct()
+        .Where(id => ColorsOn(id).Count > 1)
+        .Select(id => new Notice(NoticeLevel.Problem, $"Đơn có {session.Prices.Material(id)?.Name ?? id} "
+            + $"{string.Join(", ", ColorsOn(id))} nhưng sẽ bị xếp chung tấm. Tách mỗi màu thành một đơn."));
 
     /// <summary>A tab opened and never typed in is not part of the order.</summary>
     public void DropEmptySigns()

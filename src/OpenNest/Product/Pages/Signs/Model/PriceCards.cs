@@ -16,7 +16,18 @@ public enum PriceTone
 
 /// <summary>One way of pricing a sign, as shown to the shop.</summary>
 public sealed record PriceCard(PriceMethod Method, string Title, string Amount, string Verdict, PriceTone Tone,
-    string Explanation, bool IsChosen);
+    string Explanation, bool IsChosen)
+{
+    /// <summary>For a narrow screen, where the whole title would be cut off.</summary>
+    public string ShortTitle => Method switch
+    {
+        PriceMethod.SquareMeter => "Theo m²",
+        PriceMethod.Centimeter => "Theo cm cao",
+        PriceMethod.DevelopedArea => "Mặt và thành",
+        PriceMethod.CostPlusMargin when Title.Contains("vốn") => "Vốn cộng lãi",
+        _ => Title,
+    };
+}
 
 /// <summary>A line of the sum at the bottom.</summary>
 public sealed record TotalLine(string Name, string Amount);
