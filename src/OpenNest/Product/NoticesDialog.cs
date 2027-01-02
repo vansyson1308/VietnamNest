@@ -16,7 +16,7 @@ internal sealed class NoticesDialog : ShopDialog
 
     public NoticesDialog() : base("Giấy phép thư viện", 760)
     {
-        SetContent(new TextBox
+        var notices = new TextBox
         {
             Text = ReadNotices(Path.Combine(Application.StartupPath, FileName)),
             Font = Theme.Small,
@@ -26,7 +26,10 @@ internal sealed class NoticesDialog : ShopDialog
             ScrollBars = ScrollBars.Vertical,
             Height = 440,
             AccessibleName = "Giấy phép thư viện",
-        });
+        };
+        SetContent(notices);
+        // Windows marks the whole text when the box gets the keyboard.
+        Shown += (_, _) => notices.Select(0, 0);
         CancelButton = AddConfirm("Đóng");
     }
 

@@ -138,8 +138,8 @@ function Test-Removal([string] $theirs) {
     Assert (-not (Test-Path $uninstallKey)) 'Windows no longer lists it'
     Assert (-not (Test-Path $menuEntry) -and -not (Test-Path $desktopEntry)) 'no shortcut is left'
     $left = @(Get-ChildItem $home_ -Recurse -File -ErrorAction SilentlyContinue)
-    Write-Host "    left in $home_`: $($left.Name -join ', ')"
-    Assert (($left | Measure-Object Length -Sum).Sum -lt 1MB) 'nothing large is left behind'
+    $left | ForEach-Object { Write-Host "    left: $($_.FullName)" }
+    Assert ($left.Count -eq 0 -or ($left | Measure-Object Length -Sum).Sum -lt 1MB) 'nothing large is left behind'
     Assert (Test-Path $mine) "the shop's own data is still there"
     Assert ((Get-Content $theirs) -eq '{ "DefaultUnit": "Inches" }') "OpenNest's settings are as they were"
 }
