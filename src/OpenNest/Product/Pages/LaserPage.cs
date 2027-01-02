@@ -161,7 +161,7 @@ internal sealed partial class LaserPage : ShopPage
         work.Controls.Add(inspectView);
         work.Controls.Add(sheetsView);
         work.Controls.Add(top);
-        top.TabIndex = 0;
+        (top.TabIndex, rowsView.TabIndex, inspectView.TabIndex, sheetsView.TabIndex) = (0, 1, 2, 3);
         Body.Controls.Add(work);
         Body.Controls.Add(new Panel { Dock = DockStyle.Right, Width = Theme.Space });
         Body.Controls.Add(side);

@@ -68,6 +68,7 @@ public sealed class LaserPageTests
         bench.Click("Hoàn tác Đã cắt");
         Assert.Equal(OrderStatus.InProduction, desk.Order.Status);
         Assert.Empty(shop.Session.Offcuts.Load().Value.Items);
+        bench.AssertClean();
     });
 
     [Fact]
@@ -81,6 +82,7 @@ public sealed class LaserPageTests
             .Select(i => work.Copy("curves.dxf", $"chi tiết {i:000} thép 3mm x{i}.dxf")).ToList());
         var longest = bench.WaitForFiles(200);
         bench.Shoot("laser-200-files");
+        bench.AssertClean();
         Assert.True(longest < 700, $"The window froze for {longest} ms.");
 
         var watch = Stopwatch.StartNew();
@@ -125,6 +127,7 @@ public sealed class LaserPageTests
         Assert.Equal(10, again.Page.Desk.Draft.Rows.Single().Quantity);
         again.ShowTab(1);
         again.Shoot("laser-inspect-draft");
+        again.AssertClean();
     });
 
     [Fact]
@@ -149,6 +152,7 @@ public sealed class LaserPageTests
         Assert.False(again.Page.Desk.View.IsChanged);
         again.ShowTab(1);
         again.Shoot("laser-inspect-order");
+        again.AssertClean();
     });
 
     [Fact]
@@ -184,6 +188,7 @@ public sealed class LaserPageTests
         private readonly ShopShell shell;
         private readonly Stage stage;
         private readonly Action<string> start = Launcher.Start;
+        private readonly List<string> problems = [];
 
         public Bench(TestShop shop)
         {
@@ -214,17 +219,23 @@ public sealed class LaserPageTests
             return longest;
         }
 
-        /// <summary>Pictures of both screen sizes, each checked for cut-off or covered texts.</summary>
+        /// <summary>
+        /// Pictures of both screen sizes, each checked for cut-off or covered texts. What is found fails the
+        /// test in <see cref="AssertClean"/>, after the other pictures are taken too.
+        /// </summary>
         public void Shoot(string name)
         {
-            WindowThread.Settle();
-            stage.Shoot($"{name}-1366");
-            LayoutCheck.AssertClean(shell);
-            stage.Resize(Stage.LargeScreen);
-            stage.Shoot($"{name}-1920");
-            LayoutCheck.AssertClean(shell);
-            stage.Resize(Stage.SmallScreen);
+            foreach (var (size, width) in new[] { (Stage.LargeScreen, 1920), (Stage.SmallScreen, 1366) })
+            {
+                stage.Resize(size);
+                stage.Shoot($"{name}-{width}");
+                var error = Record.Exception(() => LayoutCheck.AssertClean(shell));
+                if (error is not null)
+                    problems.Add($"{name}-{width}: {error.Message}");
+            }
         }
+
+        public void AssertClean() => Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
 
         public void ShowTab(int index)
         {
