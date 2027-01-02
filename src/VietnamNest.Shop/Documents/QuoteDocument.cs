@@ -13,6 +13,8 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
     IReadOnlyList<QuotePhoto> photos)
 {
     private const double TotalsWidth = 92;
+    private const double MostClosing = 150;
+    private const double GapAboveSignatures = 5;
 
     // The heading and the two lines under a photo.
     private const double PhotoTextRoom = 26;
@@ -25,8 +27,13 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
         DrawPictures(flow);
         DrawLines(flow);
         DrawTotals(flow);
+
+        // Nobody signs an empty page: the terms go along when the signatures have to.
+        var closing = ClosingHeight(flow.Width);
+        if (closing < MostClosing)
+            flow.Need(closing);
         DrawTerms(flow);
-        flow.Gap(5);
+        flow.Gap(GapAboveSignatures);
         flow.Signatures("KHÁCH HÀNG", "ĐẠI DIỆN XƯỞNG");
         DrawPhotos(flow);
         flow.Finish("Báo giá không thay hóa đơn GTGT.");
@@ -88,6 +95,11 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
                 VietnameseMoney.Format(line.UnitPriceVnd), VietnameseMoney.Format(line.AmountVnd),
             ]);
         }
+        if (order.Laser is { Items.Count: > 0 } laser)
+        {
+            flow.Gap(1.5);
+            flow.Paragraph(OrderText.SheetTerms(laser.SheetCharge), TextStyle.Small);
+        }
     }
 
     private void DrawTotals(PaperFlow flow)
@@ -97,7 +109,7 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
         if (quote.DiscountVnd != 0)
         {
             rows.Add(("Cộng", quote.SubtotalVnd));
-            rows.Add(($"Chiết khấu {PriceText.Number(quote.DiscountPercent)}%", -quote.DiscountVnd));
+            rows.Add((QuoteBuilder.DiscountName(quote), -quote.DiscountVnd));
         }
         if (quote.VatPercent is { } percent)
         {
@@ -105,7 +117,8 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
             rows.Add(($"VAT {percent}%", quote.VatVnd));
         }
         // The total, its words and the remarks on it stay on one page.
-        flow.Need(rows.Count * 5.5 + 30);
+        var signatures = HasTerms ? 0 : ClosingHeight(flow.Width);
+        flow.Need(rows.Count * 5.5 + 30 + signatures);
         flow.Gap(1.5);
         var left = flow.Right - TotalsWidth;
         foreach (var (label, amount) in rows)
@@ -158,6 +171,16 @@ internal sealed class QuoteDocument(Order order, ShopProfile shop, IReadOnlyList
             flow.Paragraph("Hình minh hoạ, màu sắc và ánh sáng thật có thể khác đôi chút.", TextStyle.Small);
             flow.Gap(6);
         }
+    }
+
+    private bool HasTerms => !string.IsNullOrWhiteSpace(shop.QuoteTerms + shop.PaymentNote);
+
+    private double ClosingHeight(double width)
+    {
+        const double headingAndGap = 10;
+        var notes = new[] { shop.QuoteTerms, shop.PaymentNote }.Where(text => !string.IsNullOrWhiteSpace(text))
+            .Sum(text => headingAndGap + PrintText.Wrap(text, TextStyle.Body, width).Count * TextStyle.Body.LineMm);
+        return notes + GapAboveSignatures + PaperFlow.SignaturesHeight;
     }
 
     private void DrawTerms(PaperFlow flow)

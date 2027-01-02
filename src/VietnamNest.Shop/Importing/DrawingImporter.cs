@@ -242,6 +242,7 @@ public static class DrawingImporter
 
         var groups = keys.Select((key, i) => ToGroup(key, members[i].ToList(), uses[i], result, i, keys, cancel))
             .ToList();
+        var reading = ReadingNotes(drawing, groups, members, numbers);
         return new ImportedDrawing
         {
             FileName = name,
@@ -259,7 +260,8 @@ public static class DrawingImporter
             CutLengthBeforeMm = result.CutLengthBeforeMm,
             CutLengthAfterMm = result.CutLengthAfterMm,
             DuplicateLengthMm = result.DuplicateLengthMm,
-            Notices = Notices(drawing, groups, result, size),
+            ReadingNotes = reading,
+            Notices = Notices(reading, result, size),
         };
     }
 
@@ -274,6 +276,8 @@ public static class DrawingImporter
         if (drawing.Texts.Count > 0)
             return "Trong file chỉ có chữ chưa chuyển thành đường cong. Trong Corel bấm Ctrl+Q, "
                 + "Illustrator bấm Ctrl+Shift+O, rồi lưu lại.";
+        if (drawing.CountedNotices().FirstOrDefault(note => note.Level == NoticeLevel.Warning) is { } left)
+            return $"Không có nét nào để cắt. {left.Text}";
         return drawing.PageCount > 1
             ? $"Trang {drawing.Settings.Page} không có nét nào. File có {drawing.PageCount} trang, chọn trang khác."
             : $"File không có nét nào để cắt. {RedoHint}";
@@ -356,22 +360,43 @@ public static class DrawingImporter
         };
     }
 
-    private static List<Notice> Notices(RawDrawing drawing, List<ShapeGroup> groups, DoctorResult result, Notice? size)
+    /// <summary>What of the file is not among the shapes, or was understood in a way the shop should check.</summary>
+    private static List<Notice> ReadingNotes(RawDrawing drawing, List<ShapeGroup> groups,
+        ILookup<int, DrawnPath> members, Dictionary<string, int> numbers)
+    {
+        var notes = new List<Notice>([.. drawing.Notices, .. drawing.CountedNotices()]);
+        foreach (var group in groups.Where(group => group.Use != PathUse.Cut))
+        {
+            if (group.Use == PathUse.Engrave)
+            {
+                notes.Add(new Notice(NoticeLevel.Info, $"\"{group.Key}\" được hiểu là nét khắc, không cắt đứt."));
+                continue;
+            }
+
+            // A layer called "tấm" or "khung" may well hold the outline of the part itself.
+            var closed = group.IsDashed || drawing.Settings.Uses.ContainsKey(group.Key)
+                ? 0
+                : members[numbers[group.Key]].Count(path => path.Closed);
+            notes.Add(closed == 0
+                ? new Notice(NoticeLevel.Info, $"\"{group.Key}\" được hiểu là nét chỉ dẫn, không cắt.")
+                : new Notice(NoticeLevel.Warning, $"Lớp \"{group.Key}\" có {closed} hình kín nhưng tên giống lớp "
+                    + "chỉ dẫn nên không cắt. Nếu phải cắt thì chọn Cắt đứt cho lớp này ở Soi file."));
+        }
+        if (drawing.PageCount > 1)
+        {
+            var isChosen = drawing.Settings.Page > 1;
+            notes.Add(new Notice(isChosen ? NoticeLevel.Info : NoticeLevel.Warning, $"File có {drawing.PageCount} "
+                + $"trang, đang lấy trang {drawing.Settings.Page}, các trang khác chưa có trong báo giá."));
+        }
+        return notes;
+    }
+
+    private static List<Notice> Notices(List<Notice> reading, DoctorResult result, Notice? size)
     {
         var notices = new List<Notice>();
         if (size != null)
             notices.Add(size);
-        notices.AddRange(drawing.Notices);
-        notices.AddRange(drawing.CountedNotices());
-        foreach (var group in groups.Where(group => group.Use != PathUse.Cut))
-        {
-            notices.Add(new Notice(NoticeLevel.Info, group.Use == PathUse.Engrave
-                ? $"\"{group.Key}\" được hiểu là nét khắc, không cắt đứt."
-                : $"\"{group.Key}\" được hiểu là nét chỉ dẫn, không cắt."));
-        }
-        if (drawing.PageCount > 1)
-            notices.Add(new Notice(NoticeLevel.Info,
-                $"File có {drawing.PageCount} trang, đang lấy trang {drawing.Settings.Page}."));
+        notices.AddRange(reading);
         AddIssueSummary(notices, result);
         return notices;
     }

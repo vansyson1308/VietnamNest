@@ -80,6 +80,34 @@ public sealed class PresenterTests : IDisposable
         Assert.Single(shop.Session.Offcuts.Available(ShopSamples.Acrylic));
     }
 
+    /// <summary>A customer who cancels and then comes back gets the same leftover again, or is laid out anew.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ChangeStatus_Taking_A_Cancelled_Order_Up_Again_Holds_Its_Leftover(bool isTaken)
+    {
+        var piece = shop.Session.Offcuts.Add(ShopSamples.Acrylic, Region.Rectangle(0, 0, 2440, 1220));
+        var plan = ShopSamples.PlanOnOneSheet();
+        var sheet = plan.Sheets[0] with { Stock = plan.Sheets[0].Stock with { OffcutId = piece.Id } };
+        var number = shop.Session.SaveOrder(ShopSamples.Sign("An", "AN", OrderStatus.Accepted, 1_000_000) with
+        {
+            CutPlans = [plan with { Sheets = [sheet] }],
+        }).Number;
+        var desk = new OrderDesk(shop.Session);
+        desk.ChangeStatus(number, OrderStatus.Cancelled);
+        Assert.Equal(1, FreePieces());
+        if (isTaken)
+            shop.Session.Offcuts.Reserve(piece.Id, "BG-2701-900");
+
+        var before = shop.Session.Orders.Load(number);
+        var after = desk.ChangeStatus(number, OrderStatus.Accepted);
+
+        Assert.Equal(OrderStatus.Accepted, after.Status);
+        Assert.Equal(isTaken, OrderDesk.LostItsSheets(before, after));
+        var holder = shop.Session.Offcuts.Load().Value.Items.Single().ReservedBy;
+        Assert.Equal(isTaken ? "BG-2701-900" : number, holder);
+    }
+
     [Fact]
     public void Duplicate_Starts_Over_With_The_Same_Work()
     {

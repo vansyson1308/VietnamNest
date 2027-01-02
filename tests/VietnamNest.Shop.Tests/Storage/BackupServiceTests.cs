@@ -46,6 +46,24 @@ public sealed class BackupServiceTests : IDisposable
         Assert.Empty(Directory.GetDirectories(target.Root, "khoi-phuc-*"));
     }
 
+    /// <summary>A label T-002 and a paper BG-2701-004 are out in the shop; neither may name a second thing.</summary>
+    [Fact]
+    public void Restore_NeverGivesOutANumberTwice()
+    {
+        FillShop();
+        var service = new BackupService(folder.Shop);
+        service.Create(zip);
+        var (orders, offcuts) = (new OrderStore(folder.Shop), new OffcutStore(folder.Shop));
+        Assert.Equal("BG-2701-004", orders.Create(SampleOrders.Simple()).Number);
+        Assert.Equal("T-002", offcuts.Add("mica-sua-3", Region.Rectangle(0, 0, 300, 300)).Code);
+
+        service.Restore(zip);
+
+        Assert.Equal(2, orders.List().Orders.Count);
+        Assert.Equal("BG-2701-005", orders.Create(SampleOrders.Simple()).Number);
+        Assert.Equal("T-003", offcuts.Add("mica-sua-3", Region.Rectangle(0, 0, 300, 300)).Code);
+    }
+
     [Fact]
     public void Restore_ChangesNothingWhenTheBackupIsDamaged()
     {

@@ -178,10 +178,7 @@ internal static class QuoteRows
             yield return new AmountRow($"{quote.Lines.Count - mostLines} dòng khác", VietnameseMoney.Format(rest));
         }
         if (quote.DiscountVnd != 0)
-        {
-            yield return new AmountRow($"Chiết khấu {PriceText.Number(quote.DiscountPercent)}%",
-                VietnameseMoney.Format(-quote.DiscountVnd));
-        }
+            yield return new AmountRow(QuoteBuilder.DiscountName(quote), VietnameseMoney.Format(-quote.DiscountVnd));
         if (quote.VatPercent is { } vat)
             yield return new AmountRow($"Thuế GTGT {vat}%", VietnameseMoney.Format(quote.VatVnd));
         yield return new AmountRow("Tổng cộng", VietnameseMoney.Format(quote.TotalVnd)) { IsTotal = true,
@@ -203,6 +200,7 @@ internal static class QuoteRows
         return new AmountRow("Lãi trước thuế", $"{VietnameseMoney.Format(quote.ProfitVnd)} ({percent}%)")
         {
             Color = Theme.Good,
+            Detail = QuoteBuilder.LinesWithoutCost(quote) is > 0 and var count ? $"chưa trừ vốn {count} khoản" : "",
         };
     }
 }

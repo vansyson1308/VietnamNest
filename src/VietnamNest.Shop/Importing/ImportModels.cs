@@ -195,6 +195,14 @@ public sealed record ImportedDrawing
     public RectD BoundsMm { get; init; }
 
     public int PageCount { get; init; } = 1;
+
+    /// <summary>
+    /// What was left out of the shapes or taken for something else: text, pictures, objects that cannot be read,
+    /// other pages, layers not cut. The part may then lack a hole, so a warning here must reach the shop.
+    /// </summary>
+    public IReadOnlyList<Notice> ReadingNotes { get; init; } = [];
+
+    /// <summary>Everything to say about the file: its size, <see cref="ReadingNotes"/> and what was mended.</summary>
     public IReadOnlyList<Notice> Notices { get; init; } = [];
     public IReadOnlyList<FileIssue> Issues { get; init; } = [];
     public IReadOnlyList<FileIssue> Fixes => Issues.Where(issue => issue.Fixed).ToList();

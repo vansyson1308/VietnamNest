@@ -29,6 +29,16 @@ internal sealed class CadFileReader
     private static readonly string[] HelpLineTypes =
         ["CENTER", "HIDDEN", "DASH", "PHANTOM", "DOT", "DIVIDE", "BORDER", "ACAD_ISO"];
 
+    private static readonly HashSet<string> Pictures = ["IMAGE", "OLEFRAME", "OLE2FRAME", "PDFUNDERLAY"];
+
+    /// <summary>Parts of other objects, and help for the reader of the drawing.</summary>
+    private static readonly HashSet<string> NeverCut =
+    [
+        "SECTION", "ENDSEC", "EOF", "BLOCK", "ENDBLK", "VERTEX", "SEQEND", "ATTRIB", "ATTDEF", "POINT", "RAY", "XLINE",
+        "LEADER", "MULTILEADER", "MLEADER", "TOLERANCE", "VIEWPORT", "WIPEOUT", "DIMENSION", "ARC_DIMENSION",
+        "LARGE_RADIAL_DIMENSION", "LIGHT",
+    ];
+
     private readonly RawDrawing drawing;
 
     // The library hands over a hatch's angles as the file has them: degrees in DXF, radians in DWG.
@@ -45,7 +55,7 @@ internal sealed class CadFileReader
 
     public static void Read(Stream file, bool isDwg, RawDrawing drawing)
     {
-        var document = Open(file, isDwg);
+        var document = Open(file, isDwg, drawing);
         var unit = document.Header.InsUnits;
         drawing.MmPerUnit = drawing.Settings.MmPerUnit ?? 1;
         if (UnitNames.TryGetValue(unit, out var stated))
@@ -79,18 +89,54 @@ internal sealed class CadFileReader
     /// <summary>Where a block's contents land, and what they take over from the insert that places them.</summary>
     private readonly record struct Placement(Affine Map, Layer? Layer, string Color, int Depth);
 
-    private static CadDocument Open(Stream file, bool isDwg)
+    private static CadDocument Open(Stream file, bool isDwg, RawDrawing drawing)
     {
         if (isDwg)
         {
             using var dwg = new DwgReader(file);
+            dwg.Configuration.KeepUnknownEntities = true;
+            dwg.OnNotification += Watch;
             return dwg.Read();
         }
 
         // The cache it would clear is shared with files being read at the same time.
-        using var dxf = new DxfReader(DxfText.Mend(file));
+        using var dxf = new DxfReader(DxfText.Mend(file, out var objects));
         dxf.Configuration.ClearCache = false;
-        return dxf.Read();
+        dxf.Configuration.KeepUnknownEntities = true;
+        dxf.OnNotification += Watch;
+        var document = dxf.Read();
+        NoteLostObjects(document, objects, drawing);
+        return document;
+
+        // The library goes on after an object it cannot read, and says so only here.
+        void Watch(object sender, NotificationEventArgs note)
+        {
+            if (note.NotificationType == NotificationType.Error)
+                drawing.Skip("chỗ hỏng trong file. So lại hình với bản khách xem");
+        }
+    }
+
+    /// <summary>
+    /// The library leaves out objects it does not know without a word, so those in the file are counted against
+    /// those it hands over.
+    /// </summary>
+    private static void NoteLostObjects(CadDocument document, IReadOnlyDictionary<string, int> objects,
+        RawDrawing drawing)
+    {
+        var read = document.BlockRecords.SelectMany(block => block.Entities)
+            .GroupBy(entity => entity.ObjectName).ToDictionary(group => group.Key, group => group.Count());
+        foreach (var (name, count) in objects)
+        {
+            if (NeverCut.Contains(name))
+                continue;
+            for (var lost = count - read.GetValueOrDefault(name); lost > 0; lost--)
+            {
+                if (Pictures.Contains(name))
+                    drawing.Images++;
+                else
+                    drawing.Skip($"đối tượng {name} không đọc được. Trong CAD dùng lệnh Explode rồi lưu lại");
+            }
+        }
     }
 
     private void Walk(IEnumerable<Entity> entities, Placement at)
@@ -141,7 +187,16 @@ internal sealed class CadFileReader
             drawing.SkipHidden(NameOf(layer));
             return true;
         }
-        return entity.IsInvisible || string.Equals(layer?.Name, NoPlotLayer, StringComparison.OrdinalIgnoreCase);
+        if (string.Equals(layer?.Name, NoPlotLayer, StringComparison.OrdinalIgnoreCase))
+        {
+            // Dimensions leave their measuring points there, which are nothing to tell about.
+            if (entity is not Point)
+                drawing.Skip("nét trên lớp Defpoints, lớp này CAD không in. Nếu cần cắt thì chuyển sang lớp khác");
+            return true;
+        }
+        if (entity.IsInvisible)
+            drawing.SkipHidden("nét bị ẩn");
+        return entity.IsInvisible;
     }
 
     private static string NameOf(Layer? layer) => DxfText.Unescape(layer?.Name ?? "");
@@ -159,7 +214,10 @@ internal sealed class CadFileReader
 
         var block = insert.Block;
         if (block == null)
+        {
+            drawing.Skip("block không có nội dung trong file. So lại hình với bản khách xem");
             return;
+        }
         if (!string.IsNullOrEmpty(block.BlockEntity?.XRefPath))
         {
             drawing.Skip($"bản vẽ tham chiếu ngoài (\"{DxfText.Unescape(block.Name)}\"). "
@@ -208,6 +266,8 @@ internal sealed class CadFileReader
                 AddEllipse(ellipse, at);
                 break;
             case LwPolyline polyline:
+                NoteWidth(polyline.Vertices.Select(vertex => Math.Max(vertex.StartWidth, vertex.EndWidth))
+                    .Append(polyline.ConstantWidth).Max(), at);
                 var plane = at.Map.After(Flat(polyline.Normal, polyline.Elevation));
                 AddPolyline(polyline.Vertices.Select(v => (new PointD(v.Location.X, v.Location.Y), v.Bulge)).ToList(),
                     polyline.IsClosed, entity, at with { Map = plane });
@@ -229,7 +289,20 @@ internal sealed class CadFileReader
             case MLine:
                 drawing.Skip("nét đôi (MLINE). Trong CAD dùng lệnh Explode rồi lưu lại");
                 break;
+            case Point or Ray or XLine or Leader or MultiLeader or Tolerance or Viewport or Wipeout:
+                // They help to draw or to read the drawing and are never an edge.
+                break;
+            default:
+                drawing.Skip($"đối tượng {entity.ObjectName} không đọc được. Trong CAD dùng lệnh Explode rồi lưu lại");
+                break;
         }
+    }
+
+    // A wide line shows two edges on screen, and a filled ring (DONUT) is nothing but a wide circle.
+    private void NoteWidth(double width, Placement at)
+    {
+        if (width > 0)
+            drawing.NoteWideLine(width * at.Map.Direct(1, 0).Length());
     }
 
     private void AddArc(Circle circle, double start, double sweep, Placement at)
@@ -267,6 +340,9 @@ internal sealed class CadFileReader
 
     private void AddOldPolyline(Polyline polyline, Placement at)
     {
+        NoteWidth(polyline.Vertices.Select(vertex => Math.Max(vertex.StartWidth, vertex.EndWidth))
+            .Append(Math.Max(polyline.StartWidth, polyline.EndWidth)).Max(), at);
+
         // A fitted polyline keeps its first, unfitted corners for editing only.
         var vertices = polyline.Vertices
             .Where(vertex => !vertex.Flags.HasFlag(VertexFlags.SplineFrameControlPoint))

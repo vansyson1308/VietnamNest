@@ -25,6 +25,27 @@ public sealed class OffcutStore(ShopFolder folder)
     private readonly JsonStore<OffcutShelf> store =
         new(folder, folder.OffcutFile, () => new OffcutShelf(), shelf => shelf.Version, NewestVersion);
 
+    /// <summary>Carries the last number given out over to a shelf that is about to replace this one.</summary>
+    internal static void KeepCounting(string current, string replacement)
+    {
+        // A shelf that cannot be read is left as it is, to be dealt with when it is opened.
+        var shelf = File.Exists(replacement) ? TryRead(replacement) : new OffcutShelf();
+        if (shelf is not null && TryRead(current) is { } now && now.LastNumber > shelf.LastNumber)
+            ShopJson.Write(replacement, shelf with { LastNumber = now.LastNumber }, keepBackup: false);
+    }
+
+    private static OffcutShelf? TryRead(string path)
+    {
+        try
+        {
+            return ShopJson.Read<OffcutShelf>(path, shelf => shelf.Version, NewestVersion);
+        }
+        catch (ShopDataException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Every piece ever shelved, used ones included.</summary>
     public Loaded<OffcutShelf> Load() => store.Load();
 
@@ -93,33 +114,46 @@ public sealed class OffcutStore(ShopFolder folder)
         return (shelf with { LastNumber = number, Items = [.. shelf.Items, item] }, item);
     });
 
+    public bool AreAvailable(IReadOnlyCollection<string> ids, string? orderNumber)
+    {
+        var free = Load().Value.Items.Where(item => item.UsedAt is null
+            && (item.ReservedBy is null || item.ReservedBy == orderNumber)).Select(item => item.Id).ToHashSet();
+        return ids.All(free.Contains);
+    }
+
+    /// <exception cref="ShopDataException">One of them is used, held by another order or gone.</exception>
+    public void RequireAvailable(IReadOnlyCollection<string> ids, string? orderNumber)
+    {
+        if (ids.Count == 0)
+            return;
+        var shelf = Load().Value;
+        foreach (var id in ids)
+            RequireFree(ItemOf(shelf, id), orderNumber);
+    }
+
+    /// <summary>Holds exactly these pieces for an order and frees others it held and has not cut.</summary>
+    public void HoldOnly(IReadOnlyCollection<string> ids, string orderNumber)
+    {
+        // Most orders use no leftover, and then the shelf need not be written.
+        var held = Load().Value.Items.Where(item => item.ReservedBy == orderNumber && item.UsedAt is null)
+            .Select(item => item.Id).ToHashSet();
+        if (held.SetEquals(ids))
+            return;
+        store.Change(shelf =>
+        {
+            foreach (var id in ids)
+                RequireFree(ItemOf(shelf, id), orderNumber);
+            var items = shelf.Items.Select(item => ids.Contains(item.Id) ? item with { ReservedBy = orderNumber }
+                : item.ReservedBy == orderNumber && item.UsedAt is null ? item with { ReservedBy = null }
+                : item).ToList();
+            return (shelf with { Items = items }, true);
+        });
+    }
+
     public void Reserve(string id, string orderNumber) => Update(id, item =>
     {
         RequireFree(item, orderNumber);
         return item with { ReservedBy = orderNumber };
-    });
-
-    /// <summary>
-    /// Holds the offcuts an order's sheets are laid out on and frees those it no longer needs: two orders must
-    /// not plan on the same piece. What the order has cut stays as it is.
-    /// </summary>
-    public void Hold(Order order) => store.Change(shelf =>
-    {
-        var wanted = order.CutPlans.SelectMany(plan => plan.Sheets).Select(sheet => sheet.Stock.OffcutId)
-            .OfType<string>().ToHashSet();
-        var items = shelf.Items.Select(item =>
-        {
-            var isHeld = item.ReservedBy == order.Number;
-            if (isHeld && (item.UsedAt is not null || wanted.Contains(item.Id)))
-                return item;
-            if (isHeld)
-                return item with { ReservedBy = null };
-            if (!wanted.Contains(item.Id))
-                return item;
-            RequireFree(item, order.Number);
-            return item with { ReservedBy = order.Number };
-        }).ToList();
-        return (shelf with { Items = items }, true);
     });
 
     /// <summary>Frees every piece an order holds and has not cut.</summary>
@@ -208,7 +242,7 @@ public sealed class OffcutStore(ShopFolder folder)
         if (item.ReservedBy is { } holder && holder != orderNumber)
         {
             throw Conflict($"Tấm thừa {item.Code} đang giữ cho đơn {holder}. "
-                + "Nhả tấm ở đơn đó trước, hoặc chọn tấm khác.");
+                + "Xếp tấm lại để dùng tấm khác, hoặc nhả tấm này ở Kho tấm thừa.");
         }
     }
 

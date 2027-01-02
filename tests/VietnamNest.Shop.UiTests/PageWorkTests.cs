@@ -45,7 +45,7 @@ public sealed class PageWorkTests
     public void Prices_Become_The_Shops_Own_After_A_Yes() => Use(PageId.Prices, hasData: false, (shop, shell) =>
     {
         Ui.Answer = _ => DialogResult.OK;
-        shell.CurrentPage!.Find<ShopButton>("Đây là giá của xưởng em").PerformClick();
+        shell.CurrentPage!.Find<ShopButton>("Đây là giá của xưởng").PerformClick();
         Assert.False(shop.Session.Prices.IsSample);
     });
 

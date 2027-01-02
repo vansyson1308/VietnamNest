@@ -27,6 +27,20 @@ internal static class OrderText
 
     public static string MaterialName(string id, PriceBook prices) => prices.Material(id)?.Name ?? id;
 
+    /// <summary>Lines typed by hand: bending, painting, installing. Work to do, and goods to hand over.</summary>
+    public static IReadOnlyList<QuoteLine> TypedLines(Order order) => order.Laser is { } laser
+        ? laser.Extras
+        : order.Quote.Lines.Where(line => line.Unit != QuoteBuilder.SignUnit && !QuoteBuilder.IsMinimumTopUp(line))
+            .ToList();
+
+    /// <summary>How the sheets of a cutting job are paid for, in a sentence for the customer.</summary>
+    public static string SheetTerms(SheetCharge charge) => charge switch
+    {
+        SheetCharge.WholeSheets => "Tiền tấm tính theo số tấm nguyên phải mở.",
+        SheetCharge.UsedArea => "Tiền tấm tính theo phần dùng cộng hao hụt, tấm thừa của xưởng.",
+        _ => "Khách đưa tấm đến, giá chỉ gồm công cắt.",
+    };
+
     public static string Joined(params string[] parts) =>
         string.Join(" · ", parts.Where(part => !string.IsNullOrWhiteSpace(part)));
 

@@ -85,7 +85,10 @@ internal sealed partial class LaserPage
     {
         var (layout, order) = (desk.Layout!, desk.Order!);
         var result = await Task.Run(() =>
-            Session.ExportCutting(layout, request.Machines, request.Folder, request.Overwrite));
+        {
+            Session.CheckOffcuts(order);
+            return Session.ExportCutting(layout, request.Machines, request.Folder, request.Overwrite);
+        });
         if (!result.Succeeded)
             return result;
         if (request.WithTicket)

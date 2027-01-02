@@ -201,10 +201,10 @@ internal sealed class LaserSidePanel : Panel
 
     private void AddExtra()
     {
-        using var dialog = new ExtraDialog(addExtra.Text, UsualExtras);
+        using var dialog = new ExtraDialog(addExtra.Text, UsualExtras, asksCost: !Privacy.HidesCosts);
         if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
             return;
-        var line = QuoteBuilder.Extra(dialog.Item.Name, dialog.Item.PriceVnd);
+        var line = QuoteBuilder.Extra(dialog.Item.Name, dialog.Item.PriceVnd, dialog.Item.CostVnd);
         desk.Edit(draft => draft with { Extras = [.. draft.Extras, line] });
     }
 
@@ -247,6 +247,7 @@ internal sealed class LaserSidePanel : Panel
         ? $", {(quote.ProfitVnd < 0 ? "lỗ" : "lãi")} chừng "
             + $"{VietnameseMoney.Format(System.Math.Abs(quote.ProfitVnd))} "
             + $"({PriceText.Number(System.Math.Abs(quote.Margin) * 100, 0)}%)"
+            + QuoteBuilder.MissingCostNote(quote)
         : ". Chưa tính được lãi, thiếu tốc độ cắt hoặc giá vốn.";
 
     private void ShowButtons()

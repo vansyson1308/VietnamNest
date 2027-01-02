@@ -99,10 +99,30 @@ public enum RateUnit
     PerLedModule,
     PerSign,
     PerHour,
+
+    /// <summary>Once for a cutting job, however small: taking in the files, loading the sheet, sorting.</summary>
+    PerCuttingJob,
+
+    /// <summary>Once for a sign, however many copies are made of it: drawing it up, the files.</summary>
+    PerDesign,
+
+    /// <summary>The background panel with its frame, or the panel the letters are cut out of.</summary>
+    PerPanelSquareMeter,
 }
 
 /// <summary>What one step costs the shop.</summary>
-public sealed record WorkRate(string Id, string Name, RateUnit Unit, long CostVnd);
+public sealed record WorkRate(string Id, string Name, RateUnit Unit, long CostVnd)
+{
+    /// <summary>The kinds of sign that need this step; empty for every kind.</summary>
+    public IReadOnlyList<string> Constructions { get; init; } = [];
+
+    /// <summary>The materials this step is for, such as those one machine cuts; empty for every material.</summary>
+    public IReadOnlyList<MaterialFamily> Families { get; init; } = [];
+
+    public bool IsFor(MaterialFamily family) => Families.Count == 0 || Families.Contains(family);
+
+    public bool IsFor(string constructionId) => Constructions.Count == 0 || Constructions.Contains(constructionId);
+}
 
 /// <summary>What the shop charges for letters whose height is in [FromMm, ToMm).</summary>
 public sealed record LetterTier(double FromMm, double ToMm, long PriceVnd);
@@ -218,7 +238,10 @@ public sealed record PriceBook
     /// <summary>Selling prices of signs are rounded to this many dong.</summary>
     public long RoundToVnd { get; init; } = 1000;
 
-    /// <summary>Rent, power and wear, as a share of direct cost.</summary>
+    /// <summary>
+    /// Rent, power and wear, as a share of labor and machine time. Sheets and lamps are only passed on, so
+    /// they carry none of it.
+    /// </summary>
     public double OverheadPercent { get; init; }
 
     /// <summary>The margin the shop wants, as a share of the selling price.</summary>

@@ -22,7 +22,8 @@ public static class FileReport
         ArgumentNullException.ThrowIfNull(drawing);
         var open = drawing.Issues.Where(issue =>
             !issue.Fixed && issue.Level != NoticeLevel.Info && issue.Kind != IssueKind.WrongSize);
-        var doubts = open.GroupBy(issue => issue.Kind).Select(Together);
+        var doubts = open.GroupBy(issue => issue.Kind).Select(Together)
+            .Concat(drawing.ReadingNotes.Where(note => note.Level != NoticeLevel.Info));
         return [.. doubts.OrderByDescending(notice => notice.Level)];
     }
 

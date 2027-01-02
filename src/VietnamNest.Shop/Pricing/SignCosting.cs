@@ -145,30 +145,42 @@ internal sealed class SignCosting(SignBuild build, IReadOnlyList<CutPlan> plans,
 
     private void AddWork()
     {
-        foreach (var rate in prices.Work)
+        foreach (var rate in prices.Work.Where(rate => rate.IsFor(build.Spec.Construction.Id)))
         {
-            var quantity = QuantityOf(rate.Unit);
+            var quantity = QuantityOf(rate);
             if (quantity > 0)
                 lines.Add(new CostLine(CostGroup.Work, rate.Name, PriceText.Name(rate.Unit), quantity, rate.CostVnd));
         }
     }
 
-    private double QuantityOf(RateUnit unit) => copies * unit switch
+    private double QuantityOf(WorkRate rate) => rate.Unit == RateUnit.PerDesign ? 1 : copies * rate.Unit switch
     {
+        RateUnit.PerPanelSquareMeter => PanelSquareMeters(),
         RateUnit.PerLetter => SignLetters.Count(build.Artwork),
-        RateUnit.PerMeterOfCut => build.Parts.Sum(part => part.Shape.Perimeter * part.Quantity) / 1000,
+        RateUnit.PerMeterOfCut => PartsFor(rate).Sum(part => part.Shape.Perimeter * part.Quantity) / 1000,
         RateUnit.PerMeterOfReturn => build.ReturnLengthMm / 1000,
         RateUnit.PerSquareMeter => SheetPricing.ToSquareMeters(build.Artwork.WidthMm * build.Artwork.HeightMm),
         RateUnit.PerLedModule => build.Leds?.Positions.Count ?? 0,
         RateUnit.PerSign => 1,
-        RateUnit.PerHour => MachineHours(),
+        RateUnit.PerHour => MachineHours(PartsFor(rate)),
         _ => 0,
     };
 
-    private double MachineHours()
+    private double PanelSquareMeters()
+    {
+        if (build.Artwork.Glyphs.Count == 0 || (build.Spec.Panel is null && !build.Spec.Construction.IsPanel))
+            return 0;
+        var panel = BackgroundPanel.SizeOf(build.Spec, build.Artwork);
+        return SheetPricing.ToSquareMeters(panel.WidthMm * panel.HeightMm);
+    }
+
+    private IEnumerable<CutPart> PartsFor(WorkRate rate) => build.Parts.Where(part =>
+        rate.Families.Count == 0 || prices.Material(part.MaterialId) is { } material && rate.IsFor(material.Family));
+
+    private double MachineHours(IEnumerable<CutPart> parts)
     {
         var seconds = 0.0;
-        foreach (var group in build.Parts.GroupBy(part => part.MaterialId))
+        foreach (var group in parts.GroupBy(part => part.MaterialId))
         {
             if (prices.Material(group.Key) is not { } material)
                 continue;

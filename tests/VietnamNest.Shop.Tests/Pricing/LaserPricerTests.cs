@@ -32,9 +32,10 @@ public class LaserPricerTests
 
         // 7.6 m at 3.75 m/min plus 20 x 0.5 s, times 1.3.
         Assert.Equal(171.08 / 3600, estimate.MachineHours!.Value, 6);
-        // 180,000 an hour, then 15% overhead; the steel costs 15,000 a kilogram.
-        Assert.Equal(9_837, estimate.Lines[0].CostVnd);
-        Assert.Equal(85_960, estimate.Lines[2].CostVnd);
+        // 250,000 an hour and 50,000 for taking the job in, then 30% overhead; the steel costs 15,000 a
+        // kilogram and carries no overhead.
+        Assert.Equal(15_445 + 65_000, estimate.Lines[0].CostVnd);
+        Assert.Equal(74_748, estimate.Lines[2].CostVnd);
 
         var quote = QuoteBuilder.ForLaser(estimate, [], Sample);
         Assert.Equal(62_230, quote.Lines[^1].AmountVnd);
@@ -52,6 +53,44 @@ public class LaserPricerTests
         // 1250 x 2500 x 3 mm weighs 73.59375 kg: 1,103,906 a sheet, sold 10% higher.
         Assert.Equal((2.0, 1_214_297L), (line.Quantity, line.UnitPriceVnd));
         Assert.Equal("tấm", line.Unit);
+        Assert.Equal(2_207_812, line.CostVnd);
+    }
+
+    /// <summary>A whole sheet sold at 10% over its cost must never show a loss, whatever the discount.</summary>
+    [Fact]
+    public void ForLaser_TakesTheDiscountOffTheCuttingOnly()
+    {
+        var plate = Plate("thep-3", 200);
+        var estimate = LaserPricer.Estimate(Job(SheetCharge.WholeSheets, plate), [SheetPlan(plate, 3, 0)], Sample);
+        var quote = QuoteBuilder.ForLaser(estimate, [], Sample);
+        // 152 m at 6,000 and 400 pierces at 500 reach the first 1,000,000: 7.5%.
+        Assert.Equal(1_112_000, estimate.CuttingVnd);
+        Assert.Equal((7.5, 83_400L), (quote.DiscountPercent, quote.DiscountVnd));
+        Assert.Equal(1_112_000 + 3 * 1_214_297 - 83_400, quote.BeforeTaxVnd);
+        Assert.Equal("Chiết khấu 7.5% tiền cắt", QuoteBuilder.DiscountName(quote));
+        Assert.True(quote.BeforeTaxVnd > quote.Lines.Sum(line => line.CostVnd));
+    }
+
+    /// <summary>The customer pays 82,170 for the area used while a sheet of 1,103,906 was opened.</summary>
+    [Fact]
+    public void Estimate_WarnsWhenTheSheetCostsMoreThanTheCustomerPays()
+    {
+        var plate = Plate("thep-3", 10);
+        var plan = SheetPlan(plate, 1, 0);
+        var estimate = LaserPricer.Estimate(Job(SheetCharge.UsedArea, plate), [plan], Sample);
+        Assert.Equal((82_170L, 1_103_906L), (estimate.Lines[^1].AmountVnd, estimate.Lines[^1].CostVnd));
+        Assert.Contains(estimate.Notices, notice => notice.Text.Contains("khách chỉ trả 82.170 đ"));
+
+        var leftover = new OffcutProposal
+        {
+            MaterialId = "thep-3",
+            SheetNumber = 1,
+            OnSheet = Region.Rectangle(0, 0, 2200, 1250),
+            ValueVnd = 1_050_000,
+        };
+        var kept = LaserPricer.Estimate(Job(SheetCharge.UsedArea, plate), [plan], Sample, [leftover]);
+        Assert.Equal(53_906, kept.Lines[^1].CostVnd);
+        Assert.DoesNotContain(kept.Notices, notice => notice.Text.Contains("khách chỉ trả"));
     }
 
     [Fact]
@@ -136,11 +175,11 @@ public class LaserPricerTests
     [InlineData(1_499_999, 7.5)]
     [InlineData(9_000_000, 12.5)]
     public void DiscountFor_TakesTheHighestTierReached(long subtotal, double expected) =>
-        Assert.Equal(expected, QuoteBuilder.DiscountFor(subtotal, Sample));
+        Assert.Equal(expected, QuoteBuilder.DiscountFor(subtotal, subtotal, Sample));
 
     [Fact]
     public void DiscountFor_NeverGoesBelowTheMinimumJob() =>
-        Assert.Equal(0, QuoteBuilder.DiscountFor(500_000, Sample with { MinimumJobVnd = 490_000 }));
+        Assert.Equal(0, QuoteBuilder.DiscountFor(500_000, 500_000, Sample with { MinimumJobVnd = 490_000 }));
 
     private static LaserJob Job(SheetCharge charge, params LaserItem[] items) =>
         new() { Items = items, SheetCharge = charge };

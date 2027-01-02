@@ -12,6 +12,9 @@ namespace VietnamNest.Shop.Importing;
 internal static class UnitGuesser
 {
     private const double LongestSheet = 12_000;
+
+    /// <summary>A part this small is likely in another unit when the file does not name one.</summary>
+    private const double SmallestUnsaid = 10;
     private const double RoundStep = 0.5;
     private const double RoundMatch = 0.006;
     private const int FewestSides = 3;
@@ -42,7 +45,7 @@ internal static class UnitGuesser
         var (factor, reason) = FromDimensions(drawing) ?? FromWrittenScale(drawing)
             ?? FromSides(drawing, paths, size) ?? FromStatedUnit(drawing, size) ?? (1, "");
         return factor == 1
-            ? guess with { Reason = SizeDoubt(size) }
+            ? guess with { Reason = SizeDoubt(size, drawing.SizeIsStated) }
             : guess with { SuggestedFactor = factor, Reason = reason };
     }
 
@@ -122,11 +125,11 @@ internal static class UnitGuesser
             : (stated, $"File ghi đơn vị là {drawing.StatedUnit}, app đang hiểu là mm.");
     }
 
-    private static string SizeDoubt(double size) => size switch
+    private static string SizeDoubt(double size, bool isStated) => size switch
     {
         > LongestSheet => $"Hình rộng {size / 1000:0.#} m, lớn hơn mọi khổ tấm. "
             + "Kiểm tra đơn vị, hoặc có nét thừa nằm xa.",
-        < 2 => $"Cả hình chỉ rộng {size:0.##} mm. Kiểm tra đơn vị của file.",
+        _ when size < (isStated ? 2 : SmallestUnsaid) => $"Cả hình chỉ rộng {size:0.##} mm. Kiểm tra đơn vị của file.",
         _ => "",
     };
 
@@ -139,6 +142,14 @@ internal static class UnitGuesser
                 sides.Add(Math.Round(Geo.Distance(path.Points[i - 1], path.Points[i % path.Points.Count]), 6));
             if (sides.Count > MostSides)
                 break;
+        }
+        foreach (var round in paths.Where(path => path is { IsCurve: true, Closed: true }).Take(MostSides))
+        {
+            // A circle is given by its diameter.
+            var bounds = Geo.Bounds([round.Points]);
+            var (width, height) = (bounds.right - bounds.left, bounds.bottom - bounds.top);
+            if (Math.Abs(width - height) < 1e-3 * width)
+                sides.Add(Math.Round(width, 6));
         }
         return sides.Where(side => side > 0.2).ToList();
     }

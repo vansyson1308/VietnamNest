@@ -107,8 +107,9 @@ public class SignPricerTests
         // 1 m at 0.9 m/min and a 0.5 s pierce, times 1.3, at 180,000 an hour: 4,366.
         Assert.Equal(15_000 + 4_366, Amount(cost, CostGroup.Work));
         Assert.Equal(201_166, cost.DirectVnd);
-        Assert.Equal(30_175, cost.OverheadVnd);
-        Assert.Equal(231_341, cost.TotalVnd);
+        // 15% of the work alone: sheets, coil and lamps are only passed on.
+        Assert.Equal(2_905, cost.OverheadVnd);
+        Assert.Equal(204_071, cost.TotalVnd);
         Assert.True(cost.IsComplete);
     }
 
@@ -117,13 +118,13 @@ public class SignPricerTests
     {
         var price = SignPricer.Estimate(SmallSign(1), [], RoundNumbers(), CustomerKind.Retail).Prices.Single();
         Assert.Equal(PriceMethod.CostPlusMargin, price.Method);
-        Assert.Equal(331_000, price.AmountVnd);
+        Assert.Equal(292_000, price.AmountVnd);
         Assert.Equal(PriceVerdict.Good, price.Verdict);
     }
 
     [Theory]
     [InlineData(9_000_000, PriceVerdict.Good)]
-    [InlineData(5_000_000, PriceVerdict.BelowTarget)]
+    [InlineData(4_500_000, PriceVerdict.BelowTarget)]
     [InlineData(1_000_000, PriceVerdict.Loss)]
     public void Estimate_FlagsPricesThatDoNotEarnEnough(long perSquareMeter, PriceVerdict expected)
     {
@@ -136,13 +137,29 @@ public class SignPricerTests
         Assert.Equal(expected, price.Verdict);
     }
 
+    [Theory]
+    [InlineData(703_980, "Lãi 296.020 đ (29.6%), dưới mức 30%")]
+    [InlineData(700_100, "Lãi 299.900 đ (29.9%), dưới mức 30%")]
+    [InlineData(700_000, "Lãi 300.000 đ (30%)")]
+    [InlineData(810_000, "Lãi 190.000 đ (19%), dưới mức 30%")]
+    public void VerdictText_Never_Contradicts_Itself(long cost, string expected) => Assert.Equal(expected,
+        new SellingPrice
+        {
+            Method = PriceMethod.Own,
+            Name = "",
+            Explanation = "",
+            UnitVnd = 1_000_000,
+            CostVnd = cost,
+            TargetMarginPercent = 30,
+        }.VerdictText);
+
     [Fact]
     public void Estimate_MultipliesByTheNumberOfSigns()
     {
         var one = SignPricer.Estimate(SmallSign(1), [], RoundNumbers(), CustomerKind.Retail);
         var three = SignPricer.Estimate(SmallSign(3), [], RoundNumbers(), CustomerKind.Retail);
         Assert.InRange(three.Cost.TotalVnd, one.Cost.TotalVnd * 3 - 5, one.Cost.TotalVnd * 3 + 5);
-        Assert.Equal(993_000, three.Prices[0].AmountVnd);
+        Assert.Equal(876_000, three.Prices[0].AmountVnd);
     }
 
     [Fact]

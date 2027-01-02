@@ -33,10 +33,7 @@ internal sealed class AmountList : Control
         var shown = quote.Lines
             .Select(line => (line.Description, Detail(line), MoneyText.Format(line.AmountVnd))).ToList();
         if (quote.DiscountVnd > 0)
-        {
-            shown.Add(($"Chiết khấu {PriceText.Number(quote.DiscountPercent)}%", "",
-                $"-{MoneyText.Format(quote.DiscountVnd)}"));
-        }
+            shown.Add((QuoteBuilder.DiscountName(quote), "", $"-{MoneyText.Format(quote.DiscountVnd)}"));
         if (quote.VatVnd > 0)
             shown.Add(($"VAT {quote.VatPercent}%", "", MoneyText.Format(quote.VatVnd)));
         lines = shown;

@@ -71,6 +71,9 @@ internal static class Geo
             Math.Min(DistanceToSegment(c, a, b), DistanceToSegment(d, a, b)));
     }
 
+    public static RectD Overlap(RectD a, RectD b) => new(Math.Max(a.left, b.left), Math.Max(a.top, b.top),
+        Math.Min(a.right, b.right), Math.Min(a.bottom, b.bottom));
+
     public static RectD Bounds(IEnumerable<PathD> paths)
     {
         var (left, top, right, bottom) = (double.MaxValue, double.MaxValue, double.MinValue, double.MinValue);
@@ -102,6 +105,9 @@ internal readonly record struct Affine(double A, double B, double C, double D, d
         var (sin, cos) = Math.SinCos(radians);
         return new Affine(cos, sin, -sin, cos, 0, 0);
     }
+
+    /// <summary>How many times larger the map makes things, on the whole.</summary>
+    public double Size => Math.Sqrt(Math.Abs(A * D - B * C));
 
     public PointD Apply(double x, double y) => new(A * x + C * y + E, B * x + D * y + F);
 

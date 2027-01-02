@@ -176,6 +176,23 @@ public sealed class SignDeskTests : IDisposable
     }
 
     [Fact]
+    public async Task Changing_A_Sign_On_The_Machine_Asks_For_New_Files()
+    {
+        await Type("AN");
+        await LayOut();
+        var order = desk.Save();
+        var folder = Path.Combine(shop.Session.Folder.Root, "usb");
+        desk.Export(shop.Session.DefaultMachines(desk.Layout!, order.Number), folder, false);
+        Assert.Equal(OrderStatus.InProduction, desk.Order!.Status);
+
+        await Type("ANH");
+        await LayOut();
+        Assert.Equal(OrderStatus.Accepted, desk.Save().Status);
+        desk.MarkPrinted();
+        Assert.Equal(SignStep.Export, desk.Step);
+    }
+
+    [Fact]
     public async Task Only_The_Last_Text_Typed_Counts()
     {
         foreach (var text in new[] { "C", "CÀ", "CÀ P", "CÀ PHÊ" })

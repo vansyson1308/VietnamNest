@@ -47,16 +47,16 @@ public sealed class OffcutStoreTests : IDisposable
     }
 
     [Fact]
-    public void Hold_Follows_The_Sheets_An_Order_Is_Laid_Out_On()
+    public void HoldOnly_Follows_The_Sheets_An_Order_Is_Laid_Out_On()
     {
         var (first, second) = (Piece(), Piece());
-        store.Hold(OrderOn(First, first));
+        store.HoldOnly([first.Id], First);
         Assert.Equal(new[] { second.Id }, store.Available(Material).Select(item => item.Id).ToArray());
-        Assert.Throws<ShopDataException>(() => store.Hold(OrderOn(Second, first)));
-        store.Hold(OrderOn(First, second));
+        Assert.Throws<ShopDataException>(() => store.HoldOnly([first.Id], Second));
+        store.HoldOnly([second.Id], First);
         Assert.Equal(new[] { first.Id }, store.Available(Material).Select(item => item.Id).ToArray());
         store.MarkCut(First, OrderOn(First, second).CutPlans, []);
-        store.Hold(OrderOn(First));
+        store.HoldOnly([], First);
         Assert.NotNull(store.Load().Value.Items.Single(item => item.Id == second.Id).UsedAt);
 
         Offcut Piece() => store.Add(Material, Region.Rectangle(0, 0, 500, 400));

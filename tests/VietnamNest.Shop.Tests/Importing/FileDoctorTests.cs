@@ -104,6 +104,27 @@ public class FileDoctorTests
             issue => issue.Kind == IssueKind.ShapesCross);
     }
 
+    /// <summary>A ring centered on an edge has a corner exactly where it crosses; strips share sides.</summary>
+    [Fact]
+    public void Examine_FindsShapesThatCrossAtTheirCorners()
+    {
+        var ring = new DrawnPath([new(25, 10), new(20, 15), new(15, 10), new(20, 5)], true);
+        AssertCross(FileDoctor.Examine([Square(0, 0, 20), ring]));
+        DrawnPath strip = new([new(10, 0), new(40, 0), new(40, 20), new(10, 20)], true);
+        AssertCross(FileDoctor.Examine([Square(0, 0, 20), strip]));
+
+        static void AssertCross(DoctorResult result) =>
+            Assert.Single(result.Issues, issue => issue is { Kind: IssueKind.ShapesCross, Level: NoticeLevel.Problem });
+    }
+
+    [Fact]
+    public void Examine_WarnsOfAShapeAgainstTheInsideOfAnother()
+    {
+        var result = FileDoctor.Examine([Square(0, 0, 100), Square(0, 0, 40)]);
+        var issue = Assert.Single(result.Issues, issue => issue.Kind == IssueKind.SharedEdge);
+        Assert.Equal((NoticeLevel.Warning, 80.0), (issue.Level, Math.Round(issue.SizeMm!.Value, 3)));
+    }
+
     [Fact]
     public void Examine_FindsWebsAndSlotsThatBurnAway()
     {

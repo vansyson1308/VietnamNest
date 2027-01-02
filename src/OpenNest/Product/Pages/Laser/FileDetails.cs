@@ -63,9 +63,14 @@ internal sealed class FileDetails
     {
         var open = drawing.Issues.Where(issue => !issue.Fixed && issue.Level != NoticeLevel.Info
             && issue.Kind != IssueKind.WrongSize).OrderByDescending(issue => issue.Level).ToList();
+        var notes = drawing.ReadingNotes.OrderByDescending(note => note.Level).ToList();
         if (open.Count == 0)
         {
-            parts.Add(Ui.Text("File sạch, cắt được.", Theme.BodyBold, Theme.Good));
+            parts.Add(notes.Any(note => note.Level != NoticeLevel.Info)
+                ? Ui.Section("File có phần chưa đọc được")
+                : Ui.Text("File sạch, cắt được.", Theme.BodyBold, Theme.Good));
+            if (notes.Count > 0)
+                AddNotices(notes);
             return;
         }
         parts.Add(Ui.Section(open.Count == 1 ? "1 chỗ cần xem" : $"{open.Count} chỗ cần xem"));
@@ -73,6 +78,8 @@ internal sealed class FileDetails
             .Select((issue, i) => new Notice(issue.Level, issue.Text) { Glyphs = [i] }).ToList());
         list.NoticeClicked += notice => IssueClicked?.Invoke(open[notice.Glyphs[0]]);
         Ui.Tip(list, "Bấm vào để phóng tới chỗ đó");
+        if (notes.Count > 0)
+            AddNotices(notes);
         if (FileReport.JoinAllGaps(drawing) is { } gap)
         {
             AddButton($"Nối các chỗ hở đến {Number(gap)} mm", IconKind.Check,

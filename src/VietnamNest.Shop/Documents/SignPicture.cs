@@ -142,10 +142,12 @@ internal sealed class SignPicture
         Upright(page, top, bottom, left, at.PageX(bounds.MinX) - 4.5, Letters.Height);
         if (panel is null)
             return;
-        Across(page, at.PageX(bounds.MinX), at.PageX(bounds.MaxX), at.PageY(bounds.MaxY),
-            at.PageY(bounds.MaxY) - 4, bounds.Width);
-        Upright(page, at.PageY(bounds.MaxY), at.PageY(bounds.MinY), at.PageX(bounds.MaxX),
-            at.PageX(bounds.MaxX) + 4.5, bounds.Height);
+        // Letters may reach past their panel, which is then not as wide as the picture.
+        var own = Bounds.Of(panel);
+        Across(page, at.PageX(own.MinX), at.PageX(own.MaxX), at.PageY(own.MaxY), at.PageY(bounds.MaxY) - 4,
+            own.Width);
+        Upright(page, at.PageY(own.MaxY), at.PageY(own.MinY), at.PageX(own.MaxX), at.PageX(bounds.MaxX) + 4.5,
+            own.Height);
     }
 
     private static void Across(PrintPage page, double left, double right, double from, double y, double size)

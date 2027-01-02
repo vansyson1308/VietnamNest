@@ -19,6 +19,8 @@ internal sealed class SvgFileReader
     // Illustrator counts 72 of its pixels to the inch.
     private const double IllustratorPixels = 72;
 
+    private static readonly RectD Everywhere = new(-1e9, -1e9, 1e9, 1e9);
+
     private static readonly TimeSpan RegexTime = TimeSpan.FromSeconds(1);
 
     private static readonly Regex LengthPattern = new(
@@ -42,10 +44,13 @@ internal sealed class SvgFileReader
     private readonly SvgStyles styles;
     private readonly Dictionary<string, XElement> byId = [];
     private readonly HashSet<XElement> activeUses = [];
-    private bool hasClip;
 
-    /// <summary>What an element passes to its children.</summary>
-    private readonly record struct Look(string Fill, string Stroke, bool Dashed, bool Visible, string Layer, int Depth);
+    /// <summary>The whole drawing area in millimeters, or everywhere when the file does not say.</summary>
+    private RectD paper = Everywhere;
+
+    /// <summary>What an element passes to its children. The clip is in millimeters on the page.</summary>
+    private readonly record struct Look(string Fill, string Stroke, string StrokeWidth, bool Dashed, bool Visible,
+        string Layer, int Depth, RectD Clip);
 
     private SvgFileReader(XElement root, RawDrawing drawing)
     {
@@ -64,7 +69,8 @@ internal sealed class SvgFileReader
         var root = Load(file);
         var reader = new SvgFileReader(root, drawing);
         var page = reader.Page();
-        reader.WalkChildren(root, page, new Look("black", "none", false, true, "", 0));
+        reader.paper = reader.Paper(page);
+        reader.WalkChildren(root, page, new Look("black", "none", "1", false, true, "", 0, Everywhere));
     }
 
     private static XElement Load(Stream file)
@@ -123,6 +129,14 @@ internal sealed class SvgFileReader
         return Affine.Scale(x * scale, -y * scale);
     }
 
+    private RectD Paper(Affine page)
+    {
+        var box = Numbers(root.Attribute("viewBox")?.Value);
+        if (box.Count != 4 || box[2] <= 0 || box[3] <= 0)
+            return Everywhere;
+        return Geo.Bounds([[page.Apply(box[0], box[1]), page.Apply(box[0] + box[2], box[1] + box[3])]]);
+    }
+
     private double PixelsPerUnit(List<double> box, bool hasBox) =>
         hasBox && Number(root.Attribute("width")?.Value) is { } width and > 0 ? width / box[2] : 1;
 
@@ -138,7 +152,7 @@ internal sealed class SvgFileReader
 
     private void Walk(XElement element, Affine map, Look look)
     {
-        if (styles.Of(element, "display") == "none")
+        if (styles.Of(element, "display") == "none" || Number(styles.Of(element, "opacity")) == 0)
         {
             if (element.Name.LocalName == "g")
                 drawing.SkipHidden(LayerName(element) ?? "ẩn");
@@ -149,16 +163,15 @@ internal sealed class SvgFileReader
         {
             Fill = styles.Of(element, "fill") ?? look.Fill,
             Stroke = styles.Of(element, "stroke") ?? look.Stroke,
+            StrokeWidth = styles.Of(element, "stroke-width") ?? look.StrokeWidth,
             Dashed = styles.Of(element, "stroke-dasharray") is { } dash ? IsDash(dash) : look.Dashed,
             Visible = styles.Of(element, "visibility") is { } shown ? shown == "visible" : look.Visible,
         };
-        if (!hasClip && styles.Of(element, "clip-path") is not (null or "none"))
-        {
-            hasClip = true;
-            drawing.Notices.Add(new Notice(NoticeLevel.Info,
-                "File có khung cắt xén (clip), app lấy nguyên hình. So lại với bản khách xem."));
-        }
         map = map.After(Transform(element.Attribute("transform")?.Value));
+        if (styles.Of(element, "clip-path") is { } frame && frame != "none")
+            look = look with { Clip = Geo.Overlap(look.Clip, ClipBounds(frame, map)) };
+        if (styles.Of(element, "mask") is { } mask && mask != "none")
+            drawing.Skip("mặt nạ che hình (mask), app lấy nguyên hình. So lại với bản khách xem");
         switch (element.Name.LocalName)
         {
             case "g" or "a" or "switch":
@@ -184,6 +197,34 @@ internal sealed class SvgFileReader
                 Draw(element, map, look);
                 break;
         }
+    }
+
+    /// <summary>Where a clipping frame lets its shapes show; everywhere when it cannot be measured.</summary>
+    private RectD ClipBounds(string link, Affine map)
+    {
+        var (from, to) = (link.IndexOf('#'), link.LastIndexOf(')'));
+        if (from < 0 || to < from || !byId.TryGetValue(link[(from + 1)..to].Trim('"', '\'', ' '), out var frame)
+            || frame.Attribute("clipPathUnits")?.Value == "objectBoundingBox")
+            return Everywhere;
+        map = map.After(Transform(frame.Attribute("transform")?.Value));
+        var traced = new PathsD();
+        foreach (var child in frame.Elements())
+        {
+            var place = map.After(Transform(child.Attribute("transform")?.Value));
+            var shape = child;
+            if (child.Name.LocalName == "use")
+            {
+                var target = child.Attributes().FirstOrDefault(item => item.Name.LocalName == "href")?.Value ?? "";
+                if (!byId.TryGetValue(target.TrimStart('#'), out shape))
+                    continue;
+                place = place.After(Affine.Move(Number(child, "x") ?? 0, Number(child, "y") ?? 0))
+                    .After(Transform(shape.Attribute("transform")?.Value));
+            }
+            var outline = new OutlineBuilder(drawing.Curves, place);
+            if (Trace(shape, outline))
+                traced.AddRange(outline.Traced);
+        }
+        return traced.Any(path => path.Count > 1) ? Geo.Bounds(traced) : Everywhere;
     }
 
     private static bool IsDash(string value) =>
@@ -249,8 +290,13 @@ internal sealed class SvgFileReader
             return;
         var style = new PathStyle(look.Layer, SvgStyles.ColorName(hasStroke ? look.Stroke : look.Fill),
             hasStroke && look.Dashed, hasFill, hasStroke, styles.Of(element, "fill-rule") == "evenodd");
+        if (hasStroke)
+            drawing.NoteStroke((Number(look.StrokeWidth) ?? 1) * map.Size);
         foreach (var path in outline.Finish(style))
-            drawing.Add(path);
+        {
+            if (hasStroke || style.Color != RawDrawing.White || !RawDrawing.Covers(Geo.Bounds([path.Points]), paper))
+                drawing.Add(path, look.Clip);
+        }
     }
 
     private bool Trace(XElement element, OutlineBuilder outline)

@@ -161,6 +161,23 @@ internal sealed partial class ExcelRow(IXLWorksheet sheet, int row, Dictionary<s
         return default;
     }
 
+    /// <summary>Names from a fixed list with commas between them; an empty cell is none.</summary>
+    public IReadOnlyList<T> Choices<T>(string column, IReadOnlyList<T> choices, Func<T, string> nameOf)
+    {
+        var chosen = new List<T>();
+        var names = TextOf(column).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        foreach (var name in names)
+        {
+            var at = choices.ToList().FindIndex(choice =>
+                string.Equals(nameOf(choice), name, StringComparison.OrdinalIgnoreCase));
+            if (at >= 0)
+                chosen.Add(choices[at]);
+            else
+                Report(column, $"“{name}” không có trong danh sách: {string.Join(", ", choices.Select(nameOf))}.");
+        }
+        return chosen;
+    }
+
     /// <summary>A cell read twice is reported once.</summary>
     public void Report(string column, string text)
     {

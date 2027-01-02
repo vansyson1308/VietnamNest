@@ -63,11 +63,14 @@ public sealed record Quote
     public IReadOnlyList<QuoteLine> Lines { get; init; } = [];
     public double DiscountPercent { get; init; }
 
+    /// <summary>What the discount is taken from; null for the whole subtotal.</summary>
+    public long? DiscountedVnd { get; init; }
+
     /// <summary>0, 8 or 10; null when tax is not split out.</summary>
     public int? VatPercent { get; init; }
 
     public long SubtotalVnd => Lines.Sum(line => line.AmountVnd);
-    public long DiscountVnd => Share(SubtotalVnd, DiscountPercent);
+    public long DiscountVnd => Share(DiscountedVnd ?? SubtotalVnd, DiscountPercent);
     public long BeforeTaxVnd => SubtotalVnd - DiscountVnd;
     public long VatVnd => VatPercent is { } percent ? Share(BeforeTaxVnd, percent) : 0;
     public long TotalVnd => BeforeTaxVnd + VatVnd;

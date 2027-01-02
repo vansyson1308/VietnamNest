@@ -13,7 +13,7 @@ public class SamplePricesTests
     [InlineData("mica-sua-2.8", 835_000)]
     [InlineData("formex-5", 135_000)]
     [InlineData("formex-10", 280_000)]
-    [InlineData("alu-3", 950_000)]
+    [InlineData("alu-3", 864_000)]
     [InlineData("inox-304-0.8", 1_280_000)]
     [InlineData("inox-vang-guong-0.6", 1_930_000)]
     [InlineData("ton-1.0", 539_000)]
