@@ -91,6 +91,9 @@ internal sealed class LaserRowsView : Panel
         var isNarrow = Width < NarrowBelow;
         chosen.Visible = !isNarrow;
         kind.Width = isNarrow ? NarrowKindWidth : KindWidth;
+        grid.MakeNarrow(isNarrow);
+        // Notices that wrap at the new width are higher than they were when their place was worked out.
+        PerformLayout();
     }
 
     /// <summary>Selects the lines that still need something, so the next pick fills them all.</summary>

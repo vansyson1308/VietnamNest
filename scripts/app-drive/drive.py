@@ -444,7 +444,7 @@ def het_han(stage):
     use_up_trial(app.settings / "ban-quyen.json")
     app = stage.start()
     app.click("Giới thiệu")
-    app.shot("1-het-han")
+    app.shot("1-gioi-thieu")
     app.keys("{ESC}")
 
     app.click("Làm biển")

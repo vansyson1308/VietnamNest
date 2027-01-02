@@ -165,7 +165,7 @@ internal class ShopGrid : DataGridView
     /// Makes columns narrower where they would not fit, so nobody has to scroll sideways: first the empty
     /// room beside numbers, then the names, which end in dots.
     /// </summary>
-    private void FitColumns()
+    protected void FitColumns()
     {
         // The base class sizes itself before the fields exist.
         if (wanted is null || wanted.Count == 0 || Width <= 0)

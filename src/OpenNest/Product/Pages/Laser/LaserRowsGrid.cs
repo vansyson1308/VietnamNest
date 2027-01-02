@@ -22,6 +22,8 @@ internal sealed class LaserRowsGrid : ShopGrid
     private const string NameColumn = "col-name";
     private const string Material = "col-material";
     private const string QuantityColumn = "col-quantity";
+    private const string PiercesColumn = "pierces";
+    private const string WeightColumn = "weight";
     private const int PictureSize = 44;
     private const int MostPieces = 100_000;
 
@@ -41,13 +43,23 @@ internal sealed class LaserRowsGrid : ShopGrid
         AddText(Material, "Vật liệu", 118);
         AddText(QuantityColumn, "SL", 54, isRight: true);
         AddText("meters", "Mét cắt", 72, isRight: true);
-        AddText("pierces", "Lỗ đột", 72, isRight: true);
-        AddText("weight", "Nặng", 76, isRight: true);
+        AddText(PiercesColumn, "Lỗ đột", 72, isRight: true);
+        AddText(WeightColumn, "Nặng", 76, isRight: true);
         AddText("money", "Tiền cắt", 96, isRight: true);
         foreach (DataGridViewColumn column in Columns)
             column.ReadOnly = column.Name != QuantityColumn;
         ((DataGridViewTextBoxColumn)Columns[QuantityColumn]!).MaxInputLength = 8;
         AccessibleName = "Các chi tiết cần cắt";
+    }
+
+    /// <summary>Leaves out the columns a shop misses least, so the others fit a narrow screen.</summary>
+    public void MakeNarrow(bool isNarrow)
+    {
+        if (Columns[WeightColumn]!.Visible != isNarrow)
+            return;
+        Columns[PiercesColumn]!.Visible = !isNarrow;
+        Columns[WeightColumn]!.Visible = !isNarrow;
+        FitColumns();
     }
 
     /// <summary>A quantity was typed in a row.</summary>
@@ -221,8 +233,8 @@ internal sealed class LaserRowsGrid : ShopGrid
             Material => $"{KindOf(row)}, {ThicknessOf(row)}",
             QuantityColumn => row.Quantity.ToString(CultureInfo.InvariantCulture),
             "meters" => PriceText.Number(view.CutMeters),
-            "pierces" => view.Pierces.ToString(CultureInfo.InvariantCulture),
-            "weight" => WeightOf(view.WeightKg),
+            PiercesColumn => view.Pierces.ToString(CultureInfo.InvariantCulture),
+            WeightColumn => WeightOf(view.WeightKg),
             "money" => view.CuttingVnd is { } money ? MoneyText.Format(money) : "",
             _ => "",
         };
