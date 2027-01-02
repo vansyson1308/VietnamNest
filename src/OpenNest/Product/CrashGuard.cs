@@ -36,8 +36,11 @@ internal static class CrashGuard
             return;
         try
         {
-            using var dialog = new ErrorDialog(error, path, mustClose);
-            dialog.ShowDialog();
+            OnWindowThread(() =>
+            {
+                using var dialog = new ErrorDialog(error, path, mustClose);
+                dialog.ShowDialog();
+            });
         }
         catch (Exception failure)
         {
@@ -49,5 +52,19 @@ internal static class CrashGuard
         {
             Volatile.Write(ref isShowing, 0);
         }
+    }
+
+    /// <summary>A thread of the pool cannot hold a window whose buttons use the clipboard.</summary>
+    private static void OnWindowThread(Action show)
+    {
+        if (Thread.CurrentThread.GetApartmentState() == ApartmentState.STA)
+        {
+            show();
+            return;
+        }
+        var thread = new Thread(() => show());
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
     }
 }

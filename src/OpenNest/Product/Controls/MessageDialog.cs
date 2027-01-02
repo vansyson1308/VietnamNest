@@ -7,7 +7,16 @@ namespace OpenNest.Product.Controls;
 /// <summary>The frame of every small dialog: a content area and its buttons at the lower right.</summary>
 internal class ShopDialog : Form
 {
+    private const int ScreenMargin = 24;
+
     private readonly LayoutGrid frame = new() { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+    private readonly Panel room = new()
+    {
+        AutoScroll = true,
+        Padding = new Padding(Theme.Wide),
+        Margin = new Padding(0),
+        Anchor = AnchorStyles.Left | AnchorStyles.Right,
+    };
     private readonly FlowLayoutPanel buttons = new()
     {
         FlowDirection = FlowDirection.RightToLeft,
@@ -41,13 +50,29 @@ internal class ShopDialog : Form
         Controls.Add(frame);
     }
 
-    /// <summary>Puts the content in. The window takes the height it needs.</summary>
+    /// <summary>
+    /// Puts the content in. The window takes the height it needs; what a small screen has no room for
+    /// scrolls, so the buttons can always be reached.
+    /// </summary>
     protected void SetContent(Control content)
     {
-        content.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        content.Margin = new Padding(Theme.Wide);
-        frame.Controls.Add(content, 0, 0);
+        content.Dock = DockStyle.Top;
+        content.Margin = new Padding(0);
+        content.SizeChanged += (_, _) => FitRoom(content);
+        room.Width = frame.MinimumSize.Width;
+        room.Controls.Add(content);
+        frame.Controls.Add(room, 0, 0);
         frame.Controls.Add(buttons, 0, 1);
+        FitRoom(content);
+        Load += (_, _) => FitRoom(content);
+    }
+
+    private void FitRoom(Control content)
+    {
+        var screen = IsHandleCreated ? Screen.FromControl(this) : Screen.PrimaryScreen;
+        var height = screen?.WorkingArea.Height ?? 728;
+        var most = height - SystemInformation.CaptionHeight - buttons.Height - ScreenMargin;
+        room.Height = System.Math.Min(content.Height + room.Padding.Vertical, most);
     }
 
     /// <summary>The button Enter presses. It closes the dialog with OK unless <see cref="Confirm"/> says no.</summary>

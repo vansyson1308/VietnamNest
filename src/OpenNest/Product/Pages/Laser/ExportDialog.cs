@@ -48,13 +48,10 @@ internal sealed class ExportDialog : ShopDialog
 
     protected override bool Confirm()
     {
-        folder.Error = IsFolder(folder.Value) ? null : "Chọn một thư mục, ví dụ D:\\Cat hoặc USB.";
+        folder.Error = WindowsShell.IsFolder(folder.Value) ? null : "Chọn một thư mục, ví dụ D:\\Cat hoặc USB.";
         var isReady = machines.Count(machine => !machine.Check()) == 0;
         return folder.Error is null && isReady;
     }
-
-    private static bool IsFolder(string text) =>
-        Path.IsPathFullyQualified(text) && text.IndexOfAny(Path.GetInvalidPathChars()) < 0;
 
     private static int SheetCount(JobLayout layout, string materialId) =>
         layout.Plans.Where(plan => plan.MaterialId == materialId).Sum(plan => plan.Sheets.Count);
@@ -139,18 +136,12 @@ internal sealed class ExportDialog : ShopDialog
 /// <summary>What was written and what to do at the machine.</summary>
 internal sealed class ExportedDialog : ShopDialog
 {
-    private const int MostFiles = 8;
-
     public ExportedDialog(ExportResult result, string folder) : base("Đã xuất file cắt", 600)
     {
-        var names = result.Files.Take(MostFiles)
-            .Select(file => $"{Path.GetFileName(file.Path)}   {file.Title}").ToList();
-        if (result.Files.Count > MostFiles)
-            names.Add($"và {result.Files.Count - MostFiles} file nữa");
         var notices = new NoticeList { Width = 552 };
         notices.Show(result.Notices);
         SetContent(Ui.Stack(Theme.Space, Ui.Text($"{result.Files.Count} file trong {folder}", Theme.BodyBold),
-            Ui.Text(string.Join("\n", names)), notices));
+            Ui.Text(FileListText.Of(result.Files)), notices));
         var show = AddConfirm("Mở thư mục", IconKind.Folder);
         show.Click += (_, _) => Launcher.Open(this, folder);
         AddCancel("Đóng");

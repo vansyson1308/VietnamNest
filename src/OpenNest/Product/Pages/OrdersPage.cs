@@ -326,15 +326,8 @@ internal sealed class OrdersPage : ShopPage
             return;
         }
         detail.IsPrinting = true;
-        printing.Start(() => new OrderPrints(Session).Write(kind, order), path =>
-        {
-            detail.IsPrinting = false;
-            Launcher.Open(this, path);
-        }, error =>
-        {
-            detail.IsPrinting = false;
-            Ui.Tell(this, error.Message);
-        });
+        printing.Start(() => new OrderPrints(Session).Write(kind, order), path => Launcher.Open(this, path),
+            onEnd: () => detail.IsPrinting = false);
     }
 
     private void PrintTemplate()

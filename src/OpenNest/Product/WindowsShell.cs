@@ -11,6 +11,12 @@ namespace OpenNest.Product;
 /// <summary>Hands things to Windows, a folder to Explorer or a text to the clipboard, and says when it refuses.</summary>
 internal static class WindowsShell
 {
+    /// <summary>
+    /// True for a whole path. Half a path such as "Cat" would end up beside the app's own files.
+    /// </summary>
+    public static bool IsFolder(string text) =>
+        Path.IsPathFullyQualified(text) && text.IndexOfAny(Path.GetInvalidPathChars()) < 0;
+
     /// <summary>Makes the folder first when there is none yet.</summary>
     public static void OpenFolder(Control owner, string folder)
     {

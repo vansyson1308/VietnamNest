@@ -59,7 +59,7 @@ internal sealed class ExportDialog : ShopDialog
     {
         if (isWritten)
             return true;
-        folder.Error = folder.Value.Length == 0 ? "Chọn thư mục để ghi file." : null;
+        folder.Error = WindowsShell.IsFolder(folder.Value) ? null : "Chọn một thư mục, ví dụ D:\\Cat hoặc USB.";
         if (folder.Error is not null || rows.Any(row => !row.AskRouter(this)))
             return false;
         Ui.Try(this, () => Write(overwrite: false));
@@ -89,8 +89,7 @@ internal sealed class ExportDialog : ShopDialog
     {
         isWritten = true;
         choices.Visible = false;
-        var files = Ui.Text(string.Join(Environment.NewLine,
-            written.Files.Select(file => $"{Path.GetFileName(file.Path)}   {file.Title}")));
+        var files = Ui.Text(FileListText.Of(written.Files));
         var notices = new NoticeList();
         notices.Show([new Notice(NoticeLevel.Warning, UntestedNote), .. written.Notices]);
         var open = new QuietButton("Mở thư mục", IconKind.Folder);

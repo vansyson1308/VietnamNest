@@ -160,7 +160,6 @@ internal sealed partial class SignPage
         foreach (var kind in new[] { PrintKind.ProductionTicket, PrintKind.CuttingSheets, PrintKind.DeliveryNote })
             menu.Add(OrderPrints.NameOf(kind), () => Print(kind), hasSheets || kind == PrintKind.DeliveryNote);
         menu.Add("Dưỡng lắp 1:1...", PrintTemplate, desk.Builds.Any(build => build.Artwork.Glyphs.Count > 0));
-        menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
         menu.Show(prices.PrintButton, 0, -menu.PreferredSize.Height);
     }
 

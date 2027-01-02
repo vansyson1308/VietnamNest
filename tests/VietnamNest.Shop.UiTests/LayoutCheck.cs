@@ -10,10 +10,16 @@ internal static class LayoutCheck
     /// <summary>Fails with every problem found, each with the path to its control.</summary>
     public static void AssertClean(Control root)
     {
+        var problems = Problems(root);
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    public static IReadOnlyList<string> Problems(Control root)
+    {
         var problems = new List<string>();
         Visit(root, problems);
         CheckTabOrder(root, problems);
-        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+        return problems;
     }
 
     private static void Visit(Control parent, List<string> problems)

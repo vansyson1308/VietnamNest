@@ -36,14 +36,33 @@ internal static class AppStart
             return CreateNestWindow(NestFileIn(arguments));
         try
         {
-            return new ShopWindow(CreateSession());
+            return CreateShopWindow();
         }
         catch (ShopDataException error)
         {
-            MessageBox.Show(error.Message, "VietnamNest", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Tell(error.Message);
             return null;
         }
     }
+
+    private static ShopWindow? CreateShopWindow()
+    {
+        var folder = DataFolder();
+        if (RunningCopy.Claim(folder.Root, out var isSilent) is not { } copy)
+        {
+            if (isSilent)
+                Tell("VietnamNest đang mở sẵn nhưng không trả lời. Tìm cửa sổ đó ở thanh dưới màn hình và đóng lại, "
+                    + "hoặc khởi động lại máy, rồi mở app.");
+            return null;
+        }
+        var window = new ShopWindow(CreateSession(folder));
+        window.Disposed += (_, _) => copy.Dispose();
+        window.HandleCreated += (_, _) => copy.Show(window);
+        return window;
+    }
+
+    private static void Tell(string message) =>
+        MessageBox.Show(message, ProductInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
     private static MainForm CreateNestWindow(string? file)
     {
@@ -53,10 +72,12 @@ internal static class AppStart
         return window;
     }
 
-    private static ShopSession CreateSession()
+    private static ShopFolder DataFolder()
     {
         var named = Environment.GetEnvironmentVariable(DataVariable);
-        var folder = string.IsNullOrWhiteSpace(named) ? ShopFolder.Default() : new ShopFolder(named.Trim());
-        return new ShopSession(folder, new InstalledFonts(Path.Combine(folder.Root, FontsName)));
+        return string.IsNullOrWhiteSpace(named) ? ShopFolder.Default() : new ShopFolder(named.Trim());
     }
+
+    private static ShopSession CreateSession(ShopFolder folder) =>
+        new(folder, new InstalledFonts(Path.Combine(folder.Root, FontsName)));
 }

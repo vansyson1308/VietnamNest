@@ -24,7 +24,18 @@ public sealed class BackupService(ShopFolder folder)
     }
 
     /// <summary>Checks a backup from end to end without changing anything.</summary>
-    public BackupInfo Check(string zipPath) => Open(zipPath, (_, manifest) => InfoOf(manifest));
+    public BackupInfo Check(string zipPath)
+    {
+        try
+        {
+            return Open(zipPath, (_, manifest) => InfoOf(manifest));
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            throw new ShopDataException(DataFault.Blocked, $"Không đọc được {Path.GetFileName(zipPath)}. "
+                + "Xem USB còn cắm không và file có đang mở ở chương trình khác không, rồi chọn lại.", zipPath, error);
+        }
+    }
 
     /// <summary>Replaces all shop data. Returns where the data before it was kept.</summary>
     public string Restore(string zipPath)

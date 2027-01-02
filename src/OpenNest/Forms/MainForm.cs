@@ -153,6 +153,7 @@ namespace OpenNest.Forms
             var exitIndex = mnuFile.DropDownItems.IndexOf(mnuFileExit);
             mnuFile.DropDownItems.Insert(exitIndex, new ToolStripSeparator());
             mnuFile.DropDownItems.Insert(exitIndex, storageModeMenu);
+            Product.Advanced.MachineExportMenu.AddTo(mnuFile, mnuFileExportAll, () => activeForm, IsNestJobBusy);
             InitializeRecentNestsMenu();
             InitializeAlignMenu();
             InitializeHelpMenu();

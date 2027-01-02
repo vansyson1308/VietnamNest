@@ -38,6 +38,27 @@ public sealed class ShellTests
         LayoutCheck.AssertClean(shell);
     });
 
+    /// <summary>What an app gets of a 1920 screen at 150 % text, and of a 1366 screen at 125 %.</summary>
+    [Theory]
+    [InlineData(1280, 649)]
+    [InlineData(1093, 543)]
+    public void Pages_Are_Clean_On_A_Laptop_With_Enlarged_Text(int width, int height) => WindowThread.Run(() =>
+    {
+        using var shop = new TestShop();
+        ShopSamples.Fill(shop.Session);
+        var shell = new ShopShell(shop.Session);
+        using var stage = new Stage(shell, new Size(width, height));
+        var problems = new List<string>();
+        foreach (var page in ShopPages.All)
+        {
+            shell.GoTo(page.Id);
+            WindowThread.WaitUntil(() => !shell.CurrentPage!.IsLoading);
+            stage.Shoot($"{page.Id.ToString().ToLowerInvariant()}-full-{width}");
+            problems.AddRange(LayoutCheck.Problems(shell));
+        }
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    });
+
     [Fact]
     public void F8_Hides_Costs_On_Every_Page() => WindowThread.Run(() =>
     {
