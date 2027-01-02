@@ -47,10 +47,21 @@ internal sealed class ModulePlacer
     private List<(double X, double Y)> DarkPoints()
     {
         var half = fit.Length * ModuleFit.LedSpanShare / 2;
-        return targets.DarkOnes().Where(point => !moduleGrid.Around(point.X, point.Y, point.Reach + half)
-            .Any(near => modules[near].DistanceToAxis(point.X, point.Y, half) <= point.Reach))
-            .Select(point => (point.X, point.Y)).ToList();
+        return targets.DarkOnes().Where(target => !targets.IsOnOutline(target) && !IsNearLeds(target, half))
+            .Select(target => targets[target]).ToList();
     }
+
+    private bool IsNearLeds(int target, double half)
+    {
+        var (point, reach) = (targets[target], targets.ReachOf(target));
+        return moduleGrid.Around(point.X, point.Y, reach + half)
+            .Any(near => modules[near].DistanceToAxis(point.X, point.Y, half) <= reach);
+    }
+
+    private List<(double X, double Y)> DimTips() => targets.DarkOnes().Where(targets.IsOnOutline)
+        .Select(target => targets[target])
+        .Where(tip => modules.Min(module => module.DistanceTo(tip.X, tip.Y)) > ModuleFit.FurthestShare * fit.Pitch)
+        .ToList();
 
     private double ClosestCenters => ModuleFit.ClosestShare * 1.001 * fit.Pitch;
 
@@ -58,9 +69,15 @@ internal sealed class ModulePlacer
     {
         var placer = new ModulePlacer(map, fit);
         if (2 * map.Field.Deepest >= fit.NarrowestStroke)
+        {
             placer.Run();
+            placer.LightTips();
+        }
         var isTight = placer.modules.Any(module => !map.Field.Edges.Clears(module, fit.Clearance));
-        return new ModulePlacement(placer.modules, placer.DarkPoints(), isTight);
+        return new ModulePlacement(placer.modules, placer.DarkPoints(), isTight)
+        {
+            DimTips = placer.DimTips(),
+        };
     }
 
     private void Run()
@@ -74,6 +91,22 @@ internal sealed class ModulePlacer
         spots.Clear();
         LayRows(AnyBend);
         Repair();
+    }
+
+    // Rows stop short of corners and pointed ends; a module more, or one moved, reaches most of them.
+    private void LightTips()
+    {
+        if (DarkPoints().Count > 0)
+            return;
+        targets.AddOutline(new OrientedBox(0, 0, 0, fit.Length, fit.Width).Reach);
+        var laid = modules.ToList();
+        Restore(laid);
+        Repair();
+        // A tip is not worth a dark spot in the middle of a stroke.
+        if (DarkPoints().Count == 0)
+            return;
+        Restore(laid);
+        FillDark();
     }
 
     private void LayRows(double mostBend)
@@ -179,7 +212,7 @@ internal sealed class ModulePlacer
     {
         if (FindSpot(track, distance, mostBend) is not { } spot)
             return false;
-        if ((onlyIfDark || mostBend == AnyBend) && !targets.HasDarkNear(spot.X, spot.Y))
+        if ((onlyIfDark || mostBend == AnyBend) && !targets.HasDarkNear(spot))
             return false;
         Add(spot);
         return true;
@@ -254,7 +287,7 @@ internal sealed class ModulePlacer
     {
         moduleGrid.Add(modules.Count, box.X, box.Y);
         modules.Add(box);
-        targets.Light(box.X, box.Y);
+        targets.Light(box);
     }
 
     private void Repair()
@@ -317,7 +350,7 @@ internal sealed class ModulePlacer
     {
         var at = targets[dark];
         var reach = targets.ReachOf(dark);
-        List<(double X, double Y, double Reach)>? nearby = null;
+        List<int>? nearby = null;
         OrientedBox? best = null;
         var bestValue = 0.0;
         var (fromColumn, toColumn) = LatticeRange(at.X - map.Field.Center.x, reach);
@@ -329,10 +362,10 @@ internal sealed class ModulePlacer
                 var (x, y) = LatticePoint(column, row);
                 if (Square(x - at.X) + Square(y - at.Y) > reach * reach)
                     continue;
-                if (FirstFree(SpotsAt(column, row)) is not { } box)
+                if (FirstFree(SpotsAt(column, row), dark) is not { } box)
                     continue;
                 nearby ??= targets.DarkWithin(at.X, at.Y, reach + targets.LongestReach);
-                var lit = nearby.Count(point => Square(point.X - x) + Square(point.Y - y) <= Square(point.Reach));
+                var lit = nearby.Count(target => targets.Lights(box, target));
                 var value = lit + 0.3 * Math.Min(1, map.Field.At(x, y) / fit.Pitch);
                 if (value > bestValue)
                     (best, bestValue) = (box, value);
@@ -348,11 +381,11 @@ internal sealed class ModulePlacer
     private (int From, int To) LatticeRange(double middle, double reach) =>
         ((int)Math.Ceiling((middle - reach) / lattice), (int)Math.Floor((middle + reach) / lattice));
 
-    private OrientedBox? FirstFree(List<OrientedBox> boxes)
+    private OrientedBox? FirstFree(List<OrientedBox> boxes, int dark)
     {
         foreach (var box in boxes)
         {
-            if (IsFree(box))
+            if (targets.Lights(box, dark) && IsFree(box))
                 return box;
         }
         return null;
@@ -388,4 +421,7 @@ internal sealed record ModulePlacement(
     IReadOnlyList<OrientedBox> Modules, IReadOnlyList<(double X, double Y)> DarkPoints, bool IsTight)
 {
     public static ModulePlacement None { get; } = new([], [], false);
+
+    /// <summary>Corners and pointed ends no module could be brought close to. They look a little darker.</summary>
+    public IReadOnlyList<(double X, double Y)> DimTips { get; init; } = [];
 }

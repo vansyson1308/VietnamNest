@@ -12,6 +12,7 @@ internal sealed class SignNotices(SignContext context)
     private const double NarrowestWebMm = 5;
     private const double SmallestLoosePieceMm = 15;
     private const double LongSignMm = 4000;
+    private const int MostPairsListed = 3;
 
     // Research 1, 4: acrylic faces wider than this are made from 5 mm, or they sag and drum.
     private const double WidestThinAcrylicMm = 1000;
@@ -60,11 +61,59 @@ internal sealed class SignNotices(SignContext context)
             yield return ForNarrowStrokes([.. same]);
         if (tight.Count > 0)
             yield return ForTightModules(tight);
+        var dim = readings.Except(dark).Where(reading => reading.Modules is { DimTips.Count: > 0 }).ToList();
+        if (dim.Count > 0)
+            yield return ForDimTips(dim);
         var small = readings.Where(reading => SizeOf(reading) < SmallestLoosePieceMm).ToList();
         if (small.Count > 0)
             yield return ForSmallPieces(small);
         foreach (var gaps in context.Construction.IsPanel ? [] : ForNarrowGaps(readings))
             yield return gaps;
+    }
+
+    /// <summary>Letters that run into each other cannot be built one by one.</summary>
+    public IEnumerable<Notice> ForTouchingLetters()
+    {
+        var touching = LetterClearance.FindTouching(context.Artwork.Glyphs);
+        if (touching.Count == 0)
+            yield break;
+        if (context.Spec.Artwork is not null)
+        {
+            yield return ForTouching(touching, "Gộp lại hoặc tách ra trong phần mềm vẽ rồi nhập lại file.");
+            yield break;
+        }
+        var (inLine, acrossLines) = (touching.Where(pair => pair.AreOnOneLine).ToList(),
+            touching.Where(pair => !pair.AreOnOneLine).ToList());
+        if (inLine.Count > 0)
+        {
+            var spacing = inLine.Max(pair => LineOf(pair).LetterSpacingMm + pair.MoveMm);
+            var joined = 2 * inLine.Count >= context.Artwork.Glyphs.Count - 1
+                ? " Kiểu chữ viết liền thì nối nét trong phần mềm vẽ rồi nhập file."
+                : "";
+            yield return ForTouching(inLine, "Bấm Chỉnh kỹ hơn, đặt Giãn giữa các chữ từ "
+                + $"{PartNames.Mm(Math.Ceiling(spacing))} mm, hoặc chọn phông khác.{joined}");
+        }
+        if (acrossLines.Count > 0)
+        {
+            var gap = acrossLines.Max(pair => LineOf(pair).GapBelowMm + pair.MoveMm);
+            yield return ForTouching(acrossLines,
+                $"Bấm Chỉnh kỹ hơn, đặt Cách dòng dưới từ {PartNames.Mm(Math.Ceiling(gap))} mm.");
+        }
+    }
+
+    private SignLine LineOf(TouchingLetters pair) => context.Spec.Lines[context.Artwork.Glyphs[pair.First].Line];
+
+    private Notice ForTouching(IReadOnlyList<TouchingLetters> touching, string advice)
+    {
+        var names = touching.Select(pair => PartNames.Letters(
+            new[] { pair.First, pair.Second }.Select(glyph => context.Artwork.Glyphs[glyph].Text))).Distinct().ToList();
+        var listed = string.Join("; ", names.Take(MostPairsListed));
+        var more = names.Count > MostPairsListed ? $" và {names.Count - MostPairsListed} cặp khác" : "";
+        return new Notice(NoticeLevel.Problem,
+            $"{PartNames.Capitalize(listed)}{more} sát hoặc chồng lên nhau, không làm rời từng chữ được. {advice}")
+        {
+            Glyphs = touching.SelectMany(pair => new[] { pair.First, pair.Second }).Distinct().Order().ToList(),
+        };
     }
 
     public IEnumerable<Notice> ForSides()
@@ -104,7 +153,8 @@ internal sealed class SignNotices(SignContext context)
         var advice = better is null ? $"Dùng tấm dày từ {PartNames.Mm(needed)} mm" : $"Chọn {better.Name}";
         yield return new Notice(NoticeLevel.Warning,
             $"{PartNames.Capitalize(PartNames.Letters(large.Select(i => glyphs[i].Text)))} lớn, mặt "
-            + $"{PartNames.Mm(used.ThicknessMm)} mm dễ võng và rung. {advice}.") { Glyphs = large };
+            + $"{PartNames.Mm(used.ThicknessMm)} mm dễ võng và rung. {advice}.")
+        { Glyphs = large };
     }
 
     private static double ThicknessFor(MaterialFamily family, SignGlyph glyph) => family switch
@@ -166,7 +216,8 @@ internal sealed class SignNotices(SignContext context)
         var letters = PartNames.Letters(dark.Select(glyph => context.Artwork.Glyphs[glyph].Text));
         yield return new Notice(NoticeLevel.Warning,
             $"{PartNames.Capitalize(letters)} có chỗ xa module LED hơn {PartNames.Mm(0.8 * leds.PitchMm)} mm, sẽ tối. "
-            + "Giảm bước LED hoặc tăng khổ tấm nền.") { Glyphs = dark };
+            + "Giảm bước LED hoặc tăng khổ tấm nền.")
+        { Glyphs = dark };
     }
 
     private static bool IsDark(PieceReading reading) => reading.Modules is { DarkPoints.Count: > 0 };
@@ -255,6 +306,11 @@ internal sealed class SignNotices(SignContext context)
     private Notice ForTightModules(List<PieceReading> same) => About(context, same, NoticeLevel.Info,
         $"{PartNames.OfPieces(same.Select(reading => reading.Group))} hẹp, có module LED nằm cách thành dưới "
         + $"{PartNames.Mm(context.Rules.EdgeClearanceMm)} mm. Dán đúng theo dấu khắc trên đáy.");
+
+    private Notice ForDimTips(List<PieceReading> same) => About(context, same, NoticeLevel.Info,
+        $"{PartNames.OfPieces(same.Select(reading => reading.Group))} có góc cách module LED hơn "
+        + $"{PartNames.Mm(ModuleFit.FurthestShare * context.PitchMm)} mm, sẽ hơi tối. Muốn sáng đều thì giảm bước LED "
+        + "hoặc chọn module ngắn hơn.");
 
     private Notice ForSmallPieces(List<PieceReading> same)
     {

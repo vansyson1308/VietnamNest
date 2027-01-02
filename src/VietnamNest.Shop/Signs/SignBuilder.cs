@@ -34,6 +34,7 @@ public static class SignBuilder
         }
         else
         {
+            notices.AddRange(words.ForTouchingLetters());
             CutLetters(context, options, readings, parts, strips, notices);
             leds = LetterLeds(context, readings);
         }

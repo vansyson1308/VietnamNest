@@ -30,6 +30,13 @@ internal readonly struct OrientedBox
         return Math.Sqrt(beyond * beyond + across * across);
     }
 
+    /// <summary>From a point to the nearest edge of the box; zero inside it.</summary>
+    public double DistanceTo(double x, double y)
+    {
+        var (along, across) = ((x - X) * cos + (y - Y) * sin, (y - Y) * cos - (x - X) * sin);
+        return Math.Sqrt(SquaredDistanceToLocal(along, across));
+    }
+
     /// <summary>True when a value read at every corner is at least this much.</summary>
     public bool CornersAreAll(Func<double, double, double> valueAt, double least)
     {

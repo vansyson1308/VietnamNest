@@ -1,6 +1,7 @@
 using VietnamNest.Shop.Leds;
 using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Signs;
+using VietnamNest.Shop.Signs.Strokes;
 using VietnamNest.Shop.Tests.Signs;
 using Xunit.Abstractions;
 
@@ -31,6 +32,36 @@ public class LedPlannerTests(ITestOutputHelper output)
                     Assert.True(height < 300 || plan.Dark.Count == 0, $"{name} {height} should light fully");
             }
         }
+    }
+
+    [Fact]
+    public void Place_LeavesNoCornerFarFromAModule()
+    {
+        foreach (var (name, draw) in SignSamples.Letters)
+        {
+            foreach (var (height, pitch) in Sizes.Where(size => size.Height >= 300))
+            {
+                var shape = draw(height);
+                var placed = ModulePlacer.Place(new StrokeMap(shape, LedPlanner.StepFor(pitch)),
+                    LedPlanner.FitFor(SignSamples.Led75, pitch, Wall, new LedRules()));
+                Assert.Empty(placed.DimTips);
+                foreach (var point in Ruler.AlongEdges(shape, 4))
+                {
+                    var nearest = placed.Modules.Min(module => FromBody(module, point.x, point.y));
+                    Assert.True(nearest <= 0.8 * pitch, $"{name} {height}: {point.x:0}, {point.y:0} is {nearest:0.0}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void Place_TellsOfATipNoModuleReaches()
+    {
+        // The long tip is too thin for a module from 100 mm on.
+        var shape = Region.From([[new(0, 0), new(110, 0), new(110, 30), new(330, 38), new(110, 46), new(0, 46)]]);
+        var placed = ModulePlacer.Place(new StrokeMap(shape, LedPlanner.StepFor(80)),
+            LedPlanner.FitFor(SignSamples.Led75, 80, Wall, new LedRules()));
+        Assert.True(placed.DimTips.Count + placed.DarkPoints.Count > 0);
     }
 
     [Theory]
@@ -199,6 +230,14 @@ public class LedPlannerTests(ITestOutputHelper output)
 
     private static Region Body(LedPosition position) =>
         Region.Rectangle(-37.5, -6, 75, 12).Rotate(position.Radians).Move(position.X, position.Y);
+
+    private static double FromBody(OrientedBox module, double x, double y)
+    {
+        var (sin, cos) = Math.SinCos(module.Radians);
+        var along = Math.Abs((x - module.X) * cos + (y - module.Y) * sin) - 37.5;
+        var across = Math.Abs((y - module.Y) * cos - (x - module.X) * sin) - 6;
+        return Distance(Math.Max(along, 0), Math.Max(across, 0), 0, 0);
+    }
 
     // The three LEDs of a 75 mm module stand 25 mm apart.
     private static double FromLeds(LedPosition position, double x, double y)
