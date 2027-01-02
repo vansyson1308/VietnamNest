@@ -391,24 +391,22 @@ namespace OpenNest.Forms
             boxWeightBox.Value = (decimal)shown;
         }
 
-        /// <summary>The printer offset is kept in inches and typed in millimeters in Vietnamese.</summary>
-        private static bool OffsetInMillimeters => Tr.Language == "vi";
+        // The printer offset is kept in inches and typed in millimeters in Vietnamese.
+        private static decimal OffsetUnitsPerInch => Tr.Language == "vi" ? 25.4m : 1m;
 
-        private static double OffsetInches(NumericUpDown box) =>
-            OffsetInMillimeters ? (double)box.Value / 25.4 : (double)box.Value;
+        private static double OffsetInches(NumericUpDown box) => (double)(box.Value / OffsetUnitsPerInch);
 
         private static void ShowOffset(NumericUpDown box, double inches)
         {
-            var shown = System.Math.Clamp(inches, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
-            if (OffsetInMillimeters)
+            box.Maximum = (decimal)PartLabelOptions.MaximumOffset * OffsetUnitsPerInch;
+            box.Minimum = -box.Maximum;
+            if (OffsetUnitsPerInch != 1)
             {
-                box.Maximum = (decimal)(PartLabelOptions.MaximumOffset * 25.4);
-                box.Minimum = -box.Maximum;
                 box.DecimalPlaces = 1;
                 box.Increment = 0.1m;
-                shown = System.Math.Round(shown * 25.4, 2);
             }
-            box.Value = (decimal)shown;
+            var kept = System.Math.Clamp(inches, -PartLabelOptions.MaximumOffset, PartLabelOptions.MaximumOffset);
+            box.Value = (decimal)kept * OffsetUnitsPerInch;
         }
 
         private void boxWeightBox_ValueChanged(object sender, EventArgs e)
