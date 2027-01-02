@@ -79,10 +79,16 @@ internal static class BoxLeds
     public static IReadOnlyList<int> DarkLetters(SignContext context, LedLayout layout)
     {
         var (step, reach) = (layout.PitchMm / LooksPerPitch, ModuleFit.FurthestShare * layout.PitchMm);
+        var modules = new NearbyGrid(layout.PitchMm);
+        foreach (var (at, i) in layout.Positions.Select((at, i) => (at, i)))
+            modules.Add(i, at.X, at.Y);
         return Enumerable.Range(0, context.Artwork.Glyphs.Count).AsParallel().AsOrdered()
-            .Where(glyph => SpotsOn(context.Artwork.Glyphs[glyph].Shape, step).Any(spot =>
-                !layout.Positions.Any(at => Square(at.X - spot.X) + Square(at.Y - spot.Y) <= reach * reach)))
+            .Where(glyph => SpotsOn(context.Artwork.Glyphs[glyph].Shape, step).Any(IsDark))
             .ToList();
+
+        bool IsDark((double X, double Y) spot) => !modules.Around(spot.X, spot.Y, reach)
+            .Select(i => layout.Positions[i])
+            .Any(at => Square(at.X - spot.X) + Square(at.Y - spot.Y) <= reach * reach);
     }
 
     private static IEnumerable<(double X, double Y)> SpotsOn(Region shape, double step)

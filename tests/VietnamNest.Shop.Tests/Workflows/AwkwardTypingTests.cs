@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Signs;
 using VietnamNest.Shop.Tests.Fonts;
@@ -55,6 +57,24 @@ public sealed class AwkwardTypingTests : IDisposable
         Assert.Equal(letters, sign.Build.Artwork.Glyphs.Count);
         Assert.Contains(sign.Notices, notice => notice.Level == NoticeLevel.Problem && notice.Text.Contains("🧋"));
     }
+
+    /// <summary>The height a notice asks for, typed in, leaves no complaint about height.</summary>
+    [Theory]
+    [InlineData("mica-sang-nhom", 120)]
+    [InlineData("mica-sang-nhom", 300)]
+    [InlineData("inox-mat-mica", 300)]
+    public void Height_A_Notice_Asks_For_Is_Enough_Once_Typed_In(string kind, double height)
+    {
+        foreach (var letter in "KÝSGR365&".Select(letter => letter.ToString()))
+        {
+            var asked = HeightsAskedFor(Draft(letter, height, kind)).DefaultIfEmpty(height).Max();
+            Assert.True(!HeightsAskedFor(Draft(letter, asked, kind)).Any(), $"{letter}: {asked} mm is not enough");
+        }
+    }
+
+    private static IEnumerable<double> HeightsAskedFor(SignDraft sign) => sign.Notices
+        .Select(notice => Regex.Match(notice.Text, @"cao từ ([\d.]+) mm")).Where(found => found.Success)
+        .Select(found => double.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture));
 
     [Theory]
     [InlineData(1)]

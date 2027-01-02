@@ -11,6 +11,9 @@ internal sealed class PieceReading
     private const double StepsAcrossLeast = 5;
     private const int MostAttempts = 12;
 
+    // A stroke this little under the least one allowed is called wide enough.
+    private const double NarrowerThanSeen = 0.05;
+
     private Func<double, bool> isLitAt = _ => true;
     private Func<double, double?> litFrom = height => height;
 
@@ -71,8 +74,8 @@ internal sealed class PieceReading
         var least = context.Construction.MinimumStrokeMm;
         var map = MapAt(1, lightsInside ? context.PitchMm : null);
         var modules = lightsInside ? ModulePlacer.Place(map, context.Fit) : null;
-        var narrowest = Math.Min(map.NarrowestStroke, NarrowSpots.FindStroke(group.Shape, least) ?? double.MaxValue);
-        var isTooNarrow = narrowest < least - 0.05;
+        var narrowest = NarrowestAt(1, map);
+        var isTooNarrow = IsUnder(narrowest);
         return new PieceReading(group, map)
         {
             Modules = modules,
@@ -80,7 +83,7 @@ internal sealed class PieceReading
             litFrom = height => LitPiece.LitFrom(group.HeightMm, height, FitAt, MapFor),
             NarrowestStrokeMm = narrowest,
             IsTooNarrow = isTooNarrow,
-            StrokeHeightMm = HeightForStroke(group.HeightMm, narrowest, least, isTooNarrow),
+            StrokeHeightMm = HeightForStroke(),
             LitHeightMm = modules is null
                 ? 0
                 : LitPiece.SmallestHeight(map, group.HeightMm, modules.DarkPoints.Count == 0, FitAt, MapFor),
@@ -90,17 +93,30 @@ internal sealed class PieceReading
 
         StrokeMap MapFor(double scale) => MapAt(scale, FitAt(scale).Pitch);
 
+        bool IsUnder(double stroke) => stroke < least - NarrowerThanSeen;
+
+        double NarrowestAt(double scale, StrokeMap drawn) => Math.Min(drawn.NarrowestStroke,
+            NarrowSpots.FindStroke(group.ShapeAt(scale), least) ?? double.MaxValue);
+
+        // The shop will do as told and look again, so the height is measured the way it will be then.
+        double HeightForStroke()
+        {
+            var needed = Math.Ceiling(group.HeightMm * least / Math.Max(narrowest, 0.01) / 10 - 1e-6) * 10;
+            if (!isTooNarrow)
+                return Math.Min(needed, group.HeightMm);
+            for (var tries = 0; tries < MostAttempts && IsUnder(NarrowestWhen(needed / group.HeightMm)); tries++)
+                needed += 10;
+            return needed;
+        }
+
+        double NarrowestWhen(double scale) =>
+            NarrowestAt(scale, lightsInside ? MapFor(scale) : MapAt(scale, null));
+
         StrokeMap MapAt(double scale, double? pitch)
         {
             var step = pitch is { } apart ? LedPlanner.StepFor(apart) : double.MaxValue;
-            return new StrokeMap(scale == 1 ? group.Shape : group.Shape.Scale(scale),
+            return new StrokeMap(group.ShapeAt(scale),
                 least > 0 ? Math.Min(step, least / StepsAcrossLeast) : step);
         }
-    }
-
-    private static double HeightForStroke(double height, double narrowest, double least, bool isTooNarrow)
-    {
-        var needed = Math.Ceiling(height * least / Math.Max(narrowest, 0.01) / 10 - 1e-6) * 10;
-        return isTooNarrow ? needed : Math.Min(needed, height);
     }
 }

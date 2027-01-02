@@ -53,6 +53,10 @@ public sealed class TextShaper(InstalledFonts? installedFonts = null)
         return Arrange(shaped, notices);
     }
 
+    /// <summary>One letter of a line drawn at another height; null when the font does not have it.</summary>
+    internal Region? LetterAt(SignLine line, string letter, double capHeightMm) =>
+        ShapeLine(line with { Text = letter, CapHeightMm = capHeightMm }, 0, []) is [var drawn] ? drawn.Shape : null;
+
     private static ShapedText Arrange(List<ShapedLine> lines, List<Notice> notices)
     {
         if (lines.Count == 0)

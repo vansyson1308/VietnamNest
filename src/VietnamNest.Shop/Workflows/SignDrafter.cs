@@ -32,7 +32,12 @@ internal sealed class SignDrafter(InstalledFonts fonts)
         var same = spec with { Name = "", Quantity = 1 };
         var key = ContentKey.Of(same, prices.BuildKey, codePrefix, drawn.Artwork.Glyphs.Count);
         var build = builds.Get(key, () => SignBuilder.Build(same, drawn.Artwork, prices.Book, drawn.PieceNames,
-            new SignBuildOptions { CodePrefix = codePrefix }));
+            new SignBuildOptions
+            {
+                CodePrefix = codePrefix,
+                LetterAt = spec.Artwork is not null ? null
+                    : (glyph, height) => shaper.LetterAt(spec.Lines[glyph.Line], glyph.Text, height),
+            }));
         cancel.ThrowIfCancellationRequested();
         return new DraftedSign(build with { Spec = spec }, drawn.Notices);
     }

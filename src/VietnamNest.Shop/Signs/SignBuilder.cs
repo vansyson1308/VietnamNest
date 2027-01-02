@@ -16,7 +16,7 @@ public static class SignBuilder
     {
         var context = new SignContext(spec, artwork, prices);
         options ??= new SignBuildOptions();
-        var groups = PieceGroup.Find(artwork, pieceNames, options.CodePrefix);
+        var groups = PieceGroup.Find(artwork, pieceNames, options.CodePrefix, options.LetterAt);
         if (groups.Count == 0)
             return Nothing(context);
         var readings = PieceReading.ReadAll(groups, context);
