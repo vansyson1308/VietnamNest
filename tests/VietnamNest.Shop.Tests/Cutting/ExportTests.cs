@@ -243,6 +243,25 @@ public sealed class ExportTests : IDisposable
     }
 
     [Fact]
+    public void ExportSheets_TellsOfPiecesWithoutTabsAndOfPocketsTheBitCannotEnter()
+    {
+        // A mouth of 2 mm opens into a pocket of 8 × 8 mm.
+        var pocketed = Region.Rectangle(0, 0, 100, 100).Subtract(Region.Rectangle(46, 50, 8, 8))
+            .Subtract(Region.Rectangle(49, 50, 2, 60));
+        var sheet = new CutSheet(1, Sheet(600, 300),
+            [new PlacedPart(Part("dấu", Region.Rectangle(0, 0, 4, 4)), 20, 20, 0),
+            new PlacedPart(Part("móc", pocketed), 300, 20, 0)]);
+        Assert.Contains(NoticesWith(2), text => text.StartsWith("Chi tiết quá nhỏ, không có mấu giữ")
+            && text.Contains("Chi tiết dấu (1)") && !text.Contains("móc"));
+        Assert.Contains(NoticesWith(2), text => text.StartsWith("Khe hẹp hơn dao") && text.Contains("Chi tiết móc"));
+        Assert.DoesNotContain(NoticesWith(0), text => text.Contains("mấu giữ"));
+
+        List<string> NoticesWith(int tabs) => CutExporter.ExportSheets([sheet], MachineFormat.Find("gcode-ncstudio")!,
+            new ExportSettings { Router = Router with { TabsPerPart = tabs } }, Path.Combine(checker.Folder, $"{tabs}-{Guid.NewGuid()}")).Notices
+            .Select(notice => notice.Text).ToList();
+    }
+
+    [Fact]
     public void Dxf_OpensInAnotherReader()
     {
         var sheet = SampleSheet();

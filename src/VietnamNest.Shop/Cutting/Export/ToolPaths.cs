@@ -55,8 +55,9 @@ internal sealed class ToolPaths
     {
         var solid = Region.From([path]);
         var around = solid.Offset(radius);
-        CountLeftovers(around.Offset(-radius).Subtract(solid), radius);
         // A mouth narrower than the bit closes and leaves a pocket, which is cut before the outside.
+        ClosedSlots += around.Paths.Count(loop => Clipper.Area(loop) < 0);
+        CountLeftovers(around.Offset(-radius).Subtract(solid), radius);
         loops[ring] = Smooth(around.Paths.OrderBy(Clipper.Area));
     }
 

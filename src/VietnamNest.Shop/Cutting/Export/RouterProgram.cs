@@ -61,7 +61,8 @@ internal sealed class RouterProgram
     /// Cuts a closed path through the sheet in passes. Each pass slopes down along the path, and the
     /// slope the last one leaves is cut level at the end.
     /// </summary>
-    public void CutThrough(PathD path, bool withTabs)
+    /// <returns>Whether tabs hold the piece; a short path has no room for them.</returns>
+    public bool CutThrough(PathD path, bool withTabs)
     {
         var loop = new Loop(path);
         var ramp = loop.Length < ShortestRampLoop ? 0 : Math.Min(settings.RampMm, loop.Length);
@@ -79,6 +80,7 @@ internal sealed class RouterProgram
         if (ramp > 0)
             Follow(loop, 0, ramp, depth, []);
         Lift();
+        return tabs.Count > 0;
     }
 
     private void Slope(Loop loop, double ramp, double from, double to)

@@ -63,6 +63,7 @@ internal abstract class RouterFormat : MachineFormat
         var paths = page.Sheet.Parts.Select(part => part.Part).Distinct<CutPart>(ReferenceEqualityComparer.Instance)
             .ToDictionary<CutPart, CutPart, ToolPaths>(part => part, part => new ToolPaths(part, router.ToolDiameterMm),
                 ReferenceEqualityComparer.Instance);
+        var loose = new List<CutPart>();
         foreach (var ring in CutOrder.Of(page.Sheet.Parts, router.ToolDiameterMm / 2))
         {
             foreach (var path in paths[ring.Part.Part].For(ring.Index))
@@ -70,10 +71,21 @@ internal abstract class RouterFormat : MachineFormat
                 // Outer paths turn left and hole paths right, which is conventional for a right-hand bit.
                 var placed = path.Select(ring.Part.Place);
                 var isOutside = !ring.IsHole && Clipper.Area(path) > 0;
-                program.CutThrough(new PathD(router.Climb ? placed.Reverse() : placed), withTabs: isOutside);
+                var hasTabs = program.CutThrough(new PathD(router.Climb ? placed.Reverse() : placed), isOutside);
+                if (isOutside && !hasTabs)
+                    loose.Add(ring.Part.Part);
             }
         }
-        return Finish("", program, page, router, Limits(paths, router));
+        return Finish("", program, page, router, Limits(paths, router).Concat(WithoutTabs(loose, router)));
+    }
+
+    private static IEnumerable<Notice> WithoutTabs(List<CutPart> loose, RouterSettings router)
+    {
+        if (router.TabsPerPart <= 0 || loose.Count == 0)
+            yield break;
+        var names = loose.GroupBy(part => part.Name).Select(same => $"{same.Key} ({same.Count()})");
+        yield return new Notice(NoticeLevel.Warning,
+            $"Chi tiết quá nhỏ, không có mấu giữ: {Listed(names)}. Dán băng keo hai mặt xuống bàn trước khi cắt.");
     }
 
     private static void AddMarks(RouterProgram program, CutPage page)
@@ -101,7 +113,7 @@ internal abstract class RouterFormat : MachineFormat
             return Refused(new Notice(NoticeLevel.Problem, $"{page.Title}: dao chạy từ X{Text(reach.left)} "
                 + $"Y{Text(reach.top)} đến X{Text(reach.right)} Y{Text(reach.bottom)}, ra ngoài khổ {Text(tableX)} × "
                 + $"{Text(tableY)} mm. "
-                + (turned ? "Đổi chiều dài tấm sang trục Y." : "Tăng chừa mép hoặc đổi máy.")));
+                + (turned ? "Đổi chiều dài tấm sang trục Y." : "Tăng chừa mép, dùng tấm lớn hơn hoặc đổi máy.")));
         }
         return new RenderedFile(suffix, program.Finish(), notices.ToList());
     }
@@ -129,9 +141,14 @@ internal abstract class RouterFormat : MachineFormat
         {
             var found = paths.Where(pair => count(pair.Value) > 0)
                 .Select(pair => $"{pair.Key.Name} ({count(pair.Value)})").ToList();
-            return found.Count == 0 ? null
-                : string.Join(", ", found.Take(5)) + (found.Count > 5 ? $" và {found.Count - 5} chi tiết khác" : "");
+            return found.Count == 0 ? null : Listed(found);
         }
+    }
+
+    private static string Listed(IEnumerable<string> names)
+    {
+        var all = names.ToList();
+        return string.Join(", ", all.Take(5)) + (all.Count > 5 ? $" và {all.Count - 5} chi tiết khác" : "");
     }
 
     private static string Text(double value) => value.ToString("0.###", Invariant);
