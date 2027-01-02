@@ -18,14 +18,13 @@ internal static class CutOutPanel
 
     // The engraved line sits just under the counter's edge, where nobody sees it.
     private const double HiddenBy = 0.5;
-    private const double SheetMargin = 10;
 
     private sealed record Counter(Region Shape, string Text);
 
     public static IEnumerable<CutPart> Cut(SignContext context, List<Notice> notices)
     {
         var artwork = context.Artwork;
-        var spec = PanelOf(context);
+        var spec = BackgroundPanel.SizeOf(context.Spec, artwork);
         var frame = BackgroundPanel.Around(artwork, spec.WidthMm, spec.HeightMm);
         BackgroundPanel.ReportSize(frame, artwork, notices);
         var pieces = frame.Subtract(artwork.Outline.Offset(OffsetOf(context, LayerRole.Panel))).Pieces();
@@ -41,13 +40,6 @@ internal static class CutOutPanel
             .Concat(CounterParts(counters, spec.MaterialId, context))
             .Concat(context.Construction.Layers.Where(layer => layer.Role == LayerRole.Diffuser)
                 .SelectMany(layer => Diffusers(layer, frame, counters, context)));
-    }
-
-    private static PanelSpec PanelOf(SignContext context)
-    {
-        var layer = context.Construction.Layers.FirstOrDefault(layer => layer.Role == LayerRole.Panel);
-        return context.Spec.Panel
-            ?? BackgroundPanel.UsualFor(context.Artwork, context.TallestLetterMm, layer?.MaterialId ?? "alu-3");
     }
 
     private static double OffsetOf(SignContext context, LayerRole role) =>
@@ -95,7 +87,9 @@ internal static class CutOutPanel
         foreach (var cluster in Clusters(layer, context))
         {
             var letters = Region.UnionAll(cluster.Select(glyph => Filled(glyph.Shape)));
-            var joined = letters.Offset(layer.OffsetMm + JoinGap / 2).Offset(-JoinGap / 2);
+            // Nobody sees this edge, so its corners stay square: quicker to cut and to lay out.
+            var joined = letters.Offset(layer.OffsetMm + JoinGap / 2, CornerStyle.Sharp)
+                .Offset(-JoinGap / 2, CornerStyle.Sharp);
             var shape = Filled(joined).Intersect(inside).Subtract(taken.Offset(PlayMm));
             taken = taken.Union(shape);
             foreach (var piece in shape.Pieces())
@@ -117,7 +111,7 @@ internal static class CutOutPanel
     // Neighbors on a line share one piece as long as it still fits a sheet.
     private static IEnumerable<List<SignGlyph>> Clusters(SignLayer layer, SignContext context)
     {
-        var longest = PanelSeams.LargestSheet(layer.MaterialId, context.Prices).Long - 2 * SheetMargin;
+        var longest = PanelSeams.LargestSheet(layer.MaterialId, context.Prices).Long - 2 * SheetRoom.MarginMm;
         var cluster = new List<SignGlyph>();
         var (left, right) = (0.0, 0.0);
         foreach (var glyph in context.Artwork.Glyphs.OrderBy(glyph => glyph.Line).ThenBy(glyph => glyph.Shape.MinX))

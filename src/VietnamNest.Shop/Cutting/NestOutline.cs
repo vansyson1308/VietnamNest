@@ -6,39 +6,55 @@ namespace VietnamNest.Shop.Cutting;
 /// <summary>
 /// The outline a piece is laid out with. Lettering has hundreds of points, and laying out is slow in
 /// their number, so a dense piece is replaced by a slightly larger one with few points: it holds the
-/// whole piece and reaches at most <see cref="MaxGrowth"/> past it, holes included.
+/// whole piece and reaches at most <see cref="MaxGrowth"/> past it, holes included. A floral logo stays dense
+/// even so, and gets a coarser outline that reaches <see cref="CoarseGrowth"/>.
 /// </summary>
 internal static class NestOutline
 {
     /// <summary>Most an outline may stand out from the true piece.</summary>
     public const double MaxGrowth = 0.1;
 
-    // A chord over a bulge starts well outside the piece and comes near it in the middle; a chord over a
-    // hollow starts near and stands out in the middle. Offsets fall short by Region.ArcTolerance at most.
-    private const double FarStart = 0.095;
-    private const double NearStart = 0.015;
-    private const double Reach = 0.084;
-    private const double Slack = 0.004;
+    /// <summary>Most a coarse outline may.</summary>
+    public const double CoarseGrowth = 0.4;
+
+    // As shares of the growth. A chord over a bulge starts well outside the piece and comes near it in the
+    // middle; a chord over a hollow starts near and stands out in the middle. Offsets fall short by
+    // Region.ArcTolerance at most.
+    private const double FarStart = 0.95;
+    private const double NearStart = 0.15;
+    private const double Reach = 0.84;
+    private const double Slack = 0.04;
     private const int DensePointCount = 40;
 
+    // Past this the search no longer keeps to its time.
+    private const int MostPoints = 150;
+
+    // A panel with a whole line of letters cut out of it would take minutes to fill hole by hole.
+    private const int MostHoles = 4;
+
     /// <param name="shape">The piece at its true size.</param>
-    /// <param name="smallestPiece">Holes with less area than this take no other piece and are filled.</param>
+    /// <param name="smallestPiece">
+    /// Holes with less area than this take no other piece and are filled, as are all but the largest few.
+    /// </param>
     public static Region For(Region shape, double smallestPiece)
     {
-        var outline = shape.Paths.Sum(path => path.Count) > DensePointCount ? Thin(shape) : shape;
-        var paths = new PathsD(outline.Paths.Where(path => Clipper.Area(path) is > 0 or < 0
-            && (Clipper.Area(path) > 0 || -Clipper.Area(path) >= smallestPiece)));
+        var outline = PointCount(shape) > DensePointCount ? Thin(shape, MaxGrowth) : shape;
+        if (PointCount(outline) > MostPoints)
+            outline = Thin(shape, CoarseGrowth);
+        var holes = outline.Paths.Where(path => Clipper.Area(path) < 0 && -Clipper.Area(path) >= smallestPiece)
+            .OrderBy(Clipper.Area).Take(MostHoles);
+        var paths = new PathsD(outline.Paths.Where(path => Clipper.Area(path) > 0).Concat(holes));
         return paths.Count(path => Clipper.Area(path) > 0) > 1 ? Hull(paths) : Region.From(paths);
     }
 
     /// <summary>An offcut's outline with few points, never reaching past the true one.</summary>
     public static Region Inside(Region shape)
     {
-        if (shape.Paths.Sum(path => path.Count) <= DensePointCount)
+        if (PointCount(shape) <= DensePointCount)
             return shape;
         // What lies outside the offcut is thinned like a piece, and what is left is the offcut.
         var around = Region.Rectangle(shape.MinX - 10, shape.MinY - 10, shape.Width + 20, shape.Height + 20);
-        return around.Subtract(Thin(around.Subtract(shape)));
+        return around.Subtract(Thin(around.Subtract(shape), MaxGrowth));
     }
 
     /// <summary>A closed path without the points that lie within a distance of the line past them.</summary>
@@ -71,13 +87,16 @@ internal static class NestOutline
         }
     }
 
-    private static Region Thin(Region shape)
+    private static int PointCount(Region shape) => shape.Paths.Sum(path => path.Count);
+
+    private static Region Thin(Region shape, double growth)
     {
-        var (far, near) = (shape.Offset(FarStart), shape.Offset(NearStart));
+        var (far, near) = (shape.Offset(FarStart * growth), shape.Offset(NearStart * growth));
+        var (reach, slack) = (Reach * growth, Slack * growth);
         var choices = new[]
         {
-            far.Paths.Select(path => Chords(path, inward: Reach, outward: Slack)).ToList(),
-            near.Paths.Select(path => Chords(path, inward: Slack, outward: Reach)).ToList(),
+            far.Paths.Select(path => Chords(path, inward: reach, outward: slack)).ToList(),
+            near.Paths.Select(path => Chords(path, inward: slack, outward: reach)).ToList(),
         };
         var thin = Region.From(new PathsD(Fewest(path => Clipper.Area(path) > 0)
             .Concat(Fewest(path => Clipper.Area(path) < 0))));

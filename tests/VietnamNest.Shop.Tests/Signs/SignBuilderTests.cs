@@ -93,12 +93,12 @@ public class SignBuilderTests(ITestOutputHelper output)
     [Fact]
     public void Build_SplitsLongSheetStripsWithAnOverlap()
     {
-        var build = Build("inox-mat-mica", 2000, ("I", SignSamples.I(2000)));
+        var build = Build("inox-mat-mica", 1900, ("I", SignSamples.I(1900)));
         var strips = build.Parts.Where(part => part.Name.StartsWith("Thành")).ToList();
         Assert.Equal(2, strips.Count);
-        Assert.All(strips, strip => Assert.InRange(strip.Shape.Width, 100, 2420));
+        Assert.All(strips, strip => Assert.InRange(strip.Shape.Width, 100, 2400));
         Assert.All(strips, strip => Assert.Equal(build.ReturnDepthMm, strip.Shape.Height, 3));
-        Assert.Equal(2 * (2000 + 400) - 4 * 0.6 + 15, strips.Sum(strip => strip.Shape.Width), 2);
+        Assert.Equal(2 * (1900 + 380) - 4 * 0.6 + 15, strips.Sum(strip => strip.Shape.Width), 2);
         Assert.Equal(build.ReturnLengthMm, strips.Sum(strip => strip.Shape.Width), 2);
         Assert.Equal(3, build.Returns.Sum(strip => strip.Bends.Count));
     }
@@ -159,6 +159,32 @@ public class SignBuilderTests(ITestOutputHelper output)
         SignBuild WithMark(double scale) => SignBuilder.Build(SignSamples.Spec("mica-sang-nhom"),
             SignSamples.Row(300 * scale, ("È", SignSamples.E(300).Union(mark).Scale(scale))), SignSamples.Prices,
             [["thân chữ", "dấu huyền"]]);
+    }
+
+    [Fact]
+    public void Build_SaysTheSameTroubleOfManyLettersOnce()
+    {
+        var thin = Region.Rectangle(0, 0, 10, 300);
+        var build = Build("mica-sang-nhom", 300, ("I", thin), ("L", thin.Union(Region.Rectangle(0, 0, 90, 10))),
+            ("E", SignSamples.E(300)));
+        var notice = Assert.Single(build.Notices, notice => notice.Level == NoticeLevel.Problem);
+        Assert.StartsWith("Chữ I, L quá nhỏ, module LED 75 × 12 mm không nằm lọt.", notice.Text);
+        Assert.Equal([0, 1], notice.Glyphs);
+    }
+
+    [Fact]
+    public void Build_LightsACutOutPanelInStraightRows()
+    {
+        var build = Build("alu-khoet", 300, ("S", SignSamples.S(300)), ("E", SignSamples.E(300)));
+        var (leds, pitch) = (build.Leds!.Positions, build.Leds.PitchMm);
+        Assert.All(leds, led => Assert.Equal(0, led.Radians));
+        var rows = leds.Select(led => Math.Round(led.Y, 3)).Distinct().Order().ToList();
+        Assert.All(rows.Zip(rows.Skip(1)), pair => Assert.Equal(pitch, pair.Second - pair.First, 2));
+        foreach (var at in Ruler.AlongEdges(build.Artwork.Outline, 10))
+            Assert.Contains(leds, led => Math.Pow(led.X - at.x, 2) + Math.Pow(led.Y - at.y, 2) < 0.64 * pitch * pitch);
+        // Rows are wired there and back, never from the end of one to the start of the next.
+        Assert.All(leds.Zip(leds.Skip(1)).Where(pair => pair.First.Y != pair.Second.Y),
+            pair => Assert.InRange(Math.Abs(pair.First.X - pair.Second.X), 0, 2 * pitch));
     }
 
     [Fact]

@@ -30,6 +30,23 @@ internal static class PartNames
         return Capitalize(group.First.IsBody ? letters : $"{group.First.Name} của {letters}");
     }
 
+    /// <summary>"Chữ A, O, Ê", or "Dấu của chữ Ế, À" when the pieces are marks of several letters.</summary>
+    public static string OfPieces(IEnumerable<PieceGroup> pieces)
+    {
+        var groups = pieces.ToList();
+        if (groups.Count == 1)
+            return OfPiece(groups[0]);
+        var letters = Letters(groups.SelectMany(group => group.Uses).Select(use => use.Text));
+        if (groups.Exists(group => group.First.IsBody))
+            return Capitalize(letters);
+        var areMarks = groups.TrueForAll(group => IsMark(group.First.Name));
+        return areMarks ? $"Dấu của {letters}" : $"Mảnh rời của {letters}";
+    }
+
+    private static bool IsMark(string name) =>
+        name.StartsWith("dấu", StringComparison.Ordinal) || name.StartsWith("mũ", StringComparison.Ordinal)
+        || name.StartsWith("trăng", StringComparison.Ordinal) || name.StartsWith("chấm", StringComparison.Ordinal);
+
     /// <summary>"chữ A, O, Ê".</summary>
     public static string Letters(IEnumerable<string> texts)
     {

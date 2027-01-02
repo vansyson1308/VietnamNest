@@ -53,6 +53,7 @@ internal sealed class MaterialNest
     public CutPlan Run()
     {
         token.ThrowIfCancellationRequested();
+        GiveWholeSheets();
         LeaveOutWhatCannotFit();
         var offcuts = stock.Where(sheet => sheet.OffcutId != null).ToList();
         var full = stock.Where(sheet => sheet.OffcutId == null).ToList();
@@ -124,9 +125,43 @@ internal sealed class MaterialNest
         return left > least ? left : least;
     }
 
+    /// <summary>
+    /// A panel as large as the sheet has no margin to keep, because the sheet's edges are its own. Each one
+    /// gets a new sheet to itself.
+    /// </summary>
+    private void GiveWholeSheets()
+    {
+        var full = stock.Where(sheet => sheet is { OffcutId: null, Outline: null, Quantity: null })
+            .OrderBy(sheet => sheet.LengthMm * sheet.WidthMm).ToList();
+        foreach (var item in waiting.Where(item => !item.Part.Shape.IsEmpty && !stock.Any(sheet => Fits(item, sheet))))
+        {
+            var placed = full.Select(sheet => (Sheet: sheet, Part: EdgeToEdge(item, sheet)))
+                .FirstOrDefault(choice => choice.Part is not null);
+            if (placed.Part is null)
+                continue;
+            for (; item.Count > 0; item.Count--)
+                sheets.Add(new CutSheet(sheets.Count + 1, placed.Sheet, [placed.Part]));
+        }
+    }
+
+    private PlacedPart? EdgeToEdge(Waiting item, SheetStock sheet)
+    {
+        foreach (var radians in item.Turning == PartTurning.None ? [0] : new[] { 0, Math.PI / 2 })
+        {
+            var shape = item.Part.Shape.Rotate(radians);
+            var (spareX, spareY) = (sheet.LengthMm - shape.Width, sheet.WidthMm - shape.Height);
+            if (Math.Min(spareX, spareY) < -LayoutCheck.Tolerance / 10)
+                continue;
+            return new PlacedPart(item.Part, Start(spareX) - shape.MinX, Start(spareY) - shape.MinY, radians);
+        }
+        return null;
+
+        double Start(double spare) => Math.Clamp(spare / 2, 0, settings.EffectiveMarginMm);
+    }
+
     private void LeaveOutWhatCannotFit()
     {
-        foreach (var item in waiting)
+        foreach (var item in waiting.Where(item => item.Count > 0))
         {
             var reason = item.Part.Shape.IsEmpty ? "Chi tiết không có hình để cắt. Kiểm tra lại bản vẽ."
                 : stock.Count == 0 ? "Chưa có tấm nào dùng được cho vật liệu này. Thêm khổ tấm rồi xếp lại."
@@ -134,7 +169,7 @@ internal sealed class MaterialNest
                 : WhyTooLarge(item.Part);
             if (reason == null)
             {
-                item.IsTight = !stock.Any(sheet => Fits(item, sheet, 2 * NestOutline.MaxGrowth));
+                item.IsTight = !stock.Any(sheet => Fits(item, sheet, 2 * NestOutline.CoarseGrowth));
                 continue;
             }
             unplaced.Add(new UnplacedPart(item.Part, item.Count, reason));
@@ -178,7 +213,18 @@ internal sealed class MaterialNest
             size.Width + growth <= sheet.LengthMm - margin && size.Height + growth <= sheet.WidthMm - margin);
     }
 
-    private PartTurning TurningOf(CutPart part) => part.MayTurn ? settings.Turning : PartTurning.None;
+    private PartTurning TurningOf(CutPart part)
+    {
+        if (!part.MayTurn)
+            return PartTurning.None;
+        var liesSquare = settings.Turning == PartTurning.Any && IsBox(part.Shape)
+            && stock.Any(sheet => Fits(new Waiting("", part, 0, PartTurning.QuarterTurns), sheet));
+        return liesSquare ? PartTurning.QuarterTurns : settings.Turning;
+    }
+
+    /// <summary>A strip or a panel. At an odd angle it only wastes sheet, and trying them all takes long.</summary>
+    private static bool IsBox(Region shape) =>
+        !shape.IsEmpty && shape.Paths.Max(Clipper.Area) > 0.995 * shape.Width * shape.Height;
 
     private static double SolidArea(CutPart part) => part.Shape.Paths.Select(Clipper.Area).Max();
 
