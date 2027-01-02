@@ -12,7 +12,6 @@ namespace OpenNest.Product.Pages.Signs.Widgets;
 internal sealed class DraftBar : Panel
 {
     private readonly Label text = Ui.Text("");
-    private UnsavedSigns? offered;
 
     public DraftBar()
     {
@@ -29,24 +28,34 @@ internal sealed class DraftBar : Panel
         Controls.Add(row);
         resume.Click += (_, _) =>
         {
-            Visible = false;
-            Resumed?.Invoke(offered!);
+            var left = Offered!;
+            Close();
+            Resumed?.Invoke(left);
         };
         drop.Click += (_, _) =>
         {
-            Visible = false;
+            Close();
             Dropped?.Invoke();
         };
     }
+
+    /// <summary>The work nobody has answered for yet, or null.</summary>
+    public UnsavedSigns? Offered { get; private set; }
 
     public event Action<UnsavedSigns>? Resumed;
     public event Action? Dropped;
 
     public void Offer(UnsavedSigns left)
     {
-        offered = left;
+        Offered = left;
         var at = left.SavedAt.ToString("HH:mm 'ngày' dd/MM", CultureInfo.InvariantCulture);
         text.Text = $"Còn biển “{left.Input.Items.First().Title}” làm dở lúc {at}, chưa lưu.";
         Visible = true;
+    }
+
+    private void Close()
+    {
+        Offered = null;
+        Visible = false;
     }
 }

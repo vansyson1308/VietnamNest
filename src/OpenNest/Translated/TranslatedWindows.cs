@@ -28,7 +28,7 @@ namespace OpenNest.Translated
 
         private delegate IntPtr HookProcedure(int code, IntPtr wParam, IntPtr lParam);
 
-        /// <summary>Watches the calling (UI) thread's windows. Windows reports one as it is about to be active.</summary>
+        /// <summary>Watches the calling (UI) thread's windows; each is reported as it is about to be active.</summary>
         internal static void Watch()
         {
             if (hook == IntPtr.Zero)
@@ -46,16 +46,19 @@ namespace OpenNest.Translated
 
         private static IntPtr OnWindowEvent(int code, IntPtr wParam, IntPtr lParam)
         {
-            if (code == Activating && Control.FromHandle(wParam) is Form form)
+            if (code == Activating)
             {
                 try
                 {
-                    Prepare(form);
+                    if (Control.FromHandle(wParam) is Form form)
+                        Prepare(form);
+                    else
+                        MessageBoxLabels.Name(wParam);
                 }
                 catch (Exception ex)
                 {
                     // An exception must not cross into Windows; the window only looks tighter.
-                    Trace.TraceError($"Preparing {form.GetType().Name} failed: {ex}");
+                    Trace.TraceError($"Preparing a window failed: {ex}");
                 }
             }
             return CallNextHookEx(hook, code, wParam, lParam);

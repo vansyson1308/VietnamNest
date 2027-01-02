@@ -29,7 +29,13 @@ internal static class ArtworkScale
 internal sealed class ArtworkEditor : StackGrid
 {
     private readonly Label name = Ui.Text("", Theme.BodyBold);
-    private readonly NumberBox height = new("mm", 10, 10_000, 1) { Width = 130, Step = 10 };
+    private readonly NumberBox height = new("mm", 10, 10_000, 1)
+    {
+        Width = 130,
+        Step = 10,
+        ReturnsToLastGood = true,
+        AccessibleName = "Cao thật cả hình",
+    };
 
     public ArtworkEditor()
     {

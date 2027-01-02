@@ -26,7 +26,6 @@ internal sealed class ExportDialog : ShopDialog
 {
     public const string UntestedNote = "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.";
 
-    private const int MostFilesShown = 8;
     private const int MostNamesAsked = 3;
 
     private readonly Func<CutFileRequest, Task<ExportResult>> writeFiles;
@@ -79,7 +78,7 @@ internal sealed class ExportDialog : ShopDialog
     {
         if (isWritten)
             return true;
-        folder.Error = IsFolder(folder.Value) ? null : "Chọn thư mục để ghi file, ví dụ D:\\Cat hoặc USB.";
+        folder.Error = WindowsShell.IsFolder(folder.Value) ? null : "Chọn thư mục để ghi file, ví dụ D:\\Cat hoặc USB.";
         if (folder.Error is null && rows.All(row => row.AskRouter(this)))
             Write();
         return false;
@@ -91,9 +90,6 @@ internal sealed class ExportDialog : ShopDialog
         e.Cancel = isWriting;
         base.OnFormClosing(e);
     }
-
-    private static bool IsFolder(string text) =>
-        Path.IsPathFullyQualified(text) && text.IndexOfAny(Path.GetInvalidPathChars()) < 0;
 
     private static int SheetCount(JobLayout layout, MachineChoice choice) => layout.Plans
         .Where(plan => plan.MaterialId == choice.MaterialId && plan.Color == choice.Color)
@@ -144,16 +140,12 @@ internal sealed class ExportDialog : ShopDialog
     {
         isWritten = true;
         choices.Visible = false;
-        var names = written.Files.Take(MostFilesShown)
-            .Select(file => $"{Path.GetFileName(file.Path)}   {file.Title}").ToList();
-        if (written.Files.Count > MostFilesShown)
-            names.Add($"và {written.Files.Count - MostFilesShown} file nữa");
         var notices = new NoticeList();
         notices.Show([new Notice(NoticeLevel.Warning, UntestedNote), .. written.Notices]);
         var open = new QuietButton("Mở thư mục", IconKind.Folder);
         open.Click += (_, _) => Launcher.Open(this, folder.Value);
         Ui.AddRow(result, Ui.Section($"Đã ghi {written.Files.Count} file"), Theme.Space);
-        Ui.AddRow(result, Ui.Text(string.Join(Environment.NewLine, names)), Theme.Space);
+        Ui.AddRow(result, Ui.Text(FileListText.Of(written.Files)), Theme.Space);
         Ui.AddRow(result, open, Theme.Space);
         Ui.AddRow(result, notices);
         result.Visible = true;

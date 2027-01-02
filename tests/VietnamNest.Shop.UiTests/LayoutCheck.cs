@@ -10,10 +10,16 @@ internal static class LayoutCheck
     /// <summary>Fails with every problem found, each with the path to its control.</summary>
     public static void AssertClean(Control root)
     {
+        var problems = Problems(root);
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
+    public static IReadOnlyList<string> Problems(Control root)
+    {
         var problems = new List<string>();
         Visit(root, problems);
         CheckTabOrder(root, problems);
-        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+        return problems;
     }
 
     private static void Visit(Control parent, List<string> problems)
@@ -84,8 +90,15 @@ internal static class LayoutCheck
                     problems.Add($"{PathOf(button)} has no text and no tooltip");
                 CheckSize(button, button.GetPreferredSize(Size.Empty), problems);
                 break;
+            case SegmentBar bar:
+                CheckSize(bar, new Size(bar.SmallestWidth, bar.Height), problems);
+                break;
+            case TextBox box:
+                if (string.IsNullOrEmpty(box.AccessibleName))
+                    problems.Add($"{PathOf(box)} has no name for screen readers");
+                break;
             case TabStrip tabs:
-                CheckSize(tabs, tabs.GetPreferredSize(Size.Empty), problems);
+                CheckSize(tabs, new Size(tabs.SmallestWidth, tabs.Height), problems);
                 break;
             case NavButton button:
                 CheckSize(button, button.GetPreferredSize(Size.Empty), problems);

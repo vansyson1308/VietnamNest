@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace OpenNest.Product.Controls;
@@ -10,7 +11,17 @@ namespace OpenNest.Product.Controls;
 internal class ShopGrid : DataGridView
 {
     private readonly Dictionary<string, Action<Graphics, Rectangle, object?>> painters = [];
+    private readonly Dictionary<DataGridViewColumn, int> wanted = [];
     private string emptyText = "";
+
+    /// <summary>How small a column of names may get on a narrow screen.</summary>
+    private const double LeastOfName = 0.68;
+    private const int HeaderPadding = 14;
+    private const int CellPadding = 14;
+    private const int ChipPadding = 30;
+    private const int RowsMeasured = 60;
+
+    private bool isFitPending;
 
     public ShopGrid()
     {
@@ -118,7 +129,85 @@ internal class ShopGrid : DataGridView
             column.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             column.FillWeight = fill;
         }
+        wanted[column] = width;
         Columns.Add(column);
+        FitColumns();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        FitColumns();
+    }
+
+    protected override void OnRowsAdded(DataGridViewRowsAddedEventArgs e)
+    {
+        base.OnRowsAdded(e);
+        // Once for all the rows added together, and only where their texts decide anything.
+        if (isFitPending || !IsHandleCreated || MissingWidth() <= 0)
+            return;
+        isFitPending = true;
+        BeginInvoke(() =>
+        {
+            isFitPending = false;
+            FitColumns();
+        });
+    }
+
+    private IEnumerable<DataGridViewColumn> Sized => wanted is null
+        ? []
+        : Columns.Cast<DataGridViewColumn>().Where(column => column.Visible && wanted.ContainsKey(column));
+
+    private int MissingWidth() =>
+        Sized.Sum(column => wanted[column]) + SystemInformation.VerticalScrollBarWidth - ClientSize.Width;
+
+    /// <summary>
+    /// Makes columns narrower where they would not fit, so nobody has to scroll sideways: first the empty
+    /// room beside numbers, then the names, which end in dots.
+    /// </summary>
+    private void FitColumns()
+    {
+        // The base class sizes itself before the fields exist.
+        if (wanted is null || wanted.Count == 0 || Width <= 0)
+            return;
+        foreach (var removed in wanted.Keys.Where(column => column.DataGridView is null).ToList())
+            wanted.Remove(removed);
+        var missing = MissingWidth();
+        var names = Sized.Where(column => column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill).ToList();
+        missing = Shrink(Sized.Except(names).ToList(), missing > 0 ? NeededBy : _ => 0, missing);
+        Shrink(names, column => (int)(wanted[column] * LeastOfName), missing);
+    }
+
+    /// <summary>Takes the missing width from these columns and returns what is still missing.</summary>
+    private int Shrink(List<DataGridViewColumn> columns, Func<DataGridViewColumn, int> leastOf, int missing)
+    {
+        var spare = columns.ToDictionary(column => column,
+            column => System.Math.Max(0, wanted[column] - leastOf(column)));
+        var all = spare.Values.Sum();
+        var taken = all == 0 ? 0 : System.Math.Clamp((double)missing / all, 0, 1);
+        foreach (var (column, most) in spare)
+        {
+            var width = wanted[column] - (int)System.Math.Ceiling(most * taken);
+            if (column.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill)
+                column.MinimumWidth = width;
+            else if (column.Width != width)
+                (column.MinimumWidth, column.Width) = (System.Math.Min(width, 60), width);
+        }
+        return missing - (int)(all * taken);
+    }
+
+    /// <summary>What the header and the first rows of a column need; a picture keeps its size.</summary>
+    private int NeededBy(DataGridViewColumn column)
+    {
+        var texts = Enumerable.Range(0, System.Math.Min(RowCount, RowsMeasured))
+            .Select(row => this[column.Index, row].Value?.ToString() ?? "").ToList();
+        if (column.HeaderText.Length == 0 || (texts.Count > 0 && texts.All(text => text.Length == 0)
+                && painters.ContainsKey(column.Name)))
+            return wanted[column];
+        var padding = painters.ContainsKey(column.Name) ? ChipPadding : CellPadding;
+        var widest = texts.Select(text => TextRenderer.MeasureText(text, Font).Width).DefaultIfEmpty().Max();
+        return System.Math.Max(widest + padding,
+            TextRenderer.MeasureText(column.HeaderText, Theme.Small).Width + HeaderPadding);
     }
 
     /// <summary>The object given to the selected row, or null.</summary>

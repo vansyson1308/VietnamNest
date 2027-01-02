@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
@@ -16,8 +17,12 @@ internal class ShopPage : UserControl
 {
     private const int HeaderHeight = 68;
 
+    /// <summary>Below this width the page has thinner margins.</summary>
+    private const int NarrowBelow = 1100;
+
     private readonly Label heading;
     private readonly List<BackgroundRead> reads = [];
+    private bool hasOwnMargins;
 
     protected ShopPage(IShopHost host, string title)
     {
@@ -50,6 +55,27 @@ internal class ShopPage : UserControl
         Controls.Add(Header);
         Header.TabIndex = 1;
         Body.TabIndex = 0;
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        // Called by the base class before the parts below exist.
+        if (Body is null || Width == 0 || hasOwnMargins)
+            return;
+        var side = Width < NarrowBelow ? Theme.Space : Theme.Wide;
+        if (Body.Padding.Left == side)
+            return;
+        Body.Padding = new Padding(side, 0, side, side);
+        Header.Padding = new Padding(side, Theme.Space, side, Theme.Space);
+    }
+
+    /// <summary>For a page without a header that keeps the same margins at every width.</summary>
+    protected void HideHeader(Padding margins)
+    {
+        hasOwnMargins = true;
+        Header.Visible = false;
+        Body.Padding = margins;
     }
 
     /// <summary>Shown above the page.</summary>

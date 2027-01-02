@@ -21,6 +21,7 @@ namespace OpenNest.Product.Pages;
 internal sealed partial class SignPage : ShopPage
 {
     private const int WideFrom = 1400;
+    private const int NarrowBelow = 1000;
 
     private readonly SignDesk desk;
     private readonly FontShelf shelf;
@@ -54,8 +55,7 @@ internal sealed partial class SignPage : ShopPage
         prices = new PricePanel(desk, Session) { Dock = DockStyle.Fill };
         leftFrame = Frame(inputs, DockStyle.Left);
         rightFrame = Frame(prices, DockStyle.Right);
-        Header.Visible = false;
-        Body.Padding = new Padding(Theme.Space, 12, Theme.Space, 12);
+        HideHeader(new Padding(Theme.Space, 12, Theme.Space, 12));
         Arrange();
         Listen();
         Refill();
@@ -152,8 +152,9 @@ internal sealed partial class SignPage : ShopPage
         if (leftFrame is null)
             return;
         var isWide = Width >= WideFrom;
-        leftFrame.Width = (isWide ? 372 : 326) + Theme.Gap;
-        rightFrame.Width = (isWide ? 364 : 302) + Theme.Gap;
+        customer.IsNarrow = Width < NarrowBelow;
+        leftFrame.Width = (isWide ? 372 : Width < NarrowBelow ? 322 : 326) + Theme.Gap;
+        rightFrame.Width = (isWide ? 364 : Width < NarrowBelow ? 292 : 302) + Theme.Gap;
     }
 
     protected override void OnDragEnter(DragEventArgs e)

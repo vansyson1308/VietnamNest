@@ -27,7 +27,12 @@ internal sealed class InputPanel : Panel
     private readonly ConstructionPicker kinds = new();
     private readonly MaterialFields materials;
     private readonly PanelFields panel;
-    private readonly NumberBox quantity = new("bộ", 1, 1000, 0) { Width = 110 };
+    private readonly NumberBox quantity = new("bộ", 1, 1000, 0)
+    {
+        Width = 110,
+        ReturnsToLastGood = true,
+        AccessibleName = "Số bộ giống nhau",
+    };
     private readonly LinkButton more = new("Chỉnh kỹ hơn", IconKind.Right);
     private readonly AdvancedFields advanced;
     private Guid shownItem;

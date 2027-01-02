@@ -17,6 +17,7 @@ namespace OpenNest.Product.Pages;
 internal sealed class OrdersPage : ShopPage
 {
     private const int DetailWidth = 372;
+    private const int NarrowDetailWidth = 316;
     private const int WaitWhileTyping = 250;
 
     /// <summary>More rows than anyone scrolls through; filling thousands would hold the window up.</summary>
@@ -56,6 +57,13 @@ internal sealed class OrdersPage : ShopPage
     }
 
     public override void OnShown() => Refill();
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        if (detail is not null)
+            detail.Width = Width < 1100 ? NarrowDetailWidth : DetailWidth;
+    }
 
     public override bool HandleShortcut(Keys keys)
     {
@@ -328,15 +336,8 @@ internal sealed class OrdersPage : ShopPage
             return;
         }
         detail.IsPrinting = true;
-        printing.Start(() => new OrderPrints(Session).Write(kind, order), path =>
-        {
-            detail.IsPrinting = false;
-            Launcher.Open(this, path);
-        }, error =>
-        {
-            detail.IsPrinting = false;
-            Ui.Tell(this, error.Message);
-        });
+        printing.Start(() => new OrderPrints(Session).Write(kind, order), path => Launcher.Open(this, path),
+            onEnd: () => detail.IsPrinting = false);
     }
 
     private void PrintTemplate()

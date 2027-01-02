@@ -22,7 +22,6 @@ internal sealed class ShopWindow : Form
         Font = Theme.Body;
         BackColor = Theme.Page;
         KeyPreview = true;
-        MinimumSize = new Size(1120, 660);
         PlaceOnScreen();
         shell = new ShopShell(session) { Dock = DockStyle.Fill };
         shell.AdvancedRequested += (_, _) => OpenAdvanced();
@@ -62,6 +61,8 @@ internal sealed class ShopWindow : Form
     {
         var free = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1366, 728);
         StartPosition = FormStartPosition.CenterScreen;
+        // Windows gives an app on a laptop with enlarged text a screen as small as 1093 x 614.
+        MinimumSize = new Size(System.Math.Min(1024, free.Width), System.Math.Min(600, free.Height));
         Size = new Size(System.Math.Min(1560, free.Width), System.Math.Min(940, free.Height));
         if (free.Width <= 1600)
             WindowState = FormWindowState.Maximized;

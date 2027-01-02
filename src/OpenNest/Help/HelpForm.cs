@@ -28,8 +28,19 @@ namespace OpenNest.Help
         private static HelpForm instance;
 
         private readonly WebView2 browser = new() { Dock = DockStyle.Fill };
+
+        // WebView2 takes seconds to start the first time; an empty window would look broken.
+        private readonly Label loading = new()
+        {
+            Text = "Loading...",
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleCenter,
+            BackColor = Color.White,
+        };
+
         private string pendingPage;
         private bool ready;
+        private bool isClosed;
 
         private HelpForm(string page)
         {
@@ -40,6 +51,8 @@ namespace OpenNest.Help
             var area = Screen.FromPoint(Cursor.Position).WorkingArea;
             Size = new Size(System.Math.Min(1100, area.Width), System.Math.Min(900, area.Height));
             Location = new Point(area.Right - Width, area.Top);
+            // The first is in front, and hides the browser until it has a page to show.
+            Controls.Add(loading);
             Controls.Add(browser);
         }
 
@@ -88,6 +101,13 @@ namespace OpenNest.Help
             Navigate(page);
         }
 
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            // WebView2 gives up in the middle of the window's disposal, before IsDisposed says so.
+            isClosed = true;
+            base.OnFormClosed(e);
+        }
+
         protected override async void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -95,6 +115,11 @@ namespace OpenNest.Help
             {
                 var environment = await LocalWebView.CreateEnvironmentAsync();
                 await browser.EnsureCoreWebView2Async(environment);
+            }
+            catch (Exception) when (isClosed)
+            {
+                // Closed while WebView2 was starting: nobody waits for the page any more.
+                return;
             }
             catch (Exception ex) when (ex is WebView2RuntimeNotFoundException or COMException or IOException
                                            or UnauthorizedAccessException)
@@ -112,6 +137,9 @@ namespace OpenNest.Help
                 return;
             }
 
+            if (isClosed)
+                return;
+            loading.Visible = false;
             var core = browser.CoreWebView2;
             core.SetVirtualHostNameToFolderMapping(Host, HelpTopics.Directory,
                 CoreWebView2HostResourceAccessKind.DenyCors);

@@ -122,7 +122,11 @@ internal sealed class FileDetails
 
     private void AddTypedWidth(ImportedDrawing drawing)
     {
-        var width = new NumberBox("mm", 0.5, 20_000) { Value = System.Math.Round(drawing.WidthMm, 2) };
+        var width = new NumberBox("mm", 0.5, 20_000)
+        {
+            Value = System.Math.Round(drawing.WidthMm, 2),
+            AccessibleName = "Bề ngang thật",
+        };
         var apply = new QuietButton("Chỉnh");
         apply.Click += (_, _) =>
         {

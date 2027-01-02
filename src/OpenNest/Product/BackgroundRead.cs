@@ -17,13 +17,15 @@ internal sealed class BackgroundRead(Control owner)
     public bool IsRunning { get; private set; }
 
     /// <param name="onFailed">What to do with a failure of the shop's files; null tells the person.</param>
-    public async void Start<T>(Func<T> read, Action<T> show, Action<ShopDataException>? onFailed = null)
+    /// <param name="onEnd">Runs first when it is over, however it ended.</param>
+    public async void Start<T>(Func<T> read, Action<T> show, Action<ShopDataException>? onFailed = null,
+        Action? onEnd = null)
     {
         var mine = ++newest;
         IsRunning = true;
         try
         {
-            var result = await Task.Run(read);
+            var result = await Result(read, mine, onEnd);
             if (mine == newest && !owner.IsDisposed)
                 show(result);
         }
@@ -42,6 +44,19 @@ internal sealed class BackgroundRead(Control owner)
         {
             if (mine == newest)
                 IsRunning = false;
+        }
+    }
+
+    private async Task<T> Result<T>(Func<T> read, int mine, Action? onEnd)
+    {
+        try
+        {
+            return await Task.Run(read);
+        }
+        finally
+        {
+            if (mine == newest && !owner.IsDisposed)
+                onEnd?.Invoke();
         }
     }
 }

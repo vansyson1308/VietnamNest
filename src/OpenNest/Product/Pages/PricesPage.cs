@@ -15,6 +15,8 @@ namespace OpenNest.Product.Pages;
 internal sealed class PricesPage : ShopPage
 {
     private const int ExampleWidth = 300;
+    private const int NarrowExampleWidth = 260;
+    private const int NarrowBelow = 1000;
     private const int WaitWhileTyping = 250;
 
     private readonly PriceEditor editor;
@@ -37,6 +39,7 @@ internal sealed class PricesPage : ShopPage
     private readonly ChoiceBox kind = new();
     private readonly Label exampleTitle = Ui.Text("", Theme.BodyBold);
     private readonly AmountRows amounts = new();
+    private readonly LayoutGrid page = new() { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2 };
     private bool isFilling;
 
     public PricesPage(IShopHost host) : base(host, "Bảng giá")
@@ -56,6 +59,13 @@ internal sealed class PricesPage : ShopPage
             editor.Accept(Session.Prices);
         ShowTable();
         ShowState();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        if (page is { ColumnStyles.Count: 2 })
+            page.ColumnStyles[1].Width = (Width < NarrowBelow ? NarrowExampleWidth : ExampleWidth) + Theme.Space;
     }
 
     public override bool CanLeave()
@@ -120,7 +130,7 @@ internal sealed class PricesPage : ShopPage
         tabs.SetNames(PriceSheets.Tabs.Select(tab => tab.Name));
         customers.SetNames(["Bán khách lẻ", "Bán thợ"]);
         var tools = Ui.Columns(Theme.Gap, [1, 0, 0, 0], search, customers, add, remove);
-        var top = Ui.Stack(Theme.Space - 4, Ui.Row(0, tabs), tools, hint);
+        var top = Ui.Stack(Theme.Space - 4, tabs, tools, hint);
         top.Dock = DockStyle.Top;
         top.Padding = new Padding(0, 0, 0, Theme.Gap);
         problem.Visible = false;
@@ -135,7 +145,6 @@ internal sealed class PricesPage : ShopPage
         grid.TabIndex = 1;
 
         ShowSampleBanner();
-        var page = new LayoutGrid { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2 };
         page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         page.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, ExampleWidth + Theme.Space));
         page.RowStyles.Add(new RowStyle(SizeType.AutoSize));

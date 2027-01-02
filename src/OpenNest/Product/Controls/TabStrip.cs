@@ -11,6 +11,7 @@ namespace OpenNest.Product.Controls;
 internal sealed class TabStrip : Control
 {
     private const int SidePadding = 14;
+    private const int SmallestPadding = 5;
 
     private IReadOnlyList<string> names = [];
     private int selectedIndex;
@@ -44,11 +45,20 @@ internal sealed class TabStrip : Control
     public void SetNames(IEnumerable<string> texts)
     {
         names = texts.ToList();
-        Width = names.Sum(WidthOf);
+        Width = WantedWidth;
         SelectedIndex = selectedIndex;
     }
 
-    public override Size GetPreferredSize(Size proposedSize) => new(names.Sum(WidthOf), Height);
+    /// <summary>Below this the last name would be cut off.</summary>
+    public int SmallestWidth => names.Sum(TextWidthOf) + names.Count * SmallestPadding * 2;
+
+    public override Size GetPreferredSize(Size proposedSize) => new(WantedWidth, Height);
+
+    private int WantedWidth => names.Sum(TextWidthOf) + names.Count * SidePadding * 2;
+
+    /// <summary>Names move closer together where the strip is narrower than it likes.</summary>
+    private int UsedPadding => names.Count == 0 ? SidePadding : System.Math.Clamp(
+        (Width - names.Sum(TextWidthOf)) / (names.Count * 2), SmallestPadding, SidePadding);
 
     protected override bool IsInputKey(Keys keyData) =>
         keyData is Keys.Left or Keys.Right || base.IsInputKey(keyData);
@@ -96,9 +106,10 @@ internal sealed class TabStrip : Control
         var graphics = e.Graphics;
         graphics.Clear(Painting.Behind(this));
         var left = 0;
+        var padding = UsedPadding * 2;
         for (var i = 0; i < names.Count; i++)
         {
-            var box = new Rectangle(left, 0, WidthOf(names[i]), Height);
+            var box = new Rectangle(left, 0, TextWidthOf(names[i]) + padding, Height);
             var isSelected = i == selectedIndex;
             if (isSelected || i == hot)
                 Painting.Box(graphics, box, isSelected ? Theme.AccentSoft : Theme.Sunken, Color.Transparent);
@@ -110,14 +121,15 @@ internal sealed class TabStrip : Control
         }
     }
 
-    private static int WidthOf(string name) => Painting.Measure(name, Theme.BodyBold).Width + SidePadding * 2;
+    private static int TextWidthOf(string name) => Painting.Measure(name, Theme.BodyBold).Width;
 
     private int IndexAt(int x)
     {
         var right = 0;
+        var padding = UsedPadding * 2;
         for (var i = 0; i < names.Count; i++)
         {
-            right += WidthOf(names[i]);
+            right += TextWidthOf(names[i]) + padding;
             if (x < right)
                 return i;
         }

@@ -14,6 +14,9 @@ internal sealed class ShopMenu : ContextMenuStrip
         BackColor = Theme.Surface;
         Renderer = new ToolStripProfessionalRenderer(new MenuColors()) { RoundedEdges = false };
         ShowImageMargin = false;
+        // Every press makes a new one, and its windows last until it is disposed. The item's own click
+        // comes after this event, so not at once.
+        Closed += (_, _) => BeginInvoke(Dispose);
     }
 
     public ToolStripMenuItem Add(string text, Action onClick, bool isEnabled = true)
