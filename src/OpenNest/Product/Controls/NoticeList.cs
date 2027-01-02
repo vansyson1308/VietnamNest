@@ -35,6 +35,8 @@ internal sealed class NoticeList : Control
     public void Show(IReadOnlyList<Notice> shown)
     {
         notices = shown.OrderByDescending(notice => notice.Level).ToList();
+        // The mouse may rest where there is no notice any more.
+        hot = -1;
         AccessibleName = string.Join(" ", notices.Select(notice => notice.Text));
         FitHeight();
         Visible = notices.Count > 0;
