@@ -17,14 +17,12 @@ internal sealed class InstallTemplate
     private const double CrossMm = 4;
     private const double HoleCrossMm = 9;
 
-    // A roll hangs on a wall and is read standing; an office sheet is read at the table.
-    private static readonly double[] CodeSizes = [30, 22, 16, 12, 9];
-
     private readonly SignBuild sign;
     private readonly ShopProfile shop;
     private readonly TemplateSettings settings;
     private readonly IReadOnlyList<SignPiece> pieces;
     private readonly IReadOnlyList<IReadOnlyList<PointD>> holes;
+    private readonly IReadOnlyList<CodePlace?> codes;
     private readonly IReadOnlyList<double> levels;
     private readonly Bounds letters;
     private readonly TemplateTiling tiling;
@@ -42,6 +40,8 @@ internal sealed class InstallTemplate
         levels = FindLevels();
         letters = LettersOf(sign);
         tiling = TemplateTiling.For(letters, settings);
+        codes = CodePlaces.Find(pieces, holes,
+            tiling.Shown(0, 0).Include(tiling.Shown(tiling.Columns - 1, tiling.Rows - 1)));
         stripTitle = new TextStyle(IsRoll ? 12 : 9, true, Ink.Black);
         stripText = new TextStyle(IsRoll ? 9 : 7.5, false, Ink.Black);
     }
@@ -91,8 +91,11 @@ internal sealed class InstallTemplate
             DrawGuides(page, at, shown);
             for (var i = 0; i < pieces.Count; i++)
             {
-                if (Touches(Bounds.Of(pieces[i].Shape).Grow(60), shown))
+                if (Touches(Bounds.Of(pieces[i].Shape).Grow(CodePlaces.Reach), shown))
+                {
                     DrawPiece(page, at, pieces[i], holes[i]);
+                    DrawCode(page, at, codes[i]);
+                }
             }
         });
         DrawJoins(page, column, row);
@@ -127,25 +130,21 @@ internal sealed class InstallTemplate
             page.Line(x - HoleCrossMm, y, x + HoleCrossMm, y, Ink.Black, 0.18);
             page.Line(x, y - HoleCrossMm, x, y + HoleCrossMm, Ink.Black, 0.18);
         }
-        DrawCode(page, at, piece, holes);
     }
 
-    /// <summary>Inside the piece, as large as fits clear of its holes, else just to its right.</summary>
-    private static void DrawCode(PrintPage page, Placement at, SignPiece piece, IReadOnlyList<PointD> holes)
+    private static void DrawCode(PrintPage page, Placement at, CodePlace? place)
     {
-        if (piece.Code.Length == 0)
+        if (place is null)
             return;
-        var text = piece.IsWhole ? piece.Code : $"{piece.Code} {piece.Name}";
-        foreach (var points in CodeSizes)
+        var (x, y) = (at.PageX(place.Middle.x), at.PageY(place.Middle.y));
+        if (place.PointsTo is { } target)
         {
-            var style = new TextStyle(points, true, Ink.Black);
-            if (InnerSpot.ForText(piece.Shape, PrintText.Width(text, style), style.CapitalMm, holes) is not { } spot)
-                continue;
-            page.TextAt(text, at.PageX(spot.x), at.PageY(spot.y), style, TextAnchor.Center);
-            return;
+            var (toX, toY) = (at.PageX(target.x), at.PageY(target.y));
+            var half = PrintText.Width(place.Text, place.Style) / 2 + 0.5;
+            page.Line(Math.Clamp(toX, x - half, x + half), y + Math.Sign(toY - y) * place.Style.CapitalMm, toX, toY,
+                Ink.Muted, 0.2);
         }
-        page.TextAt(text, at.PageX(piece.Shape.MaxX) + 2, at.PageY(piece.Shape.MaxY) + 3,
-            new TextStyle(CodeSizes[^1], true, Ink.Black));
+        page.TextAt(place.Text, x, y, place.Style, TextAnchor.Center);
     }
 
     /// <summary>Crosses printed on both sheets where they overlap, and the edge to cut off before taping.</summary>
