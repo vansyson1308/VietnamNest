@@ -5,7 +5,7 @@ name: App screens
 # Push to lab/lang or a lab/ui branch, or run it by hand with the flows to capture.
 on:
   push:
-    branches: ['lab/lang', 'lab/next']
+    branches: ['lab/lang', 'lab/next', 'lab/next-probe']
   workflow_dispatch:
     inputs:
       flows:
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   localization:
     name: Texts and a build with every text marked
-    if: github.event_name == 'push'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -100,6 +100,9 @@ jobs:
           git commit -q --allow-empty -m "Captures of $env:GITHUB_SHA"
           git push -q -f "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY" lab-shots
           Pop-Location
+      - name: Probe tests
+        if: always()
+        run: dotnet test tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release --filter "SteadySplitContainerTests|AutoNest" --logger "console;verbosity=normal" --blame-hang-timeout 3m
       - name: Keep captures
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

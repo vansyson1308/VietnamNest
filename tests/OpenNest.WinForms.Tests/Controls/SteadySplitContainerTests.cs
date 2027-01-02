@@ -30,6 +30,24 @@ public class SteadySplitContainerTests
         Assert.Equal(split.Panel2.Size, inside.Size);
     });
 
+    [Fact]
+    public void Probe_Plain_Opens_And_Resizes_On_A_Desktop_Nobody_Sees() => OnHiddenDesktop(() =>
+    {
+        using var form = new Form { ClientSize = new Size(600, 400) };
+        using var split = new SplitContainer { Dock = DockStyle.Fill, SplitterWidth = 6 };
+        var inside = new Panel { Dock = DockStyle.Fill };
+        split.Panel2.Controls.Add(inside);
+        form.Controls.Add(split);
+        form.Show();
+        form.ClientSize = new Size(900, 500);
+        Application.DoEvents();
+
+        Assert.Equal(new Size(900, 500), split.Size);
+        Assert.Equal(split.Panel1.Right + split.SplitterWidth, split.Panel2.Left);
+        Assert.Equal(900, split.Panel2.Right);
+        Assert.Equal(split.Panel2.Size, inside.Size);
+    });
+
     private static void OnHiddenDesktop(Action body)
     {
         ExceptionDispatchInfo? failure = null;
