@@ -32,7 +32,7 @@ public class VietnameseFileTests
         ["Amada"] = () => new AmadaPostProcessor(),
         ["CL-707"] = () => new CincinnatiPostProcessor(new CincinnatiPostConfig { RequireLibraries = false }),
         ["CI Fiber"] = () => new CIFiberPostProcessor(new CIFiberPostConfig { HeadRaiseCode = "M47" }),
-        ["Phoenix"] = () => new PhoenixPostProcessor(),
+        ["Phoenix"] = () => new PhoenixPostProcessor(new PhoenixPostConfig { MaxTableX = 120 }),
     };
 
     [SkippableFact]
