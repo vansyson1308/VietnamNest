@@ -1,10 +1,13 @@
 name: App drive
 
 # Builds the app on Windows and uses it with mouse and keyboard as a shop would: a sign order, a laser
-# quote, a backup, a kill in the middle, two copies at once. Pictures go to a scratch branch.
+# quote, a backup, a kill in the middle, two copies at once. The pictures are an artifact of the run.
 on:
   push:
-    branches: ['lab/ui-qcapp', 'lab/next']
+    branches: [master]
+    paths: ['src/**', 'tests/**', 'scripts/**', 'help/vi/**', '.github/workflows/app-drive.yml', Directory.Build.props, global.json]
+  pull_request:
+    paths: ['src/**', 'tests/**', 'scripts/**', 'help/vi/**', '.github/workflows/app-drive.yml', Directory.Build.props, global.json]
   workflow_dispatch:
     inputs:
       scenarios:
@@ -13,7 +16,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: app-drive-${{ github.ref }}
@@ -98,20 +101,3 @@ jobs:
           name: app-drive
           path: drive-shots/*
           retention-days: 14
-      - name: Add the pictures to their scratch branch
-        if: always() && github.event_name == 'push'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          shots="lab-drive-shots-${GITHUB_REF_NAME#lab/}"
-          from="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
-          git clone -q --depth 1 --branch "$shots" "$from" ../shots || git init -q -b "$shots" ../shots
-          rm -f ../shots/*
-          cp drive-shots/* ../shots/
-          cd ../shots
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -q --allow-empty -m "App drive of $GITHUB_SHA"
-          git push -q "$from" "HEAD:refs/heads/$shots"

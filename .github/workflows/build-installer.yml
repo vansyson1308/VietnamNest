@@ -4,14 +4,16 @@ name: Installer
 # installer stays a workflow artifact: nothing here publishes a release.
 on:
   push:
-    branches: ['lab/next']
+    branches: [master]
+    paths: ['src/**', 'tests/**', 'scripts/**', 'help/vi/**', '.github/workflows/build-installer.yml', Directory.Build.props, global.json]
+  pull_request:
+    paths: ['src/**', 'tests/**', 'scripts/**', 'help/vi/**', '.github/workflows/build-installer.yml', Directory.Build.props, global.json]
   workflow_dispatch:
     inputs:
       version:
         description: 'X.Y.Z (blank: the version in OpenNest.csproj)'
         type: string
 
-# Write access is for the throwaway branch that shows the test's screen pictures.
 permissions:
   contents: read
 
@@ -83,7 +85,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 20
     permissions:
-      contents: write
+      contents: read
       actions: read
     defaults:
       run:
@@ -111,17 +113,3 @@ jobs:
           path: shots/
           if-no-files-found: warn
           retention-days: 14
-      - name: Show them on the lab-release-shots branch
-        if: always() && github.ref == 'refs/heads/lab/release'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if (-not (Test-Path shots)) { return }
-          Push-Location shots
-          git init -q -b lab-release-shots
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -q --allow-empty -m "Installer test of $env:GITHUB_SHA"
-          git push -q -f "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY" lab-release-shots
-          Pop-Location

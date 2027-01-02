@@ -3,9 +3,10 @@
 
     python help/vi/build.py                 writes the pages
     python help/vi/build.py --kiem          writes nothing; fails when a page is out of date or wrong
-    python help/vi/build.py --anh           takes the pictures listed in nguon/anh.json again, then writes
+    python help/vi/build.py --anh <folder>  takes the pictures listed in nguon/anh.json again, then writes
 
-Only the standard library is used; --anh also needs git, and pdftoppm for pages of a PDF.
+Only the standard library is used; --anh also needs pdftoppm for pages of a PDF. Its folder holds the
+artifacts of the workflows, each in a folder of its own name.
 
 A page begins with "Tên:", "Ngắn:" and "Tóm:" lines. Besides the usual headings, lists, tables and links:
     ## Heading {#id}        every second-level heading names its own anchor
@@ -431,19 +432,18 @@ def check_link(pages, where, link, here):
         fault(where, f'{link} leads to no heading')
 
 
-def fetch_pictures():
-    """Takes every picture again from where nguon/anh.json says: "branch:file.png" or "branch:file.pdf#page@dpi"."""
+def take_pictures(artifacts):
+    """Takes every picture again from where nguon/anh.json says: "artifact/file.png" or "artifact/file.pdf#page@dpi"."""
     PICTURES.mkdir(exist_ok=True)
     for name, place in json.loads(read(SOURCE / 'anh.json')).items():
         place, _, part = place.partition('#')
-        show = ['git', 'show', f'origin/{place}']
-        data = subprocess.run(show, cwd=REPOSITORY, check=True, capture_output=True).stdout
-        if part:
+        source = artifacts / place
+        if not part:
+            data = source.read_bytes()
+        else:
             page, _, dpi = part.partition('@')
             with tempfile.TemporaryDirectory() as folder:
-                paper = Path(folder) / 'in.pdf'
-                paper.write_bytes(data)
-                subprocess.run(['pdftoppm', '-png', '-singlefile', '-f', page, '-r', dpi or '80', paper,
+                subprocess.run(['pdftoppm', '-png', '-singlefile', '-f', page, '-r', dpi or '80', source,
                                 Path(folder) / 'ra'], check=True)
                 data = (Path(folder) / 'ra.png').read_bytes()
         (PICTURES / name).write_bytes(data)
@@ -453,10 +453,10 @@ def fetch_pictures():
 def main():
     parser = argparse.ArgumentParser(description='Builds the Vietnamese guide.')
     parser.add_argument('--kiem', action='store_true', help='only check that the pages are right and up to date')
-    parser.add_argument('--anh', action='store_true', help='take the pictures again first')
+    parser.add_argument('--anh', type=Path, metavar='FOLDER', help='take the pictures again first, from artifacts')
     options = parser.parse_args()
     if options.anh:
-        fetch_pictures()
+        take_pictures(options.anh)
     pages = {name: Page(name) for name in ORDER}
     made = {f'{name}.html': render(pages, page) for name, page in pages.items()}
     made['tim-kiem.js'] = search_index(pages)

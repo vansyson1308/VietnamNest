@@ -94,6 +94,8 @@ public sealed class PaperSurvey
         ShopDocuments.WriteCuttingSheets(order, layout.Plans, Prices, PathOf("bien-so-do-cat"));
         ShopDocuments.WriteDeliveryNote(order, Workshop, PathOf("bien-phieu-giao"));
         ShopDocuments.WriteInstallTemplate(builds[0], Workshop, new TemplateSettings(), PathOf("bien-giay-can"));
+        ShopDocuments.WriteInstallTemplate(builds[0], Workshop, new TemplateSettings { Paper = TemplatePaper.A4 },
+            PathOf("bien-giay-can-a4"));
         File.WriteAllText(Path.Combine(Folder!, "bien-tin-nhan.txt"), QuoteMessage.For(order, Workshop));
     }
 

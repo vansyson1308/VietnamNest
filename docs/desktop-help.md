@@ -14,7 +14,7 @@ Plain HTML that opens from a folder: no server, no network, and nothing to insta
 | File | What it is |
 |---|---|
 | `nguon/*.md` | The text, one file a page. Edit these |
-| `nguon/anh.json` | Where each picture comes from: `branch:file.png`, or `branch:file.pdf#page@dpi` |
+| `nguon/anh.json` | Where each picture comes from: `artifact/file.png`, or `artifact/file.pdf#page@dpi` |
 | `build.py` | Builds the pages, the search index and `topics.json`; standard library only |
 | `*.html`, `tim-kiem.js`, `topics.json` | Built, and committed, so a build of the app needs no Python |
 | `giao-dien.css`, `trang.js` | The look, for screen and paper, and the search |
@@ -22,7 +22,13 @@ Plain HTML that opens from a folder: no server, no network, and nothing to insta
 ```bash
 python3 help/vi/build.py          # build the pages
 python3 help/vi/build.py --kiem   # check only: what GuideTests runs
-python3 help/vi/build.py --anh    # take the pictures again, after git fetch
+```
+
+To take the pictures again after a screen changed, download the `shop-pages`, `papers` and `installer-shots`
+artifacts of the workflows, each into a folder of its own name, then:
+
+```bash
+python3 help/vi/build.py --anh artifacts-folder
 ```
 
 In the sources, `[[Xuất file]]` is the exact text of something on screen. It becomes `<b class="nut">`, and the build
