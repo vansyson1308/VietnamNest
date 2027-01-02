@@ -54,7 +54,7 @@ internal sealed class SignNotices(SignContext context)
             .Where(reading => reading.Modules is { IsTight: true }).ToList();
         foreach (var same in dark.GroupBy(reading =>
             (HasModules(reading), reading.Group.First.IsBody, LineOf(reading))))
-            yield return ForDarkPieces([.. same]);
+            yield return ForDarkPieces([.. same], readings);
         foreach (var same in narrow.GroupBy(reading =>
             (reading.Group.First.IsBody, IsThinAllOver(reading), LineOf(reading))))
             yield return ForNarrowStrokes([.. same]);
@@ -176,18 +176,30 @@ internal sealed class SignNotices(SignContext context)
 
     private static bool HasModules(PieceReading reading) => reading.Modules is { Modules.Count: > 0 };
 
-    private Notice ForDarkPieces(List<PieceReading> same)
+    private Notice ForDarkPieces(List<PieceReading> same, IReadOnlyList<PieceReading> all)
     {
         var isBody = same[0].Group.First.IsBody;
         var choices = new List<string>();
-        if (same.TrueForAll(reading => reading.SmallestHeightMm is not null))
-            choices.Add(context.TallEnough(same.Select(reading => (reading.Group, reading.SmallestHeightMm!.Value))));
+        if (HeightThatLights(same, all) is { } height)
+            choices.Add(context.TallEnough([(same[0].Group, height)]));
         if (ModuleThatLights(same) is { } module)
             choices.Add(module);
         choices.Add(isBody ? "chọn kiểu chữ không đèn" : "cắt dấu đặc không đèn");
         var isHopeless = isBody && !HasModules(same[0]);
         return About(context, same, isHopeless ? NoticeLevel.Problem : NoticeLevel.Warning,
             $"{LedTrouble(same)} {PartNames.Capitalize(string.Join(", hoặc ", choices))}.");
+    }
+
+    // A larger sign gets other rows of modules, so the letters that are fine now are looked at again too.
+    private double? HeightThatLights(List<PieceReading> same, IReadOnlyList<PieceReading> all)
+    {
+        if (!same.TrueForAll(reading => reading.SmallestHeightMm is not null))
+            return null;
+        var first = same[0].Group;
+        var line = all.Where(reading => LineOf(reading) == LineOf(same[0])
+            && (reading.Group.First.IsBody || !first.First.IsBody)).ToList();
+        var least = same.Max(reading => reading.SmallestHeightMm!.Value / reading.Group.HeightMm);
+        return PieceReading.CommonLitScale(line, least, scale => context.RoundedScale(first, scale)) * first.HeightMm;
     }
 
     /// <summary>Another module of the price book that lights these pieces, else how short one has to be.</summary>

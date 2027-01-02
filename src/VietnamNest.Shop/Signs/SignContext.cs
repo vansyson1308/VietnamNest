@@ -52,6 +52,13 @@ internal sealed class SignContext
         return FitOf(Module!, DepthFor(tallestThen));
     }
 
+    /// <summary>A scale rounded up so that the line or drawing becomes whole centimeters high.</summary>
+    public double RoundedScale(PieceGroup piece, double scale)
+    {
+        var height = Spec.Artwork is null ? piece.HeightMm : Artwork.HeightMm;
+        return Math.Ceiling(scale * height / 10 - 1e-6) * 10 / height;
+    }
+
     /// <summary>"chữ phải cao từ 300 mm", or how large a drawing has to be made for its small shapes to work.</summary>
     public string TallEnough(IEnumerable<(PieceGroup Piece, double HeightMm)> needed)
     {

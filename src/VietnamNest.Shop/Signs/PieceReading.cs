@@ -9,6 +9,10 @@ internal sealed class PieceReading
 {
     // The grid sees strokes down to half the narrowest one allowed.
     private const double StepsAcrossLeast = 5;
+    private const int MostAttempts = 12;
+
+    private Func<double, bool> isLitAt = _ => true;
+    private Func<double, double?> litFrom = height => height;
 
     private PieceReading(PieceGroup group, StrokeMap map) => (Group, Map) = (group, map);
 
@@ -30,6 +34,29 @@ internal sealed class PieceReading
 
     public double? SmallestHeightMm => LitHeightMm is { } lit ? Math.Max(lit, StrokeHeightMm) : null;
 
+    /// <summary>
+    /// The scale, no less than the one given, at which modules light all these pieces at once: a piece lit at
+    /// its own smallest height may need one module fewer, or one more, at the height another piece asks for.
+    /// </summary>
+    /// <param name="round">Rounds a scale up to one the shop can type in as a height.</param>
+    public static double? CommonLitScale(IReadOnlyList<PieceReading> readings, double scale,
+        Func<double, double> round)
+    {
+        for (var attempt = 0; attempt < MostAttempts; attempt++)
+        {
+            scale = round(scale);
+            var dark = readings.AsParallel().AsOrdered()
+                .FirstOrDefault(reading => !reading.isLitAt(scale * reading.Group.HeightMm));
+            if (dark is null)
+                return scale;
+            var from = Math.Floor(scale * dark.Group.HeightMm / 10 + 1e-6) * 10 + 10;
+            if (dark.litFrom(from) is not { } lit)
+                return null;
+            scale = lit / dark.Group.HeightMm;
+        }
+        return null;
+    }
+
     /// <summary>Measures every distinct piece, several at a time.</summary>
     public static PieceReading[] ReadAll(IReadOnlyList<PieceGroup> groups, SignContext context)
     {
@@ -49,16 +76,19 @@ internal sealed class PieceReading
         return new PieceReading(group, map)
         {
             Modules = modules,
+            isLitAt = height => modules is null || LitPiece.IsLitAt(height / group.HeightMm, FitAt, MapFor),
+            litFrom = height => LitPiece.LitFrom(group.HeightMm, height, FitAt, MapFor),
             NarrowestStrokeMm = narrowest,
             IsTooNarrow = isTooNarrow,
             StrokeHeightMm = HeightForStroke(group.HeightMm, narrowest, least, isTooNarrow),
             LitHeightMm = modules is null
                 ? 0
-                : LitPiece.SmallestHeight(map, group.HeightMm, modules.DarkPoints.Count == 0, FitAt,
-                    scale => MapAt(scale, FitAt(scale).Pitch)),
+                : LitPiece.SmallestHeight(map, group.HeightMm, modules.DarkPoints.Count == 0, FitAt, MapFor),
         };
 
         ModuleFit FitAt(double scale) => context.FitAt(group.HeightMm, scale);
+
+        StrokeMap MapFor(double scale) => MapAt(scale, FitAt(scale).Pitch);
 
         StrokeMap MapAt(double scale, double? pitch)
         {

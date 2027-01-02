@@ -42,8 +42,9 @@ internal sealed class ModulePlacer
     }
 
     // Modules are spread by their middles, but a face only looks dark far from every LED of a module.
-    private List<(double X, double Y)> DarkPoints() => targets.DarkPoints().Where(point => !modules.Exists(module =>
-        module.DistanceToAxis(point.X, point.Y, fit.Length * ModuleFit.LedSpanShare / 2) <= targets.Reach)).ToList();
+    private List<(double X, double Y)> DarkPoints() => targets.DarkOnes().Where(point => !modules.Exists(module =>
+        module.DistanceToAxis(point.X, point.Y, fit.Length * ModuleFit.LedSpanShare / 2) <= point.Reach))
+        .Select(point => (point.X, point.Y)).ToList();
 
     private double ClosestCenters => ModuleFit.ClosestShare * 1.001 * fit.Pitch;
 
@@ -304,8 +305,8 @@ internal sealed class ModulePlacer
     private OrientedBox? BestSpotFor(int dark)
     {
         var at = targets[dark];
-        var reach = targets.Reach;
-        List<(double X, double Y)>? nearby = null;
+        var reach = targets.ReachOf(dark);
+        List<(double X, double Y, double Reach)>? nearby = null;
         OrientedBox? best = null;
         var bestValue = 0.0;
         var (fromColumn, toColumn) = LatticeRange(at.X - map.Field.Center.x, reach);
@@ -319,8 +320,8 @@ internal sealed class ModulePlacer
                     continue;
                 if (FirstFree(SpotsAt(column, row)) is not { } box)
                     continue;
-                nearby ??= targets.DarkWithin(at.X, at.Y, 2 * reach);
-                var lit = nearby.Count(point => Square(point.X - x) + Square(point.Y - y) <= reach * reach);
+                nearby ??= targets.DarkWithin(at.X, at.Y, reach + targets.LongestReach);
+                var lit = nearby.Count(point => Square(point.X - x) + Square(point.Y - y) <= Square(point.Reach));
                 var value = lit + 0.3 * Math.Min(1, map.Field.At(x, y) / fit.Pitch);
                 if (value > bestValue)
                     (best, bestValue) = (box, value);

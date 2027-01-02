@@ -47,7 +47,7 @@ internal static class LitPiece
         {
             var first = Math.Ceiling(scale * height / 10 - 1e-6) * 10;
             if (!isLitNow)
-                return LitFrom(first);
+                return LitFrom(height, first, fitAt, mapAt);
             for (var rounded = first; rounded < 2 * first; rounded += 10)
             {
                 if (isLitNow && rounded >= height)
@@ -58,20 +58,26 @@ internal static class LitPiece
             return null;
         }
 
-        // The shop will do as told and look again, so this answer is measured the way it will be then.
-        double? LitFrom(double first)
-        {
-            for (var from = first; from < 3 * first;)
-            {
-                var dark = HeightsTried.Select(factor => Math.Ceiling(from * factor / 10 - 1e-6) * 10)
-                    .FirstOrDefault(tried => !IsTrulyLit(tried / height));
-                if (dark == 0)
-                    return from;
-                from = dark + 10;
-            }
-            return null;
-        }
-
-        bool IsTrulyLit(double scale) => ModulePlacer.Place(mapAt(scale), fitAt(scale)).DarkPoints.Count == 0;
     }
+
+    /// <summary>
+    /// The smallest height from <paramref name="first"/> up at which the piece is lit. The shop will do as told
+    /// and look again, so this is measured the way it will be then.
+    /// </summary>
+    public static double? LitFrom(double height, double first, Func<double, ModuleFit> fitAt,
+        Func<double, StrokeMap> mapAt)
+    {
+        for (var from = first; from < 3 * first;)
+        {
+            var dark = HeightsTried.Select(factor => Math.Ceiling(from * factor / 10 - 1e-6) * 10)
+                .FirstOrDefault(tried => !IsLitAt(tried / height, fitAt, mapAt));
+            if (dark == 0)
+                return from;
+            from = dark + 10;
+        }
+        return null;
+    }
+
+    public static bool IsLitAt(double scale, Func<double, ModuleFit> fitAt, Func<double, StrokeMap> mapAt) =>
+        ModulePlacer.Place(mapAt(scale), fitAt(scale)).DarkPoints.Count == 0;
 }
