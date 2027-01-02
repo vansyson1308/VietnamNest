@@ -2,6 +2,7 @@
 using System;
 using System.Linq;
 using VietnamNest.Shop.Orders;
+using VietnamNest.Shop.Shapes;
 using VietnamNest.Shop.Workflows;
 
 namespace OpenNest.Product.Pages;
@@ -65,6 +66,14 @@ internal sealed class OrderDesk(ShopSession session)
     {
         session.Orders.Remove(number);
         session.Offcuts.ReleaseAll(number);
+    }
+
+    /// <summary>The first sign, or the first part to cut. Empty when its font is not on this computer.</summary>
+    public Region PictureOf(Order order)
+    {
+        if (order.Signs.Count > 0)
+            return session.DraftSign(order.Signs[0], order.Customer).Build.Artwork.Outline;
+        return order.Laser?.Items.FirstOrDefault()?.Shape ?? Region.Empty;
     }
 
     public void BringBack(string number) => session.Orders.BringBack(number);

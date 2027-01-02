@@ -14,7 +14,7 @@ namespace OpenNest.Product.Pages;
 /// <summary>Every price the shop works with, edited in place beside an example of what it does to a job.</summary>
 internal sealed class PricesPage : ShopPage
 {
-    private const int ExampleWidth = 316;
+    private const int ExampleWidth = 300;
     private const int WaitWhileTyping = 250;
 
     private readonly PriceEditor editor;
