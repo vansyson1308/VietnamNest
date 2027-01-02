@@ -22,13 +22,13 @@ Biển dài thì nên gửi file PDF ra tiệm in cuộn, khỏi phải ghép.
 3. Đo vạch thước 100 mm trên tờ giấy bằng thước thép. Sai quá 0.5 mm thì xem lại tỉ lệ in, chưa dán.
 
 !! in-duong-mot-to.png | Một tờ A4: nét chữ, tâm lỗ khoan, dấu cộng để ghép, thước 100 mm
-1 110 54
-2 222 637
+1 66 36
+2 190 375
 3 222 780
-4 560 448
+4 505 168
 
 1. Số tờ, khớp với hình ghép ở tờ đầu.
-2. Dấu cộng có vòng tròn là tâm lỗ khoan. Số to là mã mảnh chữ, khớp mã trên phiếu sản xuất.
+2. Dấu cộng có vòng tròn là tâm lỗ khoan. Số in đậm trên hình là mã mảnh chữ, khớp mã trên phiếu sản xuất.
 3. Thước 100 mm để đo lại.
 4. Dấu cộng để ghép. Hai tờ cạnh nhau in cùng dấu này.
 

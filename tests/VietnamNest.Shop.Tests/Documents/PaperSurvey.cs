@@ -77,7 +77,7 @@ public sealed class PaperSurvey
     {
         var spec = ShopFloor.Sign("mica-sang-formex", ("NHÀ THUỐC ĐỨC TÍN", 300)) with
         {
-            Panel = new PanelSpec(4200, 900, "alu-3"),
+            Panel = new PanelSpec(5200, 900, "alu-3"),
         };
         var second = ShopFloor.Sign("mica-formex", ("Mở cửa 7:00 - 22:00", 80)) with { Quantity = 2 };
         var layout = await session.LayOutAsync([spec, second], null, new Customer(), ShopFloor.Quick, null, default);
