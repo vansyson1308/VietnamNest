@@ -20,7 +20,7 @@ internal sealed class JobPlanner(PriceBook prices, OffcutStore offcuts, MachineM
 
     public IReadOnlyList<CutPlan> Plan(IReadOnlyList<SignBuild> signs, LaserJob? laser)
     {
-        var plans = Nest(signs.SelectMany(PartsOf).ToList(), options.UseOffcuts);
+        var plans = Nest(signs.SelectMany((build, sign) => PartsOf(build, sign)).ToList(), options.UseOffcuts);
         if (laser is null)
             return plans;
         var brought = laser.SheetCharge == SheetCharge.CustomerSupplied;

@@ -51,9 +51,10 @@ public sealed class ShopSession
     /// <summary>What was wrong with the price file when it was last read; null when nothing was.</summary>
     public DataProblem? PriceProblem { get; private set; }
 
-    public void SavePrices(PriceBook book)
+    /// <param name="isSample">True while the shop has not said that these prices are its own.</param>
+    public void SavePrices(PriceBook book, bool isSample = false)
     {
-        prices = new PriceState(PriceBooks.Save(book));
+        prices = new PriceState(PriceBooks.Save(book, isSample));
         PriceProblem = null;
     }
 
@@ -139,6 +140,12 @@ public sealed class ShopSession
             return choice with { Settings = choice.Settings with { FileCode = code } };
         }).ToList();
     }
+
+    /// <summary>The id of the file format a kind of material goes to unless another is chosen.</summary>
+    public string UsualFormatOf(MaterialFamily family) => machines.FormatFor(family);
+
+    /// <summary>Sends every sheet of this kind to one format from now on.</summary>
+    public void SetUsualFormat(MaterialFamily family, string formatId) => machines.SetFormat(family, formatId);
 
     /// <summary>Bit, speed and depth to begin a test cut with. The worker must say where Z0 is.</summary>
     public RouterSettings StartingRouter(string materialId, RouterZero zero) =>

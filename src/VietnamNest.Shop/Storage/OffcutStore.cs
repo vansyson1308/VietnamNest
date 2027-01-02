@@ -120,6 +120,18 @@ public sealed class OffcutStore(ShopFolder folder)
         return item with { UsedAt = folder.Now };
     });
 
+    /// <summary>Takes <see cref="MarkUsed"/> back. A piece an order cut comes back only with that order.</summary>
+    public void PutBack(string id) => store.Change(shelf =>
+    {
+        var item = ItemOf(shelf, id);
+        if (shelf.Cuts.FirstOrDefault(cut => cut.UsedIds.Contains(id)) is { } usedBy)
+        {
+            throw Conflict($"Tấm thừa {item.Code} đã cắt cho đơn {usedBy.OrderNumber}. "
+                + "Muốn lấy lại thì hoàn tác Đã cắt ở đơn đó.");
+        }
+        return (shelf with { Items = Replace(shelf, id, item with { UsedAt = null }) }, true);
+    });
+
     public void MoveTo(string id, string place) => Update(id, item => item with { Shelf = place });
 
     /// <summary>The piece as stock to plan on, priced by its share of a full sheet.</summary>
@@ -141,8 +153,11 @@ public sealed class OffcutStore(ShopFolder folder)
     private void Update(string id, Func<Offcut, Offcut> update) => store.Change(shelf =>
     {
         var changed = update(ItemOf(shelf, id));
-        return (shelf with { Items = shelf.Items.Select(item => item.Id == id ? changed : item).ToList() }, true);
+        return (shelf with { Items = Replace(shelf, id, changed) }, true);
     });
+
+    private static List<Offcut> Replace(OffcutShelf shelf, string id, Offcut changed) =>
+        shelf.Items.Select(item => item.Id == id ? changed : item).ToList();
 
     private Offcut ToOffcut(OffcutProposal piece, int number, string orderNumber) => new()
     {
