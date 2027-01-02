@@ -80,7 +80,7 @@ public static class NestPackage
 
         var name = options.Name.Trim();
         var check = new PackageLeakCheck(copies, options);
-        var work = Path.Combine(Path.GetTempPath(), "OpenNest", "Package", Guid.NewGuid().ToString("N"));
+        var work = Path.Combine(Path.GetTempPath(), Brand.Name, "Package", Guid.NewGuid().ToString("N"));
         var content = Path.Combine(work, "content");
         Directory.CreateDirectory(content);
         try

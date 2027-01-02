@@ -51,6 +51,8 @@ public class GridStyleTests
 
         var stretched = Directory.EnumerateFiles(Path.Combine(directory.FullName, "src", "OpenNest"), "*.cs", SearchOption.AllDirectories)
             .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
+            // The shop window has its own grid, whose one wide column takes what the others leave.
+            .Where(path => !path.Contains($"{Path.DirectorySeparatorChar}Product{Path.DirectorySeparatorChar}"))
             .SelectMany(path => File.ReadLines(path).Select((line, index) => (path, line, index)))
             .Where(entry => entry.line.Contains("AutoSizeColumnsMode.Fill") || entry.line.Contains("AutoSizeColumnMode.Fill"))
             .Select(entry => $"{Path.GetFileName(entry.path)}:{entry.index + 1}")

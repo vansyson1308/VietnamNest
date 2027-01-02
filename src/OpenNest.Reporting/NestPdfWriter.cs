@@ -124,7 +124,7 @@ public static class NestPdfWriter
         }
 
         pdf.Info.Title = snapshot.Name;
-        pdf.Info.Creator = "OpenNest";
+        pdf.Info.Creator = Brand.Name;
         pdf.Info.CreationDate = snapshot.GeneratedAt.UtcDateTime;
         AtomicReportFile.Write(destination, stream => pdf.Save(wrapOutput?.Invoke(stream) ?? stream, false));
     }

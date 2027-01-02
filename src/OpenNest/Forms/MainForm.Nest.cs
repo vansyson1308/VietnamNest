@@ -11,6 +11,8 @@ using OpenNest.Data;
 using OpenNest.Desktop;
 using OpenNest.Engine.Fill;
 using OpenNest.Forms.Commands;
+using OpenNest.Product;
+using VietnamNest.Shop.Licensing;
 
 namespace OpenNest.Forms
 {
@@ -354,7 +356,7 @@ namespace OpenNest.Forms
 
         internal virtual async Task PostNestAsync(EditNestForm editForm, IPostProcessor postProcessor)
         {
-            if (checkingPostLedgerCodes)
+            if (checkingPostLedgerCodes || !ProductLicense.Allows(this, LicensedAction.ExportMachineFiles))
                 return;
 
             // Item codes another nest took since Auto Nest are asked about on every post.

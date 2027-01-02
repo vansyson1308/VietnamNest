@@ -21,7 +21,7 @@ public class UserSettingsFileTests : IDisposable
     {
         Assert.Equal(
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "OpenNest", "user-settings.json"),
+                Brand.Name, "user-settings.json"),
             UserSettingsFile.DefaultPath);
     }
 

@@ -14,14 +14,15 @@ namespace OpenNest.Server.Tests;
 /// </summary>
 public sealed class UpdateMirrorTests
 {
-    private const string ReleasesUrl = "https://api.github.com/repos/ajisaacs/OpenNest/releases?per_page=10";
+    private const string ReleasesUrl =
+        $"https://api.github.com/repos/{ServerFactory.UpdateRepository}/releases?per_page=10";
 
     [Fact]
     public async Task Refresh_MirrorsNothingUntilAClientAsksForAChannel()
     {
         var github = new FakeGitHub().WithRelease("v0.6.1", "0.6.1", prerelease: false);
         using var directory = new TempDirectory();
-        var mirror = new UpdateMirror(directory.Path, new HttpClient(github));
+        var mirror = new UpdateMirror(directory.Path, new HttpClient(github), ServerFactory.UpdateRepository);
 
         await mirror.RefreshAsync();
 
@@ -89,7 +90,7 @@ public sealed class UpdateMirrorTests
             .WithRelease("v0.6.1", "0.6.1", prerelease: false)
             .WithRelease("v0.5.1", null, prerelease: true); // Older pre-release with no feed.
         using var directory = new TempDirectory();
-        var mirror = new UpdateMirror(directory.Path, new HttpClient(github));
+        var mirror = new UpdateMirror(directory.Path, new HttpClient(github), ServerFactory.UpdateRepository);
         mirror.GetFeed(UpdateMirror.Dev);
 
         await mirror.RefreshAsync();
@@ -111,7 +112,7 @@ public sealed class UpdateMirrorTests
     {
         var github = new FakeGitHub().WithRelease("v0.6.1", "0.6.1", prerelease: false);
         using var directory = new TempDirectory();
-        var mirror = new UpdateMirror(directory.Path, new HttpClient(github));
+        var mirror = new UpdateMirror(directory.Path, new HttpClient(github), ServerFactory.UpdateRepository);
         mirror.GetFeed(UpdateMirror.Stable);
 
         await mirror.RefreshAsync();
@@ -131,7 +132,7 @@ public sealed class UpdateMirrorTests
     {
         var github = new FakeGitHub().WithRelease("v0.6.1", "0.6.1", prerelease: false);
         using var directory = new TempDirectory();
-        var mirror = new UpdateMirror(directory.Path, new HttpClient(github));
+        var mirror = new UpdateMirror(directory.Path, new HttpClient(github), ServerFactory.UpdateRepository);
         mirror.GetFeed(UpdateMirror.Stable);
         await mirror.RefreshAsync();
 
@@ -149,7 +150,7 @@ public sealed class UpdateMirrorTests
     {
         var github = new FakeGitHub().WithRelease("v0.6.1", "0.6.1", prerelease: false);
         using var directory = new TempDirectory();
-        var mirror = new UpdateMirror(directory.Path, new HttpClient(github));
+        var mirror = new UpdateMirror(directory.Path, new HttpClient(github), ServerFactory.UpdateRepository);
         mirror.GetFeed(UpdateMirror.Stable);
         await mirror.RefreshAsync();
 
@@ -165,12 +166,12 @@ public sealed class UpdateMirrorTests
     {
         var github = new FakeGitHub().WithRelease("v0.6.1", "0.6.1", prerelease: false);
         using var directory = new TempDirectory();
-        var first = new UpdateMirror(directory.Path, new HttpClient(github));
+        var first = new UpdateMirror(directory.Path, new HttpClient(github), ServerFactory.UpdateRepository);
         first.GetFeed(UpdateMirror.Stable);
         await first.RefreshAsync();
 
         github.Clear().WithRelease("v0.6.2", "0.6.2", prerelease: false);
-        var restarted = new UpdateMirror(directory.Path, new HttpClient(github));
+        var restarted = new UpdateMirror(directory.Path, new HttpClient(github), ServerFactory.UpdateRepository);
         Assert.Equal("0.6.1", restarted.GetStatus().Stable);
         Assert.NotNull(restarted.GetPackagePath(UpdateMirror.Stable, "OpenNest-0.6.1-full.nupkg"));
 
@@ -184,7 +185,7 @@ public sealed class UpdateMirrorTests
         var github = new FakeGitHub().WithRelease("v0.6.1", "0.6.1", prerelease: false);
         using var directory = new TempDirectory();
         var now = DateTimeOffset.Parse("2026-10-28T12:00:00Z");
-        var mirror = new UpdateMirror(directory.Path, new HttpClient(github), clock: () => now);
+        var mirror = new UpdateMirror(directory.Path, new HttpClient(github), ServerFactory.UpdateRepository, clock: () => now);
         mirror.GetFeed(UpdateMirror.Stable);
         await mirror.RefreshAsync();
         var requests = github.Requests.Count;
@@ -213,13 +214,14 @@ public sealed class UpdateMirrorTests
     }
 
     [Theory]
-    [InlineData(null, true)]
-    [InlineData("", true)]
-    [InlineData("on", true)]
-    [InlineData("off", false)]
-    [InlineData(" OFF ", false)]
-    public void Options_UpdatesAreOnUnlessTurnedOff(string? value, bool expected) =>
-        Assert.Equal(expected, ServerOptions.UpdatesEnabled(value));
+    [InlineData(null, null)]
+    [InlineData("", null)]
+    [InlineData("on", null)]
+    [InlineData("off", null)]
+    [InlineData("acme/", null)]
+    [InlineData(" acme/nests ", "acme/nests")]
+    public void Options_UpdatesAreOffUntilARepositoryIsNamed(string? value, string? expected) =>
+        Assert.Equal(expected, ServerOptions.UpdateRepository(value));
 
     private static string[] PackageFiles(string directory) =>
         Directory.GetFiles(Path.Combine(directory, "packages")).Select(Path.GetFileName).OfType<string>().ToArray();

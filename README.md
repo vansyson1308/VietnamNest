@@ -28,10 +28,7 @@ A Windows desktop application that nests sheet metal parts on plates for CNC cut
 - Windows 10+ for the desktop app; the console, API, shared desktop library (`OpenNest.Desktop`) and most test projects build on Linux/macOS too. `OpenNest.Avalonia` is an early cross-platform desktop prototype, not yet a usable replacement.
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) to build from source.
 
-Prebuilt Windows downloads are on [GitHub Releases](https://github.com/ajisaacs/OpenNest/releases), or [build from source](#build-test-run) to run the latest code.
-
-- **`OpenNest.vX.Y.Z.win-x64.zip`** — self-contained, so no separate .NET install is needed: extract the whole archive into a new folder and run `OpenNest.exe`. It does not update itself; to update, close OpenNest and extract the new release into a new folder.
-- **`OpenNest-win-Setup.exe` or `OpenNest-win-Portable.zip`** — these update automatically. They download new releases in the background and restart only when you agree. Updates come from GitHub Releases or, in Database mode, from the nest server's mirror first; a feed URL you set yourself overrides both ([auto-update](docs/auto-update.md)).
+This repository builds **VietnamNest**, a Vietnamese edition for sign makers and laser shops based on [OpenNest](https://github.com/ajisaacs/OpenNest) by AJ Isaacs (MIT). `scripts/Publish-Windows.ps1` makes its installer; see [building and releasing](docs/releasing.md).
 
 ## Build, Test, Run
 

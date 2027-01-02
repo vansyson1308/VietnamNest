@@ -1359,8 +1359,9 @@ asked for it in the last 7 days (a restart counts as asking for channels already
 a server whose workstations never take development builds never downloads one.
 
 Files live in `updates/` beside the database (`/app/data/updates` in the image): about 90 MB
-per mirrored channel. They are a cache; a restore or backup may leave them out. Set
-`OPENNEST_UPDATES=off` to stop mirroring; the routes then return 404 and clients use GitHub.
+per mirrored channel. They are a cache; a restore or backup may leave them out. The mirror is
+off until `OPENNEST_UPDATES` names a GitHub repository (`owner/name`); until then the routes
+return 404 and clients use the app's own update address, if it has one.
 The server needs outbound HTTPS to `api.github.com`, `github.com` and GitHub's release
 download host for the mirror; without it `/api/updates` shows the error and clients fall back.
 

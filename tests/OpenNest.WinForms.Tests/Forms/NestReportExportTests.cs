@@ -241,7 +241,7 @@ public class NestReportExportTests
         using var form = new EditNestForm(nest) { MdiParent = host };
         form.PlateView.SetOverlapAutoCheck(null); // Background overlap workers are irrelevant here.
         form.Show();
-        var reports = Path.Combine(Path.GetTempPath(), "OpenNest", "Reports");
+        var reports = Path.Combine(Path.GetTempPath(), Brand.Name, "Reports");
         var before = Directory.Exists(reports) ? Directory.GetDirectories(reports).Length : 0;
 
         Menu(host, "mnuFileViewNestReport").PerformClick();

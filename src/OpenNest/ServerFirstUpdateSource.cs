@@ -9,7 +9,7 @@ using Velopack.Sources;
 namespace OpenNest
 {
     /// <summary>
-    /// Reads the update feed the nest server mirrors, falling back to another source (GitHub)
+    /// Reads the update feed the nest server mirrors, falling back to another source (the edition's own feed)
     /// when the server cannot serve one: unreachable, a version without the mirror (404), or a
     /// channel it has not mirrored yet (503). Each package downloads from the source whose feed
     /// listed it, so a fallback feed's package never goes to the server.
@@ -40,7 +40,7 @@ namespace OpenNest
             }
             catch (Exception ex)
             {
-                logger?.Warn($"Nest server update feed unavailable ({ex.Message}); checking GitHub instead.");
+                logger?.Warn($"Nest server update feed unavailable ({ex.Message}); checking the published feed instead.");
                 source = _fallback;
                 feed = await _fallback.GetReleaseFeed(logger, appId, channel, stagingId, latestLocalRelease);
             }

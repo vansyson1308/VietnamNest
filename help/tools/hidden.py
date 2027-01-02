@@ -10,7 +10,7 @@ see, so nothing appears on screen or takes focus. Everything here works there:
   desktop): clicks go to the control under the point, in its client coordinates.
   Elements are found by name or automation id through UI Automation.
 - launch() starts OpenNest with its own copy of the settings folder (OPENNEST_APPDATA),
-  so parallel captures never share or change %APPDATA%\\OpenNest.
+  so parallel captures never share or change %APPDATA%\\VietnamNest.
 
 Positions are window-relative pixels from the window's visible frame (the same origin
 as the raw captures), at 96 DPI.
@@ -42,8 +42,8 @@ from app_language import Language
 HELP = Path(__file__).resolve().parent.parent
 REPO = HELP.parent
 RAW = HELP / "shots" / "raw"
-DEFAULT_EXE = REPO / "src" / "OpenNest" / "bin" / "Release" / "net8.0-windows" / "OpenNest.exe"
-MAIN_TITLE = r"^OpenNest - \["
+DEFAULT_EXE = REPO / "src" / "OpenNest" / "bin" / "Release" / "net8.0-windows" / "VietnamNest.exe"
+MAIN_TITLE = r"^VietnamNest - \["
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
@@ -143,14 +143,14 @@ class App:
 
 
 def seed_appdata(target, server_url=None, settings=None, files=None):
-    """Copies your %APPDATA%\\OpenNest into target and sets its storage mode.
+    """Copies your %APPDATA%\\VietnamNest into target and sets its storage mode.
 
     File mode by default; Database mode only for a server on this PC. Your own folder is
     only read. settings overrides user-settings.json values (text, as the app stores them).
     files maps names in the folder to files copied over them (made-up shop rates, say).
     """
     target = Path(target)
-    source = Path(os.environ["APPDATA"]) / "OpenNest"
+    source = Path(os.environ["APPDATA"]) / "VietnamNest"
     if target.exists():
         shutil.rmtree(target)
     if source.is_dir():
@@ -216,7 +216,7 @@ def launch(exe=None, server_url=None, appdata=None, settings=None, width=1280, h
     if temporary:
         atexit.register(shutil.rmtree, appdata, True)
     atexit.register(app.close)
-    app.main = window(r"^OpenNest" if nest else MAIN_TITLE, process.pid, timeout=timeout)
+    app.main = window(r"^VietnamNest" if nest else MAIN_TITLE, process.pid, timeout=timeout)
     time.sleep(2)
     move(app.main, 40, 40, width, height)
     if nest:

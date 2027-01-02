@@ -102,7 +102,7 @@ public static class PartLabelWriter
     {
         var pdf = new PdfDocument();
         pdf.Info.Title = title;
-        pdf.Info.Creator = "OpenNest";
+        pdf.Info.Creator = Brand.Name;
         pdf.Info.CreationDate = generatedAt.UtcDateTime;
         // Ask the print dialog for actual size: label sheets misprint when fitted to the page.
         // Chromium (WebView2, Edge) and Acrobat open with "Fit to page" off when a PDF says so.

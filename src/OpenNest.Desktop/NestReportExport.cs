@@ -104,7 +104,7 @@ public static class NestReportExport
         NestPdfWriter.Write(snapshot, destination);
 
     /// <summary>The folder viewed reports are rendered under: OpenNest/Reports in the temp folder.</summary>
-    public static string ViewedReportsRoot => Path.Combine(Path.GetTempPath(), "OpenNest", "Reports");
+    public static string ViewedReportsRoot => Path.Combine(Path.GetTempPath(), Brand.Name, "Reports");
 
     /// <summary>
     /// A new private folder under <paramref name="root"/> (default <see cref="ViewedReportsRoot"/>)

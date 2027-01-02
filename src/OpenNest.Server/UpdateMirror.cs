@@ -23,7 +23,6 @@ public sealed class UpdateMirror
     public const string Stable = "stable";
     public const string Dev = "dev";
     public const string FeedFileName = "releases.win.json";
-    public const string DefaultRepository = "ajisaacs/OpenNest";
 
     /// <summary>How long a channel stays mirrored after the last client asked for it.</summary>
     public static readonly TimeSpan WantedFor = TimeSpan.FromDays(7);
@@ -41,7 +40,7 @@ public sealed class UpdateMirror
     private DateTimeOffset? _lastChecked;
     private string? _lastError;
 
-    public UpdateMirror(string directoryPath, HttpClient http, string repository = DefaultRepository, Func<DateTimeOffset>? clock = null)
+    public UpdateMirror(string directoryPath, HttpClient http, string repository, Func<DateTimeOffset>? clock = null)
     {
         DirectoryPath = directoryPath;
         _http = http;

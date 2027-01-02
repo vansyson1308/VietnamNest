@@ -26,7 +26,7 @@ namespace OpenNest.Forms
             icon = new NotifyIcon
             {
                 Icon = window.Icon ?? SystemIcons.Application,
-                Text = "OpenNest",
+                Text = Brand.Name,
                 Visible = true,
             };
             icon.BalloonTipClicked += (s, e) => BringForward();

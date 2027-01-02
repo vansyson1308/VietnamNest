@@ -28,11 +28,11 @@ builder.Services.AddSingleton(_ => new NestDatabase(databasePath) { JobRetention
 // The server nesting queue's leases read this clock; tests replace it.
 builder.Services.AddSingleton(TimeProvider.System);
 
-// Desktop update feed mirrored from GitHub beside the database; OPENNEST_UPDATES=off turns it off.
-var updatesEnabled = ServerOptions.UpdatesEnabled(Environment.GetEnvironmentVariable(ServerOptions.UpdatesVariable));
-if (updatesEnabled)
+// Desktop update feed mirrored beside the database from the GitHub repository OPENNEST_UPDATES names.
+var updateRepository = ServerOptions.UpdateRepository(Environment.GetEnvironmentVariable(ServerOptions.UpdatesVariable));
+if (updateRepository is not null)
 {
-    builder.Services.AddSingleton(_ => new UpdateMirror(ServerOptions.UpdatesPath(databasePath), new HttpClient()));
+    builder.Services.AddSingleton(_ => new UpdateMirror(ServerOptions.UpdatesPath(databasePath), new HttpClient(), updateRepository));
     builder.Services.AddHostedService<UpdateMirrorService>();
 }
 
@@ -173,7 +173,7 @@ app.MapMaterials();
 app.MapSettings();
 app.MapNestJobs();
 app.MapExportedPackages();
-if (updatesEnabled)
+if (updateRepository is not null)
     app.MapUpdates();
 
 app.Run();

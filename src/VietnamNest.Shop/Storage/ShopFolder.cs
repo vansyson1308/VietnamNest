@@ -30,9 +30,8 @@ public sealed class ShopFolder
         }
     }
 
-    /// <summary>The usual place, in the Windows user's own data.</summary>
-    public static ShopFolder Default() =>
-        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VietnamNest", "xuong"));
+    /// <summary>The usual place, in the Windows user's own data, beside the app's other settings.</summary>
+    public static ShopFolder Default() => new(OpenNest.AppDataDirectory.Combine("xuong"));
 
     public string Root { get; }
     public string Orders => Path.Combine(Root, OrdersName);
