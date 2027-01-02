@@ -3,15 +3,19 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
-using OpenNest.Product.Pages.Signs.Model;
-using OpenNest.Product.Pages.Signs.Widgets;
 using VietnamNest.Shop.Cutting.Export;
 using VietnamNest.Shop.Signs;
+using VietnamNest.Shop.Storage;
 using VietnamNest.Shop.Workflows;
 
-namespace OpenNest.Product.Pages.Signs.Dialogs;
+namespace OpenNest.Product.Pages;
+
+/// <summary>What the person chose for the files of one layout.</summary>
+internal sealed record CutFileRequest(IReadOnlyList<MachineChoice> Machines, string Folder, bool Overwrite = false,
+    bool WithTicket = false);
 
 /// <summary>
 /// Which machine cuts each material, and where its files go. After writing them it stays open to say how
@@ -21,28 +25,43 @@ internal sealed class ExportDialog : ShopDialog
 {
     public const string UntestedNote = "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.";
 
-    private readonly SignDesk desk;
-    private readonly ShopSession session;
+    private const int MostNamesAsked = 3;
+
+    private readonly Func<CutFileRequest, Task<ExportResult>> writeFiles;
     private readonly List<MachineRow> rows;
     private readonly TextField folder = new("Thư mục hoặc USB");
+    private readonly CheckBox withTicket = new()
+    {
+        Text = "Kèm phiếu cắt cho thợ đứng máy (PDF)",
+        AutoSize = true,
+        Checked = true,
+    };
+
     private readonly NoticeList problems = new();
     private readonly TableLayoutPanel choices;
     private readonly TableLayoutPanel result = Ui.Stack(Theme.Space);
     private readonly ShopButton write;
+    private bool isWriting;
     private bool isWritten;
 
-    public ExportDialog(SignDesk desk, ShopSession session, string startFolder) : base("Xuất file cắt", 680)
+    /// <param name="writeFiles">Writes the files and records it on the order.</param>
+    public ExportDialog(ShopSession session, JobLayout layout, string? orderNumber, string startFolder,
+        bool offersTicket, Func<CutFileRequest, Task<ExportResult>> writeFiles) : base("Xuất file cắt", 680)
     {
-        (this.desk, this.session) = (desk, session);
-        rows = session.DefaultMachines(desk.Layout!, desk.Order?.Number)
-            .Select(choice => new MachineRow(choice, session, SheetCountOf(choice.MaterialId))).ToList();
+        this.writeFiles = writeFiles;
+        rows = session.DefaultMachines(layout, orderNumber)
+            .Select(choice => new MachineRow(choice, session, SheetCount(layout, choice.MaterialId))).ToList();
         folder.Fill(startFolder);
+        withTicket.Checked = offersTicket;
         var browse = new QuietButton("Chọn...", IconKind.Folder);
         browse.Click += (_, _) => Browse();
         problems.Show([]);
-        choices = Ui.Stack(Theme.Space, Ui.Text("Mỗi vật liệu cắt bằng máy nào?"),
-            Ui.Stack(Theme.Space, [.. rows]), Ui.Field("Ghi vào", Ui.Columns(Theme.Gap, [1, 0], folder, browse)),
-            Ui.Text(UntestedNote, Theme.Small, Theme.Warning), problems);
+        List<Control> fields = [Ui.Text("Mỗi vật liệu cắt bằng máy nào?"), Ui.Stack(Theme.Space, [.. rows]),
+            Ui.Field("Ghi vào", Ui.Columns(Theme.Gap, [1, 0], folder, browse))];
+        if (offersTicket)
+            fields.Add(withTicket);
+        choices = Ui.Stack(Theme.Space,
+            [.. fields, Ui.Text(UntestedNote, Theme.Small, Theme.Warning), problems]);
         result.Visible = false;
         SetContent(Ui.Stack(0, choices, result));
         write = AddConfirm("Xuất file", IconKind.Export);
@@ -52,50 +71,77 @@ internal sealed class ExportDialog : ShopDialog
     /// <summary>Where the files went, for the next time.</summary>
     public string Folder => folder.Value;
 
-    private int SheetCountOf(string materialId) =>
-        desk.Layout!.Plans.Where(plan => plan.MaterialId == materialId).Sum(plan => plan.Sheets.Count);
-
     protected override bool Confirm()
     {
         if (isWritten)
             return true;
-        folder.Error = WindowsShell.IsFolder(folder.Value) ? null : "Chọn một thư mục, ví dụ D:\\Cat hoặc USB.";
-        if (folder.Error is not null || rows.Any(row => !row.AskRouter(this)))
-            return false;
-        Ui.Try(this, () => Write(overwrite: false));
+        folder.Error = WindowsShell.IsFolder(folder.Value) ? null : "Chọn thư mục để ghi file, ví dụ D:\\Cat hoặc USB.";
+        if (folder.Error is null && rows.All(row => row.AskRouter(this)))
+            Write();
         return false;
     }
 
-    private void Write(bool overwrite)
+    /// <summary>Files half written are worse than a dialog that stays a moment longer.</summary>
+    protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        var written = desk.Export(rows.Select(row => row.Choice).ToList(), folder.Value, overwrite);
+        e.Cancel = isWriting;
+        base.OnFormClosing(e);
+    }
+
+    private static int SheetCount(JobLayout layout, string materialId) =>
+        layout.Plans.Where(plan => plan.MaterialId == materialId).Sum(plan => plan.Sheets.Count);
+
+    private async void Write()
+    {
+        if (isWriting)
+            return;
+        (isWriting, write.Enabled) = (true, false);
+        try
+        {
+            await WriteAsync(new CutFileRequest(rows.Select(row => row.Choice).ToList(), folder.Value,
+                WithTicket: withTicket.Checked));
+        }
+        catch (Exception error) when (error is ShopDataException or IOException or UnauthorizedAccessException)
+        {
+            Ui.Tell(this, error.Message);
+        }
+        finally
+        {
+            (isWriting, write.Enabled) = (false, true);
+        }
+    }
+
+    private async Task WriteAsync(CutFileRequest request)
+    {
+        var written = await writeFiles(request);
+        if (written.ExistingFiles.Count > 0)
+        {
+            if (!Ui.Ask(this, $"Thư mục đã có {NamesOf(written.ExistingFiles)}. Ghi đè lên file cũ?", "Ghi đè"))
+                return;
+            written = await writeFiles(request with { Overwrite = true });
+        }
         if (written.Succeeded)
-        {
             ShowResult(written);
-            return;
-        }
-        if (written.ExistingFiles.Count > 0 && !overwrite)
-        {
-            var names = string.Join(", ", written.ExistingFiles.Take(3));
-            var more = written.ExistingFiles.Count > 3 ? $" và {written.ExistingFiles.Count - 3} file khác" : "";
-            if (Ui.Ask(this, $"Thư mục đã có {names}{more}. Ghi đè lên file cũ?", "Ghi đè"))
-                Write(overwrite: true);
-            return;
-        }
-        problems.Show(written.Notices);
+        else
+            problems.Show(written.Notices);
+    }
+
+    private static string NamesOf(IReadOnlyList<string> files)
+    {
+        var names = string.Join(", ", files.Take(MostNamesAsked));
+        return files.Count > MostNamesAsked ? $"{names} và {files.Count - MostNamesAsked} file khác" : names;
     }
 
     private void ShowResult(ExportResult written)
     {
         isWritten = true;
         choices.Visible = false;
-        var files = Ui.Text(FileListText.Of(written.Files));
         var notices = new NoticeList();
         notices.Show([new Notice(NoticeLevel.Warning, UntestedNote), .. written.Notices]);
         var open = new QuietButton("Mở thư mục", IconKind.Folder);
         open.Click += (_, _) => Launcher.Open(this, folder.Value);
         Ui.AddRow(result, Ui.Section($"Đã ghi {written.Files.Count} file"), Theme.Space);
-        Ui.AddRow(result, files, Theme.Space);
+        Ui.AddRow(result, Ui.Text(FileListText.Of(written.Files)), Theme.Space);
         Ui.AddRow(result, open, Theme.Space);
         Ui.AddRow(result, notices);
         result.Visible = true;
@@ -120,7 +166,8 @@ internal sealed class ExportDialog : ShopDialog
     {
         private readonly ShopSession session;
         private readonly string material;
-        private readonly ChoiceBox machine = new();
+        private readonly ChoiceBox machine = new() { Hint = "Chọn loại máy" };
+        private readonly Label description = Ui.Muted("");
         private readonly CheckBox turns;
         private readonly LinkButton router = new("Dao và tốc độ...", IconKind.Edit);
         private bool isRouterAsked;
@@ -141,26 +188,26 @@ internal sealed class ExportDialog : ShopDialog
             machine.SetItems(MachineFormat.All, format => format.Name);
             machine.Select(MachineFormat.Find(choice.FormatId));
             machine.AccessibleName = $"Máy cắt {material}";
-            Fill(6, Ui.Text($"{material}, {sheets} tấm", Theme.BodyBold), machine,
-                Ui.Columns(Theme.Gap, [1, 0], turns, router));
+            Fill(6, Ui.Columns(Theme.Gap, [2, 3], Ui.Text($"{material}, {sheets} tấm", Theme.BodyBold), machine),
+                description, Ui.Columns(Theme.Gap, [1, 0], turns, router));
             machine.Picked += (_, _) =>
             {
-                Choice = Choice with { FormatId = Format.Id };
-                ShowRouter();
+                Choice = Choice with { FormatId = Format?.Id ?? "" };
+                ShowFormat();
             };
             turns.CheckedChanged += (_, _) =>
                 Choice = Choice with { Settings = Choice.Settings with { LongSideAlongY = turns.Checked } };
             router.Click += (_, _) => EditRouter(this);
-            ShowRouter();
+            ShowFormat();
         }
 
         public MachineChoice Choice { get; private set; }
 
-        private MachineFormat Format => (MachineFormat)machine.SelectedValue!;
+        private MachineFormat? Format => machine.SelectedValue as MachineFormat;
 
         /// <summary>Asks for the router's settings the first time. False when the person backed out.</summary>
         public bool AskRouter(Control owner) =>
-            !Format.NeedsRouterSettings || isRouterAsked || EditRouter(owner);
+            Format is not { NeedsRouterSettings: true } || isRouterAsked || EditRouter(owner);
 
         private bool EditRouter(Control owner)
         {
@@ -173,10 +220,10 @@ internal sealed class ExportDialog : ShopDialog
             return true;
         }
 
-        private void ShowRouter()
+        private void ShowFormat()
         {
-            router.Visible = Format.NeedsRouterSettings;
-            Ui.Tip(machine, Format.Description);
+            router.Visible = Format is { NeedsRouterSettings: true };
+            description.Text = Format?.Description ?? "";
         }
     }
 }

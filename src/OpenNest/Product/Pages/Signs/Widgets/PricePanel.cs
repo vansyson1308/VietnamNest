@@ -12,6 +12,8 @@ namespace OpenNest.Product.Pages.Signs.Widgets;
 /// <summary>The right side: what to ask for the sign, what the whole order comes to, and the next step.</summary>
 internal sealed class PricePanel : Panel
 {
+    private static readonly string[] UsualExtras = ["Lắp đặt", "Khung sắt", "Vận chuyển", "Thiết kế"];
+
     private readonly SignDesk desk;
     private readonly ShopSession session;
     private readonly PriceOptions options = new();
@@ -121,7 +123,8 @@ internal sealed class PricePanel : Panel
 
     private void EditExtra(int index)
     {
-        using var dialog = new ExtraDialog(index < 0 ? null : desk.Input.Extras[index], !Privacy.HidesCosts);
+        using var dialog = new ExtraDialog(index < 0 ? "Thêm khoản" : "Sửa khoản", UsualExtras,
+            index < 0 ? null : desk.Input.Extras[index], !Privacy.HidesCosts);
         if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
             return;
         desk.Edit(input => input with

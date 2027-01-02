@@ -76,8 +76,8 @@ public static class HandLayout
             Id = $"tam-{number}",
             Name = NameOf(nest, plate, scale),
             MaterialId = "",
-            LengthMm = plate.Size.Length * scale,
-            WidthMm = plate.Size.Width * scale,
+            LengthMm = Math.Round(plate.Size.Length * scale, 4),
+            WidthMm = Math.Round(plate.Size.Width * scale, 4),
             Outline = plate.Outline?.Material(new Vector(0, 0)) is { } material
                 ? Region.From(Clipper.ScalePaths(material, scale))
                 : null,

@@ -1,4 +1,4 @@
-using OpenNest.Product.Pages.Laser;
+using OpenNest.Product;
 
 namespace VietnamNest.Shop.UiTests;
 
@@ -10,6 +10,9 @@ public sealed class DayTextTests
     [InlineData("2/2", "02/02/2027")]
     [InlineData("2-2-27", "02/02/2027")]
     [InlineData("02/02/2027", "02/02/2027")]
+    [InlineData("25/01/2027", "25/01/2027")]
+    [InlineData("25-1-27", "25/01/2027")]
+    [InlineData("25.1.2027", "25/01/2027")]
     [InlineData("15/1", "15/01/2028")]
     [InlineData("30", "30/01/2027")]
     [InlineData("5", "05/02/2027")]

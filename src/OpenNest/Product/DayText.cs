@@ -3,7 +3,7 @@ using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace OpenNest.Product.Pages.Laser;
+namespace OpenNest.Product;
 
 /// <summary>Reads a day the way it is said on the phone: "20/1", "20-1-2027" or just "20".</summary>
 internal static partial class DayText

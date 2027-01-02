@@ -131,7 +131,9 @@ internal sealed partial class SignPage
             return;
         var usual = Path.Combine(Session.Folder.Root, "file-cat", desk.Order!.Number);
         var folder = preferences.ExportFolder.Length > 0 ? preferences.ExportFolder : usual;
-        using var dialog = new ExportDialog(desk, Session, folder);
+        using var dialog = new ExportDialog(Session, desk.Layout!, desk.Order.Number, folder,
+            offersTicket: false, request =>
+                Task.FromResult(desk.Export(request.Machines, request.Folder, request.Overwrite)));
         dialog.ShowDialog(FindForm());
         if (dialog.Folder != usual)
             Remember(preferences with { ExportFolder = dialog.Folder });

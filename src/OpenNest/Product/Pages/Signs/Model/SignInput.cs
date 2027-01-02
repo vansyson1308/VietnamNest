@@ -8,9 +8,6 @@ using VietnamNest.Shop.Signs;
 
 namespace OpenNest.Product.Pages.Signs.Model;
 
-/// <summary>Something sold with the signs that is not a sign: installing, a steel frame.</summary>
-public sealed record ExtraItem(string Name, long PriceVnd, long CostVnd = 0);
-
 /// <summary>One sign of the order and the price picked for it.</summary>
 public sealed record SignItem
 {

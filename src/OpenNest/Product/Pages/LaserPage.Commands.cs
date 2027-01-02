@@ -80,33 +80,22 @@ internal sealed partial class LaserPage
             Host.Toast($"Đã lưu {desk.Order!.Number}.");
     }
 
-    internal void ExportTo(string folder, IReadOnlyList<MachineChoice> machines, bool withTicket) => Run(async () =>
+    /// <summary>Writes the files away from the window, then notes on the order that it is being cut.</summary>
+    internal async Task<ExportResult> WriteCutFiles(CutFileRequest request)
     {
-        var layout = desk.Layout!;
-        var order = desk.Order!;
-        var result = await Task.Run(() => Session.ExportCutting(layout, machines, folder, overwrite: false));
-        if (result.ExistingFiles.Count > 0)
-        {
-            if (!Ui.Ask(this, string.Join("\n", result.Notices.Select(notice => notice.Text)), "Ghi đè"))
-                return;
-            result = await Task.Run(() => Session.ExportCutting(layout, machines, folder, overwrite: true));
-        }
+        var (layout, order) = (desk.Layout!, desk.Order!);
+        var result = await Task.Run(() =>
+            Session.ExportCutting(layout, request.Machines, request.Folder, request.Overwrite));
         if (!result.Succeeded)
-        {
-            Ui.Tell(this, string.Join("\n", result.Notices.Select(notice => notice.Text)));
-            return;
-        }
-        if (withTicket)
+            return result;
+        if (request.WithTicket)
         {
             await Task.Run(() => ShopDocuments.WriteCuttingSheets(order, layout.Plans, Session.Prices,
-                Path.Combine(folder, $"Phieu cat {order.Number}.pdf")));
+                Path.Combine(request.Folder, $"Phieu cat {order.Number}.pdf")));
         }
         LaserOrders.Save(Session, desk, OrderStatus.InProduction);
-        ShowExported(result, folder);
-    });
-
-    /// <summary>Shows what was written. Tests, which have nobody to close a dialog, replace it.</summary>
-    internal Action<ExportResult, string>? ExportShown { get; set; }
+        return result;
+    }
 
     private void DoNext()
     {
@@ -198,19 +187,8 @@ internal sealed partial class LaserPage
         if (!ProductLicense.Allows(this, LicensedAction.ExportMachineFiles))
             return;
         var order = desk.Order!;
-        using var dialog = new ExportDialog(Session, desk.Layout!, order.Number, FolderOf(order));
-        if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
-            ExportTo(dialog.Folder, dialog.Machines, dialog.WithTicket);
-    }
-
-    private void ShowExported(ExportResult result, string folder)
-    {
-        if (ExportShown is { } shown)
-        {
-            shown(result, folder);
-            return;
-        }
-        using var dialog = new ExportedDialog(result, folder);
+        using var dialog = new ExportDialog(Session, desk.Layout!, order.Number, FolderOf(order),
+            offersTicket: true, WriteCutFiles);
         dialog.ShowDialog(FindForm());
     }
 

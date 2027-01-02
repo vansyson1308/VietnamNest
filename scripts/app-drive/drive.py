@@ -184,12 +184,12 @@ def laser(stage):
     app.click("Xuất file cắt")
     app.window("Xuất file cắt")
     out = stage.home / "usb"
-    app.write(re.compile("^Lưu vào thư mục"), str(out)) if app.has(re.compile("^Lưu vào thư mục"), "Edit") else None
+    app.write("Thư mục hoặc USB", str(out))
     app.shot("7-xuat")
     app.click("Xuất file")
-    app.window("Đã xuất file cắt")
+    app.find("Xong")
     app.shot("8-da-xuat")
-    app.click("Đóng", inside=app.window("Đã xuất file cắt"))
+    app.click("Xong")
     app.click("Đã cắt xong")
     app.click("Đã cắt xong", inside=app.message())
     app.shot("9-da-cat", settle=1)
