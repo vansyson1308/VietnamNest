@@ -32,5 +32,7 @@ try {
     if ((Get-Content (Join-Path $folder 'khoa-rieng.pem') -Raw) -notmatch 'ENCRYPTED') { throw 'The private key is not locked.' }
     if (@(Get-Content (Join-Path $folder 'khoa-da-cap.csv')).Count -ne 2) { throw 'The list should hold one key.' }
     Write-Host "PASS: the key tool makes keys that read back right ($($key.Length) letters)."
+    # The last answers were meant to be refused, and their exit code would become this script's.
+    $global:LASTEXITCODE = 0
 }
 finally { Remove-Item $folder -Recurse -Force -ErrorAction SilentlyContinue }

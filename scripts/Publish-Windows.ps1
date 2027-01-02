@@ -62,6 +62,67 @@ function Remove-UnusedFiles([string] $package) {
     Remove-Item (Join-Path $package 'Models') -Recurse -ErrorAction SilentlyContinue
     # Settings of the writers for American machines, which come along without the writers themselves.
     Get-ChildItem $package -Recurse -Filter 'OpenNest.Posts.*' | Remove-Item
+    Remove-Wpf $package
+    Remove-MissingFromManifest $package
+}
+
+# The names of the libraries that a .NET library uses. A native library has none.
+function Get-UsedLibraries([string] $file) {
+    $reader = [Reflection.PortableExecutable.PEReader]::new([IO.File]::OpenRead($file))
+    try {
+        if (-not $reader.HasMetadata) { return }
+        $metadata = [Reflection.Metadata.PEReaderExtensions]::GetMetadataReader($reader)
+        foreach ($handle in $metadata.AssemblyReferences) {
+            $metadata.GetString($metadata.GetAssemblyReference($handle).Name)
+        }
+    }
+    finally { $reader.Dispose() }
+}
+
+# .NET for Windows comes with two window systems. This app uses Windows Forms, so the other one goes,
+# except for any library of it that something we keep is built on.
+function Remove-Wpf([string] $package) {
+    Add-Type -AssemblyName System.Reflection.Metadata
+    $names = 'Presentation(Core|Framework|UI).*', 'ReachFramework', 'System\.Printing', 'UIAutomation.*',
+        'System\.Windows\.(Controls\.Ribbon|Input\.Manipulations|Presentation)', 'WindowsFormsIntegration',
+        'DirectWriteForwarder'
+    $wpf = Get-ChildItem $package -File | Where-Object Name -match "^($($names -join '|'))\.dll$"
+    $going = [Collections.Generic.HashSet[string]]::new([string[]] $wpf.BaseName)
+    $libraries = Get-ChildItem $package -Filter *.dll -File
+    do {
+        $kept = $libraries | Where-Object { -not $going.Contains($_.BaseName) }
+        $needed = @($kept | ForEach-Object { Get-UsedLibraries $_.FullName } | Sort-Object -Unique |
+            Where-Object { $going.Contains($_) })
+        foreach ($name in $needed) {
+            Write-Host "Kept $name.dll: something uses it."
+            [void]$going.Remove($name)
+        }
+    } while ($needed.Count -gt 0)
+    foreach ($name in $going) { Remove-Item (Join-Path $package "$name.dll") }
+    if ($going.Contains('PresentationCore')) {
+        $native = 'wpfgfx_cor3', 'PresentationNative_cor3', 'PenImc_cor3', 'D3DCompiler_47_cor3',
+            'vcruntime140_cor3'
+        foreach ($name in $native) { Remove-Item (Join-Path $package "$name.dll") -ErrorAction SilentlyContinue }
+    }
+    Write-Host "Left out $($going.Count) libraries of WPF."
+}
+
+# .NET refuses to start an app whose manifest lists a file that is not there.
+function Remove-MissingFromManifest([string] $package) {
+    $path = Join-Path $package "$app.deps.json"
+    $manifest = Get-Content $path -Raw | ConvertFrom-Json -AsHashtable
+    foreach ($target in @($manifest['targets'].Values)) {
+        foreach ($library in @($target.Values)) {
+            foreach ($kind in 'runtime', 'native') {
+                if (-not $library.Contains($kind)) { continue }
+                foreach ($file in @($library[$kind].Keys)) {
+                    if (Test-Path (Join-Path $package (Split-Path $file -Leaf))) { continue }
+                    $library[$kind].Remove($file)
+                }
+            }
+        }
+    }
+    $manifest | ConvertTo-Json -Depth 20 | Set-Content $path -Encoding utf8NoBOM
 }
 
 function Add-Papers([string] $package) {
