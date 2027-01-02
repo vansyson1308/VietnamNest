@@ -69,6 +69,15 @@ public class QuoteMessageTests
         var many = QuoteMessage.For(new Order { Id = "", Number = "", Signs = [.. Enumerable.Repeat(sign, 12)] },
             new ShopProfile());
 
+        var mounted = QuoteMessage.For(new Order
+        {
+            Id = "",
+            Number = "",
+            Signs = [sign],
+            Quote = new Quote { Lines = [QuoteBuilder.Extra("Lắp đặt tại chỗ", 800_000)] },
+        }, new ShopProfile());
+
+        Assert.Contains("\n- Lắp đặt tại chỗ\n", mounted);
         Assert.Contains("- Biển “CÀ PHÊ AN”, chữ mica sáng mặt, 2 bộ", one);
         Assert.Contains("- và 5 mục khác", many);
         Assert.Equal(10, many.Split('\n').Length);

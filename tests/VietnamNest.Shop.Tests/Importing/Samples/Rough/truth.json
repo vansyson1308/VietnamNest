@@ -310,6 +310,12 @@
   "holes": 1,
   "pieces": 1
  },
+ "hole-touches-the-edge.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
  "illustrator-for-screens.svg": {
   "area": 18743.36293856408,
   "clean": false,
@@ -406,6 +412,12 @@
   "holes": 1,
   "pieces": 1
  },
+ "notch-drawn-as-a-rectangle.dxf": {
+  "area": 18800,
+  "clean": false,
+  "holes": 0,
+  "pieces": 1
+ },
  "old-hole-on-a-frozen-layer.dxf": {
   "area": 18743.36293856408,
   "clean": true,
@@ -484,6 +496,12 @@
   "holes": 1,
   "pieces": 1
  },
+ "paper-space-flagged-only.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
  "paper-space-too.dxf": {
   "area": 18743.36293856408,
   "clean": true,
@@ -528,6 +546,12 @@
   "area": 18743.36293856408,
   "clean": false,
   "holes": 1,
+  "pieces": 1
+ },
+ "plates-overlap-at-equal-height.dxf": {
+  "area": 35000,
+  "clean": false,
+  "holes": 0,
   "pieces": 1
  },
  "points.svg": {
@@ -720,7 +744,7 @@
  },
  "utf-16.dxf": {
   "area": 18743.36293856408,
-  "clean": false,
+  "clean": true,
   "holes": 1,
   "pieces": 1
  },

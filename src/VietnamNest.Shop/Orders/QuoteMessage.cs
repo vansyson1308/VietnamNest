@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using VietnamNest.Shop.Documents;
 using VietnamNest.Shop.Pricing;
 
 namespace VietnamNest.Shop.Orders;
@@ -45,7 +46,9 @@ public static class QuoteMessage
     /// <summary>What is being made, without the amounts of each step: a customer compares totals.</summary>
     private static List<string> Work(Order order)
     {
-        var work = order.Signs.Select(NameOf).Concat(Cutting(order)).Where(line => line.Length > 0).ToList();
+        var typed = OrderText.TypedLines(order).Select(line => line.Description);
+        var work = order.Signs.Select(NameOf).Concat(Cutting(order)).Concat(typed).Where(line => line.Length > 0)
+            .ToList();
         if (work.Count <= MostLines)
             return work;
         return [.. work.Take(MostLines - 1), $"và {work.Count - MostLines + 1} mục khác"];
@@ -66,8 +69,6 @@ public static class QuoteMessage
         yield return job.Items.Count == 1
             ? $"Cắt {job.Items[0].Name}: {pieces} cái"
             : $"Cắt {drawings} loại chi tiết, tổng {pieces} cái";
-        foreach (var extra in job.Extras)
-            yield return extra.Description;
         if (job.SheetCharge == SheetCharge.CustomerSupplied)
             yield return "Khách mang tấm đến";
     }
