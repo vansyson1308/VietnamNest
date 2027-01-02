@@ -1,0 +1,782 @@
+{
+ "3d-face.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "3d-solid.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "a4-frame.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "arc-across-zero.dxf": {
+  "area": 3926.9908169872415,
+  "clean": true,
+  "holes": 0,
+  "pieces": 1
+ },
+ "block-from-behind.dxf": {
+  "area": 2714.336052701581,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "block-on-a-layer-off.dxf": {
+  "area": 18664.823122224338,
+  "clean": true,
+  "holes": 2,
+  "pieces": 1
+ },
+ "block-stretched.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "block-with-a-name-in-it.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "blocks-in-blocks-mirrored.dxf": {
+  "area": 32572.032632418974,
+  "clean": true,
+  "holes": 6,
+  "pieces": 6
+ },
+ "bow-tie.dxf": {
+  "area": 5000,
+  "clean": false,
+  "holes": 0,
+  "pieces": 2
+ },
+ "center-lines.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "centimeters.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "circle-of-two-bulges.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "clip-cuts-the-plate.pdf": {
+  "area": 13743.01106714444,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "clip-cuts-the-plate.svg": {
+  "area": 13743.362938564083,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "clip-hides-old-parts.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "clip-holds-everything.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "clip-round-everything.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "corel.svg": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "corner-left-open.pdf": {
+  "area": 18743.011067144438,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "cut-off-in-the-mail.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "dashed-fold.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "decimal-commas.dxf": {
+  "area": 18793.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "dimensions-in-pieces.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "dimensions.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "donut.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "double-line.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "drawing-inside-a-drawing.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "drawn-from-behind.dxf": {
+  "area": 16055.483246860205,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "far-from-zero.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "filled-and-stroked.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "filled-both-ways-round.svg": {
+  "area": 20000,
+  "clean": false,
+  "holes": 0,
+  "pieces": 1
+ },
+ "filled-even-odd.svg": {
+  "area": 18400,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "filled-other-way-round.svg": {
+  "area": 18400,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "filled-solid.dxf": {
+  "area": 20000,
+  "clean": true,
+  "holes": 0,
+  "pieces": 1
+ },
+ "form-stretched.pdf": {
+  "area": 18743.011067144438,
+  "clean": false,
+  "holes": 2,
+  "pieces": 2
+ },
+ "gap-0.15.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "gap-0.8.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "gap-side-missing.dxf": {
+  "area": 18343.36293856408,
+  "clean": false,
+  "holes": 2,
+  "pieces": 1
+ },
+ "half-ellipse-from-behind.dxf": {
+  "area": 1178.0972450961724,
+  "clean": true,
+  "holes": 0,
+  "pieces": 1
+ },
+ "half-ellipse.dxf": {
+  "area": 2356.194490192345,
+  "clean": true,
+  "holes": 0,
+  "pieces": 1
+ },
+ "hatch-over-the-lines.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "hatch-with-a-hole.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "hatch-with-an-oval-hole.dxf": {
+  "area": 18586.283305884594,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "hole-again-as-arcs.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "hole-in-two-colors.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "hole-on-a-locked-layer.dxf": {
+  "area": 18429.203673205102,
+  "clean": true,
+  "holes": 2,
+  "pieces": 1
+ },
+ "hole-on-defpoints.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "hole-on-layer-khac.dxf": {
+  "area": 20000,
+  "clean": false,
+  "holes": 0,
+  "pieces": 1
+ },
+ "hole-over-the-edge.dxf": {
+  "area": 19371.68146928204,
+  "clean": false,
+  "holes": 0,
+  "pieces": 1
+ },
+ "hole-three-times.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "illustrator-for-screens.svg": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "illustrator.svg": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "inch-not-said.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "inch.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "inkscape.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "invisible-hole.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "island-in-the-hole.dxf": {
+  "area": 16230.088815692246,
+  "clean": true,
+  "holes": 1,
+  "pieces": 2
+ },
+ "leader-and-point.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "line-end-past-the-corner.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "line-through-the-plate.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "lines-at-other-heights.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "masked.svg": {
+  "area": 13743.362938564083,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "meters.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "moves-after-closing.svg": {
+  "area": 18300,
+  "clean": true,
+  "holes": 2,
+  "pieces": 1
+ },
+ "no-closed-flag.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "no-view-box.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "old-hole-on-a-frozen-layer.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "old-hole-on-a-layer-off.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "old-hole-on-a-layer-off.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "old-vietnamese-code-page.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "one-page.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "only-paper-space.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "open-outline-filled.svg": {
+  "area": 18400,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "outline-of-a-thin-line.dxf": {
+  "area": 20000,
+  "clean": false,
+  "holes": 0,
+  "pieces": 1
+ },
+ "outline-on-layer-khung.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "outline-on-layer-tam.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "packed-arc-flags.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "page-cropped.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "page-turned.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "paper-space-too.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "paragraph.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "picture.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "picture.pdf": {
+  "area": 18743.011067144438,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "picture.svg": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "plate-drawn-again-0.03-off.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "plate-drawn-again-0.5-off.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "points.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "proxy.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "r12-3d-polyline.dxf": {
+  "area": 20000,
+  "clean": true,
+  "holes": 0,
+  "pieces": 1
+ },
+ "r12-fit-curve.dxf": {
+  "area": 7853.981633974483,
+  "clean": true,
+  "holes": 0,
+  "pieces": 1
+ },
+ "r12-mesh.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "r12-spline-curve.dxf": {
+  "area": 11291.574565965382,
+  "clean": true,
+  "holes": 0,
+  "pieces": 1
+ },
+ "region.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "repeated-corners.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "rings-from-thin-strokes.svg": {
+  "area": 20000,
+  "clean": false,
+  "holes": 0,
+  "pieces": 1
+ },
+ "short-curves.pdf": {
+  "area": 19760.00000004005,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "sides-overlap.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "sizes-below-zero.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "skewed.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "speck-far-away.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "spline-by-fit-points.dxf": {
+  "area": 7853.981633974483,
+  "clean": false,
+  "holes": 0,
+  "pieces": 1
+ },
+ "spline-without-clamped-ends.dxf": {
+  "area": 4087.9692112722914,
+  "clean": true,
+  "holes": 0,
+  "pieces": 1
+ },
+ "text-not-outlined.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "text-on-layer-off.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "text.pdf": {
+  "area": 18743.011067144438,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "text.svg": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "thick-stroke.pdf": {
+  "area": 4800,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "thick-stroke.svg": {
+  "area": 4600,
+  "clean": false,
+  "holes": 1,
+  "pieces": 2
+ },
+ "three-pages.pdf": {
+  "area": 18743.011067144438,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "title-block.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "transparent-hole.svg": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "two-overlap.svg": {
+  "area": 17500,
+  "clean": false,
+  "holes": 0,
+  "pieces": 1
+ },
+ "two-plates-touch.dxf": {
+  "area": 20000,
+  "clean": false,
+  "holes": 0,
+  "pieces": 2
+ },
+ "unknown-object.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ },
+ "use-and-symbol.svg": {
+  "area": 9607.300918301276,
+  "clean": true,
+  "holes": 2,
+  "pieces": 1
+ },
+ "user-unit.pdf": {
+  "area": 18743.011067144438,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "utf-16.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "view-box-of-another-shape.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "white-over-black.svg": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "white-page.pdf": {
+  "area": 18743.011067144438,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "white-page.svg": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "wide-polyline.dxf": {
+  "area": 3000,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "width-in-percent.svg": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1
+ },
+ "windows-line-ends.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "with-a-byte-order-mark.dxf": {
+  "area": 18743.36293856408,
+  "clean": true,
+  "holes": 1,
+  "pieces": 1
+ },
+ "xref.dxf": {
+  "area": 18743.36293856408,
+  "clean": false,
+  "holes": 1,
+  "pieces": 1,
+  "told": true
+ }
+}

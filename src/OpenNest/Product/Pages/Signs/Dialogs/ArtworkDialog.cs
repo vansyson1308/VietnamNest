@@ -14,7 +14,7 @@ namespace OpenNest.Product.Pages.Signs.Dialogs;
 internal sealed class ArtworkDialog : ShopDialog
 {
     private const int PictureHeight = 260;
-    private const int MostNotices = 3;
+    private const int MostNotices = 4;
 
     private readonly ImportedDrawing drawing;
     private readonly ShapeView picture = new() { Height = PictureHeight };
@@ -57,7 +57,11 @@ internal sealed class ArtworkDialog : ShopDialog
             ? new[] { new Notice(NoticeLevel.Warning, $"{drawing.Units.Reason} Cỡ có lẽ đúng: cao "
                 + $"{NumberText.Format(drawing.HeightMm * factor, 0)} mm. Gõ lại chiều cao thật vào ô trên.") }
             : [];
-        return [.. unit, .. drawing.Notices.OrderByDescending(notice => notice.Level).Take(MostNotices)];
+        var all = drawing.Notices.OrderByDescending(notice => notice.Level).ToList();
+        var left = all.Count - MostNotices;
+        return [.. unit, .. all.Take(MostNotices), .. left > 0
+            ? new[] { new Notice(all[MostNotices].Level, $"Còn {left} điều nữa. Mở file ở Báo giá laser để xem hết.") }
+            : []];
     }
 
     private void ShowPicture() => picture.Show(Artwork(null).Shapes.Select(shape => new ViewShape

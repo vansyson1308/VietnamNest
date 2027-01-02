@@ -12,11 +12,16 @@ internal sealed class RawDrawing(ImportSettings settings, CancellationToken canc
     // Farther out than this a coordinate is damage, not a drawing.
     private const double FarthestMm = 1e8;
 
+    /// <summary>A line drawn wider than this is an area to the eye, no longer the edge of one.</summary>
+    private const double WideStrokeMm = 1;
+
     private readonly List<DrawnPath> paths = [];
     private readonly Dictionary<string, int> skipped = [];
     private readonly Dictionary<string, int> hiddenLayers = [];
+    private (int Count, double WidestMm) wideLines;
     private int points;
     private int damaged;
+    private int clipped;
 
     public ImportSettings Settings => settings;
     public CurveFlattener Curves { get; } = new(settings.ChordMm > 0 ? settings.ChordMm : 0.01);
@@ -63,8 +68,34 @@ internal sealed class RawDrawing(ImportSettings settings, CancellationToken canc
                 $"File quá nhiều nét (hơn {paths.Count:0} nét, {points:0} điểm). Xóa bớt phần không cắt rồi lưu lại.");
     }
 
+    /// <summary>Adds what a clipping frame lets through. A shape it cuts in two is taken whole and reported.</summary>
+    public void Add(DrawnPath path, RectD clip)
+    {
+        const double play = 0.1;
+        var bounds = Geo.Bounds([path.Points]);
+        if (bounds.right < clip.left || bounds.left > clip.right || bounds.bottom < clip.top
+            || bounds.top > clip.bottom)
+        {
+            SkipHidden("nằm ngoài khung cắt xén");
+            return;
+        }
+        if (bounds.left < clip.left - play || bounds.right > clip.right + play || bounds.top < clip.top - play
+            || bounds.bottom > clip.bottom + play)
+            clipped++;
+        Add(path);
+    }
+
     /// <summary>Counts something that was left out, by the words the shop reads.</summary>
     public void Skip(string what) => skipped[what] = skipped.GetValueOrDefault(what) + 1;
+
+    public void NoteWideLine(double widthMm) =>
+        wideLines = (wideLines.Count + 1, Math.Max(wideLines.WidestMm, widthMm));
+
+    public void NoteStroke(double widthMm)
+    {
+        if (widthMm > WideStrokeMm)
+            NoteWideLine(widthMm);
+    }
 
     public void SkipHidden(string layer) => hiddenLayers[layer] = hiddenLayers.GetValueOrDefault(layer) + 1;
 
@@ -96,6 +127,14 @@ internal sealed class RawDrawing(ImportSettings settings, CancellationToken canc
         if (hiddenLayers.Count > 0)
             yield return new Notice(NoticeLevel.Info,
                 $"Bỏ qua {hiddenLayers.Values.Sum()} nét trên lớp đang tắt: {Sample(hiddenLayers.Keys)}.");
+        if (wideLines.Count > 0)
+            yield return new Notice(NoticeLevel.Warning,
+                $"Có {wideLines.Count} nét vẽ dày, rộng đến {wideLines.WidestMm:0.##} mm, app cắt theo đường giữa "
+                + "nét. Nếu mép nét mới là mép cắt thì vẽ lại bằng nét mảnh.");
+        if (clipped > 0)
+            yield return new Notice(NoticeLevel.Warning,
+                $"Có {clipped} hình bị khung cắt xén (clip) che một phần, app lấy nguyên hình. "
+                + "So lại với bản khách xem.");
         foreach (var (what, count) in skipped)
             yield return new Notice(NoticeLevel.Warning, $"Bỏ qua {count} {what}.");
         if (damaged > 0)

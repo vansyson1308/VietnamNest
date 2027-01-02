@@ -22,7 +22,6 @@ internal sealed class PdfFileReader
     private readonly Dictionary<PdfItem, PdfFontText?> fonts = new(ReferenceEqualityComparer.Instance);
     private readonly StringBuilder words = new();
     private int forms;
-    private int clipped;
 
     private PdfFileReader(PdfDocument document, RectD page, RawDrawing drawing)
     {
@@ -40,6 +39,9 @@ internal sealed class PdfFileReader
         public string FillSpace { get; init; } = "";
         public string StrokeSpace { get; init; } = "";
         public bool Dashed { get; init; }
+
+        /// <summary>In units of the page's own map.</summary>
+        public double LineWidth { get; init; } = 1;
         public int TextMode { get; init; }
         public PdfFontText? Font { get; init; }
 
@@ -78,10 +80,6 @@ internal sealed class PdfFileReader
 
         var reader = new PdfFileReader(document, bounds, drawing);
         reader.Run(reader.Steps(sheet), Inherited(sheet, "/Resources"), new State(place, bounds), "", 0);
-        if (reader.clipped > 0)
-            drawing.Notices.Add(new Notice(NoticeLevel.Warning,
-                $"Có {reader.clipped} hình bị khung cắt xén (clip) che một phần, app lấy nguyên hình. "
-                + "So lại với bản khách xem."));
     }
 
     private byte[] Steps(PdfPage sheet)
@@ -212,6 +210,9 @@ internal sealed class PdfFileReader
                 case "sh" when !layers.Peek().Hidden && state.ClipOutline is { IsEmpty: false } shape:
                     Paint(shape, state with { Fill = "màu chuyển" }, "f", layers.Peek().Name);
                     break;
+                case "w":
+                    state = state with { LineWidth = At(0) };
+                    break;
                 case "d":
                     var dashes = operands.FirstOrDefault().Items;
                     state = state with { Dashed = dashes?.Any(dash => dash.Number > 0) == true };
@@ -314,18 +315,11 @@ internal sealed class PdfFileReader
             step.EndsWith('*'));
         foreach (var path in outline.Finish(style))
         {
-            var bounds = Geo.Bounds([path.Points]);
-            if (IsPageBackground(bounds, stroked))
+            if (IsPageBackground(Geo.Bounds([path.Points]), stroked))
                 continue;
-            if (IsOutside(bounds, state.Clip))
-            {
-                drawing.SkipHidden("nằm ngoài khung cắt xén");
-                continue;
-            }
-            if (bounds.left < state.Clip.left - 0.1 || bounds.right > state.Clip.right + 0.1
-                || bounds.top < state.Clip.top - 0.1 || bounds.bottom > state.Clip.bottom + 0.1)
-                clipped++;
-            drawing.Add(path);
+            if (stroked)
+                drawing.NoteStroke(state.LineWidth * state.Map.Size);
+            drawing.Add(path, state.Clip);
         }
     }
 
@@ -333,9 +327,6 @@ internal sealed class PdfFileReader
     private bool IsPageBackground(RectD bounds, bool stroked) =>
         !stroked && bounds.left <= page.left + 0.5 && bounds.right >= page.right - 0.5
         && bounds.top <= page.top + 0.5 && bounds.bottom >= page.bottom - 0.5;
-
-    private static bool IsOutside(RectD bounds, RectD clip) =>
-        bounds.right < clip.left || bounds.left > clip.right || bounds.bottom < clip.top || bounds.top > clip.bottom;
 
     private static State Clipped(State state, OutlineBuilder outline)
     {

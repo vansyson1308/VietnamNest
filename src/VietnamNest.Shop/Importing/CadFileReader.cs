@@ -45,7 +45,7 @@ internal sealed class CadFileReader
 
     public static void Read(Stream file, bool isDwg, RawDrawing drawing)
     {
-        var document = Open(file, isDwg);
+        var document = Open(file, isDwg, drawing);
         var unit = document.Header.InsUnits;
         drawing.MmPerUnit = drawing.Settings.MmPerUnit ?? 1;
         if (UnitNames.TryGetValue(unit, out var stated))
@@ -79,18 +79,29 @@ internal sealed class CadFileReader
     /// <summary>Where a block's contents land, and what they take over from the insert that places them.</summary>
     private readonly record struct Placement(Affine Map, Layer? Layer, string Color, int Depth);
 
-    private static CadDocument Open(Stream file, bool isDwg)
+    private static CadDocument Open(Stream file, bool isDwg, RawDrawing drawing)
     {
         if (isDwg)
         {
             using var dwg = new DwgReader(file);
+            dwg.Configuration.KeepUnknownEntities = true;
+            dwg.OnNotification += Watch;
             return dwg.Read();
         }
 
         // The cache it would clear is shared with files being read at the same time.
         using var dxf = new DxfReader(DxfText.Mend(file));
         dxf.Configuration.ClearCache = false;
+        dxf.Configuration.KeepUnknownEntities = true;
+        dxf.OnNotification += Watch;
         return dxf.Read();
+
+        // The library goes on after an object it cannot read, and says so only here.
+        void Watch(object sender, NotificationEventArgs note)
+        {
+            if (note.NotificationType == NotificationType.Error)
+                drawing.Skip("chỗ hỏng trong file. So lại hình với bản khách xem");
+        }
     }
 
     private void Walk(IEnumerable<Entity> entities, Placement at)
@@ -120,7 +131,10 @@ internal sealed class CadFileReader
                 case RasterImage or PdfUnderlay:
                     drawing.Images++;
                     break;
-                case Solid3D or Face3D or Mesh or PolyfaceMesh:
+                case ACadSharp.Entities.Region:
+                    drawing.Skip("vùng REGION. Trong CAD dùng lệnh Explode rồi lưu lại");
+                    break;
+                case ModelerGeometry or Face3D or Mesh or PolyfaceMesh:
                     drawing.Skip("khối 3D. Xuất lại bản vẽ phẳng 2D nếu đó là hình cần cắt");
                     break;
                 case ProxyEntity or UnknownEntity:
@@ -141,7 +155,16 @@ internal sealed class CadFileReader
             drawing.SkipHidden(NameOf(layer));
             return true;
         }
-        return entity.IsInvisible || string.Equals(layer?.Name, NoPlotLayer, StringComparison.OrdinalIgnoreCase);
+        if (string.Equals(layer?.Name, NoPlotLayer, StringComparison.OrdinalIgnoreCase))
+        {
+            // Dimensions leave their measuring points there, which are nothing to tell about.
+            if (entity is not Point)
+                drawing.Skip("nét trên lớp Defpoints, lớp này CAD không in. Nếu cần cắt thì chuyển sang lớp khác");
+            return true;
+        }
+        if (entity.IsInvisible)
+            drawing.SkipHidden("nét bị ẩn");
+        return entity.IsInvisible;
     }
 
     private static string NameOf(Layer? layer) => DxfText.Unescape(layer?.Name ?? "");
@@ -208,6 +231,8 @@ internal sealed class CadFileReader
                 AddEllipse(ellipse, at);
                 break;
             case LwPolyline polyline:
+                NoteWidth(polyline.Vertices.Select(vertex => Math.Max(vertex.StartWidth, vertex.EndWidth))
+                    .Append(polyline.ConstantWidth).Max(), at);
                 var plane = at.Map.After(Flat(polyline.Normal, polyline.Elevation));
                 AddPolyline(polyline.Vertices.Select(v => (new PointD(v.Location.X, v.Location.Y), v.Bulge)).ToList(),
                     polyline.IsClosed, entity, at with { Map = plane });
@@ -229,7 +254,20 @@ internal sealed class CadFileReader
             case MLine:
                 drawing.Skip("nét đôi (MLINE). Trong CAD dùng lệnh Explode rồi lưu lại");
                 break;
+            case Point or Ray or XLine or Leader or MultiLeader or Tolerance or Viewport or Wipeout:
+                // They help to draw or to read the drawing and are never an edge.
+                break;
+            default:
+                drawing.Skip($"đối tượng {entity.ObjectName} không đọc được. Trong CAD dùng lệnh Explode rồi lưu lại");
+                break;
         }
+    }
+
+    // A wide line shows two edges on screen, and a filled ring (DONUT) is nothing but a wide circle.
+    private void NoteWidth(double width, Placement at)
+    {
+        if (width > 0)
+            drawing.NoteWideLine(width * at.Map.Direct(1, 0).Length());
     }
 
     private void AddArc(Circle circle, double start, double sweep, Placement at)
@@ -267,6 +305,9 @@ internal sealed class CadFileReader
 
     private void AddOldPolyline(Polyline polyline, Placement at)
     {
+        NoteWidth(polyline.Vertices.Select(vertex => Math.Max(vertex.StartWidth, vertex.EndWidth))
+            .Append(Math.Max(polyline.StartWidth, polyline.EndWidth)).Max(), at);
+
         // A fitted polyline keeps its first, unfitted corners for editing only.
         var vertices = polyline.Vertices
             .Where(vertex => !vertex.Flags.HasFlag(VertexFlags.SplineFrameControlPoint))

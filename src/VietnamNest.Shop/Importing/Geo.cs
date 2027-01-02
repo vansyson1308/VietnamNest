@@ -103,6 +103,9 @@ internal readonly record struct Affine(double A, double B, double C, double D, d
         return new Affine(cos, sin, -sin, cos, 0, 0);
     }
 
+    /// <summary>How many times larger the map makes things, on the whole.</summary>
+    public double Size => Math.Sqrt(Math.Abs(A * D - B * C));
+
     public PointD Apply(double x, double y) => new(A * x + C * y + E, B * x + D * y + F);
 
     public PointD Apply(PointD p) => Apply(p.x, p.y);
