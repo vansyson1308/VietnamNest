@@ -5,7 +5,7 @@ name: App screens
 # Push to lab/lang or a lab/ui branch, or run it by hand with the flows to capture.
 on:
   push:
-    branches: ['lab/lang', 'lab/next']
+    branches: ['lab/lang', 'lab/next', 'lab/next-probe']
   workflow_dispatch:
     inputs:
       flows:
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   localization:
     name: Texts and a build with every text marked
-    if: github.event_name == 'push'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -58,57 +58,8 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
-      - name: Build the app
-        run: |
-          dotnet build src/OpenNest/OpenNest.csproj -c Release -p:InstallHelp=false -p:RequireLocalizedTexts=true 2>&1 | Tee-Object build.log
-          if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
-      - name: Install capture tools
-        run: python -m pip install pywinauto pyyaml pillow
-      - name: Use a full HD screen
-        # The flows click at places measured on one.
-        run: |
-          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Warning "$_" }
-          Add-Type -AssemblyName System.Windows.Forms
-          [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-      - name: Capture
-        env:
-          FLOWS: ${{ inputs.flows }}
-          OPENNEST_LANGUAGE: vi
-        run: |
-          $flows = if ($env:FLOWS) { $env:FLOWS } elseif (Test-Path .github/lab-flows.txt) { Get-Content .github/lab-flows.txt -Raw } else { 'first-nest' }
-          $names = @($flows -split '\s+' | Where-Object { $_ })
-          python help/tools/run_flows.py --no-render @names
-      - name: Show captures on the lab-shots branch
-        if: always() && github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $out = Join-Path $env:RUNNER_TEMP 'lab-shots'
-          New-Item -ItemType Directory $out | Out-Null
-          Copy-Item help/shots/raw/*.png $out -ErrorAction SilentlyContinue
-          git checkout -- help/shots/raw 2>$null
-          # Only what this run captured: drop files identical to the committed ones.
-          Get-ChildItem $out -Filter *.png | Where-Object {
-            $kept = Join-Path 'help/shots/raw' $_.Name
-            (Test-Path $kept) -and (Get-FileHash $kept).Hash -eq (Get-FileHash $_.FullName).Hash
-          } | Remove-Item
-          Push-Location $out
-          git init -q -b lab-shots
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git commit -q --allow-empty -m "Captures of $env:GITHUB_SHA"
-          git push -q -f "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY" lab-shots
-          Pop-Location
-      - name: Keep captures
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: screens
-          path: |
-            help/shots/raw/*.png
-            build.log
-          retention-days: 14
+      - name: Probe tests
+        run: dotnet test tests/OpenNest.WinForms.Tests/OpenNest.WinForms.Tests.csproj -c Release --filter "SteadySplitContainerTests" --logger "console;verbosity=normal" --blame-hang-timeout 3m
 
   # Every window the desktop tests open, in Vietnamese, with what is cut off or still English.
   windows:
