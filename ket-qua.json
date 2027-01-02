@@ -2,9 +2,9 @@
  {
   "name": "nhanh",
   "failure": null,
-  "seconds": 26.7,
+  "seconds": 29.7,
   "notes": [
-   "4 thao tác, 20.2 s từ lúc mở app, BG-2701-001 Báo giá.pdf"
+   "4 thao tác, 22.4 s từ lúc mở app, BG-2701-001 Báo giá.pdf"
   ],
   "runs": [
    {
@@ -17,19 +17,19 @@
     "times": [
      [
       "mở app",
-      2.11
+      2.24
      ],
      [
       "tính giá",
-      1.81
+      2.34
      ],
      [
       "xếp tấm",
-      9.43
+      11.11
      ],
      [
       "ra PDF báo giá",
-      0.48
+      0.03
      ]
     ]
    }
@@ -192,11 +192,11 @@
  {
   "name": "bien",
   "failure": null,
-  "seconds": 89.3,
+  "seconds": 98.3,
   "notes": [
    "3 file cắt: 01F5T01.dxf, 01M3T01.dxf, DOC TRUOC KHI CAT.txt",
-   "đơn sau dùng tấm: ['56f5247560b2410b950689cd1e7e498c', '8eb7c427ad0f4a0ba42e178a68e14d68', None]",
-   "22 thao tác cả luồng, handle (89, 325), 228 MB"
+   "đơn sau dùng tấm: ['201060d1e366465aa7a8af813e507bae', '3497c6c57eda4c038c4ac30a12d93499', None]",
+   "22 thao tác cả luồng, handle (89, 324), 244 MB"
   ],
   "runs": [
    {
@@ -227,35 +227,35 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.78
      ],
      [
       "tính giá",
-      3.64
+      5.09
      ],
      [
       "xếp tấm",
-      22.3
+      23.9
      ],
      [
       "ra PDF báo giá",
-      0.07
+      0.2
      ],
      [
       "ghi file",
-      0.31
+      0.45
      ],
      [
       "tính giá",
-      0.34
+      0.52
      ],
      [
       "xếp tấm",
-      12.43
+      12.64
      ],
      [
       "ra PDF báo giá",
-      0.08
+      0.18
      ]
     ]
    }
@@ -573,7 +573,7 @@
     "Biển 1: TRÀ SỮA NGỌC ÁNH",
     "Báo giá laser",
     "Bảng giá",
-    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-bien-4wmshfz_\\a\\xuong\\file-cat\\BG-2701-001",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-bien-o1xj806a\\a\\xuong\\file-cat\\BG-2701-001",
     "Cao chữ dòng 1",
     "Cao thật cả hình",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
@@ -1075,11 +1075,11 @@
  {
   "name": "laser",
   "failure": null,
-  "seconds": 65.3,
+  "seconds": 70.0,
   "notes": [
    "BG-2701-001 Báo giá.pdf",
    "21 thao tác, file: ['01I1T01.dxf', '01T3T01.dxf', '01T5T01.dxf', 'DOC TRUOC KHI CAT.txt', 'Phieu cat BG-2701-001.pdf']",
-   "handle (117, 229), 204 MB"
+   "handle (118, 225), 194 MB"
   ],
   "runs": [
    {
@@ -1109,19 +1109,19 @@
     "times": [
      [
       "mở app",
-      0.53
+      0.67
      ],
      [
       "đọc file",
-      0.97
+      0.59
      ],
      [
       "xếp tấm",
-      7.89
+      7.19
      ],
      [
       "ra PDF",
-      0.05
+      0.03
      ]
     ]
    }
@@ -1616,7 +1616,7 @@
     "Chép tin nhắn",
     "Chỉ lưu",
     "Close",
-    "Cất kho tấm thừa 2075 × 1250 mm, trị giá 1.527.071 đ",
+    "Cất kho tấm thừa 2015 × 1250 mm, trị giá 1.482.914 đ",
     "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. VAT 10% 534.413",
     "Dán số lượng từ Excel",
     "Giới thiệu",
@@ -1661,7 +1661,7 @@
     "Báo giá laser",
     "Báo giá mới",
     "Bảng giá",
-    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-laser-xfj1x1fs\\usb",
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-laser-9pgraeoh\\usb",
     "Chiết khấu",
     "Chép tin nhắn",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
@@ -1669,7 +1669,7 @@
     "Chọn...",
     "Close",
     "Cạnh dài tấm nằm dọc theo trục Y",
-    "Cất kho tấm thừa 2075 × 1250 mm, trị giá 1.527.071 đ",
+    "Cất kho tấm thừa 2015 × 1250 mm, trị giá 1.482.914 đ",
     "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. VAT 10% 534.413",
     "Dán số lượng từ Excel",
     "Ghi vào",
@@ -1735,7 +1735,7 @@
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước. DXF laser kim loại: chưa thử trên máy thật. Xem lại hình trong phần mềm máy rồi cắt thử một chi tiết. Trong CypCut gán lớp KHAC vào lớp 15 (khắc trước), lớp CAT vào lớp cắt của vật liệu. File không có đường vào dao và chưa bù mạch cắt: để CypCut thêm, đừng bù hai lần.",
     "Chỉ lưu",
     "Close",
-    "Cất kho tấm thừa 2075 × 1250 mm, trị giá 1.527.071 đ",
+    "Cất kho tấm thừa 2015 × 1250 mm, trị giá 1.482.914 đ",
     "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. VAT 10% 534.413",
     "Cắt xong thì bấm để nhập tấm thừa vào kho.",
     "Dán số lượng từ Excel",
@@ -1790,7 +1790,7 @@
     "Chép tin nhắn",
     "Chưa cắt",
     "Close",
-    "Cất kho tấm thừa 2075 × 1250 mm, trị giá 1.527.071 đ",
+    "Cất kho tấm thừa 2015 × 1250 mm, trị giá 1.482.914 đ",
     "Cắt Thép SS400 5 mm 147.500. Đột lỗ Thép SS400 5 mm 65.450. Cắt Thép SS400 3 mm 1.800. Đột lỗ Thép SS400 3 mm 500. Cắt Inox 304 2B 1.5 mm 54.525. Đột lỗ Inox 304 2B 1.5 mm 4.400. Thép SS400 5 mm, tấm 1250 x 2500 2.023.828. Thép SS400 3 mm, tấm 1250 x 2500 1.214.297. Inox 304 2B 1.5 mm, tấm 1000 x 2000 1.831.830. VAT 10% 534.413",
     "Dán số lượng từ Excel",
     "Giới thiệu",
@@ -1835,7 +1835,7 @@
  {
   "name": "sao-luu",
   "failure": null,
-  "seconds": 51.1,
+  "seconds": 55.7,
   "notes": [],
   "runs": [
    {
@@ -1861,23 +1861,23 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.66
      ],
      [
       "tính giá",
-      2.42
+      3.42
      ],
      [
       "xếp tấm",
-      8.93
+      9.38
      ],
      [
       "ra PDF báo giá",
-      0.06
+      0.07
      ],
      [
       "sao lưu",
-      0.01
+      0.02
      ],
      [
       "khôi phục",
@@ -1975,7 +1975,7 @@
     "Dùng câu mẫu",
     "Email",
     "File cắt ra đúng dạng máy này đọc. Lúc xuất vẫn đổi được.",
-    "File sao lưu ngày 02/01/2027 08:28, 1 đơn. Thay toàn bộ dữ liệu hiện tại bằng file này? Dữ liệu hiện tại được cất lại trước.",
+    "File sao lưu ngày 02/01/2027 08:59, 1 đơn. Thay toàn bộ dữ liệu hiện tại bằng file này? Dữ liệu hiện tại được cất lại trước.",
     "Formex",
     "Giới thiệu",
     "Gỗ, MDF",
@@ -2161,7 +2161,7 @@
  {
   "name": "tat-ngang",
   "failure": null,
-  "seconds": 32.0,
+  "seconds": 35.8,
   "notes": [],
   "runs": [
    {
@@ -2176,15 +2176,15 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.66
      ],
      [
       "tính giá",
-      4.35
+      4.99
      ],
      [
       "đọc file",
-      0.34
+      0.49
      ]
     ]
    },
@@ -2197,11 +2197,11 @@
     "times": [
      [
       "mở app",
-      0.47
+      0.62
      ],
      [
       "mở lại báo giá",
-      0.24
+      0.37
      ]
     ]
    }
@@ -2220,7 +2220,7 @@
     "Chữ dòng 1",
     "Chữ trên biển",
     "Close",
-    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 08:28 ngày 02/01, chưa lưu.",
+    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 09:00 ngày 02/01, chưa lưu.",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
     "Font Arial Bold",
@@ -2289,7 +2289,7 @@
     "Chữ dòng 1",
     "Chữ trên biển",
     "Close",
-    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 08:28 ngày 02/01, chưa lưu.",
+    "Còn biển “PHỞ THÌN BỜ HỒ” làm dở lúc 09:00 ngày 02/01, chưa lưu.",
     "Có tấm nền phía sau chữ",
     "Cả đơn",
     "Font Arial Bold",
@@ -2417,7 +2417,7 @@
  {
   "name": "hai-cua-so",
   "failure": null,
-  "seconds": 8.1,
+  "seconds": 9.0,
   "notes": [
    "lần mở thứ hai tự nhường và gọi cửa sổ cũ lên"
   ],
@@ -2432,7 +2432,7 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.66
      ]
     ]
    }
@@ -2515,11 +2515,11 @@
  {
   "name": "nang-cao",
   "failure": null,
-  "seconds": 64.4,
+  "seconds": 73.1,
   "notes": [
    "file cho máy: ['223T01.dxf', 'DOC TRUOC KHI CAT.txt']",
    "cài đặt: ['Machines', 'defaults.json', 'engine-selection.json', 'shop-rates.json', 'user-settings.json', 'xuat-xep-tam.json']",
-   "handle (133, 108), 229 MB"
+   "handle (133, 107), 230 MB"
   ],
   "runs": [
    {
@@ -2561,15 +2561,15 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.69
      ],
      [
       "mở cửa sổ xếp",
-      0.24
+      0.38
      ],
      [
       "xếp xong",
-      0.3
+      0.45
      ]
     ]
    }
@@ -3423,8 +3423,8 @@
    "0/3-nhap-ban-ve": [
     "#FFFFFF",
     "0",
-    "150 x 150",
-    "4 nét",
+    "120 x 200",
+    "8 nét",
     "Báo giá cắt laser",
     "Báo giá laser",
     "Bản vẽ",
@@ -3958,7 +3958,7 @@
     "Bản xếp",
     "Bảng giá",
     "Bố trí: đạt",
-    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-nang-cao-05rsj11i\\usb",
+    "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\drive-nang-cao-p01pt1ok\\usb",
     "Chưa thử trên máy thật, cắt thử 1 chi tiết trước.",
     "Chọn",
     "Chọn...",
@@ -4294,7 +4294,7 @@
  {
   "name": "go-bay",
   "failure": null,
-  "seconds": 32.1,
+  "seconds": 36.3,
   "notes": [],
   "runs": [
    {
@@ -4316,11 +4316,11 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.75
      ],
      [
       "tính giá",
-      0.33
+      0.46
      ]
     ]
    }
@@ -6716,7 +6716,7 @@
  {
   "name": "man-nho",
   "failure": null,
-  "seconds": 74.7,
+  "seconds": 85.0,
   "notes": [],
   "runs": [
    {
@@ -6746,23 +6746,23 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.67
      ],
      [
       "tính giá",
-      1.63
+      2.2
      ],
      [
       "xếp tấm",
-      9.04
+      12.18
      ],
      [
       "ra PDF báo giá",
-      0.13
+      0.22
      ],
      [
       "đọc file",
-      0.39
+      0.55
      ]
     ]
    }
@@ -9217,8 +9217,6 @@
     "Báo giá laser",
     "Bảng giá",
     "Close",
-    "Column left",
-    "Column right",
     "Cỡ tính bằng mm. Kim loại mua theo cân thì để trống Giá một tấm và điền Giá mỗi kg. Ô nền cam là số ước chừng, chưa có nguồn: sửa trước.",
     "Dài",
     "Dài Row 1",
@@ -10093,7 +10091,6 @@
     "Giá một tấm Row 98",
     "Giá một tấm Row 99",
     "Giới thiệu",
-    "Horizontal",
     "Hướng dẫn",
     "Kho tấm thừa",
     "Kiểu chữ của biển thử",
@@ -10104,7 +10101,6 @@
     "Minimize",
     "Nhập từ Excel",
     "Page down",
-    "Page right",
     "Position",
     "Restore",
     "Row 1",
@@ -11050,7 +11046,7 @@
  {
   "name": "dong-mo",
   "failure": null,
-  "seconds": 65.9,
+  "seconds": 75.9,
   "notes": [],
   "runs": [
    {
@@ -11058,7 +11054,7 @@
      "bấm Làm biển",
      "gõ 'NHÀ THUỐC ĐỨC TÍN'",
      "bấm Xếp tấm",
-     "bấm Xuất file cắt",
+     "bấm Lưu và in báo giá",
      "bấm Đơn mới",
      "gõ 'CHƯA LƯU'",
      "phím %{F4}"
@@ -11066,23 +11062,23 @@
     "times": [
      [
       "mở app",
-      0.5
+      0.68
      ],
      [
       "tính giá",
-      4.44
+      4.98
      ],
      [
       "xếp tấm",
-      20.79
+      25.53
      ],
      [
       "ra PDF báo giá",
-      0.03
+      0.16
      ],
      [
       "tính giá",
-      1.28
+      1.99
      ]
     ]
    },
@@ -11100,7 +11096,7 @@
     "times": [
      [
       "mở app",
-      0.48
+      0.65
      ]
     ]
    }
@@ -11269,7 +11265,7 @@
     "Bản quyền",
     "Bản thử nghiệm: dùng đủ chức năng, không giới hạn ngày, chưa phải bản bán.",
     "Bảng giá",
-    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-dong-mo-_y06c21y\\a\\xuong",
+    "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\drive-dong-mo-j9u_594j\\a\\xuong",
     "Chưa có số điện thoại",
     "Chọn một đơn để xem.",
     "Close",
@@ -11362,7 +11358,7 @@
  {
   "name": "chu-to",
   "failure": null,
-  "seconds": 21.6,
+  "seconds": 24.1,
   "notes": [
    "màn (1920, 1080), cỡ chữ 150% (answer 0, range 0..3)",
    "trả lại 100% (answer 0, range 0..3), (1366, 768)"
@@ -11377,11 +11373,11 @@
     "times": [
      [
       "mở app",
-      0.51
+      0.76
      ],
      [
       "tính giá",
-      1.48
+      2.06
      ]
     ]
    }
