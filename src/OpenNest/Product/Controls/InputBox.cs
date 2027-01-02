@@ -29,7 +29,14 @@ internal class InputBox : UserControl
             | ControlStyles.ResizeRedraw, true);
         AutoScaleMode = AutoScaleMode.None;
         Input.GotFocus += (_, _) => Invalidate();
-        Input.LostFocus += (_, _) => Invalidate();
+        Input.LostFocus += (_, _) =>
+        {
+            Invalidate();
+            // Changing the bar makes a new text window, so the old one must finish losing the focus first.
+            if (IsHandleCreated)
+                BeginInvoke(ShowBarWhenNeeded);
+        };
+        Input.TextChanged += (_, _) => ShowBarWhenNeeded();
         Input.EnabledChanged += (_, _) => Invalidate();
         Controls.Add(Input);
         Margin = new Padding(0);
@@ -85,7 +92,6 @@ internal class InputBox : UserControl
         {
             Input.Multiline = value > 1;
             Input.AcceptsReturn = value > 1;
-            Input.ScrollBars = value > 1 ? ScrollBars.Vertical : ScrollBars.None;
             fieldHeight = value > 1 ? value * Theme.Body.Height + 16 : Theme.FieldHeight;
             Arrange();
         }
@@ -177,5 +183,21 @@ internal class InputBox : UserControl
             Input.SetBounds(left, 8, width, fieldHeight - 16);
         else
             Input.SetBounds(left, (fieldHeight - Input.PreferredHeight) / 2, width, Input.PreferredHeight);
+        ShowBarWhenNeeded();
+    }
+
+    /// <summary>
+    /// A bar that scrolls nothing looks broken, so only text that does not fit gets one. It never comes or goes
+    /// while someone types, since that would drop a letter being composed.
+    /// </summary>
+    private void ShowBarWhenNeeded()
+    {
+        if (IsDisposed || Input.Focused)
+            return;
+        var isTooLong = Input.Multiline
+            && Painting.Measure(Input.Text, Theme.Body, Input.Width).Height > Input.Height;
+        var bars = isTooLong ? ScrollBars.Vertical : ScrollBars.None;
+        if (Input.ScrollBars != bars)
+            Input.ScrollBars = bars;
     }
 }
