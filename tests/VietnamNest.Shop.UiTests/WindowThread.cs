@@ -68,6 +68,8 @@ internal static class WindowThread
     {
         Application.EnableVisualStyles();
         Application.ThreadException += (_, e) => crash ??= e.Exception;
+        // Left to itself, the context goes away with every DoEvents, and results would arrive on other threads.
+        WindowsFormsSynchronizationContext.AutoInstall = false;
         SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         ProductLanguage.Apply();
         Ui.Answer = question => throw new InvalidOperationException($"Nobody is there to answer: {question}");

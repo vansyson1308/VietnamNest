@@ -1,12 +1,14 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using OpenNest.Product.Controls;
 using VietnamNest.Shop.Orders;
 using VietnamNest.Shop.Pricing;
 using VietnamNest.Shop.Storage;
+using Region = VietnamNest.Shop.Shapes.Region;
 
 namespace OpenNest.Product.Pages;
 
@@ -19,6 +21,7 @@ internal sealed class OrderDetail : Card
     private readonly Label customer = Ui.Text("", Theme.BodyBold);
     private readonly Label contact = Ui.Muted("");
     private readonly ChoiceBox status = new() { Width = 170 };
+    private readonly ShapeThumbnail picture = new() { Height = 80, Visible = false };
     private readonly AmountRows summary = new();
     private readonly PrimaryButton open = new("Mở đơn", IconKind.Edit);
     private readonly QuietButton print = new("In", IconKind.Print);
@@ -29,6 +32,7 @@ internal sealed class OrderDetail : Card
     private readonly TableLayoutPanel statusRow;
     private readonly TableLayoutPanel actions;
     private readonly TableLayoutPanel content;
+    private bool hasPicture;
 
     public OrderDetail()
     {
@@ -43,7 +47,8 @@ internal sealed class OrderDetail : Card
         print.Click += (_, _) => ShowPrintMenu();
         statusRow = Ui.Columns(Theme.Gap, [0, 1], Ui.Text("Trạng thái", null, Theme.Muted), status);
         actions = Ui.Stack(Theme.Gap, Ui.Row(Theme.Gap, open, print), Ui.Row(Theme.Gap, duplicate, remove));
-        content = Ui.Stack(Theme.Space, Ui.Stack(2, number, customer, contact), statusRow, summary, actions, bringBack);
+        content = Ui.Stack(Theme.Space, Ui.Stack(2, number, customer, contact), picture, statusRow, summary, actions,
+            bringBack);
         content.Dock = DockStyle.Top;
         empty.Dock = DockStyle.Top;
         Controls.Add(content);
@@ -83,6 +88,30 @@ internal sealed class OrderDetail : Card
         ShowAmounts();
     }
 
+    /// <summary>Shows what the order looks like, where the panel is high enough for it.</summary>
+    public void ShowPicture(Region shape)
+    {
+        if (Order is null)
+            return;
+        picture.Show(shape);
+        hasPicture = !shape.IsEmpty;
+        FitPicture();
+    }
+
+    protected override void OnSizeChanged(EventArgs e)
+    {
+        base.OnSizeChanged(e);
+        FitPicture();
+    }
+
+    private void FitPicture()
+    {
+        picture.Visible = hasPicture;
+        var room = ClientSize.Height - Padding.Vertical;
+        if (hasPicture && content.GetPreferredSize(new Size(content.Width, 0)).Height > room)
+            picture.Visible = false;
+    }
+
     public void ShowRemoved(OrderSummary order)
     {
         Order = null;
@@ -109,6 +138,7 @@ internal sealed class OrderDetail : Card
     {
         SuspendLayout();
         content.Visible = hasOrder;
+        picture.Visible = hasPicture = false;
         empty.Visible = !hasOrder;
         statusRow.Visible = summary.Visible = actions.Visible = mayChange;
         bringBack.Visible = isRemoved;

@@ -257,8 +257,8 @@ internal static class PriceSheets
         var names = SignConstructions.Defaults().ToDictionary(kind => kind.Id, kind => kind.Name);
         return new PriceSheet(
             [
-                new("Kiểu chữ", 190, 10, false), new("Mỗi m²", 92), new("Mỗi cm cao", 104),
-                new("Mỗi m² mặt, thành", 144), new("Cao từ", 74), new("đến", 62), new("Một chữ", 86),
+                new("Kiểu chữ", 216, 10, false), new("Mỗi m²", 84), new("Mỗi cm cao", 98),
+                new("m² mặt + thành", 128), new("Cao từ", 66), new("đến", 56), new("Một chữ", 80),
             ],
             prices.SelectMany((item, at) =>
                 SignLines(item, at, names.GetValueOrDefault(item.ConstructionId, item.ConstructionId),
@@ -376,7 +376,7 @@ internal static class PriceSheets
                 (current, value) => current with { RushPercent = value }),
             Percent("Hao hụt tấm", book.WastePercent, "% diện tích chi tiết", 0, 500,
                 (current, value) => current with { WastePercent = value }),
-            Percent("Cộng vào giá tấm khi bán kèm cắt", book.MaterialMarkupPercent, "%", 0, 500,
+            Percent("Cộng vào giá tấm khi bán kèm cắt", book.MaterialMarkupPercent, "% giá tấm", 0, 500,
                 (current, value) => current with { MaterialMarkupPercent = value }),
             Percent("Chi phí chung: thuê xưởng, điện, hao máy", book.OverheadPercent, "% giá vốn trực tiếp", 0, 500,
                 (current, value) => current with { OverheadPercent = value }),

@@ -34,7 +34,7 @@ internal sealed class PriceExample(ShopSession session)
     public static string SignTitle => $"Biển \"{Text}\", chữ cao {LetterHeight:0} mm";
     public static string CuttingTitle => "Cắt 20 mặt bích 200 × 200, thép 3 mm";
 
-    /// <summary>Every way of selling the sign, then its cost. An arrow shows what the typing changed.</summary>
+    /// <summary>Every way of selling the sign, then its cost. Changed amounts show the old one too.</summary>
     public IReadOnlyList<AmountRow> ForSign(PriceBook edited, string constructionId, CustomerKind customer)
     {
         var sign = BuildOf(constructionId);
@@ -42,13 +42,17 @@ internal sealed class PriceExample(ShopSession session)
             return [new AmountRow("Máy chưa có font tiếng Việt để tính thử.", "")];
         var before = SignPricer.Estimate(sign, [], session.Prices, customer);
         var after = SignPricer.Estimate(sign, [], edited, customer);
-        var rows = after.Prices.Select(price => new AmountRow(price.Name,
-            Change(before.Prices.FirstOrDefault(old => old.Method == price.Method)?.AmountVnd, price.AmountVnd))
+        var rows = after.Prices.Select(price => Row(price.Name,
+            before.Prices.FirstOrDefault(old => old.Method == price.Method)?.AmountVnd, price.AmountVnd) with
         {
             Color = price.Verdict == PriceVerdict.Loss ? Theme.Problem : Theme.Text,
         });
-        return [.. rows, new AmountRow(CostName,
-            Change(before.Cost.TotalVnd, after.Cost.TotalVnd)) { StartsGroup = true, Color = Theme.Muted }];
+        var cost = Row(CostName, before.Cost.TotalVnd, after.Cost.TotalVnd) with
+        {
+            StartsGroup = true,
+            Color = Theme.Muted,
+        };
+        return [.. rows, cost];
     }
 
     public IReadOnlyList<AmountRow> ForCutting(PriceBook edited)
@@ -57,19 +61,19 @@ internal sealed class PriceExample(ShopSession session)
         var after = QuoteOf(edited);
         return
         [
-            .. after.Lines.Select((line, i) => new AmountRow(line.Description,
-                Change(before.Lines.ElementAtOrDefault(i)?.AmountVnd, line.AmountVnd))),
-            new AmountRow("Trước thuế", Change(before.BeforeTaxVnd, after.BeforeTaxVnd)) { IsTotal = true,
-                StartsGroup = true },
+            .. after.Lines.Select((line, i) =>
+                Row(line.Description, before.Lines.ElementAtOrDefault(i)?.AmountVnd, line.AmountVnd)),
+            Row("Trước thuế", before.BeforeTaxVnd, after.BeforeTaxVnd) with { IsTotal = true, StartsGroup = true },
         ];
     }
 
     private static Quote QuoteOf(PriceBook prices) =>
         QuoteBuilder.ForLaser(LaserPricer.Estimate(Job, [], prices), [], prices);
 
-    private static string Change(long? before, long after) => before is null || before == after
-        ? VietnameseMoney.Format(after)
-        : $"{MoneyText.Format(before.Value)} → {VietnameseMoney.Format(after)}";
+    private static AmountRow Row(string name, long? before, long after) => new(name, VietnameseMoney.Format(after))
+    {
+        Detail = before is { } old && old != after ? $"trước là {VietnameseMoney.Format(old)}" : "",
+    };
 
     private SignBuild? BuildOf(string constructionId)
     {
