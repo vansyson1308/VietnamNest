@@ -31,9 +31,9 @@ public sealed class MockupDialogTests
             ("vang-guong", Golden(MockupSamples.SpecOf(shop, 3, "", "KIM BẢO", 640))),
             ("ton", MockupSamples.SpecOf(shop, 4, "xanh dương")),
             ("mica-formex", MockupSamples.SpecOf(shop, 5, "xanh lá")), ("alu", MockupSamples.SpecOf(shop, 6)),
-            ("nen", MockupSamples.SpecOf(shop, 1, "vàng", "PHỞ GIA TRUYỀN", 330) with
+            ("nen", MockupSamples.SpecOf(shop, 1, "vàng", "PHỞ GIA TRUYỀN", 290) with
             {
-                Panel = new PanelSpec(3900, 900, "alu-trong-nha-3"),
+                Panel = new PanelSpec(3900, 850, "alu-trong-nha-3"),
             }),
         ];
         foreach (var (name, spec) in signs)
@@ -60,7 +60,8 @@ public sealed class MockupDialogTests
     {
         using var shop = new TestShop();
         ShopSamples.Fill(shop.Session);
-        using var dialog = Open(shop, MockupSamples.SpecOf(shop, 1, "đỏ"), null);
+        using var stage = Open(shop, MockupSamples.SpecOf(shop, 1, "đỏ"), null);
+        var dialog = stage.Dialog;
         Look("start");
         dialog.OpenPhoto(MockupSamples.PhotoFile(shop));
         Wait(dialog);
@@ -91,20 +92,17 @@ public sealed class MockupDialogTests
 
         void Look(string name, bool isWide = true)
         {
-            dialog.ClientSize = SmallDialog;
-            WindowThread.Settle();
+            stage.Resize(SmallDialog);
             Wait(dialog);
             Stage.Shoot(dialog, $"mockup-dialog-{name}-1366");
             LayoutCheck.AssertClean(dialog);
             if (!isWide)
                 return;
-            dialog.ClientSize = LargeDialog;
-            WindowThread.Settle();
+            stage.Resize(LargeDialog);
             Wait(dialog);
             Stage.Shoot(dialog, $"mockup-dialog-{name}-1920");
             LayoutCheck.AssertClean(dialog);
-            dialog.ClientSize = SmallDialog;
-            WindowThread.Settle();
+            stage.Resize(SmallDialog);
         }
     });
 
@@ -112,7 +110,8 @@ public sealed class MockupDialogTests
     public void Four_Drags_And_One_Number_Give_The_True_Size() => WindowThread.Run(() =>
     {
         using var shop = new TestShop();
-        using var dialog = Open(shop, MockupSamples.SpecOf(shop, 1, "đỏ"), null);
+        using var stage = Open(shop, MockupSamples.SpecOf(shop, 1, "đỏ"), null);
+        var dialog = stage.Dialog;
         dialog.OpenPhoto(MockupSamples.PhotoFile(shop));
         Wait(dialog);
         var desk = dialog.Desk!;
@@ -135,7 +134,8 @@ public sealed class MockupDialogTests
     {
         using var shop = new TestShop();
         var spec = MockupSamples.SpecOf(shop, 1, "đỏ", "AN", 500);
-        using var dialog = Open(shop, spec, Stored(shop));
+        using var stage = Open(shop, spec, Stored(shop));
+        var dialog = stage.Dialog;
         Wait(dialog);
         var desk = dialog.Desk!;
         var before = desk.Size;
@@ -165,7 +165,8 @@ public sealed class MockupDialogTests
     {
         using var shop = new TestShop();
         ShopSamples.Fill(shop.Session);
-        using var dialog = Open(shop, MockupSamples.SpecOf(shop, 1, "đỏ"), Stored(shop));
+        using var stage = Open(shop, MockupSamples.SpecOf(shop, 1, "đỏ"), Stored(shop));
+        var dialog = stage.Dialog;
         Wait(dialog);
         var path = Path.Combine(shop.Session.Folder.Root, "gui-khach.jpg");
         dialog.SavePicture(path);
@@ -261,14 +262,9 @@ public sealed class MockupDialogTests
         }
     }
 
-    private static MockupDialog Open(TestShop shop, SignSpec spec, SignMockup? mockup)
-    {
-        var dialog = new MockupDialog(shop.Session, MockupSamples.Build(shop, spec), mockup,
-            changed => MockupSamples.Build(shop, changed)) { ClientSize = SmallDialog };
-        dialog.Show();
-        WindowThread.Settle();
-        return dialog;
-    }
+    private static DialogStage Open(TestShop shop, SignSpec spec, SignMockup? mockup) =>
+        new(new MockupDialog(shop.Session, MockupSamples.Build(shop, spec), mockup,
+            changed => MockupSamples.Build(shop, changed)));
 
     private static SignMockup Stored(TestShop shop) => MockupSamples.Fitted(MockupSamples.Street,
         shop.Session.Photos.Add(File.ReadAllBytes(MockupSamples.PhotoFile(shop))));
@@ -316,5 +312,26 @@ public sealed class MockupDialogTests
         var item = (PropertyItem)RuntimeHelpers.GetUninitializedObject(typeof(PropertyItem));
         (item.Id, item.Type, item.Len, item.Value) = (id, 3, 2, BitConverter.GetBytes((ushort)value));
         picture.SetPropertyItem(item);
+    }
+
+    /// <summary>The window as a part of a larger one, for Windows keeps real ones within the screen.</summary>
+    private sealed class DialogStage : IDisposable
+    {
+        private readonly Stage stage;
+
+        public DialogStage(MockupDialog dialog)
+        {
+            Dialog = dialog;
+            (dialog.TopLevel, dialog.FormBorderStyle) = (false, FormBorderStyle.None);
+            stage = new Stage(dialog, SmallDialog);
+            dialog.Show();
+            WindowThread.Settle();
+        }
+
+        public MockupDialog Dialog { get; }
+
+        public void Resize(Size size) => stage.Resize(size);
+
+        public void Dispose() => stage.Dispose();
     }
 }

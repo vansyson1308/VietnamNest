@@ -33,7 +33,7 @@ internal sealed class ViewPanel : Panel
         Dock = DockStyle.Top,
     };
     private readonly CheckBox night = new() { Text = "Xem ban đêm", AutoSize = true, Font = Theme.Small };
-    private readonly LinkButton tryOnPhoto = new("Ướm lên ảnh", IconKind.Photo);
+    private readonly QuietButton tryOnPhoto = new("Ướm lên ảnh", IconKind.Photo);
     private readonly SheetBar sheets = new();
     private readonly LinkButton layOutAgain = new("Xếp lại");
     private readonly ShapeView canvas = new() { Dock = DockStyle.Fill };

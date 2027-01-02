@@ -8,6 +8,7 @@ namespace VietnamNest.Shop.Mockups;
 public static class MockupRenderer
 {
     private const double SeenByNobody = 0.1;
+    private const float UnlitGain = 1.7f;
 
     /// <summary>Before a true length is known, the sign takes this much of the frame.</summary>
     private const double UsualShareOfFrame = 0.8;
@@ -34,8 +35,11 @@ public static class MockupRenderer
         var light = new WallLight(solid, look, mockup, scale);
         cancel.ThrowIfCancellationRequested();
         var night = mockup.IsNight ? new NightPhoto(photo, measured) : null;
-        var shader = new SignShader(solid, look, view, light, measured.White,
-            (night?.Ambient ?? Vector3.One) * measured.White, mockup.Sun);
+        var ambient = (night?.Ambient ?? Vector3.One) * measured.White;
+        // Without lamps of its own a sign still has to be made out in the dark.
+        if (light.Lighting == Lighting.None)
+            ambient *= UnlitGain;
+        var shader = new SignShader(solid, look, view, light, measured.White, ambient, mockup.Sun);
         var covers = CoverMask.Of(mockup.Covers, photo, factor);
         cancel.ThrowIfCancellationRequested();
         return new MockupPainter(photo, wall, solid, view, light, shader, night, covers).Paint(cancel);

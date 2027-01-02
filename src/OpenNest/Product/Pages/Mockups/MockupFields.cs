@@ -6,6 +6,7 @@ using OpenNest.Product.Controls;
 using OpenNest.Product.Pages.Signs.Widgets;
 using VietnamNest.Shop.Mockups;
 using VietnamNest.Shop.Pricing;
+using VietnamNest.Shop.Signs;
 
 namespace OpenNest.Product.Pages.Mockups;
 
@@ -85,13 +86,14 @@ internal sealed class PlaceFields : StackGrid
     private readonly LinkButton center = new("Đặt giữa khung", IconKind.Fit);
     private readonly SegmentBar sun = new("Nắng trái", "Nắng phải", "Trời râm");
     private readonly Label sunLabel = Ui.Section("Ánh sáng");
+    private readonly Label unlit = Ui.Muted("Kiểu chữ này không có đèn, ban đêm phải có đèn rọi bên ngoài.");
     private MockupDesk? desk;
 
     public PlaceFields()
     {
         Fill(Theme.Gap, Ui.Section("Đặt biển"),
             Ui.Muted("Kéo biển tới chỗ treo. Kéo một góc để phóng to, thu nhỏ."), size, scale, TakeSize, restore,
-            guess, measure, center, sunLabel, sun);
+            guess, measure, center, sunLabel, sun, unlit);
         TakeSize.Click += (_, _) => desk?.TakeSizeIntoOrder();
         restore.Click += (_, _) => desk?.BackToOrderSize();
         center.Click += (_, _) => desk?.CenterSign();
@@ -115,6 +117,7 @@ internal sealed class PlaceFields : StackGrid
         guess.Visible = measure.Visible = !shown.IsToScale;
         sun.SelectedIndex = (int)shown.Mockup.Sun;
         sun.Visible = sunLabel.Visible = !shown.Mockup.IsNight;
+        unlit.Visible = shown.Mockup.IsNight && shown.Look.Lighting == Lighting.None;
     }
 }
 
